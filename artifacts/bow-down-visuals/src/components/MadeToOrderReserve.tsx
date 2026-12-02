@@ -58,7 +58,7 @@ export default function MadeToOrderReserve({
         type="text"
         value={addr[key]}
         onChange={(e) => setAddr((a) => ({ ...a, [key]: e.target.value }))}
-        className={`mt-1 w-full rounded-lg border px-3 py-2 text-xs ${isLight ? "border-[#C9A84C]/40 bg-white/60 text-[#2A1E07] placeholder:text-[#6B5B36]/50" : "border-white/15 bg-black/30 text-white placeholder:text-white/30"}`}
+        className={`mt-1 w-full rounded-lg border px-3 py-2 text-xs ${isLight ? "border-[#C9A84C]/40 bg-white/60 text-[#2A1E07] placeholder:text-[#6B5B36]/50" : "border-white/15 bg-black/30 text-white placeholder:text-white/50"}`}
         data-testid={`reserve-address-${key}`}
       />
     </label>

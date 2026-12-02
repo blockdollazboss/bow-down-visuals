@@ -264,7 +264,7 @@ export default function ViralSoundFinder() {
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/55">
             {t("sounds.heroSubtitle")}
           </p>
-          <p className="mt-2 text-xs text-white/35">{t("sounds.browsingCostNote", { count: MATCH_CREDIT_COST })}</p>
+          <p className="mt-2 text-xs text-white/50">{t("sounds.browsingCostNote", { count: MATCH_CREDIT_COST })}</p>
         </div>
 
         {/* cross-link: make a custom sound in the AI Audio hub */}
@@ -312,12 +312,12 @@ export default function ViralSoundFinder() {
           {/* filters */}
           <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" aria-hidden="true" />
               <input aria-label={t("sounds.searchPlaceholder")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("sounds.searchPlaceholder")}
-                className="w-full rounded-xl border border-white/10 bg-black/60 py-3 pl-10 pr-4 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60"
+                className="w-full rounded-xl border border-white/10 bg-black/60 py-3 pl-10 pr-4 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60"
               />
             </div>
             <div data-min-stars="2" className="flex flex-wrap gap-2">
@@ -401,7 +401,7 @@ export default function ViralSoundFinder() {
                         onClick={() => toggleFavorite(s.id)}
                         aria-label={fav ? t("sounds.removeFromSaved", { title: s.title }) : t("sounds.saveSound", { title: s.title })}
                         className={`rounded-full p-2 transition ${
-                          fav ? "text-primary" : "text-white/30 hover:text-primary"
+                          fav ? "text-primary" : "text-white/50 hover:text-primary"
                         }`}
                       >
                         <Heart className={`h-5 w-5 ${fav ? "fill-current" : ""}`} aria-hidden="true" />
@@ -476,7 +476,7 @@ export default function ViralSoundFinder() {
             maxLength={600}
             rows={3}
             placeholder={t("sounds.videoIdeaPlaceholder")}
-            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
+            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
           />
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -542,7 +542,7 @@ export default function ViralSoundFinder() {
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             )}
-            <p className="mt-2.5 text-xs text-white/35">
+            <p className="mt-2.5 text-xs text-white/50">
               {t("sounds.matchCostNote", { count: MATCH_CREDIT_COST })}
             </p>
             {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -592,7 +592,7 @@ export default function ViralSoundFinder() {
                 ))}
               </div>
               {matchDisclaimer && (
-                <p className="mt-4 text-center text-xs italic text-white/30">{matchDisclaimer}</p>
+                <p className="mt-4 text-center text-xs italic text-white/50">{matchDisclaimer}</p>
               )}
               {user && (
                 <div className="mt-5 text-center">

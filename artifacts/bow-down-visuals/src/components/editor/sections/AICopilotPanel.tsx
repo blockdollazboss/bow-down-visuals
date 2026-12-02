@@ -442,7 +442,7 @@ export function AICopilotPanel(props: Props) {
                     {!applied && (
                       <button
                         onClick={() => dismiss(s.id)}
-                        className={`ml-auto p-1 rounded ${isLight ? "text-[#4A3B22]/40 hover:text-[#4A3B22]" : "text-white/30 hover:text-white/60"}`}
+                        className={`ml-auto p-1 rounded ${isLight ? "text-[#4A3B22]/40 hover:text-[#4A3B22]" : "text-white/50 hover:text-white/60"}`}
                         aria-label={t("aiCopilotPanel.dismissAria")}
                       >
                         <X className="h-3.5 w-3.5" />
@@ -461,7 +461,7 @@ export function AICopilotPanel(props: Props) {
         })}
         <button
           onClick={() => { setAiSuggestions([]); setDismissed(new Set()); appliedRef.current.clear(); }}
-          className={`w-full flex items-center justify-center gap-1.5 py-1.5 text-[11px] ${isLight ? "text-[#4A3B22]/50 hover:text-[#4A3B22]" : "text-white/35 hover:text-white/60"}`}
+          className={`w-full flex items-center justify-center gap-1.5 py-1.5 text-[11px] ${isLight ? "text-[#4A3B22]/50 hover:text-[#4A3B22]" : "text-white/50 hover:text-white/60"}`}
         >
           <ChevronRight className="h-3 w-3 rotate-90" /> {t("aiCopilotPanel.rescan")}
         </button>

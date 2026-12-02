@@ -83,7 +83,7 @@ export function CoverComparePlayer({ original, cover }: CoverComparePlayerProps)
           <audio ref={coverRef} controls src={cover.audioUrl} className="w-full h-8" onEnded={onEnded} />
         </div>
       </div>
-      <p className="text-[11px] text-white/30 mt-2">
+      <p className="text-[11px] text-white/50 mt-2">
         {t("coverComparePlayer.tip_play_each_solo_first_then_hit_play_both")}
       </p>
     </div>

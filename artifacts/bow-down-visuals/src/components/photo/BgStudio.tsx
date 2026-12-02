@@ -465,7 +465,7 @@ export function BgStudio() {
               : t("bgStudio.removeCta", { defaultValue: "Remove background — Basic color-key" })}
           </Button>
         </div>
-        <p className="mt-2 text-[11px] text-white/35">
+        <p className="mt-2 text-[11px] text-white/50">
           {t("bgStudio.tierNote", { defaultValue: "Pro matting uses the on-device matting model for soft, hair-level edges. Basic color-key is a color heuristic for solid backgrounds only." })}
           {cutoutTier && <> {t("bgStudio.lastTier", { defaultValue: "Last cut-out used: {{tier}}.", tier: tierLabel(cutoutTier) })}</>}
         </p>
@@ -493,7 +493,7 @@ export function BgStudio() {
               onChange={(e) => setAggressiveness(Number(e.target.value))}
               className="mt-1 accent-amber-400"
             />
-            <p className="mt-1 text-[11px] text-white/35">{t("bgStudio.aggressivenessHint", { defaultValue: "Higher removes more edge pixels — use it for fuzzy or shadowy backgrounds." })}</p>
+            <p className="mt-1 text-[11px] text-white/50">{t("bgStudio.aggressivenessHint", { defaultValue: "Higher removes more edge pixels — use it for fuzzy or shadowy backgrounds." })}</p>
           </div>
         )}
 
@@ -515,7 +515,7 @@ export function BgStudio() {
           </div>
         )}
         {detectedColor && (
-          <p className="mt-2 text-[11px] text-white/35">{t("bgStudio.detectedColor", { defaultValue: "Detected background color" })}: {detectedColor}</p>
+          <p className="mt-2 text-[11px] text-white/50">{t("bgStudio.detectedColor", { defaultValue: "Detected background color" })}: {detectedColor}</p>
         )}
       </section>
 
@@ -640,7 +640,7 @@ export function BgStudio() {
                     : t("bgStudio.generateCta", { defaultValue: "Generate AI backdrop" })}
                   <CostBadge cost={BACKDROP_COST} className="ml-2" />
                 </Button>
-                <p className="text-[11px] text-white/35">{t("bgStudio.freeColorsNote", { defaultValue: "Free colors and gradients never cost anything." })}</p>
+                <p className="text-[11px] text-white/50">{t("bgStudio.freeColorsNote", { defaultValue: "Free colors and gradients never cost anything." })}</p>
               </div>
             )}
           </div>

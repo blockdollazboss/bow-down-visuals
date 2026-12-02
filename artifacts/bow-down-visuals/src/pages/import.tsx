@@ -222,16 +222,16 @@ export default function MediaImport() {
                 {t("importPage.pasteLink")}
               </label>
               <div className="relative">
-                <Link2 className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
+                <Link2 className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
                 <input aria-label={t("importPage.pasteLink")}
                   type="url"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   placeholder={t("importPage.urlPlaceholder")}
-                  className="w-full rounded-2xl border border-white/[0.1] bg-white/[0.03] pl-11 pr-4 py-4 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+                  className="w-full rounded-2xl border border-white/[0.1] bg-white/[0.03] pl-11 pr-4 py-4 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
                 />
               </div>
-              <p className="mt-2 text-xs text-white/35">
+              <p className="mt-2 text-xs text-white/50">
                 {t("importPage.worksWith", { platforms: SUPPORTED.map((p) => t(p)).join(" · ") })}
               </p>
             </div>
@@ -283,7 +283,7 @@ export default function MediaImport() {
               {t("importPage.importButton", { cost: CREDIT_COST })}
             </button>
             {creditsRemaining != null && (
-              <p className="text-center text-xs text-white/35">{t("importPage.creditsRemaining", { count: creditsRemaining })}</p>
+              <p className="text-center text-xs text-white/50">{t("importPage.creditsRemaining", { count: creditsRemaining })}</p>
             )}
           </div>
         )}

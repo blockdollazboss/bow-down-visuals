@@ -548,7 +548,7 @@ export function CheatCodeJackpot() {
  className="mt-4 flex min-h-[2.5rem] flex-wrap items-center justify-center gap-1.5"
  >
  {buffer.length === 0 ? (
- <span className="text-xs text-white/30">
+ <span className="text-xs text-white/50">
  {t("cheatCodeJackpot.padEmptyHint", { count: codeLength })}
  </span>
  ) : (

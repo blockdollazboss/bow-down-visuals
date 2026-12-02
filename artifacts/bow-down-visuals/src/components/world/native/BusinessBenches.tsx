@@ -446,7 +446,7 @@ export function SponsorReadBench({ isLight }: { isLight: boolean }) {
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addPoint(); } }}
               placeholder={t("outreach.sponsorReadPointsPlaceholder")}
               aria-label={t("outreach.sponsorReadPointsLabel")}
-              className={`min-w-0 flex-1 rounded-xl border px-3 py-2 text-sm outline-none transition ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#C9A84C]" : "border-white/15 bg-white/5 text-white placeholder:text-white/35 focus:border-[#d4af37]/60"}`}
+              className={`min-w-0 flex-1 rounded-xl border px-3 py-2 text-sm outline-none transition ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#C9A84C]" : "border-white/15 bg-white/5 text-white placeholder:text-white/50 focus:border-[#d4af37]/60"}`}
             />
             <button
               type="button"
@@ -673,7 +673,7 @@ export function InvoiceBench({ isLight }: { isLight: boolean }) {
     }
   }
 
-  const fieldCls = `w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#C9A84C]" : "border-white/15 bg-white/5 text-white placeholder:text-white/35 focus:border-[#d4af37]/60"}`;
+  const fieldCls = `w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#C9A84C]" : "border-white/15 bg-white/5 text-white placeholder:text-white/50 focus:border-[#d4af37]/60"}`;
 
   return (
     <NativeCard isLight={isLight}>
@@ -1182,7 +1182,7 @@ export function ContentCalendarBench({ isLight }: { isLight: boolean }) {
     }
   }
 
-  const fieldCls = `w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#C9A84C]" : "border-white/15 bg-white/5 text-white placeholder:text-white/35 focus:border-[#d4af37]/60"}`;
+  const fieldCls = `w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#C9A84C]" : "border-white/15 bg-white/5 text-white placeholder:text-white/50 focus:border-[#d4af37]/60"}`;
 
   return (
     <NativeCard isLight={isLight}>
@@ -1427,7 +1427,7 @@ export function StockBench({ isLight }: { isLight: boolean }) {
             onKeyDown={(e) => { if (e.key === "Enter") void runSearch(1); }}
             placeholder={tr("searchPlaceholder")}
             aria-label={tr("searchPlaceholder")}
-            className={`min-w-0 flex-1 rounded-xl border px-3 py-2 text-sm outline-none transition ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#C9A84C]" : "border-white/15 bg-white/5 text-white placeholder:text-white/35 focus:border-[#d4af37]/60"}`}
+            className={`min-w-0 flex-1 rounded-xl border px-3 py-2 text-sm outline-none transition ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#C9A84C]" : "border-white/15 bg-white/5 text-white placeholder:text-white/50 focus:border-[#d4af37]/60"}`}
           />
           <button
             type="button"

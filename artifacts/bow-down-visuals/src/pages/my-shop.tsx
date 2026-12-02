@@ -833,7 +833,7 @@ export default function MyShop() {
               <div>
                 <label htmlFor="myshop-create-handle" className="text-xs font-semibold text-white/50">{t("myShop.handleLabel")}</label>
                 <input id="myshop-create-handle" className={`${inputClass} mt-1 font-mono`} value={newHandle} onChange={(e) => setNewHandle(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} placeholder={t("myShop.handlePlaceholder")} maxLength={30} />
-                <p className="mt-1 text-[11px] text-white/35">{t("myShop.n330CharactersLowercaseLetters")}</p>
+                <p className="mt-1 text-[11px] text-white/50">{t("myShop.n330CharactersLowercaseLetters")}</p>
                 {newHandle.trim().length > 0 && shopHandleError(newHandle) && (
                   <p className="mt-1 text-[11px] text-red-300">{shopHandleError(newHandle)}</p>
                 )}
@@ -1034,7 +1034,7 @@ export default function MyShop() {
                             <div className={`p-3 ${isLight ? "bg-[#F7ECD2]/80" : "bg-black/40"}`}>
                               <div className={`text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{starter.name}</div>
                               <p className={`mt-1 text-xs leading-relaxed ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{starter.blurb}</p>
-                              <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]/80" : "text-white/35"}`}>{starter.bestFor}</p>
+                              <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]/80" : "text-white/50"}`}>{starter.bestFor}</p>
                               <button
                                 type="button"
                                 className={applied ? ghostBtn : goldBtn}
@@ -1085,7 +1085,7 @@ export default function MyShop() {
                             <div className={`p-3 ${isLight ? "bg-[#F7ECD2]/80" : "bg-black/40"}`}>
                               <div className={`text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{look.name}</div>
                               <p className={`mt-1 text-xs leading-relaxed ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{look.blurb}</p>
-                              <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]/80" : "text-white/35"}`}>{look.bestFor}</p>
+                              <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]/80" : "text-white/50"}`}>{look.bestFor}</p>
                               <button
                                 type="button"
                                 className={applied ? ghostBtn : goldBtn}

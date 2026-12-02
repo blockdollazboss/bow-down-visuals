@@ -156,7 +156,7 @@ export function SoundPrefsSettings() {
         <div className="flex items-center gap-4 py-3.5 border-b border-white/[0.08]">
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white">{t("settings.sounds.master.title")}</p>
-            <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{t("settings.sounds.master.desc")}</p>
+            <p className="text-[11px] text-white/50 mt-0.5 leading-relaxed">{t("settings.sounds.master.desc")}</p>
           </div>
           <Switch
             checked={prefs ? prefs.master_enabled : true}
@@ -170,7 +170,7 @@ export function SoundPrefsSettings() {
             <div key={row.key} className="flex items-center gap-4 py-3.5">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-white">{t(`settings.sounds.${row.i18n}.title`)}</p>
-                <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{t(`settings.sounds.${row.i18n}.desc`)}</p>
+                <p className="text-[11px] text-white/50 mt-0.5 leading-relaxed">{t(`settings.sounds.${row.i18n}.desc`)}</p>
               </div>
               <button
                 type="button"
@@ -189,7 +189,7 @@ export function SoundPrefsSettings() {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[11px] text-white/35 leading-relaxed">{t("settings.sounds.deviceNote")}</p>
+        <p className="mt-3 text-[11px] text-white/50 leading-relaxed">{t("settings.sounds.deviceNote")}</p>
       </div>
       )}
     </section>

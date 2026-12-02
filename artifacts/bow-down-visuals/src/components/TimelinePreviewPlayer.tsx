@@ -767,7 +767,7 @@ function TimelinePreviewPlayer({
       >
         {/* Caption overlay info */}
         {!isFullscreen && (
-          <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.07] bg-white/[0.02] text-[10px] text-white/35 leading-relaxed">
+          <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.07] bg-white/[0.02] text-[10px] text-white/50 leading-relaxed">
             <Info className="h-3 w-3 shrink-0 mt-0.5 text-white/25" />
             <span>
               {t("timelinePreviewPlayer.captionInfoLead")} <strong className="text-white/50">{t("timelinePreviewPlayer.captionInfoStrong")}</strong>{t("timelinePreviewPlayer.captionInfoMid")} {" "}
@@ -856,7 +856,7 @@ function TimelinePreviewPlayer({
         </button>
 
         {/* PiP warning */}
-        <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.06] bg-white/[0.02] text-[10px] text-white/30 leading-relaxed">
+        <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.06] bg-white/[0.02] text-[10px] text-white/50 leading-relaxed">
           <Tv2 className="h-3 w-3 shrink-0 mt-0.5 text-white/20" />
           <span>
             <strong className="text-white/40">{t("timelinePreviewPlayer.pipStrong")}</strong>{t("timelinePreviewPlayer.pipTail")}
@@ -875,7 +875,7 @@ function TimelinePreviewPlayer({
               }}
             />
           </div>
-          <span className="text-[10px] font-mono text-white/30 shrink-0 w-[90px] text-right">
+          <span className="text-[10px] font-mono text-white/50 shrink-0 w-[90px] text-right">
             {fmt(currentTime)} / {effectiveDur ? fmt(effectiveDur) : "--:--"}
           </span>
         </div>
@@ -883,7 +883,7 @@ function TimelinePreviewPlayer({
         {/* Audio status */}
         <div className="flex items-start gap-1.5 text-[10px]">
           {audioUrl ? (
-            <span className={`flex items-center gap-1.5 ${audioPlaying ? "text-blue-400/80" : "text-white/30"}`}>
+            <span className={`flex items-center gap-1.5 ${audioPlaying ? "text-blue-400/80" : "text-white/50"}`}>
               <Volume2 className="h-3 w-3 shrink-0 mt-0.5" />
               {audioPlaying
                 ? t("timelinePreviewPlayer.audioPlayingStatus")
@@ -922,7 +922,7 @@ function TimelinePreviewPlayer({
               className={`shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold transition-all ${
                 i === sceneIdx
                   ? "border-primary/50 bg-primary/15 text-primary"
-                  : "border-white/[0.08] bg-white/[0.02] text-white/30 hover:text-white/60"
+                  : "border-white/[0.08] bg-white/[0.02] text-white/50 hover:text-white/60"
               }`}
             >
               <span>{s.section || `#${i + 1}`}</span>
@@ -937,7 +937,7 @@ function TimelinePreviewPlayer({
           <button aria-expanded={debugOpen}
             type="button"
             onClick={() => setDebugOpen(o => !o)}
-            className="w-full flex items-center justify-between px-3 py-2 text-[10px] font-black text-white/30 uppercase tracking-widest hover:text-white/50 transition-colors"
+            className="w-full flex items-center justify-between px-3 py-2 text-[10px] font-black text-white/50 uppercase tracking-widest hover:text-white/50 transition-colors"
           >
             <span>{t("timelinePreviewPlayer.debugTitle")}</span>
             {debugOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}

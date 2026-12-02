@@ -286,10 +286,10 @@ export function InstagramPostModal({ open, onClose, videoUrl, accounts }: Props)
                 onChange={(e) => setCaption(e.target.value.slice(0, CAPTION_LIMIT))}
                 disabled={publishing}
                 rows={5}
-                className="mt-1.5 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 resize-none"
+                className="mt-1.5 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none"
                 placeholder="Write a caption…"
               />
-              <p className="text-[11px] text-white/30 mt-1 text-right">{caption.length}/{CAPTION_LIMIT}</p>
+              <p className="text-[11px] text-white/50 mt-1 text-right">{caption.length}/{CAPTION_LIMIT}</p>
             </div>
 
             {error && (
@@ -315,7 +315,7 @@ export function InstagramPostModal({ open, onClose, videoUrl, accounts }: Props)
               )}
             </Button>
             {publishing && (
-              <p className="text-[11px] text-white/30 text-center -mt-2">
+              <p className="text-[11px] text-white/50 text-center -mt-2">
                 This can take a few minutes while Instagram processes the video. Don't close this window.
               </p>
             )}

@@ -532,7 +532,7 @@ export default function TeamPage() {
                 </Button>
               )}
             </div>
-            <p className="text-xs text-white/30 mt-3">
+            <p className="text-xs text-white/50 mt-3">
               {t("team.sharedVaultsNote")}
             </p>
           </Card></SectionBoundary>

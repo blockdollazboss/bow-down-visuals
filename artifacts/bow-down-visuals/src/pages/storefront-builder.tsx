@@ -211,10 +211,10 @@ export default function StorefrontBuilder() {
         <div className="mt-8 flex items-center justify-center gap-1.5">
           {STEPS.map((s, i) => (
             <div key={s.key} className="flex items-center gap-1.5">
-              <div className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition ${i < step ? "bg-amber-400 text-black" : i === step ? "border-2 border-amber-400 text-amber-300" : "border border-white/15 text-white/30"}`}>
+              <div className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition ${i < step ? "bg-amber-400 text-black" : i === step ? "border-2 border-amber-400 text-amber-300" : "border border-white/15 text-white/50"}`}>
                 {i < step ? <Check className="h-4 w-4" /> : i + 1}
               </div>
-              <span className={`hidden text-xs font-semibold sm:block ${i === step ? "text-amber-300" : "text-white/35"}`}>{t(`storefrontBuilder.${s.labelKey}`)}</span>
+              <span className={`hidden text-xs font-semibold sm:block ${i === step ? "text-amber-300" : "text-white/50"}`}>{t(`storefrontBuilder.${s.labelKey}`)}</span>
               {i < STEPS.length - 1 && <div className="mx-1 h-px w-6 bg-white/10 sm:w-10" />}
             </div>
           ))}

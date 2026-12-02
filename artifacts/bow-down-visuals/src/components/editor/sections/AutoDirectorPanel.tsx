@@ -249,11 +249,11 @@ export function AutoDirectorPanel({
                 value={videoStyle}
                 onChange={(e) => setVideoStyle(e.target.value)}
                 placeholder={t("autoDirectorPanel.videoStylePlaceholder")}
-                className="mt-1 w-full rounded-lg bg-white/[0.04] border border-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50"
+                className="mt-1 w-full rounded-lg bg-white/[0.04] border border-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50"
               />
             </label>
             <div className="flex items-end">
-              <span className="text-[10px] text-white/35 pb-2">
+              <span className="text-[10px] text-white/50 pb-2">
                 {durationSec > 0 ? t("autoDirectorPanel.songDuration", { time: fmtClock(durationSec) }) : t("autoDirectorPanel.addAudioHint")}
                 {captions.length > 0 ? t("autoDirectorPanel.lyricLines", { count: captions.length }) : ""}
               </span>
@@ -266,7 +266,7 @@ export function AutoDirectorPanel({
               onChange={(e) => setDirectorNotes(e.target.value)}
               placeholder={t("autoDirectorPanel.directorNotesPlaceholder")}
               rows={2}
-              className="mt-1 w-full rounded-lg bg-white/[0.04] border border-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 resize-none"
+              className="mt-1 w-full rounded-lg bg-white/[0.04] border border-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none"
             />
           </label>
 
@@ -357,9 +357,9 @@ export function AutoDirectorPanel({
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-xs font-semibold text-white truncate">
-                          {i + 1}. {s.title || <span className="text-white/30">{t("autoDirectorPanel.untitledScene")}</span>}
+                          {i + 1}. {s.title || <span className="text-white/50">{t("autoDirectorPanel.untitledScene")}</span>}
                         </span>
-                        {s.section && <span className="block text-[10px] text-white/35">{s.section}</span>}
+                        {s.section && <span className="block text-[10px] text-white/50">{s.section}</span>}
                       </span>
                       <ChevronDown className={`h-3.5 w-3.5 text-white/40 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
                     </button>
@@ -368,65 +368,65 @@ export function AutoDirectorPanel({
                       <div className="px-3 pb-3 space-y-2 border-t border-white/[0.06] pt-2.5">
                         <div className="grid grid-cols-4 gap-1.5">
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.startLabel")}</span>
+                            <span className="text-[9px] uppercase text-white/50 font-semibold">{t("autoDirectorPanel.startLabel")}</span>
                             <input type="number" min={0} step={0.1} value={s.startSec}
                               onChange={(e) => updateDraft(i, { startSec: Math.max(0, Number(e.target.value) || 0) })}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.endLabel")}</span>
+                            <span className="text-[9px] uppercase text-white/50 font-semibold">{t("autoDirectorPanel.endLabel")}</span>
                             <input type="number" min={0} step={0.1} value={s.endSec}
                               onChange={(e) => updateDraft(i, { endSec: Math.max(0, Number(e.target.value) || 0) })}
                               className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white" />
                           </label>
                           <label className="block col-span-2">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.sectionLabel")}</span>
+                            <span className="text-[9px] uppercase text-white/50 font-semibold">{t("autoDirectorPanel.sectionLabel")}</span>
                             <input value={s.section} onChange={(e) => updateDraft(i, { section: e.target.value })} placeholder={t("autoDirectorPanel.sectionPlaceholder")}
-                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
+                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/50" />
                           </label>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5">
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.sceneTitleLabel")}</span>
+                            <span className="text-[9px] uppercase text-white/50 font-semibold">{t("autoDirectorPanel.sceneTitleLabel")}</span>
                             <input value={s.title} onChange={(e) => updateDraft(i, { title: e.target.value })} placeholder={t("autoDirectorPanel.titlePlaceholder")}
-                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
+                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/50" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.lyricCueLabel")}</span>
+                            <span className="text-[9px] uppercase text-white/50 font-semibold">{t("autoDirectorPanel.lyricCueLabel")}</span>
                             <input value={s.lyricCue} onChange={(e) => updateDraft(i, { lyricCue: e.target.value })} placeholder={t("autoDirectorPanel.lyricCuePlaceholder")}
-                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
+                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/50" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.locationLabel")}</span>
+                            <span className="text-[9px] uppercase text-white/50 font-semibold">{t("autoDirectorPanel.locationLabel")}</span>
                             <input value={s.location} onChange={(e) => updateDraft(i, { location: e.target.value })} placeholder={t("autoDirectorPanel.locationPlaceholder")}
-                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
+                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/50" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.actionLabel")}</span>
+                            <span className="text-[9px] uppercase text-white/50 font-semibold">{t("autoDirectorPanel.actionLabel")}</span>
                             <input value={s.action} onChange={(e) => updateDraft(i, { action: e.target.value })} placeholder={t("autoDirectorPanel.actionPlaceholder")}
-                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
+                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/50" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.cameraLabel")}</span>
+                            <span className="text-[9px] uppercase text-white/50 font-semibold">{t("autoDirectorPanel.cameraLabel")}</span>
                             <input value={s.camera} onChange={(e) => updateDraft(i, { camera: e.target.value })} placeholder={t("autoDirectorPanel.cameraPlaceholder")}
-                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
+                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/50" />
                           </label>
                           <label className="block">
-                            <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.lightingMoodLabel")}</span>
+                            <span className="text-[9px] uppercase text-white/50 font-semibold">{t("autoDirectorPanel.lightingMoodLabel")}</span>
                             <input value={`${s.lighting}${s.mood ? ` · ${s.mood}` : ""}`}
                               onChange={(e) => updateDraft(i, { lighting: e.target.value })}
                               placeholder={t("autoDirectorPanel.lightingPlaceholder")}
-                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/25" />
+                              className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white placeholder:text-white/50" />
                           </label>
                         </div>
                         <label className="block">
                           <span className="text-[9px] uppercase text-primary/70 font-bold">{t("autoDirectorPanel.videoPromptLabel")}</span>
                           <textarea value={s.videoPrompt} onChange={(e) => updateDraft(i, { videoPrompt: e.target.value })}
                             rows={4} placeholder={t("autoDirectorPanel.videoPromptPlaceholder")}
-                            className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-primary/25 px-2 py-1.5 text-[11px] text-white placeholder:text-white/25 focus:outline-none focus:border-primary/60 resize-y leading-relaxed" />
+                            className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-primary/25 px-2 py-1.5 text-[11px] text-white placeholder:text-white/50 focus:outline-none focus:border-primary/60 resize-y leading-relaxed" />
                         </label>
                         <label className="block">
-                          <span className="text-[9px] uppercase text-white/35 font-semibold">{t("autoDirectorPanel.negativePromptLabel")}</span>
+                          <span className="text-[9px] uppercase text-white/50 font-semibold">{t("autoDirectorPanel.negativePromptLabel")}</span>
                           <input value={s.negativePrompt} onChange={(e) => updateDraft(i, { negativePrompt: e.target.value })}
                             className="mt-0.5 w-full rounded-md bg-white/[0.04] border border-white/10 px-1.5 py-1 text-[11px] text-white/70" />
                         </label>
@@ -450,7 +450,7 @@ export function AutoDirectorPanel({
                 <Check className="h-4 w-4" />
                 {drafts.length === 1 ? t("autoDirectorPanel.applyOne") : t("autoDirectorPanel.applyOther", { count: drafts.length })}
               </button>
-              <p className="text-[10px] text-white/35 text-center">
+              <p className="text-[10px] text-white/50 text-center">
                 {t("autoDirectorPanel.applyNote")}
               </p>
             </div>

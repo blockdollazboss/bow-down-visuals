@@ -95,7 +95,7 @@ function ImageField({
         {value ? (
           <img src={value} alt="" className={`object-cover ${kind === "avatar" ? "h-16 w-16 rounded-full" : "h-16 w-28 rounded-lg"}`} />
         ) : (
-          <span className={`flex items-center justify-center bg-white/5 text-white/30 ${kind === "avatar" ? "h-16 w-16 rounded-full" : "h-16 w-28 rounded-lg"}`}>
+          <span className={`flex items-center justify-center bg-white/5 text-white/50 ${kind === "avatar" ? "h-16 w-16 rounded-full" : "h-16 w-28 rounded-lg"}`}>
             <Upload className="h-5 w-5" />
           </span>
         )}
@@ -104,7 +104,7 @@ function ImageField({
             value={value ?? ""}
             onChange={(e) => onChange(e.target.value)}
             placeholder={t("artistSetup.pasteImageUrlPlaceholder")}
-            className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+            className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
           />
           <button
             onClick={() => inputRef.current?.click()}
@@ -488,7 +488,7 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
             onChange={(e) => patch({ display_name: e.target.value })}
             placeholder={t("artistSetup.displayNamePlaceholder")}
             maxLength={80}
-            className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+            className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
           />
         </div>
         <div>
@@ -516,7 +516,7 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
                   onChange={(e) => patch({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })}
                   placeholder={t("artistSetup.slugPlaceholder")}
                   maxLength={40}
-                  className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+                  className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
                 />
               </div>
               <p className="mt-1 text-xs text-white/40">{PROFILE_SLUG_RULE}</p>
@@ -532,13 +532,13 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
           the ONLY source scene pages read. Free text in the creator's
           own words; blank means no scene page claims them. */}
       <div>
-        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.yourCityLabel")} <span className="normal-case text-white/30">{t("artistSetup.optionalSuffix")}</span></label>
+        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.yourCityLabel")} <span className="normal-case text-white/50">{t("artistSetup.optionalSuffix")}</span></label>
         <input aria-label={t("artistSetup.yourCityAria")}
           value={profile.declared_city ?? ""}
           onChange={(e) => patch({ declared_city: e.target.value })}
           placeholder={t("artistSetup.cityPlaceholder")}
           maxLength={80}
-          className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+          className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
         />
         <p className="mt-1 text-xs text-white/40">{t("artistSetup.cityNote")}</p>
       </div>
@@ -548,7 +548,7 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
           silently dropped (0142, DE-20). It now points at the real
           domain settings instead of pretending to save. */}
       <div>
-        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.customDomainLabel")} <span className="normal-case text-white/30">{t("artistSetup.optionalSuffix")}</span></label>
+        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-white/50">{t("artistSetup.customDomainLabel")} <span className="normal-case text-white/50">{t("artistSetup.optionalSuffix")}</span></label>
         <Link
           href="/creator/domains"
           className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white/70 outline-none transition hover:border-amber-400/60 hover:text-white"
@@ -587,7 +587,7 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
           rows={5}
           maxLength={1200}
           placeholder={t("artistSetup.bioPlaceholder", { name: profile.display_name || t("artistSetup.youFallback") })}
-          className="w-full rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+          className="w-full rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
         />
       </div>
 
@@ -852,7 +852,7 @@ function SectionsTab({ profile, patch }: { profile: CreatorProfile; patch: (p: P
               dragId === s.id ? "border-amber-400 opacity-60" : "border-white/10"
             } ${s.visible ? "" : "opacity-50"}`}
           >
-            <GripVertical className="h-5 w-5 shrink-0 cursor-grab text-white/30" />
+            <GripVertical className="h-5 w-5 shrink-0 cursor-grab text-white/50" />
             <div className="min-w-0 flex-1">
               <input aria-label={t("artistSetup.sectionTitleAria")}
                 value={s.title}
@@ -937,7 +937,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               value={fm?.title ?? ""}
               onChange={(e) => setFm({ title: e.target.value })}
               placeholder={t("artistSetup.featuredTitlePlaceholder")}
-              className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+              className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
             />
           </div>
           <div>
@@ -946,7 +946,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               value={fm?.url ?? ""}
               onChange={(e) => setFm({ url: e.target.value })}
               placeholder={t("artistSetup.urlPlaceholder")}
-              className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+              className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
             />
           </div>
           <div>
@@ -955,7 +955,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               value={fm?.thumbnailUrl ?? ""}
               onChange={(e) => setFm({ thumbnailUrl: e.target.value })}
               placeholder={t("artistSetup.urlPlaceholder")}
-              className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+              className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
             />
           </div>
         </div>
@@ -972,20 +972,20 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
                 value={m.title}
                 onChange={(e) => patch({ merch_items: (profile.merch_items ?? []).map((x, j) => j === i ? { ...x, title: e.target.value } : x) })}
                 placeholder={t("artistSetup.productNamePlaceholder")}
-                className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
+                className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/50"
               />
               <input aria-label={t("artistSetup.productUrlPlaceholder")}
                 value={m.url ?? ""}
                 onChange={(e) => patch({ merch_items: (profile.merch_items ?? []).map((x, j) => j === i ? { ...x, url: e.target.value } : x) })}
                 placeholder={t("artistSetup.productUrlPlaceholder")}
-                className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
+                className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/50"
               />
               <div className="flex gap-2">
                 <input aria-label={t("artistSetup.pricePlaceholder")}
                   value={m.price ?? ""}
                   onChange={(e) => patch({ merch_items: (profile.merch_items ?? []).map((x, j) => j === i ? { ...x, price: e.target.value } : x) })}
                   placeholder={t("artistSetup.pricePlaceholder")}
-                  className="w-20 rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
+                  className="w-20 rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/50"
                 />
                 <button
                   onClick={() => patch({ merch_items: (profile.merch_items ?? []).filter((_, j) => j !== i) })}
@@ -1016,19 +1016,19 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
                 value={e.title}
                 onChange={(e2) => patch({ events: (profile.events ?? []).map((x, j) => j === i ? { ...x, title: e2.target.value } : x) })}
                 placeholder={t("artistSetup.eventNamePlaceholder")}
-                className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
+                className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/50"
               />
               <input aria-label={t("artistSetup.eventDatePlaceholder")}
                 value={e.date ?? ""}
                 onChange={(e2) => patch({ events: (profile.events ?? []).map((x, j) => j === i ? { ...x, date: e2.target.value } : x) })}
                 placeholder={t("artistSetup.eventDatePlaceholder")}
-                className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
+                className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/50"
               />
               <input aria-label={t("artistSetup.eventUrlPlaceholder")}
                 value={e.url ?? ""}
                 onChange={(e2) => patch({ events: (profile.events ?? []).map((x, j) => j === i ? { ...x, url: e2.target.value } : x) })}
                 placeholder={t("artistSetup.eventUrlPlaceholder")}
-                className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
+                className="rounded-lg border border-white/10 bg-transparent px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/50"
               />
               <button
                 onClick={() => patch({ events: (profile.events ?? []).filter((_, j) => j !== i) })}
@@ -1058,7 +1058,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
                 value={profile.social_links[platform] ?? ""}
                 onChange={(e) => patch({ social_links: { ...profile.social_links, [platform]: e.target.value } })}
                 placeholder="https://…"
-                className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/30"
+                className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-1.5 text-sm text-white outline-none placeholder:text-white/50"
               />
             </div>
           ))}
@@ -1089,7 +1089,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               }
             }}
             placeholder={t("artistSetup.creatorSlugPlaceholder")}
-            className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+            className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
           />
           <button
             onClick={() => {
@@ -1125,7 +1125,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
                 value={profile.media_kit?.[k] ?? ""}
                 onChange={(e) => patch({ media_kit: { ...(profile.media_kit ?? {}), [k]: e.target.value } })}
                 placeholder={t(placeholderKey)}
-                className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+                className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
               />
             </div>
           ))}
@@ -1136,7 +1136,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
             value={profile.media_kit?.audienceNote ?? ""}
             onChange={(e) => patch({ media_kit: { ...(profile.media_kit ?? {}), audienceNote: e.target.value } })}
             placeholder={t("artistSetup.audienceNotePlaceholder")}
-            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
           />
         </div>
         <div className="mt-2">
@@ -1152,7 +1152,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
             }}
             rows={3}
             placeholder={t("artistSetup.ratesPlaceholder")}
-            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
           />
         </div>
         <div className="mt-2">
@@ -1161,7 +1161,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
             value={profile.media_kit?.contactEmail ?? ""}
             onChange={(e) => patch({ media_kit: { ...(profile.media_kit ?? {}), contactEmail: e.target.value } })}
             placeholder={t("artistSetup.collabEmailPlaceholder")}
-            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
           />
         </div>
       </div>
@@ -1184,7 +1184,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               value={profile.stream_schedule?.liveUrl ?? ""}
               onChange={(e) => patch({ stream_schedule: { ...(profile.stream_schedule ?? {}), liveUrl: e.target.value } })}
               placeholder={t("artistSetup.urlPlaceholder")}
-              className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+              className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
             />
           </div>
           <div>
@@ -1193,7 +1193,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               value={profile.stream_schedule?.platform ?? ""}
               onChange={(e) => patch({ stream_schedule: { ...(profile.stream_schedule ?? {}), platform: e.target.value } })}
               placeholder={t("artistSetup.platformPlaceholder")}
-              className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+              className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
             />
           </div>
         </div>
@@ -1203,7 +1203,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
             value={profile.stream_schedule?.nextStream ?? ""}
             onChange={(e) => patch({ stream_schedule: { ...(profile.stream_schedule ?? {}), nextStream: e.target.value } })}
             placeholder={t("artistSetup.nextStreamPlaceholder")}
-            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
           />
         </div>
         <div className="mt-2 space-y-1">
@@ -1225,13 +1225,13 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
             value={newSlot.day}
             onChange={(e) => setNewSlot({ ...newSlot, day: e.target.value })}
             placeholder={t("artistSetup.slotDayPlaceholder")}
-            className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+            className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
           />
           <input aria-label={t("artistSetup.slotTimePlaceholder")}
             value={newSlot.time}
             onChange={(e) => setNewSlot({ ...newSlot, time: e.target.value })}
             placeholder={t("artistSetup.slotTimePlaceholder")}
-            className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+            className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
           />
           <button
             onClick={() => {

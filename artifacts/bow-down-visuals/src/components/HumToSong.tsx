@@ -52,7 +52,7 @@ interface SongResult {
 }
 
 const inputClass =
-  "h-11 bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 placeholder:text-white/25 focus:border-[hsl(45_95%_55%/0.6)] rounded-xl w-full";
+  "h-11 bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 placeholder:text-white/50 focus:border-[hsl(45_95%_55%/0.6)] rounded-xl w-full";
 
 function FieldLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
   return (
@@ -80,7 +80,7 @@ function AnalysisBadges({ analysis }: { analysis: MelodyAnalysis }) {
         </div>
       ))}
       <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs self-center">
-        <span className="text-white/35">{t("humToSong.detectionLine", { confidence: analysis.confidence })}</span>
+        <span className="text-white/50">{t("humToSong.detectionLine", { confidence: analysis.confidence })}</span>
       </div>
     </div>
   );
@@ -535,13 +535,13 @@ export function HumToSong() {
                 >
                   <Download className="h-4 w-4" /> {t("humToSong.exportMidiBtn")}
                 </Button>
-                <p className="text-xs text-white/30">
+                <p className="text-xs text-white/50">
                   {t("humToSong.midiNote")}
                 </p>
               </div>
             )}
             {humUrl && (
-              <p className="text-xs text-white/30">
+              <p className="text-xs text-white/50">
                 <Check className="h-3 w-3 inline mr-1 text-emerald-400" />
                 {t("humToSong.humSavedNote")}
               </p>
@@ -639,7 +639,7 @@ export function HumToSong() {
                     placeholder={t("humToSong.lyricsPlaceholder")}
                     rows={3}
                     disabled={busy}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-none text-sm"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none text-sm"
                   />
                 </div>
               )}
@@ -745,7 +745,7 @@ export function HumToSong() {
                 <span className="text-sm font-bold">{t("humToSong.makeItSongBtn")}</span>
               </Button>
             </div>
-            <p className="text-xs text-white/30 mt-2">
+            <p className="text-xs text-white/50 mt-2">
               {t("humToSong.referralNote")}
             </p>
           </div>

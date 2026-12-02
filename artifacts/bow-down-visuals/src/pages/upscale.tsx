@@ -230,7 +230,7 @@ function VideoUpscaleTool() {
               dragOver ? "border-primary/60 bg-primary/5" : "border-white/[0.12] hover:border-white/25"
             }`}
           >
-            <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+            <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
@@ -239,7 +239,7 @@ function VideoUpscaleTool() {
             ) : (
               <div>
                 <p className="font-semibold text-white/70">{t("upscale.dropVideoPrompt")}</p>
-                <p className="text-xs text-white/35 mt-1">{t("upscale.dropVideoHint")}</p>
+                <p className="text-xs text-white/50 mt-1">{t("upscale.dropVideoHint")}</p>
               </div>
             )}
             <input
@@ -281,7 +281,7 @@ function VideoUpscaleTool() {
             {t("upscale.upscaleVideoButton", { target: target === "4k" ? "4K" : "1080p", cost: VIDEO_CREDIT_COST })}
           </button>
           {creditsRemaining != null && (
-            <p className="text-center text-xs text-white/35">{t("upscale.creditsRemaining", { count: creditsRemaining })}</p>
+            <p className="text-center text-xs text-white/50">{t("upscale.creditsRemaining", { count: creditsRemaining })}</p>
           )}
         </div>
       ) : null}
@@ -434,7 +434,7 @@ function GenerativeUpscaleTool() {
           cost: GENERATIVE_UPSCALE_CREDIT_COST,
         })}
       </button>
-      <p className="text-center text-[11px] text-white/35">
+      <p className="text-center text-[11px] text-white/50">
         {t("upscale.genPriceNote", {
           defaultValue: "Generative AI Upscale costs 1500 Visual Bucs per video. Classic ffmpeg upscale stays 300 VB.",
         })}
@@ -671,7 +671,7 @@ function ImageUpscaleTool() {
               dragOver ? "border-primary/60 bg-primary/5" : "border-white/[0.12] hover:border-white/25"
             }`}
           >
-            <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+            <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
             {file && previewUrl ? (
               <div>
                 <img src={previewUrl} alt={t("upscale.previewAlt")} className="mx-auto mb-3 max-h-40 rounded-xl border border-white/[0.08]" />
@@ -681,7 +681,7 @@ function ImageUpscaleTool() {
             ) : (
               <div>
                 <p className="font-semibold text-white/70">{t("upscale.dropImagePrompt")}</p>
-                <p className="text-xs text-white/35 mt-1">{t("upscale.dropImageHint")}</p>
+                <p className="text-xs text-white/50 mt-1">{t("upscale.dropImageHint")}</p>
               </div>
             )}
             <input
@@ -723,7 +723,7 @@ function ImageUpscaleTool() {
             {t("upscale.upscaleImageButton", { scale, cost: IMAGE_CREDIT_COST })}
           </button>
           {creditsRemaining != null && (
-            <p className="text-center text-xs text-white/35">{t("upscale.creditsRemaining", { count: creditsRemaining })}</p>
+            <p className="text-center text-xs text-white/50">{t("upscale.creditsRemaining", { count: creditsRemaining })}</p>
           )}
         </div>
       ) : null}
@@ -785,7 +785,7 @@ function ImageUpscaleTool() {
               </div>
             </div>
           </div>
-          <p className="text-center text-xs text-white/35">{t("upscale.compareHint")}</p>
+          <p className="text-center text-xs text-white/50">{t("upscale.compareHint")}</p>
 
           <div className="flex gap-3">
             <a
@@ -1028,7 +1028,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
               dragOver ? "border-primary/60 bg-primary/5" : "border-white/[0.12] hover:border-white/25"
             }`}
           >
-            <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+            <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
@@ -1037,7 +1037,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
             ) : (
               <div>
                 <p className="font-semibold text-white/70">{t("watermarkRemoval.dropPrompt")}</p>
-                <p className="text-xs text-white/35 mt-1">{t("watermarkRemoval.dropHint")}</p>
+                <p className="text-xs text-white/50 mt-1">{t("watermarkRemoval.dropHint")}</p>
               </div>
             )}
             <input
@@ -1109,7 +1109,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
             {t("watermarkRemoval.removeButton", { cost: ENHANCE_CREDIT_COST })}
           </button>
           {creditsRemaining != null && (
-            <p className="text-center text-xs text-white/35">{t("watermarkRemoval.creditsRemaining", { count: creditsRemaining })}</p>
+            <p className="text-center text-xs text-white/50">{t("watermarkRemoval.creditsRemaining", { count: creditsRemaining })}</p>
           )}
         </div>
       ) : null}

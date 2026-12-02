@@ -121,7 +121,7 @@ interface OutreachResponse {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 function fitColor(score: number): string {
   if (score >= 80) return "text-emerald-400";
@@ -531,7 +531,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustomPlatform(); } }}
               maxLength={50}
               placeholder={t("brandDeals.addPlatformPlaceholder")}
-              className="w-36 rounded-full border border-dashed border-white/20 bg-transparent px-4 py-2 text-sm text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+              className="w-36 rounded-full border border-dashed border-white/20 bg-transparent px-4 py-2 text-sm text-white placeholder:text-white/50 outline-none focus:border-primary/60"
             />
           </div>
 
@@ -579,7 +579,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
                   <span className={`mt-2 block text-sm font-bold ${selected ? "text-white" : "text-white/70"}`}>
                     {d.label}
                   </span>
-                  <span className="block text-[11px] text-white/35">{d.blurb}</span>
+                  <span className="block text-[11px] text-white/50">{d.blurb}</span>
                 </button>
               );
             })}
@@ -655,7 +655,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
                           <p className={`font-display text-2xl font-black ${fitColor(deal.fitScore)}`}>
                             {deal.fitScore}
                           </p>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">{t("brandDeals.fitScore")}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">{t("brandDeals.fitScore")}</p>
                         </div>
                       </div>
 

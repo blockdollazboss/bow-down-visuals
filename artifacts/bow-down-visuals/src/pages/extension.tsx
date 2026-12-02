@@ -81,7 +81,7 @@ export default function Extension() {
   const isLight = useIsLightTheme();
   const inputClass = isLight
     ? "h-12 bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60 focus:border-primary/50 rounded-xl text-sm"
-    : "h-12 bg-white/[0.05] border-white/[0.10] text-white placeholder:text-white/30 focus:border-primary/50 rounded-xl text-sm";
+    : "h-12 bg-white/[0.05] border-white/[0.10] text-white placeholder:text-white/50 focus:border-primary/50 rounded-xl text-sm";
   usePageTitle(t("extension.metaTitle"), t("extension.thyCheatCodeForChrome"));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -157,7 +157,7 @@ export default function Extension() {
                 <li>{t("extension.turn_on")}{" "}<span className="text-white">{t("extension.developer_mode")}</span>{" "}{t("extension.top_right")}</li>
                 <li>{t("extension.click")}{" "}<span className="text-white">{t("extension.load_unpacked")}</span>{" "}{t("extension.select_the_unzipped_folder")}</li>
               </ol>
-              <p className="text-white/30 text-xs mt-3">{t("extension.sign_in_on_bowdownvisuals_com_fi")}</p>
+              <p className="text-white/50 text-xs mt-3">{t("extension.sign_in_on_bowdownvisuals_com_fi")}</p>
             </div>
 
             <div className="pt-2">
@@ -177,7 +177,7 @@ export default function Extension() {
                   {state === "sending" ? t("extension.joining") : t("extension.notifyMeAtLaunch")}
                 </Button>
                 {state === "error" && <p className="text-red-400/90 text-sm">{error}</p>}
-                <p className="text-white/30 text-xs">{t("extension.one_email_when_it_launches_no_sp")}</p>
+                <p className="text-white/50 text-xs">{t("extension.one_email_when_it_launches_no_sp")}</p>
               </form>
             )}
             </div>

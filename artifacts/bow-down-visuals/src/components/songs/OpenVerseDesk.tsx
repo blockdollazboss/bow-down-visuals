@@ -86,7 +86,7 @@ export default function OpenVerseDesk() {
     ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]"
     : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]";
   const inputCls =
-    "w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none focus:border-white/25";
+    "w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/25";
 
   const authHeaders = useCallback(async () => {
     const token = await getAccessToken();

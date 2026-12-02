@@ -248,7 +248,7 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
                       value={urlInput}
                       onChange={(e) => setUrlInput(e.target.value)}
                       placeholder={tr("pastePlaceholder", "https://…")}
-                      className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white placeholder:text-white/25 focus:border-primary/50 focus:outline-none"
+                      className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white placeholder:text-white/50 focus:border-primary/50 focus:outline-none"
                     />
                     <button
                       onClick={() => { if (urlInput.trim()) { setProductUrl(urlInput.trim()); setUrlInput(""); } }}
@@ -276,7 +276,7 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
                 onChange={(e) => setProductName(e.target.value)}
                 placeholder={tr("namePlaceholder", "Product name (optional — e.g. Gold Chain Tee)")}
                 maxLength={120}
-                className="mt-3 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-primary/50 focus:outline-none"
+                className="mt-3 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-primary/50 focus:outline-none"
               />
             </div>
 
@@ -378,9 +378,9 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
                     placeholder={tr("customPlaceholder", "e.g. Your hoodie laid flat on a marble table next to gold sunglasses, soft morning light…")}
                     rows={4}
                     maxLength={2000}
-                    className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-primary/50 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-primary/50 focus:outline-none"
                   />
-                  <div className="mt-1 text-xs text-white/35">{tr("customHint", "Full manual control — describe the exact scene, lighting, and background.")}</div>
+                  <div className="mt-1 text-xs text-white/50">{tr("customHint", "Full manual control — describe the exact scene, lighting, and background.")}</div>
                 </div>
               )}
             </div>

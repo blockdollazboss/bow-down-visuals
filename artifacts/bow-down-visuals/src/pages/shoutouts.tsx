@@ -91,7 +91,7 @@ function money(d: number): string {
   return `$${d.toFixed(2)}`;
 }
 
-const inputCls = "w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-yellow-500/50 focus:outline-none";
+const inputCls = "w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-yellow-500/50 focus:outline-none";
 const labelCls = "block text-xs font-semibold text-white/50 uppercase tracking-wide mb-1.5";
 
 export default function Shoutouts() {
@@ -635,7 +635,7 @@ export default function Shoutouts() {
                     {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                     {t("shoutouts.submitRequestButton", { price: money(selected.priceDollars) })}
                   </button>
-                  <p className="text-[11px] text-white/35 text-center">{t("shoutouts.noChargeNote")}</p>
+                  <p className="text-[11px] text-white/50 text-center">{t("shoutouts.noChargeNote")}</p>
                 </div>
               </div>
               </SectionBoundary>
@@ -702,7 +702,7 @@ export default function Shoutouts() {
                       className={`w-full px-5 py-2.5 rounded-xl font-bold disabled:cursor-not-allowed ${!displayName.trim() && !saving ? (isLight ? "border border-[#C9A84C]/60 bg-[#EFE3C2] text-[#7A5A12] shadow-none" : "border border-primary/30 bg-primary/20 text-primary/70 shadow-none") : "bg-[#C9A84C] text-black hover:bg-[#DDBB62]"}`}>
                       {saving ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : t("shoutouts.saveButton")}
                     </button>
-                    <p className="text-[11px] text-white/35">{t("shoutouts.setupFeeNote", { fee: revenue?.platformFeePct ?? 5 })}</p>
+                    <p className="text-[11px] text-white/50">{t("shoutouts.setupFeeNote", { fee: revenue?.platformFeePct ?? 5 })}</p>
                   </div>
                   )}
                 </div>
@@ -730,7 +730,7 @@ export default function Shoutouts() {
                     ) : (
                       <p className="text-sm text-white/40">{t("shoutouts.noDataYet")}</p>
                     )}
-                    <p className="text-[11px] text-white/35 mt-3">{t("shoutouts.revenueDisclaimer")}</p>
+                    <p className="text-[11px] text-white/50 mt-3">{t("shoutouts.revenueDisclaimer")}</p>
                   </div>
                   </SectionBoundary>
 
@@ -757,7 +757,7 @@ export default function Shoutouts() {
                               <div className="min-w-0">
                                 <p className="font-semibold">{r.fanName} <span className="text-white/40 font-normal text-sm">· {r.occasion}</span></p>
                                 <p className="text-sm text-white/60 mt-1">“{r.message}”</p>
-                                <p className="text-[11px] text-white/35 mt-1">{money(r.priceDollars)} · {new Date(r.createdAt).toLocaleDateString()}</p>
+                                <p className="text-[11px] text-white/50 mt-1">{money(r.priceDollars)} · {new Date(r.createdAt).toLocaleDateString()}</p>
                                 {r.deliveryUrl && (
                                   <a href={r.deliveryUrl} target="_blank" rel="noreferrer" className="text-xs text-[#E3C566] underline mt-1 inline-block">{t("shoutouts.viewDeliveredVideo")}</a>
                                 )}
@@ -784,7 +784,7 @@ export default function Shoutouts() {
                                       onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadDeliveryVideo(r.id, r.status, f); e.target.value = ""; }} />
                                   </label>
                                   <input aria-label={t("shoutouts.pasteUrlPlaceholder")} value={deliveryUrls[r.id] ?? ""} onChange={(e) => setDeliveryUrls({ ...deliveryUrls, [r.id]: e.target.value })}
-                                    placeholder={t("shoutouts.pasteUrlPlaceholder")} className="flex-1 min-w-[180px] bg-black border border-white/10 rounded-lg px-3 py-1.5 text-xs placeholder:text-white/25" />
+                                    placeholder={t("shoutouts.pasteUrlPlaceholder")} className="flex-1 min-w-[180px] bg-black border border-white/10 rounded-lg px-3 py-1.5 text-xs placeholder:text-white/50" />
                                   <button onClick={() => updateRequest(r.id, "delivered")} disabled={!!acting}
                                     className="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-xs font-bold hover:bg-emerald-500/25">{t("shoutouts.markDeliveredButton")}</button>
                                 </>

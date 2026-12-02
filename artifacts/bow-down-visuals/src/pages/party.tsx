@@ -565,7 +565,7 @@ function LobbyView({ onEnter }: { onEnter: (code: string) => void }) {
               className={`w-full min-w-0 flex-1 rounded-xl border px-4 py-2.5 text-center text-lg font-black uppercase tracking-[0.3em] ${
                 light
                   ? "border-[#C9A84C]/40 bg-white/60 text-[#2A1E07] placeholder:text-[#6B5B36]/50"
-                  : "border-white/15 bg-black/40 text-white placeholder:text-white/30"
+                  : "border-white/15 bg-black/40 text-white placeholder:text-white/50"
               }`}
               data-testid="party-join-input"
             />

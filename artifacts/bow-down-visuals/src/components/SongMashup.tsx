@@ -462,7 +462,7 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
           <p className="text-xs font-bold uppercase tracking-widest text-primary">
             {side === "A" ? t("mashup.songA") : t("mashup.songB")}
           </p>
-          <Music2 className="h-4 w-4 text-white/30" />
+          <Music2 className="h-4 w-4 text-white/50" />
         </div>
         <select aria-label={side === "A" ? t("mashup.songA") : t("mashup.songB")}
           value={selected?.id ?? ""}
@@ -620,7 +620,7 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
               onChange={(e) => setBlendPct(Number(e.target.value))}
               className="w-full accent-yellow-500"
             />
-            <p className="text-[11px] text-white/35 mt-1">{t("mashup.blendPointHint")}</p>
+            <p className="text-[11px] text-white/50 mt-1">{t("mashup.blendPointHint")}</p>
           </div>
           <div>
             <div className="flex items-center justify-between mb-1.5">
@@ -637,7 +637,7 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
               onChange={(e) => setBalance(Number(e.target.value))}
               className="w-full accent-yellow-500"
             />
-            <p className="text-[11px] text-white/35 mt-1">{t("mashup.balanceHint")}</p>
+            <p className="text-[11px] text-white/50 mt-1">{t("mashup.balanceHint")}</p>
           </div>
           {style === "crossfade" && (
             <div>
@@ -663,7 +663,7 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
               onChange={(e) => setMashupTitle(e.target.value)}
               placeholder={t("mashup.titlePlaceholder")}
               maxLength={200}
-              className="h-11 w-full rounded-xl bg-white/[0.04] border border-white/10 text-white px-3.5 text-sm placeholder:text-white/25 focus:outline-none focus:border-primary/60"
+              className="h-11 w-full rounded-xl bg-white/[0.04] border border-white/10 text-white px-3.5 text-sm placeholder:text-white/50 focus:outline-none focus:border-primary/60"
             />
           </div>
         </div>
@@ -807,7 +807,7 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
                   onChange={(e) => setNewAlbumTitle(e.target.value)}
                   placeholder={t("mashup.albumNew")}
                   maxLength={120}
-                  className="h-10 flex-1 rounded-xl bg-white/[0.04] border border-white/10 text-white px-3 text-sm placeholder:text-white/25 focus:outline-none focus:border-primary/60"
+                  className="h-10 flex-1 rounded-xl bg-white/[0.04] border border-white/10 text-white px-3 text-sm placeholder:text-white/50 focus:outline-none focus:border-primary/60"
                 />
                 <Button
                   type="button"

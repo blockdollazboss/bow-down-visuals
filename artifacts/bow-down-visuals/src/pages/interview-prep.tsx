@@ -68,7 +68,7 @@ interface AnswerFeedback {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/50";
 
@@ -315,7 +315,7 @@ export default function InterviewPrep() {
               <input id="ip-audience" className={inputClass} value={audienceSize} onChange={(e) => setAudienceSize(e.target.value)} placeholder={t("interviewPrep.audienceSizePh")} maxLength={50} />
             </div>
             <div data-min-stars="3" className="md:col-span-2">
-              <label className={labelClass} htmlFor="ip-story">{t("interviewPrep.storyLabel")} <span className="text-white/30 normal-case">{t("interviewPrep.storyLabelNote")}</span></label>
+              <label className={labelClass} htmlFor="ip-story">{t("interviewPrep.storyLabel")} <span className="text-white/50 normal-case">{t("interviewPrep.storyLabelNote")}</span></label>
               <textarea id="ip-story" className={inputClass} rows={2} value={currentStory} onChange={(e) => setCurrentStory(e.target.value)} placeholder={t("interviewPrep.storyPh")} maxLength={500} />
             </div>
           </div>

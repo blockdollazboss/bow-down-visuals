@@ -179,7 +179,7 @@ export default function ChannelModerators({ className = "" }: { className?: stri
               onChange={(e) => setSlug(e.target.value)}
               placeholder={t("wave9.channelModerators.profilePlaceholder")}
               aria-label={t("wave9.channelModerators.profileAriaLabel")}
-              className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#C9A84C]/70 focus:outline-none"
+              className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#C9A84C]/70 focus:outline-none"
               data-testid="moderator-slug"
             />
             <button

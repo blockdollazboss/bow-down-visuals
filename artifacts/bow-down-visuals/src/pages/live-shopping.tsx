@@ -89,7 +89,7 @@ interface DashboardData {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const goldBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#f5d76e] to-[#b8860b] px-5 py-3 text-sm font-bold text-black shadow-[0_0_24px_rgba(212,175,55,0.35)] transition hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed";
@@ -789,7 +789,7 @@ export default function LiveShopping() {
                           </div>
 
                           <h3 className="mt-5 text-sm font-bold text-white/70">{t("liveShopping.fireTestAlertTitle")}</h3>
-                          {showTestModeNote && <p className="text-[11px] text-white/35">{t("liveShopping.testAlertsNote")}</p>}
+                          {showTestModeNote && <p className="text-[11px] text-white/50">{t("liveShopping.testAlertsNote")}</p>}
                           <div className="mt-2 flex gap-2">
                             <input aria-label={t("liveShopping.buyerNamePlaceholder")} value={testBuyer} onChange={(e) => setTestBuyer(e.target.value)} placeholder={t("liveShopping.buyerNamePlaceholder")} className={`${inputClass} !py-2.5`} />
                           </div>

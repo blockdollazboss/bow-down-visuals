@@ -286,7 +286,7 @@ export default function LiveBattlesPanel({
     isLight ? "border-[#C9A84C]/50 bg-white/60 text-zinc-800 hover:border-[#C9A84C]" : "border-white/15 bg-white/5 text-white/80 hover:border-amber-400/50 hover:text-white"
   }`;
   const inputCls = `w-full rounded-xl border px-4 py-3 text-sm outline-none transition focus:border-amber-400/60 ${
-    isLight ? "border-[#C9A84C]/40 bg-white/70 text-zinc-900 placeholder:text-zinc-400" : "border-white/10 bg-black/60 text-white placeholder:text-white/25"
+    isLight ? "border-[#C9A84C]/40 bg-white/70 text-zinc-900 placeholder:text-zinc-400" : "border-white/10 bg-black/60 text-white placeholder:text-white/50"
   }`;
 
   const featured = streamBattle ?? mine.find((b) => b.status === "live") ?? null;

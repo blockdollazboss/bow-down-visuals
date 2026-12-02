@@ -150,7 +150,7 @@ export default function LoadingScreenModal({ open, onClose }: { open: boolean; o
                   placeholder="Jane Creator"
                   required
                   maxLength={200}
-                  className={`mt-1 focus:border-[#c9a84c]/60 ${isLight ? "bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60" : "bg-white/5 border-white/10 placeholder:text-white/25"}`}
+                  className={`mt-1 focus:border-[#c9a84c]/60 ${isLight ? "bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60" : "bg-white/5 border-white/10 placeholder:text-white/50"}`}
                 />
               </div>
               <div>
@@ -163,7 +163,7 @@ export default function LoadingScreenModal({ open, onClose }: { open: boolean; o
                   placeholder="you@example.com"
                   required
                   maxLength={320}
-                  className={`mt-1 focus:border-[#c9a84c]/60 ${isLight ? "bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60" : "bg-white/5 border-white/10 placeholder:text-white/25"}`}
+                  className={`mt-1 focus:border-[#c9a84c]/60 ${isLight ? "bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60" : "bg-white/5 border-white/10 placeholder:text-white/50"}`}
                 />
               </div>
               <div>
@@ -176,12 +176,12 @@ export default function LoadingScreenModal({ open, onClose }: { open: boolean; o
                   placeholder="https://…/your-ad.mp4"
                   required
                   maxLength={2000}
-                  className={`mt-1 focus:border-[#c9a84c]/60 ${isLight ? "bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60" : "bg-white/5 border-white/10 placeholder:text-white/25"}`}
+                  className={`mt-1 focus:border-[#c9a84c]/60 ${isLight ? "bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60" : "bg-white/5 border-white/10 placeholder:text-white/50"}`}
                 />
               </div>
               <div>
                 <Label htmlFor="ls-link" className={isLight ? "text-[#2A1E07]" : "text-white/80"}>
-                  Link it clicks to <span className={isLight ? "text-[#8A7A56]" : "text-white/35"}>(optional)</span>
+                  Link it clicks to <span className={isLight ? "text-[#8A7A56]" : "text-white/50"}>(optional)</span>
                 </Label>
                 <Input
                   id="ls-link"
@@ -190,7 +190,7 @@ export default function LoadingScreenModal({ open, onClose }: { open: boolean; o
                   onChange={(e) => setTargetUrl(e.target.value)}
                   placeholder="https://yourbrand.com"
                   maxLength={2000}
-                  className={`mt-1 focus:border-[#c9a84c]/60 ${isLight ? "bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60" : "bg-white/5 border-white/10 placeholder:text-white/25"}`}
+                  className={`mt-1 focus:border-[#c9a84c]/60 ${isLight ? "bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60" : "bg-white/5 border-white/10 placeholder:text-white/50"}`}
                 />
               </div>
 
@@ -207,7 +207,7 @@ export default function LoadingScreenModal({ open, onClose }: { open: boolean; o
                   <>Request this spot · ${price}</>
                 )}
               </Button>
-              <p className={`text-center text-xs ${isLight ? "text-[#8A7A56]" : "text-white/35"}`}>
+              <p className={`text-center text-xs ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>
                 No charge now — we confirm availability and approve your creative first.
               </p>
             </form>

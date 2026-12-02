@@ -272,7 +272,7 @@ export function HelpPanel() {
                 </div>
                 <div>
                   <p className="text-sm font-black text-white">Bow Down AI Tech</p>
-                  <p className="text-[10px] text-white/35">Your step-by-step guide</p>
+                  <p className="text-[10px] text-white/50">Your step-by-step guide</p>
                 </div>
               </div>
               <button
@@ -289,7 +289,7 @@ export function HelpPanel() {
 
               {/* Steps */}
               <div>
-                <p className="text-[10px] font-black text-white/30 uppercase tracking-widest mb-4">{guide.title}</p>
+                <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-4">{guide.title}</p>
                 <div className="space-y-4">
                   {guide.steps.map((step) => (
                     <div key={step.n} className="flex gap-3">

@@ -47,7 +47,7 @@ const ASSET_CATEGORY_KEYS: Record<(typeof ASSET_CATEGORIES)[number], string> = {
 const ASSET_CATEGORIES = ["Prop", "Wardrobe", "Location", "Vehicle", "Set Piece", "Other"] as const;
 
 const fieldClass =
-  "w-full rounded-xl bg-white/[0.04] border border-white/[0.08] text-white text-sm px-3 py-2 focus:outline-none focus:border-[#C9A84C]/50 placeholder:text-white/25";
+  "w-full rounded-xl bg-white/[0.04] border border-white/[0.08] text-white text-sm px-3 py-2 focus:outline-none focus:border-[#C9A84C]/50 placeholder:text-white/50";
 
 export function PreProductionSection({ settings, setSettings, songTitle, genre, mood }: PreProductionSectionProps) {
   const { confirmedFetch } = useConfirmedApi();
@@ -357,7 +357,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
                     </div>
                     <button
                       onClick={() => removeShot(shot.id)}
-                      className="text-white/30 hover:text-red-300 p-1"
+                      className="text-white/50 hover:text-red-300 p-1"
                       title={t("preProductionSection.removeShot")}
                       aria-label={t("preProductionSection.removeShot")}
                     >
@@ -393,7 +393,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
                           <button
                             onClick={() => generateFrame(shot.id, f.which)}
                             disabled={f.status === "generating"}
-                            className="w-full aspect-video flex flex-col items-center justify-center gap-1.5 text-white/35 hover:text-[#C9A84C] hover:bg-[#C9A84C]/5 transition-colors"
+                            className="w-full aspect-video flex flex-col items-center justify-center gap-1.5 text-white/50 hover:text-[#C9A84C] hover:bg-[#C9A84C]/5 transition-colors"
                           >
                             {f.status === "generating" ? (
                               <Loader2 className="w-5 h-5 animate-spin" />

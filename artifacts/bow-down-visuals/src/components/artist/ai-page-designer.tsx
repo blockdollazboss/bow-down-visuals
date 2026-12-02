@@ -289,7 +289,7 @@ export default function AiPageDesigner({
                 : vertical === "podcast"
                   ? t("aiPageDesigner.eGLateNightConversation")
                   : t("aiPageDesigner.eGDarkLuxuryWith")}
-            className="w-full rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+            className="w-full rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
           />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button
@@ -384,7 +384,7 @@ export default function AiPageDesigner({
             rows={3}
             maxLength={1000}
             placeholder={t("aiPageDesigner.winsStyleWhatYouRe")}
-            className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+            className="w-full rounded-lg border border-white/10 bg-black/30 p-3 text-sm text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
           />
           <div className="mt-2 flex gap-2">
             <button

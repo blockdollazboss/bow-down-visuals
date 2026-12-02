@@ -785,7 +785,7 @@ export default function GroupDetail() {
                         <span className="ml-auto shrink-0 text-xs text-white/40">{t("groupDetail.threadsLine", { count: c.thread_count })}</span>
                       </button>
                       {forumCaps.can_manage_channels && (
-                        <button aria-label={t("groupDetail.closeChannel")} type="button" onClick={() => closeChannel(c.id)} className="shrink-0 text-white/30 hover:text-red-400" title={t("groupDetail.closeChannel")}>
+                        <button aria-label={t("groupDetail.closeChannel")} type="button" onClick={() => closeChannel(c.id)} className="shrink-0 text-white/50 hover:text-red-400" title={t("groupDetail.closeChannel")}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       )}

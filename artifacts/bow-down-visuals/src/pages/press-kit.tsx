@@ -74,7 +74,7 @@ interface PressKit {
 }
 
 const inputCls =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-[#d4af37]/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-[#d4af37]/60 focus:outline-none";
 
 export default function PressKitBuilder() {
   usePageTitle("Press Kit", "Build an electronic press kit with an AI-written bio, photos, top tracks, and booking contact — published as a shareable page.");
@@ -495,7 +495,7 @@ export default function PressKitBuilder() {
                   </button>
                 </div>
               ) : kits.length === 0 && (
-                <p className={`text-sm ${isLight ? "text-[#8A7A56]" : "text-white/30"}`}>{t("press-kit.emptyKits")}</p>
+                <p className={`text-sm ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>{t("press-kit.emptyKits")}</p>
               )}
             </div>
           </aside>
@@ -595,7 +595,7 @@ export default function PressKitBuilder() {
                       {selectedKit.top_tracks.map((t, i) => (
                         <a key={i} href={t.url} target="_blank" rel="noreferrer"
                            className="flex items-center gap-2 text-sm text-white/70 hover:text-[#d4af37]">
-                          <span className="text-white/30">{i + 1}.</span> {t.title}
+                          <span className="text-white/50">{i + 1}.</span> {t.title}
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       ))}
@@ -615,7 +615,7 @@ export default function PressKitBuilder() {
                 )}
 
                 <div className="flex items-center gap-2 text-sm text-white/50">
-                  {selectedKit.is_public ? <Eye className="h-4 w-4 text-green-400" /> : <EyeOff className="h-4 w-4 text-white/30" />}
+                  {selectedKit.is_public ? <Eye className="h-4 w-4 text-green-400" /> : <EyeOff className="h-4 w-4 text-white/50" />}
                   {selectedKit.is_public ? t("press-kit.publicNote") : t("press-kit.privateNote")}
                 </div>
               </div>
@@ -658,7 +658,7 @@ export default function PressKitBuilder() {
                   <div>
                     <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.form.urlHandle")}</label>
                     <div className="flex items-center gap-1">
-                      <span className="text-white/30 text-sm">/press/</span>
+                      <span className="text-white/50 text-sm">/press/</span>
                       <Input value={handle} onChange={(e) => setHandle(slugifyHandle(e.target.value))}
                              placeholder={t("press-kit.placeholders.handle")} className={inputCls} />
                     </div>
@@ -762,7 +762,7 @@ export default function PressKitBuilder() {
                   <label className="text-xs font-medium text-white/60 mb-2 block">{t("press-kit.form.photoUrlsLabel")}</label>
                   <Textarea value={photoUrls.join("\n")} onChange={(e) => setPhotoUrls(e.target.value.split("\n"))}
                             placeholder={t("press-kit.placeholders.photoUrls")} rows={3} className={inputCls} />
-                  <p className="text-xs text-white/30 mt-1">{t("press-kit.form.photoTip")}</p>
+                  <p className="text-xs text-white/50 mt-1">{t("press-kit.form.photoTip")}</p>
                 </div>
 
                 {selectedKit && (
@@ -782,14 +782,14 @@ export default function PressKitBuilder() {
                         tagline) is not a section and always stays. */}
                     <div>
                       <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.layout.title")}</label>
-                      <p className="text-xs text-white/30 mb-2">{t("press-kit.layout.hint")}</p>
+                      <p className="text-xs text-white/50 mb-2">{t("press-kit.layout.hint")}</p>
                       <div className="space-y-2">
                         {layout.map((entry, i) => (
                           <div key={entry.key}
                                className={`flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2 ${entry.visible ? "" : "opacity-60"}`}>
                             <span className="flex-1 text-sm">{layoutSectionLabel[entry.key]}</span>
                             {!entry.visible && (
-                              <span className="text-[11px] uppercase tracking-wider text-white/30">{t("press-kit.layout.hiddenBadge")}</span>
+                              <span className="text-[11px] uppercase tracking-wider text-white/50">{t("press-kit.layout.hiddenBadge")}</span>
                             )}
                             <Button size="sm" variant="ghost" disabled={i === 0}
                                     onClick={() => setLayout((l) => movePressKitLayoutEntry(l, entry.key, -1))}
@@ -836,7 +836,7 @@ export default function PressKitBuilder() {
                   )}
                 </div>
                 {!selectedKit && (
-                  <p className="text-xs text-white/30">
+                  <p className="text-xs text-white/50">
                     {t("press-kit.costNote")}
                   </p>
                 )}

@@ -296,7 +296,7 @@ function ConsistencyModal({
               <Film className="h-4 w-4" /> {t("artistVault.highDetail")}
             </button>
           </div>
-          <p className="text-[11px] text-white/30 mt-2 leading-relaxed">
+          <p className="text-[11px] text-white/50 mt-2 leading-relaxed">
             {mode === "video_safe"
               ? t("artistVault.videoSafeBlurb")
               : t("artistVault.highDetailBlurb")}
@@ -376,9 +376,9 @@ function ConsistencyModal({
 const selectClass =
   "h-11 w-full rounded-xl bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 text-sm focus:outline-none focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 appearance-none cursor-pointer hover:border-white/[0.18]";
 const inputClass =
-  "h-11 bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 placeholder:text-white/25 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl hover:border-white/[0.18]";
+  "h-11 bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 placeholder:text-white/50 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl hover:border-white/[0.18]";
 const textareaClass =
-  "bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 py-3 placeholder:text-white/25 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl resize-none hover:border-white/[0.18]";
+  "bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 py-3 placeholder:text-white/50 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl resize-none hover:border-white/[0.18]";
 
 /* ─────────────────────────── SUB-COMPONENTS ─────────────────────────── */
 
@@ -399,7 +399,7 @@ function StyledSelect({
           <option key={o} value={t(o)} style={{ background: isLight ? "#FAF6ED" : "#111" }}>{t(o)}</option>
         ))}
       </select>
-      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30 rotate-90 pointer-events-none" />
+      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 rotate-90 pointer-events-none" />
     </div>
   );
 }
@@ -410,7 +410,7 @@ function FieldWrapper({ label, hint, children, id }: {
   return (
     <div className="space-y-2 scroll-mt-24" id={id}>
       <Label className="text-sm font-semibold text-white/70 uppercase tracking-wider">{label}</Label>
-      {hint && <p className="text-xs text-white/30 -mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-white/50 -mt-1">{hint}</p>}
       {children}
     </div>
   );
@@ -769,7 +769,7 @@ export function LockedVoiceSection({ vault, onChanged }: {
 
       {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
       {!vault.voice_id && (
-        <p className="mt-2 text-[11px] text-white/30">
+        <p className="mt-2 text-[11px] text-white/50">
           {t("artistVault.voiceTip")}
         </p>
       )}
@@ -992,7 +992,7 @@ export function ReferenceVideoSection({ vault, onChanged }: {
             {t("artistVault.generatePortrait")}
           </Button>
           {!hasPhoto && (
-            <p className="mt-2 text-[11px] text-white/30">{t("artistVault.savePhotoFirst")}</p>
+            <p className="mt-2 text-[11px] text-white/50">{t("artistVault.savePhotoFirst")}</p>
           )}
           {busy && stage && (
             <p className="mt-3 text-xs text-white/50 flex items-center gap-2">
@@ -1118,7 +1118,7 @@ function VaultModelSection({ vault, onChanged }: {
           {busy ? t("artistVault.modelUploading") : t("artistVault.modelUpload")}
         </Button>
       )}
-      <p className="mt-2 text-[11px] text-white/30">{t("artistVault.freeNote")}</p>
+      <p className="mt-2 text-[11px] text-white/50">{t("artistVault.freeNote")}</p>
       <input
         ref={fileRef}
         type="file"
@@ -1295,7 +1295,7 @@ function WardrobeSection({ vaultId, hasReferencePhoto, refreshKey, onGenerateOut
     <div data-min-stars="3" className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 mb-3">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <p className="text-xs font-bold text-white/30 uppercase tracking-wider">{t("artistVault.wardrobeTitle")}</p>
+          <p className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("artistVault.wardrobeTitle")}</p>
           {wardrobeFull && (
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold text-primary/80 bg-primary/10 border border-primary/25">
               {t("artistVault.outfitCount", { count: outfits.length, max: MAX_OUTFITS })}
@@ -1403,7 +1403,7 @@ function WardrobeSection({ vaultId, hasReferencePhoto, refreshKey, onGenerateOut
                     <button
                       type="button"
                       onClick={() => { setEditingId(o.id); setEditLabel(o.label); }}
-                      className="text-white/30 hover:text-white shrink-0 transition-colors"
+                      className="text-white/50 hover:text-white shrink-0 transition-colors"
                       title={t("artistVault.renameOutfit")}
                       aria-label={t("artistVault.renameOutfit")}
                     >
@@ -1439,7 +1439,7 @@ function WardrobeSection({ vaultId, hasReferencePhoto, refreshKey, onGenerateOut
 
       {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
       {!hasReferencePhoto && (
-        <p className="mt-2 text-[11px] text-white/30">{t("artistVault.savePhotoForOutfit")}</p>
+        <p className="mt-2 text-[11px] text-white/50">{t("artistVault.savePhotoForOutfit")}</p>
       )}
     </div>
   );
@@ -1646,7 +1646,7 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
   return (
     <div data-min-stars="4" className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 mb-3">
       <div className="flex items-center justify-between mb-1">
-        <p className="text-xs font-bold text-white/30 uppercase tracking-wider">{t("artistVault.identityTitle")}</p>
+        <p className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("artistVault.identityTitle")}</p>
         {(setFull || photos.length > 0) && (
           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold text-primary/80 bg-primary/10 border border-primary/25">
             {t("artistVault.identityCount", { count: photos.length, max: MAX_IDENTITY_PHOTOS })}
@@ -1674,7 +1674,7 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
                 className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                   item.covered
                     ? "text-green-300 bg-green-500/10 border-green-500/30"
-                    : "text-white/35 bg-white/[0.03] border-white/[0.10]"
+                    : "text-white/50 bg-white/[0.03] border-white/[0.10]"
                 }`}
               >
                 {item.covered ? "✓ " : ""}{item.label}
@@ -2679,7 +2679,7 @@ export default function ArtistVault() {
             <p className="text-sm font-bold text-white">
               {t("artistVault.profileSaved", { action: isEditing ? t("artistVault.savedActionUpdated") : t("artistVault.savedActionSaved") })}
             </p>
-            <button aria-label={t("makeVideo.dismiss")} onClick={() => setSaveSuccess(false)} className="ml-auto text-white/30 hover:text-white transition-colors">
+            <button aria-label={t("makeVideo.dismiss")} onClick={() => setSaveSuccess(false)} className="ml-auto text-white/50 hover:text-white transition-colors">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -2717,7 +2717,7 @@ export default function ArtistVault() {
 
           {loadingVaults ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-6 w-6 animate-spin text-white/30" />
+              <Loader2 className="h-6 w-6 animate-spin text-white/50" />
             </div>
           ) : vaultsError && vaults.length === 0 ? (
             <div className="rounded-2xl border border-primary/15 bg-gradient-to-b from-primary/[0.04] to-transparent p-10 text-center">
@@ -2783,7 +2783,7 @@ export default function ArtistVault() {
             </div>
             {isEditing && (
               <button onClick={startNew}
-                className="text-xs text-white/30 hover:text-white transition-colors flex items-center gap-1.5">
+                className="text-xs text-white/50 hover:text-white transition-colors flex items-center gap-1.5">
                 <Plus className="h-3.5 w-3.5" /> {t("artistVault.newProfileButton")}
               </button>
             )}
@@ -2891,7 +2891,7 @@ export default function ArtistVault() {
 
             {/* Appearance section */}
             <div data-min-stars="3">
-              <p className="text-xs font-bold text-white/30 uppercase tracking-wider mb-4">{t("artistVault.appearanceSection")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-4">{t("artistVault.appearanceSection")}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <FieldWrapper id="field-hair" label={t("artistVault.fieldHair")} hint={t("artistVault.fieldHairHint")}>
                   <Input {...register("hair")} placeholder={t("artistVault.hairPlaceholder")} className={inputClass} />
@@ -2910,11 +2910,11 @@ export default function ArtistVault() {
 
             {/* Brand section */}
             <div data-min-stars="2">
-              <p className="text-xs font-bold text-white/30 uppercase tracking-wider mb-4">{t("artistVault.brandSection")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-4">{t("artistVault.brandSection")}</p>
               {/* Character theme picker — their colors, their identity */}
               <div className="mb-5">
                 <Label className="text-sm font-semibold text-white/80 mb-1 block">{t("artistVault.characterTheme")}</Label>
-                <p className="text-xs text-white/35 mb-3">{t("artistVault.characterThemeHint")}</p>
+                <p className="text-xs text-white/50 mb-3">{t("artistVault.characterThemeHint")}</p>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                   {CHARACTER_THEMES.map((theme) => {
                     const selected = (watched.themeId || "gold-royalty") === theme.id;
@@ -2939,7 +2939,7 @@ export default function ArtistVault() {
                           style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.deep})` }}
                         />
                         <p className="text-xs font-bold text-white leading-tight">{theme.name}</p>
-                        <p className="text-[10px] text-white/35 leading-tight mt-0.5">{theme.vibe}</p>
+                        <p className="text-[10px] text-white/50 leading-tight mt-0.5">{theme.vibe}</p>
                       </button>
                     );
                   })}
@@ -2957,7 +2957,7 @@ export default function ArtistVault() {
 
             {/* World voice (0142, G4): the character's voice in the hall */}
             <div>
-              <p className="text-xs font-bold text-white/30 uppercase tracking-wider mb-1">{t("artistVault.worldVoiceSection")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-1">{t("artistVault.worldVoiceSection")}</p>
               <p className="text-xs text-white/40 mb-4">{t("artistVault.worldVoiceHint")}</p>
               <div className="flex flex-wrap items-center gap-2">
                 {(
@@ -3026,7 +3026,7 @@ export default function ArtistVault() {
 
             {/* Artist Photo Upload */}
             <div>
-              <p className="text-xs font-bold text-white/30 uppercase tracking-wider mb-4">{t("artistVault.artistPhotoSection")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-4">{t("artistVault.artistPhotoSection")}</p>
               <div className="flex items-start gap-5">
                 {/* Preview */}
                 <div className="shrink-0">
@@ -3122,7 +3122,7 @@ export default function ArtistVault() {
             <div data-min-stars="5" className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5 space-y-4">
               <div>
                 <p className="text-sm font-bold text-white/70 uppercase tracking-wider mb-1">{t("artistVault.detailLevelTitle")}</p>
-                <p className="text-xs text-white/35">
+                <p className="text-xs text-white/50">
                   {t("artistVault.detailLevelHint")}
                 </p>
               </div>

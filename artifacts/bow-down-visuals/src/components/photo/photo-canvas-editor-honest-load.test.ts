@@ -46,7 +46,7 @@ describe("presets: a failed load is the failure line + retry, never 'no presets 
     expect(ed).toContain('t("photoCanvasEditor.presetsLoadFailed")');
     expect(ed).toContain('data-testid="btn-retry-presets"');
     expect(ed).toContain("onClick={() => void loadPresets()}");
-    expect(ed).toContain(") : presets.length === 0 && <p className=\"text-xs text-white/35\">{t(\"photoCanvasEditor.noPresetsSavedYet\")}</p>}");
+    expect(ed).toContain(") : presets.length === 0 && <p className=\"text-xs text-white/50\">{t(\"photoCanvasEditor.noPresetsSavedYet\")}</p>}");
     expect(ed.indexOf("{presetsFailed ? (")).toBeLessThan(ed.indexOf('t("photoCanvasEditor.noPresetsSavedYet")'));
   });
 });

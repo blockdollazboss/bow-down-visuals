@@ -852,7 +852,7 @@ function CommentsDrawer({ item, onClose, authHeaders, isAuthed, onCount }: {
             <div key={c.id} className="rounded-xl bg-white/5 p-3">
               <p className="text-sm text-white/90">{c.body}</p>
               <div className="mt-1 flex items-center justify-between gap-2">
-                <p className="text-[11px] text-white/35">
+                <p className="text-[11px] text-white/50">
                   {(c.created_at ?? c.createdAt) ? new Date(String(c.created_at ?? c.createdAt)).toLocaleDateString() : ""}
                 </p>
                 {/* Anyone can report, guests included (owner-approved
@@ -870,7 +870,7 @@ function CommentsDrawer({ item, onClose, authHeaders, isAuthed, onCount }: {
           <input value={body} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => e.key === "Enter" && post()}
             aria-label={isAuthed ? t("shorts.addComment") : t("shorts.signInToJoin")}
             placeholder={isAuthed ? t("shorts.addCommentPlaceholder") : t("shorts.signInToJoin")}
-            className="flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/30" />
+            className="flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/50" />
           <button onClick={post} disabled={posting || !body.trim()} aria-label={t("shorts.sendComment")}
             className="rounded-full bg-primary p-2.5 text-black disabled:opacity-40">
             {posting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}

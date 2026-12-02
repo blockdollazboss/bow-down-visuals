@@ -183,22 +183,22 @@ function ModeToggle() {
           >
             <div className="h-full bg-primary" style={{ width: `${progressPct}%` }} />
           </div>
-          <p className="text-[10px] text-white/35 px-0.5">
+          <p className="text-[10px] text-white/50 px-0.5">
             {rank.points} {t("appSidebar.pts")} {next.pointsNeeded} {t("appSidebar.to")} {STAR_RANKS[next.stars - 1]}
           </p>
           {rank.hints.slice(0, 2).map((hint) => (
-            <p key={hint} className="text-[10px] text-white/35 px-0.5">
+            <p key={hint} className="text-[10px] text-white/50 px-0.5">
               {hint}
             </p>
           ))}
         </>
       )}
       {rank != null && next == null && (
-        <p className="text-[10px] text-white/35 px-0.5">
+        <p className="text-[10px] text-white/50 px-0.5">
           {rank.points} {t("appSidebar.ptsTopRankEveryStar")} </p>
       )}
       {rank == null && (
-        <p className="text-[10px] text-white/35 px-0.5">{STAR_TAGLINES[stars - 1]}</p>
+        <p className="text-[10px] text-white/50 px-0.5">{STAR_TAGLINES[stars - 1]}</p>
       )}
     </div>
   );
@@ -481,7 +481,7 @@ function SidebarSection({ section, location, isAdmin }: { section: NavSection; l
           <button
             type="button"
             className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[10px] uppercase tracking-widest transition-colors hover:text-white ${
-              hasActive ? "text-primary" : "text-white/30"
+              hasActive ? "text-primary" : "text-white/50"
             }`}
           >
             <span>{t(section.titleKey)}</span>
@@ -649,7 +649,7 @@ export function AppSidebar() {
               placeholder={t("appSidebar.searchPages2")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-full rounded-lg border pl-9 pr-3 py-2 text-sm outline-none focus:border-primary/50 ${isLight ? "bg-white border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#6B5B36]/50" : "bg-[#171208]/40 border-white/10 text-white placeholder:text-white/30"}`}
+              className={`w-full rounded-lg border pl-9 pr-3 py-2 text-sm outline-none focus:border-primary/50 ${isLight ? "bg-white border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#6B5B36]/50" : "bg-[#171208]/40 border-white/10 text-white placeholder:text-white/50"}`}
             />
             {searchQuery && (
               <button

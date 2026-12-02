@@ -333,7 +333,7 @@ export function VocalPolishModal({ open, onClose, source, onPolished }: VocalPol
                   onChange={(e) => setStrength(Number(e.target.value))}
                   className="w-full accent-[#FFD700]"
                 />
-                <p className="text-[11px] text-white/30 mt-1">{t("vocalPolish.strengthHint")}</p>
+                <p className="text-[11px] text-white/50 mt-1">{t("vocalPolish.strengthHint")}</p>
               </div>
 
               {/* Key shift */}
@@ -353,12 +353,12 @@ export function VocalPolishModal({ open, onClose, source, onPolished }: VocalPol
                   onChange={(e) => setKeyShift(Number(e.target.value))}
                   className="w-full accent-[#FFD700]"
                 />
-                <div className="flex justify-between text-[11px] text-white/30">
+                <div className="flex justify-between text-[11px] text-white/50">
                   <span>-6 st</span>
                   <span>original key</span>
                   <span>+6 st</span>
                 </div>
-                <p className="text-[11px] text-white/30 mt-1">{t("vocalPolish.keyShiftHint")}</p>
+                <p className="text-[11px] text-white/50 mt-1">{t("vocalPolish.keyShiftHint")}</p>
               </div>
 
               {/* Tempo */}
@@ -378,15 +378,15 @@ export function VocalPolishModal({ open, onClose, source, onPolished }: VocalPol
                   onChange={(e) => setTempoPct(Number(e.target.value))}
                   className="w-full accent-[#FFD700]"
                 />
-                <div className="flex justify-between text-[11px] text-white/30">
+                <div className="flex justify-between text-[11px] text-white/50">
                   <span>80% slower</span>
                   <span>original</span>
                   <span>120% faster</span>
                 </div>
-                <p className="text-[11px] text-white/30 mt-1">{t("vocalPolish.tempoHint")}</p>
+                <p className="text-[11px] text-white/50 mt-1">{t("vocalPolish.tempoHint")}</p>
               </div>
 
-              <p className="text-[11px] text-white/35 leading-relaxed">{t("vocalPolish.bestOnStems")}</p>
+              <p className="text-[11px] text-white/50 leading-relaxed">{t("vocalPolish.bestOnStems")}</p>
 
               <Button
                 type="button"
@@ -462,7 +462,7 @@ export function VocalPolishModal({ open, onClose, source, onPolished }: VocalPol
                     <p className="text-xs font-bold text-white/50 uppercase tracking-wider">
                       {ab === "original" ? t("vocalPolish.abOriginal") : t("vocalPolish.abPolished")}
                     </p>
-                    <p className="text-xs text-white/35 mt-1 truncate">“{source.title}”</p>
+                    <p className="text-xs text-white/50 mt-1 truncate">“{source.title}”</p>
                   </div>
                 </div>
                 <audio
@@ -473,7 +473,7 @@ export function VocalPolishModal({ open, onClose, source, onPolished }: VocalPol
                   onEnded={() => setPlaying(false)}
                   className="hidden"
                 />
-                <p className="text-xs text-white/35 text-center mt-3">{t("vocalPolish.abHint")}</p>
+                <p className="text-xs text-white/50 text-center mt-3">{t("vocalPolish.abHint")}</p>
               </div>
 
               {/* Handoff chain */}

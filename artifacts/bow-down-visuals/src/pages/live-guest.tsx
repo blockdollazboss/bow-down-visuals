@@ -316,7 +316,7 @@ export default function LiveGuest() {
                 onChange={(e) => setName(e.target.value)}
                 maxLength={40}
                 placeholder={t("liveGuests.namePlaceholder")}
-                className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm placeholder:text-white/25 focus:border-amber-400/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm placeholder:text-white/50 focus:border-amber-400/60 focus:outline-none"
                 data-testid="input-guest-name"
               />
             </label>
@@ -388,7 +388,7 @@ export default function LiveGuest() {
               <p className="text-xs font-black uppercase tracking-widest text-[#fbbf24]">{t("liveGuests.chatTitle")}</p>
               <div className="mt-2 max-h-44 space-y-1.5 overflow-y-auto pr-1">
                 {messages.length === 0 ? (
-                  <p className="text-xs text-white/35">{t("liveGuests.chatEmptyGuest")}</p>
+                  <p className="text-xs text-white/50">{t("liveGuests.chatEmptyGuest")}</p>
                 ) : (
                   messages.map((m) => (
                     <p key={m.id} className="text-sm">
@@ -410,7 +410,7 @@ export default function LiveGuest() {
                   }}
                   placeholder={t("liveGuests.chatPlaceholder")}
                   maxLength={500}
-                  className="flex-1 rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm placeholder:text-white/25 focus:border-amber-400/60 focus:outline-none"
+                  className="flex-1 rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm placeholder:text-white/50 focus:border-amber-400/60 focus:outline-none"
                   data-testid="input-guest-chat"
                 />
                 <Button onClick={() => void handleSend()} disabled={!draft.trim()} size="sm" className="gap-1.5 bg-gradient-to-r from-[#fbbf24] to-[#d4a017] font-bold text-black" data-testid="btn-guest-send">
@@ -419,7 +419,7 @@ export default function LiveGuest() {
               </div>
             </div>
 
-            <p className="mt-3 text-[11px] text-white/30">
+            <p className="mt-3 text-[11px] text-white/50">
               {t("liveGuests.guestFooterNote")}
             </p>
           </div>

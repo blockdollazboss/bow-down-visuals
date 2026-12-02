@@ -107,7 +107,7 @@ export function MonthWrappedSettings() {
             <p className="text-sm font-bold text-white">
               {t("monthWrapped.toggleTitle", { defaultValue: "Make my monthly Wrapped" })}
             </p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-white/35">
+            <p className="mt-0.5 text-[11px] leading-relaxed text-white/50">
               {t("monthWrapped.toggleDesc", {
                 defaultValue: "On: one recap per month is made from your real numbers and docked in Analytics — it shares only when you tap Share. Off: no recap is made at all.",
               })}

@@ -478,7 +478,7 @@ export function LrcExportModal({ open, onClose, source }: LrcExportModalProps) {
                                 : "border-white/10 bg-black/40"
                           }`}
                         >
-                          <span className={`w-14 shrink-0 font-mono text-xs ${stamped ? "text-emerald-300" : "text-white/30"}`}>
+                          <span className={`w-14 shrink-0 font-mono text-xs ${stamped ? "text-emerald-300" : "text-white/50"}`}>
                             {stamped ? `[${fmtClock(stamps[i]!)}]` : "–:––"}
                           </span>
                           <span className={`flex-1 truncate ${current ? "font-bold text-white" : stamped ? "text-white/70" : "text-white/40"}`}>
@@ -513,7 +513,7 @@ export function LrcExportModal({ open, onClose, source }: LrcExportModalProps) {
                     {aligning ? <RotateCcw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                     {aligning ? t("lrcExport.aligning") : t("lrcExport.aiButton", { credits: LRC_AI_ALIGN_CREDITS })}
                   </button>
-                  <p className="mt-2 text-[11px] text-white/35">{t("lrcExport.aiPriceNote")}</p>
+                  <p className="mt-2 text-[11px] text-white/50">{t("lrcExport.aiPriceNote")}</p>
                 </div>
               )}
 
@@ -555,7 +555,7 @@ export function LrcExportModal({ open, onClose, source }: LrcExportModalProps) {
                         <button
                           onClick={() => removeTimed(i)}
                           aria-label={t("lrcExport.removeLine", { n: i + 1 })}
-                          className="rounded-lg p-1.5 text-white/35 transition hover:text-red-300"
+                          className="rounded-lg p-1.5 text-white/50 transition hover:text-red-300"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

@@ -118,7 +118,7 @@ interface RepliesResponse {
 }
 
 const replyInputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string; onRestoreComments: (text: string) => void }) {
   const isLight = useIsLightTheme();
@@ -293,7 +293,7 @@ function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string;
               >
                 <Icon className={`mb-2 h-5 w-5 ${selected ? "text-primary" : "text-white/50"}`} aria-hidden="true" />
                 <p className={`text-sm font-bold ${selected ? "text-white" : "text-white/70"}`}>{tn.label}</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-white/35">{tn.blurb}</p>
+                <p className="mt-0.5 text-[11px] leading-snug text-white/50">{tn.blurb}</p>
               </button>
             );
           })}
@@ -385,7 +385,7 @@ function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string;
           <div className="mt-6 space-y-5">
             {results.comments.map((comment, i) => (
               <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-white/35">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {t("commentReplies.fanComment", { n: i + 1 })}
                 </p>
                 <p className="mt-1 text-sm text-white/70">“{comment}”</p>
@@ -449,7 +449,7 @@ function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string;
                   <span className="block truncate text-sm font-semibold text-white/85">
                     {t("commentReplies.batchSummary", { count: batch.comments.length, tone: TONES.find((x) => x.key === batch.tone)?.label ?? batch.tone })}
                   </span>
-                  <span className="block truncate text-xs text-white/35">
+                  <span className="block truncate text-xs text-white/50">
                     {t("commentReplies.batchSubline", { date: new Date(batch.at).toLocaleString(), preview: batch.comments[0]?.slice(0, 60) ?? "" })}
                   </span>
                 </span>

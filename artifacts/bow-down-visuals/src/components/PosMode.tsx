@@ -448,7 +448,7 @@ export default function PosMode({ shop, products, authed }: PosModeProps) {
                   </>
                 )}
               </div>
-              <p className="mt-3 flex items-center gap-1.5 text-xs text-white/35">
+              <p className="mt-3 flex items-center gap-1.5 text-xs text-white/50">
                 <Link2 className="w-3.5 h-3.5" />
                 {t("myShop.pos.linkHint", {
                   defaultValue: "No app needed for the customer — the link opens a secure payment page in their browser.",

@@ -177,7 +177,7 @@ function ContestSection({ contest, mySignupsThisMonth }: { contest: ContestData;
                         {" · "}
                         {qualified
                           ? <span className="text-emerald-400 font-semibold">{t("referrals.contest.qualified")}</span>
-                          : <span className="text-white/35">{t("referrals.contest.needMore", { n: contest.minSignupsToQualify - e.signups })}</span>}
+                          : <span className="text-white/50">{t("referrals.contest.needMore", { n: contest.minSignupsToQualify - e.signups })}</span>}
                       </p>
                     </div>
                     <BadgeChip badge={e.badge} />
@@ -719,7 +719,7 @@ export default function Referrals() {
                             {t("referrals.tracker.earning", { days: r.daysLeft })}
                           </p>
                         ) : (
-                          <p className="text-xs text-white/35">{t("referrals.tracker.ended")}</p>
+                          <p className="text-xs text-white/50">{t("referrals.tracker.ended")}</p>
                         )}
                       </div>
                     </div>
@@ -787,7 +787,7 @@ export default function Referrals() {
             </div>
             </SectionBoundary>
 
-            <p className="mt-6 text-center text-xs text-white/35 max-w-md mx-auto">
+            <p className="mt-6 text-center text-xs text-white/50 max-w-md mx-auto">
               {t("referrals.footer", { pct: info.revenueSharePct, days: info.shareWindowDays })}
             </p>
           </>

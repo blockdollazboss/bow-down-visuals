@@ -240,7 +240,7 @@ export function HeadshotStudio() {
             disabled={generating}
             rows={4}
             data-testid="headshot-prompt"
-            className="mt-1.5 w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 disabled:opacity-50"
+            className="mt-1.5 w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 disabled:opacity-50"
             placeholder={t("headshotStudio.manualPlaceholder", {
               defaultValue: "e.g. dramatic black-and-white headshot, hard shadows, film noir mood, looking off-camera…",
             })}
@@ -258,7 +258,7 @@ export function HeadshotStudio() {
           onChange={(e) => setReferenceUrl(e.target.value)}
           disabled={generating}
           placeholder={t("headshotStudio.refPlaceholder", { defaultValue: "Paste a photo URL to lock your identity — the headshot keeps your face." })}
-          className="mt-1.5 w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 disabled:opacity-50"
+          className="mt-1.5 w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 disabled:opacity-50"
         />
       </div>
 
@@ -323,7 +323,7 @@ export function HeadshotStudio() {
             ? (<><Loader2 className="h-4 w-4 animate-spin" /> {t("headshotStudio.generating", { defaultValue: "Generating…" })}</>)
             : (<><Sparkles className="h-4 w-4" /> {t("headshotStudio.generate", { defaultValue: "Generate headshot" })} · {HEADSHOT_COST} {t("headshotStudio.visualBucs", { defaultValue: "Visual Bucs" })}</>)}
         </button>
-        <p className="text-[11px] text-white/30">
+        <p className="text-[11px] text-white/50">
           {flow === "autopilot"
             ? t("headshotStudio.autopilot.costNote", { defaultValue: "Charged only if the headshot succeeds." })
             : t("headshotStudio.costNote", { defaultValue: "Charged only if the headshot succeeds." })}

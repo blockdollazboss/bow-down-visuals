@@ -22,7 +22,7 @@ import {
    credits move here; the paid plan build lives on the Money Plan tab. */
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const sectionTitle =
   "mb-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary/80";
@@ -455,12 +455,12 @@ export default function ActionTrackerPanel() {
                   ) : item.done ? (
                     <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                   ) : (
-                    <Circle className="h-6 w-6 text-white/30" aria-hidden="true" />
+                    <Circle className="h-6 w-6 text-white/50" aria-hidden="true" />
                   )}
                 </button>
                 <div className="min-w-0 flex-1">
                   <p className={`text-sm font-semibold ${item.done ? "text-white/40 line-through" : "text-white"}`}>{item.title}</p>
-                  <p className="text-[11px] text-white/35">
+                  <p className="text-[11px] text-white/50">
                     {item.source === "plan"
                       ? t("coachTracker.sourcePlan", { defaultValue: "From your money plan" })
                       : item.source === "niche"

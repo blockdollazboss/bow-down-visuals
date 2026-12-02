@@ -316,7 +316,7 @@ export function BeatSyncSection({
                   />
                 ))}
               {totalDuration == null && (
-                <p className="absolute inset-0 flex items-center justify-center text-[11px] text-white/30">
+                <p className="absolute inset-0 flex items-center justify-center text-[11px] text-white/50">
                   {t(`${ns}.stripNoDuration`, { n: markers.length })}
                 </p>
               )}
@@ -373,7 +373,7 @@ export function BeatSyncSection({
                     onClick={() => dismissMarker(m.id)}
                     aria-label={t(`${ns}.removeMarker`)}
                     title={t(`${ns}.removeMarker`)}
-                    className="h-6 w-6 rounded-md text-white/30 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors"
+                    className="h-6 w-6 rounded-md text-white/50 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>

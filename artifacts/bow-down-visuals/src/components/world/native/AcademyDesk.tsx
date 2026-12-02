@@ -1497,7 +1497,7 @@ function MyCoursePlayer({
                     className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left bdv-touch-target ${isActive ? "border-[#d4af37]" : isLight ? "border-[#C9A84C]/30" : "border-white/10"} ${lesson.locked ? "opacity-60" : ""}`}
                   >
                     {lesson.locked
-                      ? <Lock className="h-5 w-5 shrink-0 text-white/30" />
+                      ? <Lock className="h-5 w-5 shrink-0 text-white/50" />
                       : done
                         ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
                         : lesson.kind === "video"

@@ -149,7 +149,7 @@ export default function SellerReviewsPanel({
                     <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-bold text-amber-300"> {t("sellerReviewsPanel.flagged")} {flagReasonLabel(r.moderation.flagReason)}
                     </span>
                   )}
-                  <span className="ml-auto text-xs text-white/35">{new Date(r.createdAt).toLocaleDateString()}</span>
+                  <span className="ml-auto text-xs text-white/50">{new Date(r.createdAt).toLocaleDateString()}</span>
                 </div>
                 {r.title && <div className="mt-2 font-bold text-white">{r.title}</div>}
                 <p className="mt-1 whitespace-pre-line text-sm text-white/70">{r.body}</p>
@@ -170,7 +170,7 @@ export default function SellerReviewsPanel({
                       rows={2}
                       placeholder={t("sellerReviewsPanel.thankBuyerAnswerPointSay")}
                       aria-label={t("sellerReviewsPanel.yourResponseToReviewOf", { productTitle: r.productTitle })}
-                      className="min-w-64 flex-1 rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+                      className="min-w-64 flex-1 rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
                     />
                     <button
                       disabled={busyId === r.id}
@@ -215,7 +215,7 @@ export default function SellerReviewsPanel({
                         maxLength={500}
                         placeholder={t("sellerReviewsPanel.noteForModerationTeamOptional")}
                         aria-label={t("sellerReviewsPanel.flagNote")}
-                        className="min-w-52 flex-1 rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+                        className="min-w-52 flex-1 rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
                       />
                       <label className="flex cursor-pointer items-center gap-1.5 text-xs text-white/60">
                         <input
@@ -240,7 +240,7 @@ export default function SellerReviewsPanel({
                       </button>
                     </div>
                   )}
-                  <p className="mt-2 text-[11px] leading-relaxed text-white/35"> {t("sellerReviewsPanel.lowRatingIsNeverFlag")} </p>
+                  <p className="mt-2 text-[11px] leading-relaxed text-white/50"> {t("sellerReviewsPanel.lowRatingIsNeverFlag")} </p>
                 </div>
               </article>
             );

@@ -236,7 +236,7 @@ export function PlayerShareMenu({
           </a>
         ))}
       </div>
-      <p className="mt-3 text-[11px] text-white/30 text-center">
+      <p className="mt-3 text-[11px] text-white/50 text-center">
         Shared cards carry "{t("hubSpine.madeWith")}" attribution.
       </p>
     </div>

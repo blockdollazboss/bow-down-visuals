@@ -360,7 +360,7 @@ export function WallpapersDesk(props: CreateDeskProps) {
   const inputCls = `w-full rounded-lg border px-3 py-2 text-sm outline-none ${
     isLight
       ? "border-[#C9A84C]/40 bg-white/70 text-[#3D2E0A] placeholder:text-[#6B5B36]/60"
-      : "border-white/15 bg-black/30 text-white placeholder:text-white/35"
+      : "border-white/15 bg-black/30 text-white placeholder:text-white/50"
   }`;
   const chip = (active: boolean) =>
     `bdv-touch-target rounded-full border px-3 py-1.5 text-xs font-semibold ${

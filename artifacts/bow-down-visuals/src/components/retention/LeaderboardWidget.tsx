@@ -157,7 +157,7 @@ export default function LeaderboardWidget() {
           <Trophy className="h-3.5 w-3.5 text-primary/70" />
           {t("retentionDelight.board_title")}
         </h2>
-        <span className="text-[11px] font-semibold text-white/30">{t("retentionDelight.board_reset")}</span>
+        <span className="text-[11px] font-semibold text-white/50">{t("retentionDelight.board_reset")}</span>
       </div>
 
       <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
@@ -176,7 +176,7 @@ export default function LeaderboardWidget() {
             </button>
           </div>
         ) : !board || board.rows.length === 0 ? (
-          <p className="px-4 py-6 text-center text-xs text-white/35">
+          <p className="px-4 py-6 text-center text-xs text-white/50">
             {t("retentionDelight.board_empty")}
           </p>
         ) : (
@@ -201,7 +201,7 @@ export default function LeaderboardWidget() {
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="block text-sm font-black text-white/85">{r.score}</span>
-                  <span className="block text-[10px] text-white/30">{t("retentionDelight.board_creations")}</span>
+                  <span className="block text-[10px] text-white/50">{t("retentionDelight.board_creations")}</span>
                 </span>
               </li>
             ))}
@@ -214,7 +214,7 @@ export default function LeaderboardWidget() {
           </p>
         )}
 
-        <p className="border-t border-white/[0.05] px-4 py-2.5 text-center text-[11px] italic text-white/30">
+        <p className="border-t border-white/[0.05] px-4 py-2.5 text-center text-[11px] italic text-white/50">
           {t("retentionDelight.board_note")}
         </p>
       </div>
@@ -229,7 +229,7 @@ export default function LeaderboardWidget() {
         >
           <span>
             <span className="block text-sm font-bold text-white/75">{t("retentionDelight.prefs_title")}</span>
-            <span className="block text-xs text-white/35">{t("retentionDelight.prefs_subtitle")}</span>
+            <span className="block text-xs text-white/50">{t("retentionDelight.prefs_subtitle")}</span>
           </span>
           <span className="flex items-center gap-2">
             {savedTick && <span className="text-[11px] font-bold text-[#e8c86a]">{t("retentionDelight.prefs_saved")}</span>}

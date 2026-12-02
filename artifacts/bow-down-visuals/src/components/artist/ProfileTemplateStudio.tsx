@@ -184,7 +184,7 @@ export default function ProfileTemplateStudio() {
                     )}
                   </div>
                   <p className="mt-1 flex-1 text-xs leading-relaxed text-white/45">{tpl.tagline}</p>
-                  <p className="mt-2 text-[11px] leading-relaxed text-white/35">
+                  <p className="mt-2 text-[11px] leading-relaxed text-white/50">
                     {tpl.layout.filter((b) => b.visible).map((b) => b.title).join(" → ")}
                   </p>
                   <div className="mt-2 flex items-center justify-between gap-2">
@@ -386,7 +386,7 @@ export default function ProfileTemplateStudio() {
                 >
                   <Trash2 className="h-4 w-4" /> {t("profileTemplateStudio.discardDraft")}
                 </button>
-                {draftDirty && <span className="text-xs text-white/35">{t("profileTemplateStudio.unsavedNote")}</span>}              </div>
+                {draftDirty && <span className="text-xs text-white/50">{t("profileTemplateStudio.unsavedNote")}</span>}              </div>
             </div>
           )}
         </>

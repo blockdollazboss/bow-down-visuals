@@ -95,7 +95,7 @@ export default function CommercePixelsSettings({
             <input
               id={`${testIdPrefix}-${f.key}`}
               data-testid={`${testIdPrefix}-${f.key}`}
-              className="mt-1 w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+              className="mt-1 w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
               value={value[f.key]}
               onChange={(e) => setValue((v) => ({ ...v, [f.key]: e.target.value }))}
               placeholder={f.placeholder}

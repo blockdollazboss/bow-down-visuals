@@ -331,7 +331,7 @@ export function StreamPackTool() {
               onChange={(e) => setChannelName(e.target.value.slice(0, 40))}
               placeholder={t("streamPack.channelNamePlaceholder")}
               maxLength={40}
-              className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+              className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
             />
           </div>
 
@@ -384,7 +384,7 @@ export function StreamPackTool() {
                     >
                       <Icon className="h-4 w-4 text-primary/70" />
                       <span className="font-bold text-white text-sm">{group}</span>
-                      <span className="ml-auto text-xs text-white/35">
+                      <span className="ml-auto text-xs text-white/50">
                         {allOn ? t("streamPack.allOn") : `${groupAssets.filter((a) => selected.has(a.key)).length}/${groupAssets.length}`}
                       </span>
                     </button>
@@ -408,7 +408,7 @@ export function StreamPackTool() {
                             />
                             <span className="min-w-0">
                               <span className="block truncate text-sm font-semibold text-white">{a.label}</span>
-                              <span className="block truncate text-xs text-white/35">{a.blurb}</span>
+                              <span className="block truncate text-xs text-white/50">{a.blurb}</span>
                             </span>
                             {st === "working" && <Loader2 className="ml-auto h-4 w-4 animate-spin text-primary shrink-0" />}
                             {st === "done" && <CheckCircle2 className="ml-auto h-4 w-4 text-green-400 shrink-0" />}
@@ -556,7 +556,7 @@ export function StreamPackTool() {
                           </button>
                         </div>
                         {(themeName || asset.channelName) && (
-                          <p className="mt-1 truncate text-xs text-white/35">
+                          <p className="mt-1 truncate text-xs text-white/50">
                             {[themeName, asset.channelName].filter(Boolean).join(" · ")}
                           </p>
                         )}

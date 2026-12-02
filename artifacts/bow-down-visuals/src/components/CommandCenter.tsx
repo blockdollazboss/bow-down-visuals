@@ -119,7 +119,7 @@ function StatRow({ label, stat, isLight }: {
     <div className="flex items-baseline justify-between gap-3 py-1.5">
       <span className={`text-sm font-bold ${isLight ? "text-[#2A1E07]/70" : "text-white/60"}`}>{label}</span>
       {stat === null ? (
-        <span className="text-sm font-bold text-white/30">Unavailable</span>
+        <span className="text-sm font-bold text-white/50">Unavailable</span>
       ) : (
         <span className="flex items-baseline gap-2">
           <span className={`text-base font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{fmtInt(stat.total)}</span>
@@ -244,7 +244,7 @@ export default function CommandCenter({ getToken, isLight }: {
           <Sparkles className="h-3.5 w-3.5 text-primary/70" />
           {t("command.title", { defaultValue: "Command center" })}
         </h2>
-        <span className="text-[11px] font-medium text-white/30">
+        <span className="text-[11px] font-medium text-white/50">
           {t("command.subtitle", { defaultValue: "Your whole home business, one view." })}
         </span>
       </div>
@@ -292,7 +292,7 @@ export default function CommandCenter({ getToken, isLight }: {
                   ? t("command.brief_copied", { defaultValue: "Copied" })
                   : t("command.brief_copy", { defaultValue: "Copy draft" })}
               </button>
-              <span className="text-[11px] font-medium text-white/30">
+              <span className="text-[11px] font-medium text-white/50">
                 {t("command.brief_draft_note", { defaultValue: "A draft — you review and send it. Nothing goes out on its own." })}
               </span>
             </div>
@@ -332,10 +332,10 @@ export default function CommandCenter({ getToken, isLight }: {
               <span className={`text-lg font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
                 {briefDigest.digest.revenue.totalCents === null ? "—" : fmtMoney(briefDigest.digest.revenue.totalCents)}
                 {briefDigest.digest.revenue.rails.tipsVb !== null && (
-                  <span className="ml-2 text-[11px] font-bold text-white/35">+ {fmtInt(briefDigest.digest.revenue.rails.tipsVb)} VB {t("command.rev_tips", { defaultValue: "Stream tips" })}</span>
+                  <span className="ml-2 text-[11px] font-bold text-white/50">+ {fmtInt(briefDigest.digest.revenue.rails.tipsVb)} VB {t("command.rev_tips", { defaultValue: "Stream tips" })}</span>
                 )}
                 {briefDigest.digest.revenue.rails.stageTipsVb !== null && briefDigest.digest.revenue.rails.stageTipsVb > 0 && (
-                  <span className="ml-2 text-[11px] font-bold text-white/35">+ {fmtInt(briefDigest.digest.revenue.rails.stageTipsVb)} VB {t("command.rev_stage_tips", { defaultValue: "Stage tips" })}</span>
+                  <span className="ml-2 text-[11px] font-bold text-white/50">+ {fmtInt(briefDigest.digest.revenue.rails.stageTipsVb)} VB {t("command.rev_stage_tips", { defaultValue: "Stage tips" })}</span>
                 )}
               </span>
             </div>
@@ -344,14 +344,14 @@ export default function CommandCenter({ getToken, isLight }: {
             <p className="mt-3 text-sm">
               <span className="font-bold text-white/40">{t("command.content_top_track", { defaultValue: "Top track:" })} </span>
               <span className={`font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{briefDigest.digest.content.topTrack.title}</span>
-              <span className="text-white/35 text-xs font-bold"> · {fmtInt(briefDigest.digest.content.topTrack.playCount)} {t("command.content_plays", { defaultValue: "plays" })}</span>
+              <span className="text-white/50 text-xs font-bold"> · {fmtInt(briefDigest.digest.content.topTrack.playCount)} {t("command.content_plays", { defaultValue: "plays" })}</span>
             </p>
           )}
           {briefDigest.digest.content?.topVideo && (
             <p className="mt-1.5 text-sm">
               <span className="font-bold text-white/40">{t("command.content_top_video", { defaultValue: "Top video:" })} </span>
               <span className={`font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{briefDigest.digest.content.topVideo.title}</span>
-              <span className="text-white/35 text-xs font-bold"> · {fmtInt(briefDigest.digest.content.topVideo.viewCount)} {t("command.content_views", { defaultValue: "views" })}</span>
+              <span className="text-white/50 text-xs font-bold"> · {fmtInt(briefDigest.digest.content.topVideo.viewCount)} {t("command.content_views", { defaultValue: "views" })}</span>
             </p>
           )}
           {briefDigest.digest.content && !briefDigest.digest.content.hasProfile && (
@@ -385,7 +385,7 @@ export default function CommandCenter({ getToken, isLight }: {
                           {actionMeta[item.key]?.label ?? item.key}
                         </span>
                         <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-black text-black">{fmtInt(item.count)}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-white/30 group-hover:translate-x-0.5 transition-transform" />
+                        <ArrowRight className="h-3.5 w-3.5 text-white/50 group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     </Link>
                   ))}
@@ -434,7 +434,7 @@ export default function CommandCenter({ getToken, isLight }: {
                 <StatRow isLight={isLight} label={t("command.aud_members", { defaultValue: "Members" })} stat={audience.members} />
                 {audience.offPlatform.connected ? (
                   <div className="mt-3 border-t border-white/[0.07] pt-3">
-                    <p className="text-[10px] font-black tracking-[0.16em] text-white/35 uppercase mb-2">
+                    <p className="text-[10px] font-black tracking-[0.16em] text-white/50 uppercase mb-2">
                       {t("command.aud_offplatform", { defaultValue: "Connected platforms" })}
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -445,7 +445,7 @@ export default function CommandCenter({ getToken, isLight }: {
                           {p.followers !== null ? (
                             <span className="text-white">{fmtInt(p.followers)}</span>
                           ) : (
-                            <span className="text-white/35">{t("command.aud_connected", { defaultValue: "Connected" })}</span>
+                            <span className="text-white/50">{t("command.aud_connected", { defaultValue: "Connected" })}</span>
                           )}
                           {p.delta !== null && p.delta !== 0 && (
                             <span className={`inline-flex items-center gap-0.5 font-black ${p.delta > 0 ? "text-green-400" : "text-red-400"}`}>
@@ -458,7 +458,7 @@ export default function CommandCenter({ getToken, isLight }: {
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-3 border-t border-white/[0.07] pt-3 text-[11px] font-medium text-white/35">
+                  <p className="mt-3 border-t border-white/[0.07] pt-3 text-[11px] font-medium text-white/50">
                     {t("command.aud_connect_hint", { defaultValue: "Connect Instagram, TikTok or Facebook and their audiences show up here too." })}{" "}
                     <Link href="/analytics-hub?tab=connected"><span className="font-bold text-primary/70 hover:text-primary cursor-pointer">{t("command.aud_connect_link", { defaultValue: "Connect" })}</span></Link>
                   </p>
@@ -488,12 +488,12 @@ export default function CommandCenter({ getToken, isLight }: {
                     <span className="text-primary/70">{row.icon}</span>
                     <span className={`flex-1 text-sm font-bold ${isLight ? "text-[#2A1E07]/70" : "text-white/60"}`}>{row.label}</span>
                     {row.rail.totalCents === null ? (
-                      <span className="text-sm font-bold text-white/30">Unavailable</span>
+                      <span className="text-sm font-bold text-white/50">Unavailable</span>
                     ) : (
                       <span className={`text-sm font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
                         {fmtMoney(row.rail.totalCents)}
                         {row.rail.count !== null && row.rail.count > 0 && (
-                          <span className="ml-1.5 text-[11px] font-bold text-white/35">×{fmtInt(row.rail.count)}</span>
+                          <span className="ml-1.5 text-[11px] font-bold text-white/50">×{fmtInt(row.rail.count)}</span>
                         )}
                       </span>
                     )}
@@ -505,7 +505,7 @@ export default function CommandCenter({ getToken, isLight }: {
                     {t("command.rev_tips", { defaultValue: "Stream tips" })}
                   </span>
                   {revenue.rails.tipsVb === null ? (
-                    <span className="text-sm font-bold text-white/30">Unavailable</span>
+                    <span className="text-sm font-bold text-white/50">Unavailable</span>
                   ) : (
                     <span className={`text-sm font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
                       {fmtInt(revenue.rails.tipsVb)} VB
@@ -518,7 +518,7 @@ export default function CommandCenter({ getToken, isLight }: {
                     {t("command.rev_stage_tips", { defaultValue: "Stage tips" })}
                   </span>
                   {revenue.rails.stageTipsVb === null ? (
-                    <span className="text-sm font-bold text-white/30">Unavailable</span>
+                    <span className="text-sm font-bold text-white/50">Unavailable</span>
                   ) : (
                     <span className={`text-sm font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
                       {fmtInt(revenue.rails.stageTipsVb)} VB
@@ -526,7 +526,7 @@ export default function CommandCenter({ getToken, isLight }: {
                   )}
                 </div>
                 {revenue.rails.tipJarPendingCents !== null && revenue.rails.tipJarPendingCents > 0 && (
-                  <p className="text-[11px] font-medium text-white/35 mt-0.5">
+                  <p className="text-[11px] font-medium text-white/50 mt-0.5">
                     {t("command.rev_tipjar_pending", { defaultValue: "Tip jar: {{amount}} pledged, not yet paid — not counted above.", amount: fmtMoney(revenue.rails.tipJarPendingCents) })}
                   </p>
                 )}
@@ -573,12 +573,12 @@ export default function CommandCenter({ getToken, isLight }: {
                     <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
                       <Music2 className="h-4 w-4 text-primary/70" />
                       {fmtInt(content.totals.trackPlays)} {t("command.content_plays", { defaultValue: "plays" })}
-                      <span className="text-[11px] font-bold text-white/35">· {fmtInt(content.totals.trackCount)} {t("command.content_tracks", { defaultValue: "tracks" })}</span>
+                      <span className="text-[11px] font-bold text-white/50">· {fmtInt(content.totals.trackCount)} {t("command.content_tracks", { defaultValue: "tracks" })}</span>
                     </span>
                     <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
                       <Eye className="h-4 w-4 text-primary/70" />
                       {fmtInt(content.totals.videoViews)} {t("command.content_views", { defaultValue: "views" })}
-                      <span className="text-[11px] font-bold text-white/35">· {fmtInt(content.totals.videoCount)} {t("command.content_videos", { defaultValue: "videos" })}</span>
+                      <span className="text-[11px] font-bold text-white/50">· {fmtInt(content.totals.videoCount)} {t("command.content_videos", { defaultValue: "videos" })}</span>
                     </span>
                   </div>
                 )}
@@ -586,14 +586,14 @@ export default function CommandCenter({ getToken, isLight }: {
                   <p className="mt-3 text-sm">
                     <span className="font-bold text-white/40">{t("command.content_top_track", { defaultValue: "Top track:" })} </span>
                     <span className={`font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{content.topTrack.title}</span>
-                    <span className="text-white/35 text-xs font-bold"> · {fmtInt(content.topTrack.playCount)} {t("command.content_plays", { defaultValue: "plays" })}</span>
+                    <span className="text-white/50 text-xs font-bold"> · {fmtInt(content.topTrack.playCount)} {t("command.content_plays", { defaultValue: "plays" })}</span>
                   </p>
                 )}
                 {content.topVideo && (
                   <p className="mt-1.5 text-sm">
                     <span className="font-bold text-white/40">{t("command.content_top_video", { defaultValue: "Top video:" })} </span>
                     <span className={`font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{content.topVideo.title}</span>
-                    <span className="text-white/35 text-xs font-bold"> · {fmtInt(content.topVideo.viewCount)} {t("command.content_views", { defaultValue: "views" })}</span>
+                    <span className="text-white/50 text-xs font-bold"> · {fmtInt(content.topVideo.viewCount)} {t("command.content_views", { defaultValue: "views" })}</span>
                   </p>
                 )}
                 {content.profile && (
@@ -625,7 +625,7 @@ export default function CommandCenter({ getToken, isLight }: {
                   <p className={`text-sm font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
                     {t("command.actions_clear", { defaultValue: "All clear." })}
                   </p>
-                  <p className="text-[11px] text-white/35">
+                  <p className="text-[11px] text-white/50">
                     {t("command.actions_clear_sub", { defaultValue: "No unread messages, no past-due members, nothing waiting on delivery." })}
                   </p>
                 </div>
@@ -642,7 +642,7 @@ export default function CommandCenter({ getToken, isLight }: {
                         {actionMeta[item.key]?.label ?? item.key}
                       </span>
                       <span className="rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-black text-black">{fmtInt(item.count)}</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-white/30 group-hover:translate-x-0.5 transition-transform" />
+                      <ArrowRight className="h-3.5 w-3.5 text-white/50 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </Link>
                 ))}
@@ -657,7 +657,7 @@ export default function CommandCenter({ getToken, isLight }: {
           panel loaded and the creator HAS connected accounts — the
           numbers above came from their own in-product snapshots. */}
       {audience?.offPlatform.connected && (
-        <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-white/30">
+        <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-white/50">
           <Mail className="h-3 w-3" />
           {t("command.offplatform_note", { defaultValue: "Platform numbers come from your connected accounts’ own snapshots — refreshed when you open Analytics." })}
         </p>

@@ -44,7 +44,7 @@ const FALLBACK_STYLES: CanvasStyle[] = [
    price-registry-single-source.test.ts (Stack 400 A-07). */
 const CANVAS_COST = getCreditCost("/api/canvas/generate")?.cost ?? 150;
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 /* ─── Spotify Canvas Generator ────────────────────────────────────────────
    DistroKid Canvas parity, docked in the video editor's export/promo chain.
@@ -218,7 +218,7 @@ export function CanvasGeneratorSection({
           </div>
           <div>
             <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
-              {t("canvasGeneratorSection.audioLabel")} <span className="font-normal normal-case text-white/30">{t("canvasGeneratorSection.audioLabelNote")}</span>
+              {t("canvasGeneratorSection.audioLabel")} <span className="font-normal normal-case text-white/50">{t("canvasGeneratorSection.audioLabelNote")}</span>
             </label>
             <input aria-label={t("canvasGeneratorSection.audioLabel")}
               className={inputClass}

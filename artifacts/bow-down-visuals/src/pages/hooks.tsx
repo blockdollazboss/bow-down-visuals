@@ -140,7 +140,7 @@ function scoreBar(score: number): string {
 }
 
 const inputClass =
- "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+ "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 /* ─── Titles tab (merged from the Title & Description Studio page) ──────
    One paid AI tool: type a video topic, pick a platform + tone, and GPT-6
@@ -350,7 +350,7 @@ function TitlesTab() {
  className={`block w-full rounded-xl border px-4 py-3 text-left transition hover:border-primary/40 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}
  >
  <p className="truncate text-sm font-semibold text-white/90">{entry.topic}</p>
- <p className="mt-0.5 text-[11px] uppercase tracking-widest text-white/35">
+ <p className="mt-0.5 text-[11px] uppercase tracking-widest text-white/50">
  {entry.platform} · {entry.tone} · {new Date(entry.when).toLocaleDateString()}
  </p>
  </button>
@@ -439,7 +439,7 @@ function TitlesTab() {
  </div>
 
  <div className="mt-5">
- <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50" htmlFor="ts-keywords">{t("titles.keywordsLabel")}<span className="font-normal normal-case text-white/30">{t("titles.optionalNote")}</span>
+ <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50" htmlFor="ts-keywords">{t("titles.keywordsLabel")}<span className="font-normal normal-case text-white/50">{t("titles.optionalNote")}</span>
  </label>
  <input
  id="ts-keywords"
@@ -889,7 +889,7 @@ function RandomizerDice() {
  <Dices className="h-6 w-6 transition group-hover:rotate-12" aria-hidden="true" />
  {t("randomizer.rollDice")}
  </button>
- <p className="mt-2.5 text-xs text-white/35">{t("randomizer.freeForever")}</p>
+ <p className="mt-2.5 text-xs text-white/50">{t("randomizer.freeForever")}</p>
 
  {freeIdea && (
  <div className={`mx-auto mt-6 max-w-xl rounded-2xl border border-primary/30 p-5 text-left ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/60"}`}>
@@ -904,7 +904,7 @@ function RandomizerDice() {
  {/* divider */}
  <div className="my-8 flex items-center gap-4" aria-hidden="true">
  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
- <span className="text-[11px] font-bold uppercase tracking-widest text-white/30">{t("randomizer.orDeeper")}</span>
+ <span className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("randomizer.orDeeper")}</span>
  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
  </div>
 
@@ -933,7 +933,7 @@ function RandomizerDice() {
  <ArrowRight className="h-4 w-4" aria-hidden="true" />
  </Link>
  )}
- <p className="mt-2.5 text-xs text-white/35">
+ <p className="mt-2.5 text-xs text-white/50">
  {t("randomizer.costPerRoll", { cost: AI_CREDIT_COST })}
  </p>
  {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -1404,7 +1404,7 @@ export default function HookStudio() {
  >
  <Icon className={`mb-2 h-5 w-5 ${selected ? "text-primary" : "text-white/50"}`} aria-hidden="true" />
  <p className={`text-sm font-bold ${selected ? "text-white" : "text-white/70"}`}>{t(`hooks.videoType.${v.key}.label`)}</p>
- <p className="mt-0.5 text-[11px] leading-snug text-white/35">{t(`hooks.videoType.${v.key}.blurb`)}</p>
+ <p className="mt-0.5 text-[11px] leading-snug text-white/50">{t(`hooks.videoType.${v.key}.blurb`)}</p>
  </button>
  );
  })}
@@ -1447,7 +1447,7 @@ export default function HookStudio() {
  <ArrowRight className="h-5 w-5" aria-hidden="true" />
  </Link>
  )}
- <p className="mt-2.5 text-xs text-white/35">
+ <p className="mt-2.5 text-xs text-white/50">
  {t("hooks.creditNoteGeneration", { cost: CREDIT_COST })}
  </p>
  {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -1507,7 +1507,7 @@ export default function HookStudio() {
  </div>
  ))}
  </div>
- <p className="mt-4 text-center text-xs text-white/30">
+ <p className="mt-4 text-center text-xs text-white/50">
  <Wrench className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
  {t("hooks.hooksTip")}
  </p>
@@ -1559,7 +1559,7 @@ export default function HookStudio() {
  onChange={(e) => setCapTopic(e.target.value)}
  placeholder={t("hooks.capTopicPlaceholder")}
  rows={3}
- className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/50 focus:outline-none"
+ className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/50 focus:border-primary/50 focus:outline-none"
  />
 
  <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1583,13 +1583,13 @@ export default function HookStudio() {
  </div>
  <div data-min-stars="3">
  <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
- {t("hooks.toneLabel")} <span className="normal-case font-normal text-white/30">{t("hooks.optionalTag")}</span>
+ {t("hooks.toneLabel")} <span className="normal-case font-normal text-white/50">{t("hooks.optionalTag")}</span>
  </p>
  <input aria-label={t("hooks.tonePlaceholder")}
  value={capTone}
  onChange={(e) => setCapTone(e.target.value)}
  placeholder={t("hooks.tonePlaceholder")}
- className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/50 focus:outline-none"
+ className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/50 focus:border-primary/50 focus:outline-none"
  />
  </div>
  </div>
@@ -1744,13 +1744,13 @@ export default function HookStudio() {
  </div>
  <div data-min-stars="3">
  <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
- {t("hooks.toneLabel")} <span className="normal-case font-normal text-white/30">{t("hooks.optionalTag")}</span>
+ {t("hooks.toneLabel")} <span className="normal-case font-normal text-white/50">{t("hooks.optionalTag")}</span>
  </p>
  <input aria-label={t("hooks.tonePlaceholder")}
  value={ctaTone}
  onChange={(e) => setCtaTone(e.target.value)}
  placeholder={t("hooks.tonePlaceholder")}
- className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/50 focus:outline-none"
+ className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/50 focus:border-primary/50 focus:outline-none"
  />
  </div>
  </div>
@@ -1779,7 +1779,7 @@ export default function HookStudio() {
  <ArrowRight className="h-5 w-5" aria-hidden="true" />
  </Link>
  )}
- <p className="mt-2.5 text-xs text-white/35">
+ <p className="mt-2.5 text-xs text-white/50">
  {t("hooks.creditNoteCta", { cost: CTA_CREDIT_COST })}
  </p>
  {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -1846,7 +1846,7 @@ export default function HookStudio() {
  </div>
  ))}
  </div>
- <p className="mt-4 text-center text-xs text-white/30">
+ <p className="mt-4 text-center text-xs text-white/50">
  <Wrench className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
  {t("hooks.ctaHandoffTip")}
  </p>
@@ -1949,7 +1949,7 @@ export default function HookStudio() {
  <ArrowRight className="h-5 w-5" aria-hidden="true" />
  </Link>
  )}
- <p className="mt-2.5 text-xs text-white/35">
+ <p className="mt-2.5 text-xs text-white/50">
  {t("hooks.creditNoteScorecard", { cost: CREDIT_COST })}
  </p>
  {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -1969,7 +1969,7 @@ export default function HookStudio() {
  </p>
  <p className={`mt-2 font-display text-6xl font-black ${scoreColor(scorecard.score)}`}>
  {scorecard.score}
- <span className="text-2xl text-white/30">{t("hooks.scoreOutOf")}</span>
+ <span className="text-2xl text-white/50">{t("hooks.scoreOutOf")}</span>
  </p>
  <div className="mx-auto mt-4 h-2.5 max-w-sm overflow-hidden rounded-full bg-white/10">
  <div
@@ -2017,7 +2017,7 @@ export default function HookStudio() {
  ))}
  </div>
 
- <p className="mt-4 text-center text-xs italic text-white/30">
+ <p className="mt-4 text-center text-xs italic text-white/50">
  {scorecard.disclaimer || t("hooks.disclaimerDefault")}
  </p>
  </div>

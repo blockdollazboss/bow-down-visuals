@@ -225,7 +225,7 @@ function AddToPlaylistPicker({
           className={`min-w-0 flex-1 rounded-full border px-3 py-1.5 text-xs outline-none bdv-touch-target ${
             isLight
               ? "border-[#7A5A12]/30 bg-white/60 text-[#2a1e07] placeholder:text-[#6B5B36]/60"
-              : "border-white/15 bg-white/5 text-white placeholder:text-white/35"
+              : "border-white/15 bg-white/5 text-white placeholder:text-white/50"
           }`}
         />
         <button
@@ -615,7 +615,7 @@ export function ListeningBooth({ isLight, shelfPlayer, onJukeboxAdd }: Listening
           className={`min-w-0 flex-1 rounded-full border px-3 py-1.5 text-xs outline-none bdv-touch-target ${
             isLight
               ? "border-[#7A5A12]/30 bg-white/60 text-[#2a1e07] placeholder:text-[#6B5B36]/60"
-              : "border-white/15 bg-white/5 text-white placeholder:text-white/35"
+              : "border-white/15 bg-white/5 text-white placeholder:text-white/50"
           }`}
         />
         <button

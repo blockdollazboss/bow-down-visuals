@@ -438,7 +438,7 @@ export default function LiveWatch() {
   if (load === "notfound" || !stream) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
-        <VideoOff className="h-10 w-10 text-white/30" />
+        <VideoOff className="h-10 w-10 text-white/50" />
         <h1 className="text-xl font-bold text-white">{t("liveWatch.thatStreamDoesnTExist")}</h1>
         <p className="max-w-sm text-sm text-white/50">{t("liveWatch.linkMayBeOffOr")}</p>
         <Link href="/explore" className="mt-2 rounded-full bg-amber-400 px-6 py-2.5 text-sm font-bold text-black transition hover:scale-105">{t("liveWatch.exploreLiveStreams")}</Link>

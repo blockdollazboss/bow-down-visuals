@@ -1677,7 +1677,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
               onChange={(e) => setLyrics(e.target.value)}
               placeholder={t("generateAudio.lyricsPlaceholder")}
               rows={8}
-              className="w-full rounded-xl bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 text-sm p-3 focus:border-primary/50 focus:outline-none resize-y"
+              className="w-full rounded-xl bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 text-sm p-3 focus:border-primary/50 focus:outline-none resize-y"
               data-testid="input-generate-audio-lyrics"
             />
           </Field>
@@ -1699,7 +1699,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                     onChange={(e) => setLyrics(e.target.value)}
                     placeholder={t("generateAudio.lyricsPlaceholder")}
                     rows={6}
-                    className="w-full rounded-xl bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 text-sm p-3 focus:border-primary/50 focus:outline-none resize-y"
+                    className="w-full rounded-xl bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 text-sm p-3 focus:border-primary/50 focus:outline-none resize-y"
                     data-testid="input-generate-audio-lyrics"
                   />
                 </Field>
@@ -1749,7 +1749,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                           {v.label}
                         </span>
                         <p className="text-xs font-black text-white">{t("generateAudio.versionLabel", { label: v.label })}</p>
-                        <span className="ml-auto text-[10px] font-mono text-white/35 tabular-nums">{formatTime(lastGenerated.durationSec)}</span>
+                        <span className="ml-auto text-[10px] font-mono text-white/50 tabular-nums">{formatTime(lastGenerated.durationSec)}</span>
                       </div>
                       <VersionWaveform seedKey={v.label + v.url} active={picked} />
                       <audio controls src={v.url} className="w-full h-8" data-testid={`version-player-${v.label}`} />
@@ -1930,7 +1930,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 >
                   {extending ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("generateAudio.extendingLabel")}</> : t("generateAudio.extendSongButton")}
                 </Button>
-                <p className="text-[11px] text-white/35">
+                <p className="text-[11px] text-white/50">
                   {extendStart != null && lastGenerated.durationSec != null && extendStart < lastGenerated.durationSec
                     ? t("generateAudio.extendNoteAt", { time: formatTime(extendStart) })
                     : t("generateAudio.extendNoteEnd")}
@@ -1992,7 +1992,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                         );
                       })}
                     </div>
-                    <p className="text-[11px] text-white/35">
+                    <p className="text-[11px] text-white/50">
                       {t("generateAudio.sectionTimesNote")}
                     </p>
                   </div>
@@ -2002,7 +2002,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                     {activeSection.lyrics}
                   </p>
                 ) : (
-                  <p className="text-[11px] text-white/35">
+                  <p className="text-[11px] text-white/50">
                     {t("generateAudio.sectionsByPositionNote")}
                   </p>
                 )}
@@ -2040,7 +2040,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 >
                   {replacing ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("generateAudio.replacingLabel")}</> : <><Scissors className="h-4 w-4 mr-2" /> {t("generateAudio.replaceSectionButton")}</>}
                 </Button>
-                <p className="text-[11px] text-white/35">
+                <p className="text-[11px] text-white/50">
                   {t("generateAudio.replaceNote")}
                 </p>
               </div>
@@ -2111,7 +2111,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 {t("generateAudio.uploadFormatsNote")}
               </span>
             </button>
-            <p className="mt-2 text-[11px] text-white/35">
+            <p className="mt-2 text-[11px] text-white/50">
               {t("generateAudio.uploadFreeNote")}
             </p>
           </div>
@@ -2120,11 +2120,11 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
             <div className="flex items-center gap-2">
               <Music className="h-4 w-4 shrink-0 text-primary" />
               <p className="min-w-0 flex-1 truncate text-xs font-black text-white">{uploadTrack.stem.name}</p>
-              <span className="text-[10px] font-mono tabular-nums text-white/35">{formatTime(uploadTrack.stem.durationSec)}</span>
+              <span className="text-[10px] font-mono tabular-nums text-white/50">{formatTime(uploadTrack.stem.durationSec)}</span>
               <button
                 type="button"
                 onClick={handleRemoveUpload}
-                className="shrink-0 text-white/35 transition-colors hover:text-white"
+                className="shrink-0 text-white/50 transition-colors hover:text-white"
                 aria-label={t("generateAudio.removeUploadAria")}
                 data-testid="btn-upload-remove"
               >
@@ -2213,7 +2213,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 >
                   {uploadExtending ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t("generateAudio.extendingLabel")}</> : t("generateAudio.extendTrackButton")}
                 </Button>
-                <p className="text-[11px] text-white/35">
+                <p className="text-[11px] text-white/50">
                   {uploadExtendStart != null && uploadTrack.stem.durationSec != null && uploadExtendStart < uploadTrack.stem.durationSec
                     ? t("generateAudio.extendNoteAt", { time: formatTime(uploadExtendStart) })
                     : t("generateAudio.extendNoteEnd")}
@@ -2221,7 +2221,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
               </div>
             )}
 
-            <p className="text-[11px] leading-relaxed text-white/35">
+            <p className="text-[11px] leading-relaxed text-white/50">
               {t("generateAudio.finishNote")}
             </p>
           </div>

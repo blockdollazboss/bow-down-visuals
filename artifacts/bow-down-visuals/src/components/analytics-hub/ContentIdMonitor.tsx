@@ -61,7 +61,7 @@ interface Detection {
 
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40";
 const goldBtn =
   "inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-[#f5d67b] via-primary to-[#8a6d1f] px-5 py-2.5 text-sm font-black text-black shadow-[0_4px_20px_rgba(212,175,55,0.35)] transition hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50";
@@ -518,7 +518,7 @@ export default function ContentIdMonitor() {
                 />
               </div>
               <div>
-                <label className={labelClass}>{t("contentIdMonitor.artistNameLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
+                <label className={labelClass}>{t("contentIdMonitor.artistNameLabel")} <span className="font-normal normal-case text-white/50">{t("contentIdMonitor.optionalSuffix")}</span></label>
                 <input aria-label={t("contentIdMonitor.artistNameAria")}
                   value={artist}
                   onChange={(e) => setArtist(e.target.value)}
@@ -559,7 +559,7 @@ export default function ContentIdMonitor() {
                       o.opted_in ? "border-white/10 bg-white/[0.03]" : "border-white/5 bg-black/40 opacity-60"
                     }`}
                   >
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${o.opted_in ? "bg-primary/15 text-primary" : "bg-white/5 text-white/30"}`}>
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${o.opted_in ? "bg-primary/15 text-primary" : "bg-white/5 text-white/50"}`}>
                       {o.opted_in ? <ShieldCheck className="h-5 w-5" aria-hidden="true" /> : <ShieldOff className="h-5 w-5" aria-hidden="true" />}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -640,7 +640,7 @@ export default function ContentIdMonitor() {
                     <input aria-label={t("contentIdMonitor.channelNameLabel")} value={detChannel} onChange={(e) => setDetChannel(e.target.value)} placeholder={t("contentIdMonitor.channel_that_used_your_music")} maxLength={200} className={inputClass} />
                   </div>
                   <div>
-                    <label className={labelClass}>{t("contentIdMonitor.videoUrlLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
+                    <label className={labelClass}>{t("contentIdMonitor.videoUrlLabel")} <span className="font-normal normal-case text-white/50">{t("contentIdMonitor.optionalSuffix")}</span></label>
                     <input aria-label={t("contentIdMonitor.videoUrlAria")} value={detUrl} onChange={(e) => setDetUrl(e.target.value)} placeholder="https://youtube.com/watch?v=…" maxLength={500} className={inputClass} />
                   </div>
                   <div>
@@ -657,7 +657,7 @@ export default function ContentIdMonitor() {
                     <input aria-label={t("contentIdMonitor.dateSpottedLabel")} type="date" value={detDate} onChange={(e) => setDetDate(e.target.value)} className={`${inputClass} [color-scheme:dark]`} />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className={labelClass}>{t("contentIdMonitor.notesLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
+                    <label className={labelClass}>{t("contentIdMonitor.notesLabel")} <span className="font-normal normal-case text-white/50">{t("contentIdMonitor.optionalSuffix")}</span></label>
                     <textarea aria-label={t("contentIdMonitor.noteAria")} value={detNotes} onChange={(e) => setDetNotes(e.target.value)} placeholder={t("contentIdMonitor.timestamp_how_much_of_the_song_contact")} rows={2} maxLength={1000} className={inputClass} />
                   </div>
                 </div>
@@ -763,7 +763,7 @@ export default function ContentIdMonitor() {
                     />
                   </div>
                   <div>
-                    <label className={labelClass}>{t("contentIdMonitor.noteLabel")} <span className="font-normal normal-case text-white/30">{t("contentIdMonitor.optionalSuffix")}</span></label>
+                    <label className={labelClass}>{t("contentIdMonitor.noteLabel")} <span className="font-normal normal-case text-white/50">{t("contentIdMonitor.optionalSuffix")}</span></label>
                     <input aria-label={t("contentIdMonitor.noteAria")}
                       value={revNote} onChange={(e) => setRevNote(e.target.value)}
                       placeholder={t("contentIdMonitor.youtube_claim_payout_march")} maxLength={280} className={inputClass}
@@ -786,7 +786,7 @@ export default function ContentIdMonitor() {
 
           {/* ── PARTNERSHIP STATUS FOOTER ── */}
           <div className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 text-xs leading-relaxed text-white/40">
-            <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-white/30" aria-hidden="true" />
+            <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-white/50" aria-hidden="true" />
             <p>
               {t("contentIdMonitor.footerA")} <strong className="text-white/65">{t("contentIdMonitor.footerStrong")}</strong>{" "}
               {t("contentIdMonitor.footerB")}

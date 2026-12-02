@@ -266,7 +266,7 @@ export function IntrosOutrosTool() {
                 onChange={(e) => setChannelName(e.target.value)}
                 placeholder={t("introsOutros.channelNamePh")}
                 maxLength={60}
-                className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+                className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
               />
             </div>
 
@@ -278,7 +278,7 @@ export function IntrosOutrosTool() {
                 onChange={(e) => setTagline(e.target.value)}
                 placeholder={t("introsOutros.taglinePh")}
                 maxLength={80}
-                className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+                className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
               />
             </div>
 
@@ -291,7 +291,7 @@ export function IntrosOutrosTool() {
                 value={logoUrl}
                 onChange={(e) => setLogoUrl(e.target.value)}
                 placeholder="https://…"
-                className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+                className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
               />
               {fromBrandKit && (
                 <p className="mt-1.5 text-[11px] text-primary/70">
@@ -308,7 +308,7 @@ export function IntrosOutrosTool() {
               {t("introsOutros.generate", { type: typeLabel, seconds: DURATION_SEC, cost: CREDIT_COST })}
             </button>
             {creditsRemaining != null && (
-              <p className="text-center text-xs text-white/35">{t("introsOutros.creditsRemaining", { count: creditsRemaining })}</p>
+              <p className="text-center text-xs text-white/50">{t("introsOutros.creditsRemaining", { count: creditsRemaining })}</p>
             )}
           </div>
         ) : null}

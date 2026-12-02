@@ -77,7 +77,7 @@ export function PreviewTransport({
       </div>
 
       {!hasStems && (
-        <p className="text-[11px] text-white/35">{t("previewTransport.uploadStemsInTracksTab")}</p>
+        <p className="text-[11px] text-white/50">{t("previewTransport.uploadStemsInTracksTab")}</p>
       )}
 
       {errors.length > 0 && (

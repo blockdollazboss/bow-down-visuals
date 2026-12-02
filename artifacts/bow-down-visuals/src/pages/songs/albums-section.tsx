@@ -53,7 +53,7 @@ interface Album {
 const PUBLISH_COST = getCreditCost("/api/album-publish")?.cost ?? 300;
 
 const inputClass =
-  "w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none focus:border-white/25";
+  "w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/25";
 
 export default function AlbumsSection({
   songs,
@@ -397,7 +397,7 @@ export default function AlbumsSection({
                   if (!s) return null;
                   return (
                     <div key={id} className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-black/30 px-3 py-2">
-                      <span className="text-xs text-white/30 font-mono w-6 shrink-0">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="text-xs text-white/50 font-mono w-6 shrink-0">{String(i + 1).padStart(2, "0")}</span>
                       <p className="flex-1 min-w-0 text-sm font-semibold truncate">{s.title}</p>
                       <div className="flex items-center gap-1 shrink-0">
                         <button onClick={() => moveTrack(i, -1)} disabled={i === 0} className="p-1.5 text-white/50 hover:text-white disabled:opacity-20" aria-label={t("albumsSection.moveUpLabel")}>
@@ -437,7 +437,7 @@ export default function AlbumsSection({
                         added ? "bg-[#c9a84c]/10 text-[#e8c86a]" : "text-white/70 hover:bg-white/[0.04]"
                       }`}
                     >
-                      {added ? <Check className="h-4 w-4 shrink-0" /> : <Plus className="h-4 w-4 shrink-0 text-white/30" />}
+                      {added ? <Check className="h-4 w-4 shrink-0" /> : <Plus className="h-4 w-4 shrink-0 text-white/50" />}
                       <span className="truncate min-w-0 flex-1">{s.title}</span>
                     </button>
                   );
@@ -487,7 +487,7 @@ export default function AlbumsSection({
         <div className={`rounded-xl border border-dashed p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
           <AlbumIcon className="h-10 w-10 text-white/20 mx-auto mb-3" />
           <p className="text-sm text-white/50 mb-1 font-semibold">{t("albumsSection.noAlbumsTitle")}</p>
-          <p className="text-xs text-white/35 mb-4">{t("albumsSection.noAlbumsDesc")}</p>
+          <p className="text-xs text-white/50 mb-4">{t("albumsSection.noAlbumsDesc")}</p>
           <Button onClick={openNew} className="rounded-xl bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110">
             <Plus className="h-4 w-4 mr-1" /> {t("albumsSection.createFirstBtn")}
           </Button>
@@ -580,7 +580,7 @@ export default function AlbumsSection({
 
                 {/* Handoff chain */}
                 <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-white/[0.06]">
-                  <span className="text-[10px] uppercase tracking-wider text-white/30 font-semibold self-center mr-1">{t("albumsSection.nextLabel")}</span>
+                  <span className="text-[10px] uppercase tracking-wider text-white/50 font-semibold self-center mr-1">{t("albumsSection.nextLabel")}</span>
                   <Link href="/playlist-pitch">
                     <button className="text-[11px] rounded-full border border-white/10 px-2.5 py-1 text-white/50 hover:text-[#e8c86a] hover:border-[#c9a84c]/40 transition flex items-center gap-1">
                       <Link2 className="h-3 w-3" /> {t("albumsSection.pitchToPlaylistBtn")}

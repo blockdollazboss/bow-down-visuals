@@ -58,7 +58,7 @@ const LINK_ICON_KEYS = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 const labelClass = "text-xs font-bold uppercase tracking-widest text-white/45";
 
 
@@ -511,7 +511,7 @@ export function LinkInBioBuilder() {
           </p>
         )}
         {vaults.length === 0 && (
-          <p className="mb-4 text-xs text-white/35">{t("linkInBio.profile.noVaults")}</p>
+          <p className="mb-4 text-xs text-white/50">{t("linkInBio.profile.noVaults")}</p>
         )}
         {prefilled && (
           <p className="mb-4 inline-flex items-center gap-1.5 text-xs text-emerald-300">
@@ -554,7 +554,7 @@ export function LinkInBioBuilder() {
             <label className={labelClass}>{t("linkInBio.profile.slug")}</label>
             <input aria-label={t("linkInBio.profile.slug")} value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase())} maxLength={40}
               placeholder={slugify(displayName) || "my-handle"} className={`${inputClass} mt-2`} />
-            <p className="mt-1.5 text-xs text-white/35">
+            <p className="mt-1.5 text-xs text-white/50">
               {t("linkInBio.profile.slugHint", { slug: slug || slugify(displayName) || "my-handle" })}
             </p>
             {slug.trim() && !SLUG_RE.test(slug.trim()) && (
@@ -602,7 +602,7 @@ export function LinkInBioBuilder() {
           </button>
         </div>
         {links.length === 0 ? (
-          <p className="text-sm text-white/35">{t("linkInBio.links.empty")}</p>
+          <p className="text-sm text-white/50">{t("linkInBio.links.empty")}</p>
         ) : (
           <div className="space-y-3">
             {links.map((link, i) => (
@@ -655,7 +655,7 @@ export function LinkInBioBuilder() {
       {/* socials */}
       <div className={sectionClass}>
         <h3 className="mb-1 text-base font-bold">{t("linkInBio.socials.title")}</h3>
-        <p className="mb-4 text-xs text-white/35">{t("linkInBio.socials.hint")}</p>
+        <p className="mb-4 text-xs text-white/50">{t("linkInBio.socials.hint")}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {SOCIAL_DEFS.map((s) => (
             <div key={s.key} className="flex items-center gap-3">
@@ -673,13 +673,13 @@ export function LinkInBioBuilder() {
       {/* featured from hub */}
       <div className={sectionClass}>
         <h3 className="mb-1 text-base font-bold">{t("linkInBio.featured.title")}</h3>
-        <p className="mb-4 text-xs text-white/35">{t("linkInBio.featured.hint")}</p>
+        <p className="mb-4 text-xs text-white/50">{t("linkInBio.featured.hint")}</p>
         {featured.length > 0 && (
           <div className="mb-4 space-y-2">
             {featured.map((f, i) => (
               <div key={i} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-2.5">
                 <span className="flex-1 truncate text-sm text-white/80">{f.label}</span>
-                <span className="text-[11px] uppercase tracking-wider text-white/35">{f.kind}</span>
+                <span className="text-[11px] uppercase tracking-wider text-white/50">{f.kind}</span>
                 <button onClick={() => setFeatured((fs) => fs.filter((_, j) => j !== i))} aria-label={t("linkInBio.featured.remove")}
                   className="text-white/40 transition hover:text-red-300">
                   <Trash2 className="h-4 w-4" />
@@ -689,16 +689,16 @@ export function LinkInBioBuilder() {
           </div>
         )}
         {featured.length === 0 && (
-          <p className="mb-4 text-sm text-white/35">{t("linkInBio.featured.empty")}</p>
+          <p className="mb-4 text-sm text-white/50">{t("linkInBio.featured.empty")}</p>
         )}
         {hubAssets.length === 0 ? (
-          <p className="text-xs text-white/35">{t("linkInBio.featured.noAssets")}</p>
+          <p className="text-xs text-white/50">{t("linkInBio.featured.noAssets")}</p>
         ) : (
           <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
             {hubAssets.filter((a) => !featuredUrls.has(a.url)).slice(0, 30).map((a) => (
               <div key={a.id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-2.5">
                 <span className="flex-1 truncate text-sm text-white/80">{a.label}</span>
-                <span className="text-[11px] uppercase tracking-wider text-white/35">{a.kind}</span>
+                <span className="text-[11px] uppercase tracking-wider text-white/50">{a.kind}</span>
                 <button
                   onClick={() => setFeatured((fs) => [...fs, { label: a.label, url: a.url, kind: a.kind }].slice(0, 12))}
                   className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary transition hover:bg-primary/20"
@@ -714,7 +714,7 @@ export function LinkInBioBuilder() {
       {/* tip jar */}
       <div className={sectionClass}>
         <h3 className="mb-1 text-base font-bold">{t("linkInBio.tipJar.title")}</h3>
-        <p className="mb-4 text-xs text-white/35">{t("linkInBio.tipJar.hint")}</p>
+        <p className="mb-4 text-xs text-white/50">{t("linkInBio.tipJar.hint")}</p>
         <input aria-label={t("linkInBio.tipJar.placeholder")} value={tipJarUrl} onChange={(e) => setTipJarUrl(e.target.value)} maxLength={800}
           placeholder={t("linkInBio.tipJar.placeholder")} className={inputClass} />
       </div>
@@ -746,7 +746,7 @@ export function LinkInBioBuilder() {
               <Loader2 className="h-4 w-4 animate-spin" /> …
             </div>
           ) : !analytics || analytics.totalClicks === 0 ? (
-            <p className="text-sm text-white/35">{t("linkInBio.analytics.noData")}</p>
+            <p className="text-sm text-white/50">{t("linkInBio.analytics.noData")}</p>
           ) : (
             <>
               <div className="grid grid-cols-3 gap-3">
@@ -836,7 +836,7 @@ export function LinkInBioBuilder() {
         )}
       </div>
       {page?.isPublished && shareUrl && (
-        <p className="break-all text-xs text-white/35">{shareUrl}</p>
+        <p className="break-all text-xs text-white/50">{shareUrl}</p>
       )}
     </div>
   );

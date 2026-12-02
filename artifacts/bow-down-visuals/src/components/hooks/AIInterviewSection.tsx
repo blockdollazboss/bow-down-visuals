@@ -30,7 +30,7 @@ interface InterviewPackage {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none";
 
 export default function AIInterviewSection() {
   const isLight = useIsLightTheme();
@@ -137,15 +137,15 @@ export default function AIInterviewSection() {
           </div>
           {/* Progress steps */}
           <div className="mt-4 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest">
-            <span className={`rounded-full px-2.5 py-1 ${questions.length === 0 ? "bg-primary/20 text-primary" : "bg-white/5 text-white/35"}`}>
+            <span className={`rounded-full px-2.5 py-1 ${questions.length === 0 ? "bg-primary/20 text-primary" : "bg-white/5 text-white/50"}`}>
               1 · Topic
             </span>
             <span className="h-px flex-1 bg-white/10" />
-            <span className={`rounded-full px-2.5 py-1 ${questions.length > 0 && !pkg ? "bg-primary/20 text-primary" : "bg-white/5 text-white/35"}`}>
+            <span className={`rounded-full px-2.5 py-1 ${questions.length > 0 && !pkg ? "bg-primary/20 text-primary" : "bg-white/5 text-white/50"}`}>
               2 · Interview{questions.length > 0 && !pkg ? ` (${answeredCount}/${questions.length})` : ""}
             </span>
             <span className="h-px flex-1 bg-white/10" />
-            <span className={`rounded-full px-2.5 py-1 ${pkg ? "bg-primary/20 text-primary" : "bg-white/5 text-white/35"}`}>
+            <span className={`rounded-full px-2.5 py-1 ${pkg ? "bg-primary/20 text-primary" : "bg-white/5 text-white/50"}`}>
               3 · Package
             </span>
           </div>
@@ -235,12 +235,12 @@ export default function AIInterviewSection() {
                     {t("aiInterview.buildPackage", { defaultValue: "Cut My Clips + Cards (200 VB)" })}
                   </button>
                 )}
-                <span className="ml-auto text-[11px] text-white/35">{answeredCount}/{questions.length} answered</span>
+                <span className="ml-auto text-[11px] text-white/50">{answeredCount}/{questions.length} answered</span>
               </div>
             </div>
 
             <button type="button" onClick={() => { setQuestions([]); setPkg(null); }}
-              className="text-[11px] font-bold text-white/30 hover:text-white/60 underline underline-offset-2">
+              className="text-[11px] font-bold text-white/50 hover:text-white/60 underline underline-offset-2">
               Start over with a new topic
             </button>
           </div>

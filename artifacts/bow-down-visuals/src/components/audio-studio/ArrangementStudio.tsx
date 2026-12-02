@@ -226,7 +226,7 @@ function FxChainEditor({ track, onChange }: { track: ArrangementTrack; onChange:
           </button>
         ))}
         {chain.length === 0 && (
-          <span className="text-[11px] text-white/35">{t("arrangementStudio.noEffectsYet")}</span>
+          <span className="text-[11px] text-white/50">{t("arrangementStudio.noEffectsYet")}</span>
         )}
       </div>
       {chain.map((step, idx) => (
@@ -355,7 +355,7 @@ function AutomationLaneEditor({
             {t(LANE_META[k].labelKey)}
           </button>
         ))}
-        <span className="text-[11px] text-white/35 ml-1">{t("arrangementStudio.laneHint")}</span>
+        <span className="text-[11px] text-white/50 ml-1">{t("arrangementStudio.laneHint")}</span>
         {points.length > 0 && (
           <button type="button" onClick={() => setLane([])} className="ml-auto text-[11px] font-bold text-red-300/80 hover:text-red-200">{t("arrangementStudio.clearLane")}</button>
         )}
@@ -568,7 +568,7 @@ function CompEditor({
           <div className="absolute top-1 bottom-1 rounded-md bg-white/25 border border-white/50" style={{ left: Math.min(draft.start, draft.end) * pxPerSec, width: Math.abs(draft.end - draft.start) * pxPerSec }} />
         )}
         {takes.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-[11px] text-white/35">{t("arrangementStudio.addTakeToStart")}</div>
+          <div className="absolute inset-0 flex items-center justify-center text-[11px] text-white/50">{t("arrangementStudio.addTakeToStart")}</div>
         )}
       </div>
       {selectedRegionId && comp.some((r) => r.id === selectedRegionId) && (
@@ -906,7 +906,7 @@ export default function ArrangementStudio() {
           Zoom
           <div className="w-24"><Slider aria-label={t("arrangementStudio.zoom")} value={[pxPerSec]} min={10} max={110} step={2} onValueChange={([v]) => setPxPerSec(v ?? 36)} /></div>
         </label>
-        <span className="text-[10px] text-white/30 inline-flex items-center gap-1">
+        <span className="text-[10px] text-white/50 inline-flex items-center gap-1">
           <Save className="h-3 w-3" /> {savedAt ? t("arrangementStudio.savedAt", { time: savedAt }) : t("arrangementStudio.autoSaves")}
         </span>
       </div>
@@ -950,7 +950,7 @@ export default function ArrangementStudio() {
           <div className="relative" style={{ width: HEADER_W + timelineW }}>
             {/* Ruler */}
             <div className="flex border-b border-white/[0.08]">
-              <div className="sticky left-0 z-20 shrink-0 bg-[#171208] border-r border-white/[0.08] px-3 py-1.5 text-[10px] font-bold text-white/35" style={{ width: HEADER_W }}>
+              <div className="sticky left-0 z-20 shrink-0 bg-[#171208] border-r border-white/[0.08] px-3 py-1.5 text-[10px] font-bold text-white/50" style={{ width: HEADER_W }}>
                 {t("arrangementStudio.rulerHint")}
               </div>
               <div
@@ -963,7 +963,7 @@ export default function ArrangementStudio() {
                 data-testid="arr-ruler"
               >
                 {Array.from({ length: Math.floor(duration / 5) + 1 }, (_, i) => (
-                  <span key={i} className="absolute top-1 text-[9px] font-mono text-white/35 border-l border-white/15 pl-1" style={{ left: i * 5 * pxPerSec }}>
+                  <span key={i} className="absolute top-1 text-[9px] font-mono text-white/50 border-l border-white/15 pl-1" style={{ left: i * 5 * pxPerSec }}>
                     {fmtTime(i * 5)}
                   </span>
                 ))}
@@ -994,7 +994,7 @@ export default function ArrangementStudio() {
                         className="h-7 min-w-0 flex-1 rounded-md bg-white/[0.04] border border-white/10 px-2 text-xs font-bold text-white/90"
                         aria-label={t("arrangementStudio.trackName")}
                       />
-                      <button aria-label={t("arrangementStudio.deleteTrack")} type="button" title={t("arrangementStudio.deleteTrack")} onClick={(e) => { e.stopPropagation(); setArrangement((a) => ({ ...a, tracks: a.tracks.filter((t) => t.id !== track.id) })); }} className="text-white/30 hover:text-red-300 shrink-0"><Trash2 className="h-3.5 w-3.5" /></button>
+                      <button aria-label={t("arrangementStudio.deleteTrack")} type="button" title={t("arrangementStudio.deleteTrack")} onClick={(e) => { e.stopPropagation(); setArrangement((a) => ({ ...a, tracks: a.tracks.filter((t) => t.id !== track.id) })); }} className="text-white/50 hover:text-red-300 shrink-0"><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>
                     {track.kind === "audio" ? (
                       <select
@@ -1009,14 +1009,14 @@ export default function ArrangementStudio() {
                       <p className="text-[11px] font-bold text-white/50 flex items-center gap-1.5"><Music4 className="h-3 w-3" /> MIDI · {track.instrument ?? "keys"}</p>
                     )}
                     <div className="flex items-center gap-2">
-                      <Volume2 className="h-3 w-3 text-white/35 shrink-0" />
+                      <Volume2 className="h-3 w-3 text-white/50 shrink-0" />
                       <div className="flex-1"><Slider aria-label={t("arrangementStudio.trackVolume")} value={[track.volume]} min={0} max={100} step={1} onValueChange={([v]) => updateTrack({ ...track, volume: v ?? 90 })} /></div>
                       <span className="text-[10px] font-mono text-white/40 w-7 text-right">{track.volume}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[9px] font-black text-white/35 w-3">L</span>
+                      <span className="text-[9px] font-black text-white/50 w-3">L</span>
                       <div className="flex-1"><Slider aria-label={t("arrangementStudio.trackPan")} value={[track.pan]} min={-100} max={100} step={1} onValueChange={([v]) => updateTrack({ ...track, pan: v ?? 0 })} /></div>
-                      <span className="text-[9px] font-black text-white/35">R</span>
+                      <span className="text-[9px] font-black text-white/50">R</span>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       <Chip active={track.muted} onClick={() => updateTrack({ ...track, muted: !track.muted })}>{t("arrangementStudio.mute")}</Chip>
@@ -1046,7 +1046,7 @@ export default function ArrangementStudio() {
                           {(track.notes ?? []).map((n) => (
                             <span key={n.id} className="absolute h-1.5 rounded-full bg-primary/80" style={{ left: n.start * pxPerSec, width: Math.max(4, n.duration * pxPerSec), top: `${8 + (1 - (n.pitch - 36) / 48) * 36}px` }} />
                           ))}
-                          {(track.notes ?? []).length === 0 && <span className="absolute inset-0 flex items-center justify-center text-[11px] text-white/30">{t("arrangementStudio.openPianoRoll")}</span>}
+                          {(track.notes ?? []).length === 0 && <span className="absolute inset-0 flex items-center justify-center text-[11px] text-white/50">{t("arrangementStudio.openPianoRoll")}</span>}
                         </button>
                       ) : (
                         segs.map((seg) => {

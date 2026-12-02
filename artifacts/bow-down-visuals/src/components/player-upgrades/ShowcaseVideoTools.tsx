@@ -155,7 +155,7 @@ export function ShowcaseVideoTools({ itemId }: { itemId: string }) {
               rows={2}
               onChange={(e) => setEditSummary(e.target.value)}
               placeholder={t("wave9.showcaseVideoTools.summaryLabel")}
-              className="w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none resize-none"
+              className="w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/50 focus:outline-none resize-none"
             />
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" disabled={busy === "save"} onClick={() => void act("save", `/api/showcase-items/${itemId}/auto-chapters`, { method: "PATCH", body: JSON.stringify({ chapters: editRows, summary: editSummary }) }, t("wave9.showcaseVideoTools.editsSaved"))} className="border-white/15 text-white/70 text-xs">
@@ -199,7 +199,7 @@ export function ShowcaseVideoTools({ itemId }: { itemId: string }) {
               onChange={(e) => setCoverB(e.target.value)}
               placeholder={t("wave9.showcaseVideoTools.coverBLabel")}
               maxLength={2048}
-              className="w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none"
+              className="w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/50 focus:outline-none"
             />
             <div className="flex items-center gap-3">
               <label className="text-xs text-white/50">

@@ -195,7 +195,7 @@ export default function ProfileLayoutEditor() {
                   maxLength={80}
                   onChange={(e) => edit(retitleBlock(blocks, b.type, e.target.value))}
                   aria-label={`Title for the ${labelFor(b.type)} block`}
-                  className="min-w-0 flex-1 rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-sm font-semibold text-white outline-none placeholder:text-white/30 focus:border-amber-400/50"
+                  className="min-w-0 flex-1 rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-sm font-semibold text-white outline-none placeholder:text-white/50 focus:border-amber-400/50"
                 />
                 <button
                   type="button"
@@ -280,7 +280,7 @@ export default function ProfileLayoutEditor() {
             >
               {saving ? "Saving…" : t("worldSocialDesk.profileLayoutSave")}
             </button>
-            <span className="text-xs text-white/35">
+            <span className="text-xs text-white/50">
               {dirty ? t("profileLayoutEditor.unsaved_changes_your_live_page_still_shows") : t("profileLayoutEditor.your_live_page_renders_exactly_this_order")}
             </span>
           </div>

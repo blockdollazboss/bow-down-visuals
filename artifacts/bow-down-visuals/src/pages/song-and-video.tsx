@@ -196,7 +196,7 @@ function Sel({ name, placeholder, options, value, onChange }: {
         <option value="" disabled style={{ background: isLight ? "#FAF6ED" : "#111" }}>{placeholder}</option>
         {options.map((o) => <option key={o.value} value={o.value} style={{ background: isLight ? "#FAF6ED" : "#111" }}>{t(o.labelKey)}</option>)}
       </select>
-      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30 rotate-90 pointer-events-none" />
+      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 rotate-90 pointer-events-none" />
     </div>
   );
 }
@@ -206,7 +206,7 @@ function CopyBtn({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button onClick={() => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
-      className="flex items-center gap-1 text-xs text-white/30 hover:text-primary transition-colors px-2 py-1 rounded-md hover:bg-primary/10">
+      className="flex items-center gap-1 text-xs text-white/50 hover:text-primary transition-colors px-2 py-1 rounded-md hover:bg-primary/10">
       {copied ? <><Check className="h-3 w-3 text-green-400" /> {t("songAndVideo.copiedLabel")}</> : <><Copy className="h-3 w-3" /> {t("songAndVideo.copyButton")}</>}
     </button>
   );
@@ -286,7 +286,7 @@ function StepShell({ title, subtitle, icon: Icon, children }: {
         </div>
         <div>
           <p className="text-sm font-black text-white">{title}</p>
-          <p className="text-xs text-white/30">{subtitle}</p>
+          <p className="text-xs text-white/50">{subtitle}</p>
         </div>
       </div>
       <div className="p-6 md:p-8 space-y-6">{children}</div>
@@ -309,7 +309,7 @@ function NavRow({ onBack, onNext, nextLabel, nextIcon, loading = false, backHidd
     <div className={`flex items-center ${backHidden ? "justify-end" : "justify-between"} pt-2`}>
       {!backHidden && (
         <button type="button" onClick={onBack}
-          className="flex items-center gap-2 text-sm text-white/30 hover:text-white transition-colors">
+          className="flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors">
           <ArrowLeft className="h-4 w-4" /> {t("songAndVideo.backButton")}
         </button>
       )}
@@ -640,7 +640,7 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
         <button
           type="button"
           onClick={onSwitchGuided}
-          className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-white/35 hover:text-white/65 transition-colors"
+          className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-white/50 hover:text-white/65 transition-colors"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />{t("create-simple.prefer_full_manual_control_switc")}</button>
       </div>
@@ -1181,7 +1181,7 @@ export function SongAndVideoModule() {
                   <div>
                     <p className="text-[10px] font-bold text-[#c9a84c] uppercase tracking-widest mb-2">{t("songAndVideo.draftFoundTitle")}</p>
                     <p className="text-lg font-black text-white leading-tight">{draftInfo?.title ?? t("songAndVideo.draftPreviousSession")}</p>
-                    {draftInfo?.updated && <p className="text-xs text-white/35 mt-1">{t("songAndVideo.draftLastSaved", { updated: draftInfo.updated })}</p>}
+                    {draftInfo?.updated && <p className="text-xs text-white/50 mt-1">{t("songAndVideo.draftLastSaved", { updated: draftInfo.updated })}</p>}
                   </div>
                   <p className="text-sm text-white/50">{t("songAndVideo.draftRecoverDesc")}</p>
                   <div className="space-y-2.5">
@@ -1519,7 +1519,7 @@ export function SongAndVideoModule() {
                   { labelKey: "songAndVideo.summaryPlatform", value: watched.platform ? watched.platform.split(" -")[0] : "—" },
                 ].map(({ labelKey, value }) => (
                   <div key={labelKey} className="px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                    <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-1">{t(labelKey)}</p>
+                    <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest mb-1">{t(labelKey)}</p>
                     <p className="text-sm font-bold text-white truncate">{value}</p>
                   </div>
                 ))}
@@ -1686,7 +1686,7 @@ export function SongAndVideoModule() {
                   </Link>
                 ) : (
                   <button onClick={() => { toast({ title: t("songAndVideo.toastSaveFirstTitle"), description: t("songAndVideo.toastSaveFirstDesc") }); }}
-                    className="flex items-center gap-3 px-4 py-3.5 rounded-xl border border-white/[0.08] bg-white/[0.03] text-white/30 font-semibold text-sm cursor-pointer hover:text-white/50 transition-colors">
+                    className="flex items-center gap-3 px-4 py-3.5 rounded-xl border border-white/[0.08] bg-white/[0.03] text-white/50 font-semibold text-sm cursor-pointer hover:text-white/50 transition-colors">
                     <Video className="h-4 w-4 shrink-0" /> {t("songAndVideo.openVideoEditor")}
                   </button>
                 )}
@@ -1751,7 +1751,7 @@ export function SongAndVideoModule() {
 
       {/* ── Dev debug overlay ── */}
       {import.meta.env.DEV && (
-        <div className="fixed bottom-4 left-4 z-40 text-[10px] font-mono text-white/30 bg-black/70 rounded-lg px-3 py-2 space-y-0.5 border border-white/5 pointer-events-none">
+        <div className="fixed bottom-4 left-4 z-40 text-[10px] font-mono text-white/50 bg-black/70 rounded-lg px-3 py-2 space-y-0.5 border border-white/5 pointer-events-none">
           <p>Step {step}: Song + Video</p>
           <p>Draft: {draftState}{draftId ? " (server)" : draftState !== "idle" ? " (local)" : ""}</p>
           <p>Content: {rawResult ? `${rawResult.length} chars` : "none"} · Scenes: {scenes.length}</p>
@@ -1778,7 +1778,7 @@ export default function SongAndVideo() {
       <div className="relative z-10 max-w-3xl mx-auto px-5 md:px-8 py-10 md:py-14">
 
         {/* Breadcrumb */}
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/35 hover:text-white transition-colors mb-8 group">
+        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group">
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" /> {t("songAndVideo.backToDashboard")}
         </Link>
 

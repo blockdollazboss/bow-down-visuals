@@ -75,12 +75,12 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
                   : "bg-white/[0.03] border-white/[0.07] text-white/55 hover:bg-white/5 hover:text-white/75"
               }`}
             >
-              <span className={active ? "text-[#C9A84C]" : "text-white/35"}>
+              <span className={active ? "text-[#C9A84C]" : "text-white/50"}>
                 {FORMAT_ICONS[vf.id as VideoFormat]}
               </span>
               <span className="min-w-0">
                 <span className={`block text-[11px] font-bold ${active ? "text-[#C9A84C]" : ""}`}>{vf.label}</span>
-                <span className="block text-[9px] text-white/35 leading-tight truncate">{t(vf.noteKey)}</span>
+                <span className="block text-[9px] text-white/50 leading-tight truncate">{t(vf.noteKey)}</span>
                 <span className="block text-[9px] text-white/25 font-mono">{fw}×{fh}</span>
               </span>
             </button>
@@ -90,7 +90,7 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
 
       {/* Fit Mode */}
       <div className="mt-2 pt-2 border-t border-white/[0.06]">
-        <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">
+        <label className="text-[10px] font-semibold text-white/50 uppercase tracking-wide block mb-1.5">
           {t("formatSection.fitModeLabel")}
         </label>
         <div className="flex flex-col gap-1">
@@ -107,7 +107,7 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
             >
               <span>
                 <span className={`text-[10px] font-bold block ${fitMode === id ? "text-[#C9A84C]" : ""}`}>{t(labelKey)}</span>
-                <span className="text-[9px] text-white/30">{t(descKey)}</span>
+                <span className="text-[9px] text-white/50">{t(descKey)}</span>
               </span>
               {fitMode === id && (
                 <span className="text-[9px] font-bold text-[#C9A84C] ml-2 shrink-0">{t("formatSection.active")}</span>
@@ -130,7 +130,7 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
             [t("formatSection.status.exportMatches"), t("formatSection.statusYes")],
           ] as [string, string][]).map(([k, v]) => (
             <div key={k} className="flex items-center justify-between gap-2">
-              <span className="text-[9px] font-mono text-white/30">{k}</span>
+              <span className="text-[9px] font-mono text-white/50">{k}</span>
               <span className={`text-[9px] font-mono font-bold ${v === t("formatSection.statusYes") ? "text-green-400" : "text-white/50"}`}>{v}</span>
             </div>
           ))}

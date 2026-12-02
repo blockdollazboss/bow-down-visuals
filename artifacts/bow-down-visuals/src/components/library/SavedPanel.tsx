@@ -340,7 +340,7 @@ function SavedRow({ item, cardCls, subCls, busy, anyBusy, onUnsave, t }: {
     body = (
       <span className="flex min-w-0 flex-1 items-center gap-3">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/5">
-          <Bookmark className="h-6 w-6 text-white/30" />
+          <Bookmark className="h-6 w-6 text-white/50" />
         </span>
         <span className={`min-w-0 flex-1 text-sm ${subCls}`}>
           {t("library.savedGone", {

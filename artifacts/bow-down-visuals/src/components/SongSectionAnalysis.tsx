@@ -36,7 +36,7 @@ export function SongSectionAnalysis({ analysis, compact = false }: Props) {
         <div>
           <p className="text-xs font-bold tracking-widest text-primary uppercase">Song Structure Analysis</p>
           {analysis.hasTimestamps && (
-            <p className="text-[10px] text-white/30 mt-0.5 flex items-center gap-1">
+            <p className="text-[10px] text-white/50 mt-0.5 flex items-center gap-1">
               <Clock className="h-2.5 w-2.5" /> Timestamps detected
             </p>
           )}
@@ -46,7 +46,7 @@ export function SongSectionAnalysis({ analysis, compact = false }: Props) {
       <div className="p-6 space-y-6">
         {/* Sections grid */}
         <div className="space-y-2">
-          <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-3">Song Sections</p>
+          <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest mb-3">Song Sections</p>
           <div className={`grid gap-2 ${compact ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"}`}>
             {analysis.sections.map((sec) => {
               const style = sectionStyle(sec.name);
@@ -62,7 +62,7 @@ export function SongSectionAnalysis({ analysis, compact = false }: Props) {
                         {sec.name}
                       </span>
                       {(sec.startTime || sec.endTime) && (
-                        <span className="text-xs text-white/30 flex items-center gap-1">
+                        <span className="text-xs text-white/50 flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {sec.startTime}{sec.endTime ? `–${sec.endTime}` : ""}
                         </span>
@@ -86,7 +86,7 @@ export function SongSectionAnalysis({ analysis, compact = false }: Props) {
         {/* Promo clips */}
         {(analysis.promo15?.section || analysis.promo30?.section) && (
           <div className="space-y-2">
-            <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-3">Best Promo Clips</p>
+            <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest mb-3">Best Promo Clips</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {analysis.promo15?.section && (
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2">
@@ -96,7 +96,7 @@ export function SongSectionAnalysis({ analysis, compact = false }: Props) {
                     <span className="text-sm font-bold text-white">{analysis.promo15.section}</span>
                   </div>
                   {analysis.promo15.startTime && (
-                    <p className="text-xs text-white/30 flex items-center gap-1">
+                    <p className="text-xs text-white/50 flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       {analysis.promo15.startTime}{analysis.promo15.endTime ? `–${analysis.promo15.endTime}` : ""}
                     </p>
@@ -112,7 +112,7 @@ export function SongSectionAnalysis({ analysis, compact = false }: Props) {
                     <span className="text-sm font-bold text-white">{analysis.promo30.section}</span>
                   </div>
                   {analysis.promo30.startTime && (
-                    <p className="text-xs text-white/30 flex items-center gap-1">
+                    <p className="text-xs text-white/50 flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       {analysis.promo30.startTime}{analysis.promo30.endTime ? `–${analysis.promo30.endTime}` : ""}
                     </p>
@@ -128,7 +128,7 @@ export function SongSectionAnalysis({ analysis, compact = false }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {analysis.videoPacing && (
             <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-2">
-              <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest flex items-center gap-1.5">
+              <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest flex items-center gap-1.5">
                 <Zap className="h-3 w-3" /> Video Pacing
               </p>
               <p className="text-xs text-white/55 leading-relaxed">{analysis.videoPacing}</p>
@@ -136,7 +136,7 @@ export function SongSectionAnalysis({ analysis, compact = false }: Props) {
           )}
           {analysis.energyMap && (
             <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-2">
-              <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest flex items-center gap-1.5">
+              <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest flex items-center gap-1.5">
                 <BarChart2 className="h-3 w-3" /> Energy Arc
               </p>
               <p className="text-xs text-white/55 leading-relaxed">{analysis.energyMap}</p>

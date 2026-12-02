@@ -102,7 +102,7 @@ export default function WishlistPanel({
                 <div className="truncate font-bold text-white">
                   {entry.title || t("wishlist.goneTitle", { defaultValue: "A saved product" })}
                 </div>
-                <div className="mt-0.5 text-xs uppercase tracking-widest text-white/30">
+                <div className="mt-0.5 text-xs uppercase tracking-widest text-white/50">
                   {entry.itemKind === "store_product"
                     ? t("wishlist.kindStore", { defaultValue: "Store" })
                     : t("wishlist.kindShop", { defaultValue: "Shop" })}

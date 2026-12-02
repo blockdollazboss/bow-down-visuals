@@ -245,7 +245,7 @@ export default function CursorLab() {
             <CursorPreview id={c.id} />
             <h3 className="text-sm font-bold text-[#e8c86a] mb-1 truncate" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>{c.name}</h3>
             <p className="text-[11px] text-white/75 line-clamp-2 leading-tight">{c.description}</p>
-            <p className={`text-[10px] mt-2 font-bold ${active === c.id ? 'text-[#e8c86a]' : 'text-white/30'}`}>
+            <p className={`text-[10px] mt-2 font-bold ${active === c.id ? 'text-[#e8c86a]' : 'text-white/50'}`}>
               {active === c.id ? "✓ Active" : "Select"}
             </p>
           </button>

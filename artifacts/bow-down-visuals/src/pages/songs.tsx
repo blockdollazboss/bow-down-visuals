@@ -469,7 +469,7 @@ export default function SongsPage() {
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t("songs.titlePlaceholder")}
             disabled={uploading}
-            className="flex-1 min-w-[160px] rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none focus:border-white/25"
+            className="flex-1 min-w-[160px] rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/25"
           />
           <label
             className={`inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer ${uploading ? "opacity-50 pointer-events-none" : ""}`}
@@ -857,7 +857,7 @@ export default function SongsPage() {
                       <Plus className="h-4 w-4 shrink-0 text-[#e8c86a]" />
                     )}
                     <span className="truncate flex-1 min-w-0">{a.title}</span>
-                    <span className="text-[10px] text-white/30 shrink-0">{a.track_count} {t("command.content_tracks")}</span>
+                    <span className="text-[10px] text-white/50 shrink-0">{a.track_count} {t("command.content_tracks")}</span>
                   </button>
                 ))}
               </div>

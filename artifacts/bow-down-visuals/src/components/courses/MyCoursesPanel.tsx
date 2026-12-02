@@ -283,7 +283,7 @@ function CoursePlayer({ productId, onBack, card, sub, head }: {
                     className={`${card} flex w-full items-center gap-3 p-3.5 text-left ${isActive ? "ring-1 ring-primary" : ""} ${lesson.locked ? "opacity-60" : "transition hover:border-primary/60"}`}
                   >
                     {lesson.locked
-                      ? <Lock className="h-5 w-5 shrink-0 text-white/30" />
+                      ? <Lock className="h-5 w-5 shrink-0 text-white/50" />
                       : done
                         ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
                         : lesson.kind === "video"

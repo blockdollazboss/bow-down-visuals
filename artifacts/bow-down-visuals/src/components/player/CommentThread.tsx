@@ -102,7 +102,7 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
             onKeyDown={(e) => { if (e.key === "Enter") handlePost(); }}
             placeholder={t("commentThread.say_something_worth_reading")}
             maxLength={500}
-            className="flex-1 rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#e8c86a]/60"
+            className="flex-1 rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#e8c86a]/60"
           />
           <button
             onClick={handlePost}

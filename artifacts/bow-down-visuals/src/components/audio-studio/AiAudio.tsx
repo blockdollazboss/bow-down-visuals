@@ -215,11 +215,11 @@ const DURATIONS = [
 const KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
 
 const beatInputClass =
-  "h-11 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 " +
+  "h-11 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 " +
   "focus:border-primary/50 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/25 " +
   "focus-visible:ring-offset-0 transition-colors rounded-xl";
 const beatTextareaClass =
-  "bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 " +
+  "bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 " +
   "focus:border-primary/50 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/25 " +
   "focus-visible:ring-offset-0 transition-colors rounded-xl resize-none";
 
@@ -4091,7 +4091,7 @@ function SamplesPanel() {
 
             <div>
               <label className="text-xs font-semibold text-white/60 uppercase tracking-wider">
-                {t("samples.key")} <span className="text-white/30 normal-case">{t("samples.keyNote")}</span>
+                {t("samples.key")} <span className="text-white/50 normal-case">{t("samples.keyNote")}</span>
               </label>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {(catalog?.keys ?? ["A"]).map((k) => (
@@ -4119,7 +4119,7 @@ function SamplesPanel() {
                 onChange={(e) => setBpm(Number(e.target.value))}
                 className="mt-3 w-full accent-amber-400"
               />
-              <div className="flex justify-between text-[10px] text-white/30 mt-1">
+              <div className="flex justify-between text-[10px] text-white/50 mt-1">
                 <span>60</span><span>120</span><span>180</span>
               </div>
             </div>
@@ -4148,7 +4148,7 @@ function SamplesPanel() {
           {catalog && (
             <div className="mt-6">
               <label className="text-xs font-semibold text-white/60 uppercase tracking-wider">
-                {t("samples.sampleTypes")} <span className="text-white/30 normal-case">{t("samples.sampleTypesNote")}</span>
+                {t("samples.sampleTypes")} <span className="text-white/50 normal-case">{t("samples.sampleTypesNote")}</span>
               </label>
               <div className="mt-2 flex flex-wrap gap-2">
                 {catalog.types.map((type) => {
@@ -4242,7 +4242,7 @@ function SamplesPanel() {
                       </button>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-semibold text-white/85">{s.name}</div>
-                        <div className="text-[10px] text-white/35">
+                        <div className="text-[10px] text-white/50">
                           {s.bpm} {t("aiAudio.bpm2")} {s.musicalKey} · {formatDuration(s.durationSec)} {t("aiAudio.wav")}</div>
                       </div>
                       <a
@@ -4259,7 +4259,7 @@ function SamplesPanel() {
               </div>
             ))}
 
-            <p className="mt-4 text-[11px] text-white/30">
+            <p className="mt-4 text-[11px] text-white/50">
               {catalog?.license ?? t("samples.licenseFallback")}
             </p>
           </section>
@@ -4315,7 +4315,7 @@ interface LibraryResponse {
 }
 
 const sfxInputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 /** Decode an MP3 URL to WAV bytes via the Web Audio API. */
 async function mp3UrlToWav(url: string): Promise<Uint8Array> {
@@ -4723,7 +4723,7 @@ function SfxPanel() {
               </button>
             </div>
           ) : library.length === 0 ? (
-            <div className="mt-6 rounded-3xl border border-dashed border-white/15 p-10 text-center text-sm text-white/35">
+            <div className="mt-6 rounded-3xl border border-dashed border-white/15 p-10 text-center text-sm text-white/50">
               {t("sfx.libraryEmpty")}
             </div>
           ) : (
@@ -4750,7 +4750,7 @@ function SfxPanel() {
                     </button>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{item.prompt}</p>
-                      <p className="text-[11px] uppercase tracking-widest text-white/35">
+                      <p className="text-[11px] uppercase tracking-widest text-white/50">
                         {item.category}{item.durationSeconds > 0 ? ` · ${item.durationSeconds}s` : ""}
                       </p>
                       <audio src={item.url} controls className="mt-2 h-8 w-full accent-[#C9A84C]" preload="none" />
@@ -4893,13 +4893,13 @@ export default function AiAudio() {
           })}
         </div>
 
-        <p className="text-xs text-white/35 mt-3 leading-relaxed">
+        <p className="text-xs text-white/50 mt-3 leading-relaxed">
           {t(active.descKey, { defaultValue: "" })}
         </p>
 
         {/* Cross-links: marketplace + trend finder */}
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-white/35">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("aiAudio.crossBanner.title", { defaultValue: "Keep it moving" })}
           </span>
           <Link href="/beats" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:brightness-110 transition">

@@ -196,7 +196,7 @@ function QueueRow({ item, active, position }: { item: QueueItem; active: boolean
       )}
       <button
         onClick={(e) => { e.stopPropagation(); p.removeFromQueue(position); }}
-        className="text-white/30 hover:text-red-400 transition-colors p-1"
+        className="text-white/50 hover:text-red-400 transition-colors p-1"
         aria-label={t("wave9.streamingPlayerBar.removeFromQueue")}
       >
         <X className="h-4 w-4" />
@@ -403,7 +403,7 @@ export function StreamingPlayerBar() {
             <ListMusic className="h-4 w-4" />
           </button>
           <VolumeControl volume={p.volume} muted={p.muted} setVolume={p.setVolume} toggleMute={p.toggleMute} />
-          <span data-min-stars="3" className="hidden xl:block text-[11px] text-white/30 border border-white/10 rounded px-1.5 py-0.5">
+          <span data-min-stars="3" className="hidden xl:block text-[11px] text-white/50 border border-white/10 rounded px-1.5 py-0.5">
             {t("wave9.streamingPlayerBar.inQueue", { count: formatCount(p.queue.length) })}
           </span>
         </div>

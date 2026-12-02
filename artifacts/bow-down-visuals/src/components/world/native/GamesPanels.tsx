@@ -1288,7 +1288,7 @@ function MarbleTablePanel({
             className={`w-36 rounded-xl border px-3 py-2 text-center text-sm font-black uppercase tracking-[0.25em] bdv-touch-target ${
               isLight
                 ? "border-[#C9A84C]/40 bg-white/60 text-[#2a1e07] placeholder:text-[#6B5B36]/50"
-                : "border-white/15 bg-black/40 text-white placeholder:text-white/30"
+                : "border-white/15 bg-black/40 text-white placeholder:text-white/50"
             }`}
           />
           <button

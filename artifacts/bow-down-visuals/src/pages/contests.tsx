@@ -417,7 +417,7 @@ export default function Contests() {
                       onChange={(e) => setTitle(e.target.value.slice(0, 120))}
                       placeholder={t("contests.e_g_gold_chain_giveaway")}
                       maxLength={120}
-                      className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+                      className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
                     />
                   </div>
                   <div>
@@ -428,7 +428,7 @@ export default function Contests() {
                       onChange={(e) => setPrize(e.target.value.slice(0, 200))}
                       placeholder={t("contests.e_g_24k_gold_chain_shoutout")}
                       maxLength={200}
-                      className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+                      className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
                     />
                   </div>
                 </div>
@@ -440,7 +440,7 @@ export default function Contests() {
                     onChange={(e) => setDescription(e.target.value.slice(0, 2000))}
                     placeholder={t("contests.what_is_this_giveaway_about")}
                     rows={2}
-                    className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+                    className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
                   />
                 </div>
                 <div>
@@ -451,7 +451,7 @@ export default function Contests() {
                     onChange={(e) => setRules(e.target.value.slice(0, 4000))}
                     placeholder={t("contests.eligibility_deadlines_how_the_wi")}
                     rows={2}
-                    className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+                    className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
                   />
                 </div>
                 <div>
@@ -607,7 +607,7 @@ export default function Contests() {
                         onChange={(e) => setEntryHandle(e.target.value.slice(0, 80))}
                         placeholder={t("contests.handle_or_email")}
                         maxLength={80}
-                        className="flex-1 rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-2.5 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+                        className="flex-1 rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-2.5 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
                       />
                       <select aria-label={t("worldRemainder.taiEntryMethodAria")}
                         value={entryMethod}
@@ -684,7 +684,7 @@ export default function Contests() {
                               <Copy className="h-3 w-3" /> {copied ? "Copied!" : "Copy full seed"}
                             </button>
                           </div>
-                          <p className="text-[11px] text-white/35 leading-relaxed">{t("contests.anyone_can_verify_sort_the_entry")}</p>
+                          <p className="text-[11px] text-white/50 leading-relaxed">{t("contests.anyone_can_verify_sort_the_entry")}</p>
                         </div>
                       )}
                     </div>

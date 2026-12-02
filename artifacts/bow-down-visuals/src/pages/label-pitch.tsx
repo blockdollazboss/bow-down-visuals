@@ -89,7 +89,7 @@ interface Submission {
 
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const { t } = useTranslation();
@@ -668,7 +668,7 @@ export default function LabelPitch() {
                   </>
                 )}
               </button>
-              <p className="mt-3 text-center text-xs text-white/35">
+              <p className="mt-3 text-center text-xs text-white/50">
                 {t("labelPitch.includesNote")}
               </p>
             </div>
@@ -687,25 +687,25 @@ export default function LabelPitch() {
                   </p>
                   <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                     <div className={`rounded-xl p-3 ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/40"}`}>
-                      <dt className="text-[11px] font-bold uppercase tracking-widest text-white/35">{t("labelPitch.analysisGenre")}</dt>
+                      <dt className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("labelPitch.analysisGenre")}</dt>
                       <dd className="mt-1 text-white/85">{kit.analysis.genre}</dd>
                     </div>
                     <div className={`rounded-xl p-3 ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/40"}`}>
-                      <dt className="text-[11px] font-bold uppercase tracking-widest text-white/35">{t("labelPitch.analysisMood")}</dt>
+                      <dt className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("labelPitch.analysisMood")}</dt>
                       <dd className="mt-1 text-white/85">{kit.analysis.mood}</dd>
                     </div>
                     <div className={`rounded-xl p-3 ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/40"}`}>
-                      <dt className="text-[11px] font-bold uppercase tracking-widest text-white/35">{t("labelPitch.analysisEnergy")}</dt>
+                      <dt className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("labelPitch.analysisEnergy")}</dt>
                       <dd className="mt-1 text-white/85">{kit.analysis.energy}/100 · {kit.analysis.tempoFeel}</dd>
                     </div>
                     <div className={`rounded-xl p-3 ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/40"}`}>
-                      <dt className="text-[11px] font-bold uppercase tracking-widest text-white/35">{t("labelPitch.analysisSoundsLike")}</dt>
+                      <dt className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("labelPitch.analysisSoundsLike")}</dt>
                       <dd className="mt-1 text-white/85">{kit.analysis.comparableArtists.join(" · ") || "—"}</dd>
                     </div>
                   </dl>
                   {kit.analysis.labelFit.length > 0 && (
                     <div className="mt-4">
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/35">{t("labelPitch.bestLabelFit")}</p>
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("labelPitch.bestLabelFit")}</p>
                       <div className="flex flex-wrap gap-2">
                         {kit.analysis.labelFit.map((f) => (
                           <span key={f} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
@@ -846,7 +846,7 @@ export default function LabelPitch() {
             <div className="space-y-4">
               {labelsLoading && (
                 <div className="flex items-center justify-center py-16">
-                  <Loader2 className="h-6 w-6 animate-spin text-white/30" aria-hidden="true" />
+                  <Loader2 className="h-6 w-6 animate-spin text-white/50" aria-hidden="true" />
                 </div>
               )}
               {!labelsLoading && labels.map((label) => {
@@ -871,7 +871,7 @@ export default function LabelPitch() {
                       ))}
                     </div>
                     <div className={`mt-4 rounded-xl border p-3.5 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/[0.07] bg-black/40"}`}>
-                      <p className="text-[11px] font-bold uppercase tracking-widest text-white/35">{t("labelPitch.howToSubmit")}</p>
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("labelPitch.howToSubmit")}</p>
                       <p className="mt-1.5 text-sm leading-relaxed text-white/75">{label.submitVia}</p>
                     </div>
                   </div>
@@ -881,7 +881,7 @@ export default function LabelPitch() {
                 <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                   <Building2 className="mx-auto mb-3 h-8 w-8 text-white/20" aria-hidden="true" />
                   <p className="font-semibold text-white/60">{t("labelPitch.labelsLoadError")}</p>
-                  <p className="mt-1 text-sm text-white/35">{t("labelPitch.labelsLoadErrorBody")}</p>
+                  <p className="mt-1 text-sm text-white/50">{t("labelPitch.labelsLoadErrorBody")}</p>
                   <button
                     type="button"
                     onClick={() => void loadLabels(genreFilter, typeFilter)}
@@ -987,13 +987,13 @@ export default function LabelPitch() {
 
             {trackerLoading ? (
               <div className="flex items-center justify-center py-16">
-                <Loader2 className="h-6 w-6 animate-spin text-white/30" aria-hidden="true" />
+                <Loader2 className="h-6 w-6 animate-spin text-white/50" aria-hidden="true" />
               </div>
             ) : trackerError ? (
               <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <ClipboardList className="mx-auto mb-3 h-8 w-8 text-white/20" aria-hidden="true" />
                 <p className="font-semibold text-white/60">{t("labelPitch.trackerLoadError", { defaultValue: "We couldn't load your pitch tracker" })}</p>
-                <p className="mt-1 text-sm text-white/35">
+                <p className="mt-1 text-sm text-white/50">
                   {t("labelPitch.trackerLoadErrorBody", { defaultValue: "Your logged pitches are safe — this page just couldn't reach them. Check your connection and try again." })}
                 </p>
                 <button
@@ -1009,7 +1009,7 @@ export default function LabelPitch() {
               <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <ClipboardList className="mx-auto mb-3 h-8 w-8 text-white/20" aria-hidden="true" />
                 <p className="font-semibold text-white/60">{t("labelPitch.noSubmissions")}</p>
-                <p className="mt-1 text-sm text-white/35">
+                <p className="mt-1 text-sm text-white/50">
                   {t("labelPitch.noSubmissionsHint")}
                 </p>
               </div>
@@ -1025,13 +1025,13 @@ export default function LabelPitch() {
                           <p className="truncate font-bold text-white">{s.songTitle}</p>
                           <p className="mt-0.5 text-sm text-white/50">
                             → {s.labelName}
-                            {s.artistName && <span className="text-white/30"> · {s.artistName}</span>}
+                            {s.artistName && <span className="text-white/50"> · {s.artistName}</span>}
                           </p>
                           {s.notes && (
                             <p className="mt-2 text-sm text-white/45">{s.notes}</p>
                           )}
                           {s.contactedAt && (
-                            <p className="mt-1 text-xs text-white/30">
+                            <p className="mt-1 text-xs text-white/50">
                               {t("labelPitch.sentOn", { date: new Date(s.contactedAt).toLocaleDateString() })}
                             </p>
                           )}
@@ -1043,7 +1043,7 @@ export default function LabelPitch() {
                           </span>
                           <button
                             onClick={() => deleteSubmission(s.id)}
-                            className="rounded-lg p-2 text-white/30 transition hover:bg-red-500/10 hover:text-red-300"
+                            className="rounded-lg p-2 text-white/50 transition hover:bg-red-500/10 hover:text-red-300"
                             aria-label={t("labelPitch.deleteSubmissionAria")}
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -1058,7 +1058,7 @@ export default function LabelPitch() {
                             className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider transition ${
                               s.status === key
                                 ? m.cls + " border"
-                                : "border border-white/10 text-white/35 hover:text-white"
+                                : "border border-white/10 text-white/50 hover:text-white"
                             }`}
                           >
                             {m.label}
@@ -1782,7 +1782,7 @@ function PlaylistsPitchTab() {
                 className="mt-2 w-full accent-[#d4af37]"
                 aria-label={t("playlistPitch.energyAria")}
               />
-              <div className="flex justify-between text-[11px] text-white/35">
+              <div className="flex justify-between text-[11px] text-white/50">
                 <span>{t("playlistPitch.energyChill")}</span>
                 <span>{t("playlistPitch.energyBalanced")}</span>
                 <span>{t("playlistPitch.energyTurnt")}</span>
@@ -1889,7 +1889,7 @@ function PlaylistsPitchTab() {
                     { label: t("playlistPitch.statTempo"), value: kit.analysis.tempoFeel },
                   ].map((s) => (
                     <div key={s.label} className={`rounded-2xl border p-3.5 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">{s.label}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">{s.label}</p>
                       <p className="mt-1 text-sm font-semibold text-white">{s.value}</p>
                     </div>
                   ))}
@@ -1999,7 +1999,7 @@ function PlaylistsPitchTab() {
           <div className="mt-5 space-y-4">
             {curatorsLoading && (
               <div className="flex items-center justify-center py-16">
-                <Loader2 className="h-6 w-6 animate-spin text-white/30" aria-hidden="true" />
+                <Loader2 className="h-6 w-6 animate-spin text-white/50" aria-hidden="true" />
               </div>
             )}
             {!curatorsLoading && curators.map((c) => (
@@ -2037,7 +2037,7 @@ function PlaylistsPitchTab() {
               <div className={`rounded-3xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <Users className="mx-auto mb-3 h-8 w-8 text-white/20" aria-hidden="true" />
                 <p className="font-semibold text-white/60">{t("playlistPitch.curatorsLoadError")}</p>
-                <p className="mt-1 text-sm text-white/35">{t("playlistPitch.curatorsLoadErrorBody")}</p>
+                <p className="mt-1 text-sm text-white/50">{t("playlistPitch.curatorsLoadErrorBody")}</p>
                 <button
                   type="button"
                   onClick={() => void loadCurators(genreFilter)}
@@ -2167,7 +2167,7 @@ function PlaylistsPitchTab() {
                         </p>
                         <p className="mt-1 text-sm text-white/55">
                           {t("playlistPitch.dueOn", { date: new Date(d.deadlineAt).toLocaleDateString() })}
-                          {releaseTitle ? <span className="text-white/35"> · {releaseTitle}</span> : null}
+                          {releaseTitle ? <span className="text-white/50"> · {releaseTitle}</span> : null}
                           {d.overdue && (
                             <span className="ml-2 rounded-full border border-red-500/50 bg-red-500/15 px-2 py-0.5 text-[11px] font-bold text-red-300">
                               {t("playlistPitch.overdue")}
@@ -2184,7 +2184,7 @@ function PlaylistsPitchTab() {
                         </span>
                         <button
                           onClick={() => deleteDeadline(d.id)}
-                          className="rounded-lg p-1.5 text-white/30 transition hover:bg-red-500/10 hover:text-red-300"
+                          className="rounded-lg p-1.5 text-white/50 transition hover:bg-red-500/10 hover:text-red-300"
                           aria-label={t("playlistPitch.deadlineDelete")}
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -2539,7 +2539,7 @@ function PlaylistsPitchTab() {
                       </p>
                       <p className="mt-1 text-sm text-white/55">
                         {p.playlistName}
-                        {p.curatorName ? <span className="text-white/35"> · {p.curatorName}</span> : null}
+                        {p.curatorName ? <span className="text-white/50"> · {p.curatorName}</span> : null}
                       </p>
                       {p.notes ? (
                         <p className="mt-2 text-[13px] italic text-white/40">{p.notes}</p>
@@ -2552,7 +2552,7 @@ function PlaylistsPitchTab() {
                       </span>
                       <button
                         onClick={() => deletePitch(p.id)}
-                        className="rounded-lg p-1.5 text-white/30 transition hover:bg-red-500/10 hover:text-red-300"
+                        className="rounded-lg p-1.5 text-white/50 transition hover:bg-red-500/10 hover:text-red-300"
                         aria-label={t("playlistPitch.deletePitch")}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />

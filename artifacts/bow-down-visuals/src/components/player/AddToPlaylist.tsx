@@ -126,7 +126,7 @@ export function AddToPlaylist({
                 onKeyDown={(e) => { if (e.key === "Enter") handleCreate(); }}
                 placeholder={t("worldAudioDesk.newPlaylistPlaceholder")}
                 maxLength={80}
-                className="flex-1 rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#e8c86a]/60"
+                className="flex-1 rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#e8c86a]/60"
               />
               <button
                 onClick={handleCreate}
@@ -158,7 +158,7 @@ export function AddToPlaylist({
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm text-white/85 truncate">{pl.title}</span>
                       {pl.item_count != null && (
-                        <span className="block text-xs text-white/35">{pl.item_count} {t("addToPlaylist.items")}</span>
+                        <span className="block text-xs text-white/50">{pl.item_count} {t("addToPlaylist.items")}</span>
                       )}
                     </span>
                     {addedId === pl.id && <Check className="h-5 w-5 text-emerald-400" />}

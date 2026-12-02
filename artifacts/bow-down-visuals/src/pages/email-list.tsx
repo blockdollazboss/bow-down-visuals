@@ -171,7 +171,7 @@ const TONES = [
 ] as const;
 
 const inputClass =
- "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+ "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const cardClass =
  "rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur";
@@ -1109,7 +1109,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </span>
  ))}
  <input aria-label={t("email-list.tag_name_placeholder")}
- className="w-44 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 text-xs text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+ className="w-44 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 text-xs text-white placeholder:text-white/50 outline-none focus:border-primary/60"
  placeholder={t("email-list.tag_name_placeholder")}
  value={newTagName}
  onChange={(e) => setNewTagName(e.target.value)}
@@ -1119,7 +1119,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <Plus className="h-3.5 w-3.5" />{t("email-list.add_tag")}
  </button>
  </div>
- <p className="mt-2 text-xs text-white/35">{t("email-list.tag_subscribers_hint")}</p>
+ <p className="mt-2 text-xs text-white/50">{t("email-list.tag_subscribers_hint")}</p>
 
  {segments.length > 0 && (
  <div className="mt-4 divide-y divide-white/5">
@@ -1136,7 +1136,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </div>
  <div className="flex items-center gap-3">
  <span className="text-xs font-semibold text-primary">{seg.size} {t("email-list.members_word")}</span>
- <button type="button" aria-label={`delete ${seg.name}`} className="rounded-lg p-1.5 text-white/30 hover:bg-red-500/10 hover:text-red-300" onClick={() => deleteSegment(seg.id)}>
+ <button type="button" aria-label={`delete ${seg.name}`} className="rounded-lg p-1.5 text-white/50 hover:bg-red-500/10 hover:text-red-300" onClick={() => deleteSegment(seg.id)}>
  <Trash2 className="h-3.5 w-3.5" />
  </button>
  </div>
@@ -1164,7 +1164,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {tg.name}
  </label>
  ))}
- {emailTags.length === 0 && <span className="text-xs text-white/35">—</span>}
+ {emailTags.length === 0 && <span className="text-xs text-white/50">—</span>}
  </div>
  <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.automatic_tags_all")}</p>
  <div className="mt-1.5 flex flex-wrap gap-2">
@@ -1212,7 +1212,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {segCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
  {t("email-list.create_segment")}
  </button>
- <p className="mt-2 text-xs text-white/35">{t("email-list.segments_suppression_note")}</p>
+ <p className="mt-2 text-xs text-white/50">{t("email-list.segments_suppression_note")}</p>
  </div>
  </div>
  </>
@@ -1240,11 +1240,11 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <span className="rounded-l-xl border border-r-0 border-white/10 bg-white/5 px-3 py-3 text-sm text-white/40">{t("email-list.join_2")}</span>
  <input aria-label={t("email-list.your_handle")} className={inputClass + " rounded-l-none"} placeholder={t("email-list.your_handle")} value={newHandle} onChange={(e) => setNewHandle(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} />
  </div>
- <p className="mt-1 text-xs text-white/35">{t("email-list.lowercase_letters_numbers_hyphen")}</p>
+ <p className="mt-1 text-xs text-white/50">{t("email-list.lowercase_letters_numbers_hyphen")}</p>
  </div>
  </div>
  <textarea aria-label={t("email-list.what_do_subscribers_get_optional")} className={inputClass + " mt-3"} rows={4} maxLength={2000} placeholder={t("email-list.what_do_subscribers_get_optional")} value={newDesc} onChange={(e) => setNewDesc(e.target.value)} />
- <p className="mt-1 text-xs text-white/35">{t("email-list.this_is_the_offer_copy_on_your_join_page_up")}</p>
+ <p className="mt-1 text-xs text-white/50">{t("email-list.this_is_the_offer_copy_on_your_join_page_up")}</p>
  <button className={tabBtn(true) + " mt-3"} onClick={createList} disabled={creating}>
  {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
  {t("email-list.create_list_free")}
@@ -1268,7 +1268,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {confirmDeleteId !== l.id && (
  <button aria-label={t("email-list.delete_list")}
  onClick={() => setConfirmDeleteId(l.id)}
- className="rounded-lg p-2 text-white/30 hover:bg-red-500/10 hover:text-red-300"
+ className="rounded-lg p-2 text-white/50 hover:bg-red-500/10 hover:text-red-300"
  title={t("email-list.delete_list")}
  >
  <Trash2 className="h-4 w-4" />
@@ -1324,10 +1324,10 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <p className="mt-1 text-sm text-white/50">
  {t("email-list.the_name_and_offer_copy_for_this_list_the")}
  </p>
- <p className="mt-2 text-xs text-white/35">{t("email-list.join_page_bowdownvisuals_com_join")}{activeList.handle} — the handle is the list's address and can't be changed.</p>
+ <p className="mt-2 text-xs text-white/50">{t("email-list.join_page_bowdownvisuals_com_join")}{activeList.handle} — the handle is the list's address and can't be changed.</p>
  <input aria-label={t("worldRemainder.mvhListName")} className={inputClass + " mt-3"} placeholder="List name" value={editName} maxLength={120} onChange={(e) => setEditName(e.target.value)} />
  <textarea aria-label={t("email-list.what_do_subscribers_get")} className={inputClass + " mt-3"} rows={4} maxLength={2000} placeholder="What do subscribers get?" value={editDesc} onChange={(e) => setEditDesc(e.target.value)} />
- <p className="mt-1 text-xs text-white/35">{t("email-list.up_to_2_000_characters_leave_empty_to_show")}</p>
+ <p className="mt-1 text-xs text-white/50">{t("email-list.up_to_2_000_characters_leave_empty_to_show")}</p>
  <button className={tabBtn(true) + " mt-4"} onClick={saveListDetails} disabled={savingDetails}>
  {savingDetails ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
  {t("email-list.save_list_details")}
@@ -1428,7 +1428,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <div className={`mt-2 whitespace-pre-wrap rounded-xl p-4 text-sm leading-relaxed ${isLight ? "bg-[#F7ECD2]/70 text-[#2A1E07]" : "bg-black/50 text-white/80"}`}>
  {nlDraft.body}
  </div>
- <p className="mt-3 text-xs text-white/35">{t("email-list.ai_draft_read_it_make_it_yours_t")}</p>
+ <p className="mt-3 text-xs text-white/50">{t("email-list.ai_draft_read_it_make_it_yours_t")}</p>
  </div>
  )}
 
@@ -1487,7 +1487,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {t("email-list.send_campaign_btn")}
  </button>
  {campResult && <p className="mt-2 text-sm text-primary">{campResult}</p>}
- <p className="mt-2 text-xs text-white/35">{t("email-list.segments_suppression_note")}</p>
+ <p className="mt-2 text-xs text-white/50">{t("email-list.segments_suppression_note")}</p>
  </div>
 
  <div className={`${cardClass} mt-4`}>
@@ -1724,7 +1724,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <span className="font-mono text-primary">{e.keyword.toUpperCase()}</span>
  <span>{t(`email-list.kw_surface_${e.surface}`)}</span>
  {e.capturedEmail && <span>{e.capturedEmail}</span>}
- <span className="text-white/35">{new Date(e.createdAt).toLocaleString()}</span>
+ <span className="text-white/50">{new Date(e.createdAt).toLocaleString()}</span>
  </li>
  ))}
  </ul>

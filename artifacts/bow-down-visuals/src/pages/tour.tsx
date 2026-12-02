@@ -60,7 +60,7 @@ const TRANSPORTS = [
 ] as const;
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 interface ApiError {
   error?: string;
@@ -475,14 +475,14 @@ export default function Tour() {
                           {t(STATUS_LABELS[d.status])}
                         </span>
                         {until >= 0 && d.status !== "cancelled" && (
-                          <span className="text-white/35">
+                          <span className="text-white/50">
                             {" · "}
                             {until === 0 ? t("tour.today") : until === 1 ? t("tour.tomorrow") : t("tour.inDays", { days: until })}
                           </span>
                         )}
                       </p>
                       {d.notes && (
-                        <p className="mt-0.5 truncate text-xs text-white/35">{d.notes}</p>
+                        <p className="mt-0.5 truncate text-xs text-white/50">{d.notes}</p>
                       )}
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
@@ -574,7 +574,7 @@ export default function Tour() {
                       <p className={`text-xs font-bold ${selected ? "text-white" : "text-white/70"}`}>
                         {t(opt.labelKey)}
                       </p>
-                      <p className="text-[10px] text-white/35">{t(opt.blurbKey)}</p>
+                      <p className="text-[10px] text-white/50">{t(opt.blurbKey)}</p>
                     </button>
                   );
                 })}
@@ -598,9 +598,9 @@ export default function Tour() {
             )}
           </button>
           {dates.length < 2 && (
-            <p className="mt-3 text-center text-xs text-white/35">{t("tour.needTwoDatesUnlock")}</p>
+            <p className="mt-3 text-center text-xs text-white/50">{t("tour.needTwoDatesUnlock")}</p>
           )}
-          <p className="mt-4 text-center text-xs leading-relaxed text-white/35">{t("tour.estimateDisclaimer")}</p>
+          <p className="mt-4 text-center text-xs leading-relaxed text-white/50">{t("tour.estimateDisclaimer")}</p>
         </div>
         </SectionBoundary>
 
@@ -649,7 +649,7 @@ export default function Tour() {
                         <p className="mt-1.5 text-xs leading-relaxed text-white/55">
                           {s.travel_from_previous}
                           {s.estimated_travel_miles != null && s.estimated_travel_miles > 0 && (
-                            <span className="text-white/35">
+                            <span className="text-white/50">
                               {" "}· ~{s.estimated_travel_miles.toLocaleString("en-US")} mi
                             </span>
                           )}
@@ -696,7 +696,7 @@ export default function Tour() {
                   ))}
                 </ul>
               )}
-              <p className="mt-4 text-center text-[11px] text-white/30">
+              <p className="mt-4 text-center text-[11px] text-white/50">
                 {t("tour.planGenerated", { date: new Date(plan.created_at).toLocaleString() })}
               </p>
             </div>
@@ -755,13 +755,13 @@ export default function Tour() {
                                 {checked ? (
                                   <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                                 ) : (
-                                  <Circle className="h-5 w-5 text-white/30" aria-hidden="true" />
+                                  <Circle className="h-5 w-5 text-white/50" aria-hidden="true" />
                                 )}
                               </button>
                               <div className="min-w-0">
                                 <p
                                   className={`text-sm font-semibold ${
-                                    checked ? "text-white/35 line-through" : "text-white/85"
+                                    checked ? "text-white/50 line-through" : "text-white/85"
                                   }`}
                                 >
                                   {it.label}

@@ -114,7 +114,7 @@ const PROJECT_TYPE_META: Record<string, { labelKey: string; cls: string }> = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const checkClass = "h-4 w-4 rounded accent-[#d4af37]";
 
@@ -806,7 +806,7 @@ export default function SyncTab({
                       </button>
                       <button
                         onClick={() => deleteSheet(s.id)}
-                        className="rounded-lg p-1.5 text-white/30 transition hover:bg-red-500/10 hover:text-red-300"
+                        className="rounded-lg p-1.5 text-white/50 transition hover:bg-red-500/10 hover:text-red-300"
                         aria-label={t("syncPitch.deleteSheet")}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -957,8 +957,8 @@ export default function SyncTab({
                       </div>
                       <p className="mt-1.5 text-sm text-white/55">
                         {b.mood || t("syncPitch.noMood")}
-                        {b.budgetRange ? <span className="text-white/35"> · {b.budgetRange}</span> : null}
-                        {b.deadline ? <span className="text-white/35"> · {t("syncPitch.deadlineLabel", { date: b.deadline })}</span> : null}
+                        {b.budgetRange ? <span className="text-white/50"> · {b.budgetRange}</span> : null}
+                        {b.deadline ? <span className="text-white/50"> · {t("syncPitch.deadlineLabel", { date: b.deadline })}</span> : null}
                       </p>
                       {b.notes ? <p className="mt-2 text-[13px] italic text-white/40">{b.notes}</p> : null}
                     </div>
@@ -978,7 +978,7 @@ export default function SyncTab({
                       </button>
                       <button
                         onClick={() => deleteBrief(b.id)}
-                        className="rounded-lg p-1.5 text-white/30 transition hover:bg-red-500/10 hover:text-red-300"
+                        className="rounded-lg p-1.5 text-white/50 transition hover:bg-red-500/10 hover:text-red-300"
                         aria-label={t("syncPitch.deleteBrief")}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -1160,7 +1160,7 @@ export default function SyncTab({
                       </span>
                       <button
                         onClick={() => deletePitch(p.id)}
-                        className="rounded-lg p-1.5 text-white/30 transition hover:bg-red-500/10 hover:text-red-300"
+                        className="rounded-lg p-1.5 text-white/50 transition hover:bg-red-500/10 hover:text-red-300"
                         aria-label={t("syncPitch.deletePitch")}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -1195,7 +1195,7 @@ export default function SyncTab({
                         onChange={(e) => setIncomeAmount((prev) => ({ ...prev, [p.id]: e.target.value }))}
                         inputMode="decimal"
                         placeholder={t("syncPitch.amountPlaceholder")}
-                        className="w-32 rounded-lg border border-white/10 bg-black/60 px-3 py-1.5 text-sm text-white placeholder:text-white/25 outline-none focus:border-emerald-500/60"
+                        className="w-32 rounded-lg border border-white/10 bg-black/60 px-3 py-1.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-emerald-500/60"
                       />
                       <button
                         onClick={() => logToMoneyTracker(p)}
@@ -1303,7 +1303,7 @@ function OneSheetView({
             { label: t("syncPitch.statStems"), value: sheet.stemsAvailable ? t("syncPitch.yes") : t("syncPitch.no") },
           ].map((s) => (
             <div key={s.label} className="rounded-2xl border border-white/10 bg-black/40 p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">{s.label}</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">{s.label}</p>
               <p className="mt-1 text-sm font-semibold text-white">{s.value}</p>
             </div>
           ))}

@@ -88,7 +88,7 @@ export function ToolSeoPage({ tool }: { tool: ToolSeo }) {
         cta={{ label: tool.toolCtaLabel, href: tool.toolHref }}
       />
 
-      <p className="mt-10 text-center text-sm text-white/35">
+      <p className="mt-10 text-center text-sm text-white/50">
         <Link href="/tools" className="text-[#e8c86a]/80 hover:text-[#e8c86a]">
           {t("seoToolPage.view_all_ai_tools")}
         </Link>

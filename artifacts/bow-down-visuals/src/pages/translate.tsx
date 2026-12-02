@@ -42,7 +42,7 @@ interface Voice {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const goldBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-600 px-6 py-3 text-sm font-bold text-black shadow-lg shadow-amber-500/20 transition hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed";
@@ -456,7 +456,7 @@ export default function Translate({ embedded }: { embedded?: boolean } = {}) {
                 <span className="text-sm text-white/70">
                   {videoFile ? videoFile.name : t("translate.dropHint")}
                 </span>
-                <span className="mt-1 text-xs text-white/35">{t("translate.fileLimits")}</span>
+                <span className="mt-1 text-xs text-white/50">{t("translate.fileLimits")}</span>
                 <input
                   type="file"
                   accept="video/*"
@@ -574,7 +574,7 @@ export default function Translate({ embedded }: { embedded?: boolean } = {}) {
                 </>
               )}
               <audio id="translate-voice-preview" className="hidden" />
-              <p className="mt-3 text-xs text-white/35">{t("translate.voiceNote")}</p>
+              <p className="mt-3 text-xs text-white/50">{t("translate.voiceNote")}</p>
             </section>
 
             {/* ── Cost + CTA ── */}

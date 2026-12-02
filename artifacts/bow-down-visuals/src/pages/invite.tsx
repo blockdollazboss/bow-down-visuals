@@ -121,7 +121,7 @@ export default function InvitePage() {
                     style={{ width: `${Math.max(2, Math.min(100, aheadPct))}%` }}
                   />
                 </div>
-                <p className="text-xs text-white/35 mt-3">
+                <p className="text-xs text-white/50 mt-3">
                   {t("invite.invitesLabel")}: <span className="text-primary font-bold">{data.invitesCount}</span>
                 </p>
               </div>
@@ -146,7 +146,7 @@ export default function InvitePage() {
                         }`}>
                           {m.unlocked
                             ? <Check className="h-4 w-4 text-primary" />
-                            : <Lock className="h-4 w-4 text-white/30" />}
+                            : <Lock className="h-4 w-4 text-white/50" />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className={`text-sm font-bold ${m.unlocked ? "text-primary" : "text-white/80"}`}>

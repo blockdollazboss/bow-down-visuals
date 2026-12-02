@@ -33,7 +33,7 @@ import i18n from "@/lib/i18n";
    reads from it instead of asking for re-uploads and re-typing. */
 
 const inputCls =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-[#d4af37]/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-[#d4af37]/60 focus:outline-none";
 const labelCls = "mb-1.5 block text-[11px] font-black uppercase tracking-widest text-white/40";
 
 export function BrandKitPanel() {
@@ -428,7 +428,7 @@ export function BrandKitPanel() {
             : t("brandingKit.brand.generate", { defaultValue: "Generate my brand kit — 200 Visual Bucs" })}
         </button>
         {kit && (
-          <p className="mt-2 text-xs text-white/35">
+          <p className="mt-2 text-xs text-white/50">
             {t("brandingKit.brand.regenerateNote", { defaultValue: "Regenerating refreshes colors, fonts and taglines — your logo, bio lines and press facts below are kept." })}
           </p>
         )}
@@ -440,7 +440,7 @@ export function BrandKitPanel() {
           <h3 className="mb-1 text-sm font-black uppercase tracking-widest text-white/70">
             {t("brandingKit.brand.kitTitle", { defaultValue: "Colors, fonts & taglines" })}
           </h3>
-          <p className="mb-4 text-xs text-white/35">
+          <p className="mb-4 text-xs text-white/50">
             {t("brandingKit.brand.editHint", {
               defaultValue: "Tune the palette and fonts by hand — they save free with “Save my brand kit” below. No need to regenerate (and pay again) just to change a color.",
             })}

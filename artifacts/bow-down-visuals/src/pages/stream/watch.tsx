@@ -241,7 +241,7 @@ export default function StreamWatchPage() {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <EarnEmptyState what="video" />
-          <p className="text-white/30 text-xs mt-2">{t("streamWatch.removedByItsCreatorOr")}</p>
+          <p className="text-white/50 text-xs mt-2">{t("streamWatch.removedByItsCreatorOr")}</p>
           <Link href="/showcase"><span className="text-[#e8c86a] underline text-sm">{t("streamWatch.backToShowcase")}</span></Link>
       </div>
     );

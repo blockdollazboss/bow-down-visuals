@@ -110,7 +110,7 @@ function verdictBadge(verdict: "go" | "pivot" | "no-go"): string {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const sectionTitle =
   "mb-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary/80";
@@ -358,7 +358,7 @@ export default function NicheAnalyzerPanel() {
             <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </Link>
         )}
-        <p className="mt-2.5 text-xs text-white/35">{t("nicheAnalyzerPanel.priceNote")}</p>
+        <p className="mt-2.5 text-xs text-white/50">{t("nicheAnalyzerPanel.priceNote")}</p>
         {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
         {error && !outOfCredits && (
           <p className="mx-auto mt-4 max-w-md rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
@@ -619,7 +619,7 @@ export default function NicheAnalyzerPanel() {
             </div>
           </div>
 
-          <p className="mt-4 flex items-start justify-center gap-1.5 text-center text-xs italic text-white/30">
+          <p className="mt-4 flex items-start justify-center gap-1.5 text-center text-xs italic text-white/50">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {t("nicheAnalyzerPanel.disclaimer")}
           </p>

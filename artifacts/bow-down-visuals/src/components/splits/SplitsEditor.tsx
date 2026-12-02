@@ -35,7 +35,7 @@ interface CreatorSearchHit {
 }
 
 const inputCls =
-  "rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 /** The splits.* locale key for a draft refusal — shared with the
     host forms so their save guards speak with the editor's voice. */

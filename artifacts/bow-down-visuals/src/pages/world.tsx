@@ -4754,7 +4754,7 @@ export default function WorldPage() {
                 onChange={(e) => setHeraldDraft(e.target.value)}
                 maxLength={140}
                 placeholder={t("wave9.worldPage.heraldPlaceholder")}
-                className={`bdv-touch-target min-w-[220px] flex-1 rounded-full border px-4 py-2 text-sm font-semibold outline-none ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60" : "border-white/15 bg-white/5 text-white placeholder:text-white/35"}`}
+                className={`bdv-touch-target min-w-[220px] flex-1 rounded-full border px-4 py-2 text-sm font-semibold outline-none ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60" : "border-white/15 bg-white/5 text-white placeholder:text-white/50"}`}
               />
               <button
                 type="submit"
@@ -5255,7 +5255,7 @@ export default function WorldPage() {
                 maxLength={300}
                 aria-label={t("wave9.worldPage.sayAria")}
                 placeholder={myName ? t("wave9.worldPage.sayPlaceholderNamed", { name: myName.split(" ")[0] }) : t("wave9.worldPage.sayPlaceholder")}
-                className={`bdv-touch-target min-w-0 flex-1 rounded-full border px-4 py-2 text-sm outline-none ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/70 focus:border-[#7A5A12]" : "border-white/12 bg-black/50 text-white placeholder:text-white/30 focus:border-[#d4af37]/60"}`}
+                className={`bdv-touch-target min-w-0 flex-1 rounded-full border px-4 py-2 text-sm outline-none ${isLight ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/70 focus:border-[#7A5A12]" : "border-white/12 bg-black/50 text-white placeholder:text-white/50 focus:border-[#d4af37]/60"}`}
                 data-testid="world-say-input"
               />
               <button type="submit" className="bdv-touch-box rounded-full bg-[#d4af37] p-2.5 text-black transition hover:scale-105" aria-label={t("wave9.worldPage.sendToRoom")}>

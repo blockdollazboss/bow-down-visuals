@@ -44,7 +44,7 @@ const STAGES: Stage[] = ["pitched", "negotiating", "closed", "paid"];
 const FOLLOWUP_CREDITS = getCreditCost("/api/sponsors/pipeline/followup")?.cost ?? 50;
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40";
 
@@ -460,7 +460,7 @@ export default function SponsorPipeline() {
                   </p>
                   <div className="space-y-2">
                     {col.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-white/30">
+                      <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-white/50">
                         {t("wave8.sponsors.emptyColumn")}
                       </p>
                     ) : (
@@ -530,7 +530,7 @@ export default function SponsorPipeline() {
                                     {deal.notes}
                                   </p>
                                 )}
-                                <p className="mt-1.5 text-[11px] text-white/35">{followupLabel(deal)}</p>
+                                <p className="mt-1.5 text-[11px] text-white/50">{followupLabel(deal)}</p>
                               </>
                             )}
 

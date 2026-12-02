@@ -65,7 +65,7 @@ function CallHistoryRow({ call, viewerId, onCallBack }: {
           : mine ? <PhoneOutgoing className="h-3.5 w-3.5" />
           : <Video className="h-3.5 w-3.5" />}
         <span className="font-semibold">{viewerId ? callHistoryLabel(call, viewerId) : "Video call"}</span>
-        <span className="text-white/35">{timeAgo(call.createdAt)}</span>
+        <span className="text-white/50">{timeAgo(call.createdAt)}</span>
         {missed && (
           <button type="button" onClick={onCallBack} data-testid="dm-call-back"
             className="font-bold text-[#e8c86a] hover:underline">
@@ -482,11 +482,11 @@ export default function Messages() {
             </div>
             <PriorityDmSettingsCard api={api} onNotice={setNotice} />
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
               <input aria-label={t("worldSocialDesk.dmSearchConversationsPlaceholder")} value={convQuery} onChange={(e) => setConvQuery(e.target.value)}
                 placeholder={t("worldSocialDesk.dmSearchConversationsPlaceholder")}
                 data-testid="dm-conv-search"
-                className="w-full rounded-full border border-white/15 bg-[#0d0a02] py-2 pl-9 pr-8 text-sm text-white placeholder:text-white/35 focus:border-[#e8c86a]/60 focus:outline-none" />
+                className="w-full rounded-full border border-white/15 bg-[#0d0a02] py-2 pl-9 pr-8 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none" />
               {convQuery && (
                 <button aria-label={t("videoTemplatesPage.clearSearch")} type="button" onClick={() => setConvQuery("")} title="Clear search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white">
@@ -551,11 +551,11 @@ export default function Messages() {
                     states the loaded window out loud. */}
                 <div className="border-b border-white/10 px-4 py-2.5">
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
                     <input aria-label={t("worldSocialDesk.dmThreadSearchPlaceholder")} value={threadQuery} onChange={(e) => setThreadQuery(e.target.value)}
                       placeholder={t("worldSocialDesk.dmThreadSearchPlaceholder")}
                       data-testid="dm-thread-search"
-                      className="w-full rounded-full border border-white/15 bg-black/40 py-1.5 pl-9 pr-8 text-sm text-white placeholder:text-white/35 focus:border-[#e8c86a]/60 focus:outline-none" />
+                      className="w-full rounded-full border border-white/15 bg-black/40 py-1.5 pl-9 pr-8 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none" />
                     {threadQuery && (
                       <button aria-label={t("videoTemplatesPage.clearSearch")} type="button" onClick={() => setThreadQuery("")} title="Clear search"
                         className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white">

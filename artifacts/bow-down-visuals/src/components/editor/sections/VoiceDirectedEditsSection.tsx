@@ -408,7 +408,7 @@ export function VoiceDirectedEditsSection({
               onChange={(e) => setCommand(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") handleDirect(); }}
               placeholder={t("wave9.directEdit.placeholder")}
-              className="w-full h-11 rounded-xl bg-black/40 border border-white/10 focus:border-primary/60 focus:ring-1 focus:ring-primary/40 outline-none text-sm text-white placeholder:text-white/25 pl-4 pr-11"
+              className="w-full h-11 rounded-xl bg-black/40 border border-white/10 focus:border-primary/60 focus:ring-1 focus:ring-primary/40 outline-none text-sm text-white placeholder:text-white/50 pl-4 pr-11"
               disabled={loading}
             />
             {micSupported && (

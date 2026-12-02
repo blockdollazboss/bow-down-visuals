@@ -92,7 +92,7 @@ function WaveformBars({ peaks, active, color }: { peaks: number[] | null; active
   const { t } = useTranslation();
   if (!peaks) {
     return (
-      <div className="flex h-16 items-center justify-center gap-1.5 text-xs text-white/30">
+      <div className="flex h-16 items-center justify-center gap-1.5 text-xs text-white/50">
         <Volume2 className="h-4 w-4" /> {t("vocalTune.waveformUnavailable", { defaultValue: "Waveform unavailable" })}
       </div>
     );
@@ -387,7 +387,7 @@ export function VocalTunePanel() {
               dragOver ? "border-primary/60 bg-primary/5" : "border-white/10 hover:border-white/25"
             }`}
           >
-            <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+            <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
@@ -396,7 +396,7 @@ export function VocalTunePanel() {
             ) : (
               <div>
                 <p className="font-semibold text-white/70">{t("vocalTune.dropPrompt", { defaultValue: "Drop your vocal here, or tap to browse" })}</p>
-                <p className="text-xs text-white/35 mt-1">{t("vocalTune.dropFormats", { defaultValue: "MP3 · WAV · M4A · AAC · OGG · FLAC — up to 50 MB. Isolated vocals tune best." })}</p>
+                <p className="text-xs text-white/50 mt-1">{t("vocalTune.dropFormats", { defaultValue: "MP3 · WAV · M4A · AAC · OGG · FLAC — up to 50 MB. Isolated vocals tune best." })}</p>
               </div>
             )}
             <input
@@ -450,7 +450,7 @@ export function VocalTunePanel() {
               className="w-full accent-[#C9A84C]"
               aria-label={t("vocalTune.keyShiftLabel", { defaultValue: "Key shift" })}
             />
-            <p className="text-[11px] text-white/30 mt-1">{t("vocalTune.keyShiftHint", { defaultValue: "Move the whole vocal up or down — formants preserved, no chipmunk effect." })}</p>
+            <p className="text-[11px] text-white/50 mt-1">{t("vocalTune.keyShiftHint", { defaultValue: "Move the whole vocal up or down — formants preserved, no chipmunk effect." })}</p>
           </div>
 
           <button
@@ -461,7 +461,7 @@ export function VocalTunePanel() {
             {t("vocalTune.tuneButton", { cost: VOCAL_TUNE_CREDIT_COST, defaultValue: `Tune my vocal — ${VOCAL_TUNE_CREDIT_COST} Visual Bucs` })}
           </button>
           {creditsRemaining != null && (
-            <p className="text-center text-xs text-white/35">{t("vocalTune.creditsRemaining", { n: creditsRemaining, defaultValue: `${creditsRemaining} Visual Bucs left` })}</p>
+            <p className="text-center text-xs text-white/50">{t("vocalTune.creditsRemaining", { n: creditsRemaining, defaultValue: `${creditsRemaining} Visual Bucs left` })}</p>
           )}
         </div>
       ) : null}
@@ -554,7 +554,7 @@ export function VocalTunePanel() {
               onEnded={() => setPlaying(false)}
               className="hidden"
             />
-            <p className="text-xs text-white/35 text-center">
+            <p className="text-xs text-white/50 text-center">
               {t("vocalTune.abHint", { defaultValue: "Flip between the two to hear exactly what the tuning changed." })}
             </p>
           </div>

@@ -102,7 +102,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
       return {
         label: i18n.t("musicVideoTimeline.statusNotGenerated"),
-        cls: "text-white/35 bg-white/5 border-white/10",
+        cls: "text-white/50 bg-white/5 border-white/10",
       };
     }
 
@@ -399,7 +399,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                       ? "text-green-300 bg-green-500/10 border-green-500/25"
                       : scene.generationStatus === "failed"
                         ? "text-red-300 bg-red-500/10 border-red-500/25"
-                        : "text-white/30 bg-white/5 border-white/10"
+                        : "text-white/50 bg-white/5 border-white/10"
               }`}
             >
               {isPolling && <Loader2 className="h-2.5 w-2.5 animate-spin" />}
@@ -440,7 +440,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                 <p className="text-xs font-semibold text-primary/80">
                   {t("musicVideoTimeline.generatingClipText")}
                 </p>
-                <p className="text-[11px] text-white/30 mt-0.5">
+                <p className="text-[11px] text-white/50 mt-0.5">
                   {t("musicVideoTimeline.takesTimeNote")}
                 </p>
 
@@ -568,7 +568,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               {scene.demoClipUrl && (
                 <button
                   onClick={handleRemoveClip}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.03] text-white/35 text-xs font-bold hover:border-red-500/30 hover:text-red-400 hover:bg-red-500/5 transition-all"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.03] text-white/50 text-xs font-bold hover:border-red-500/30 hover:text-red-400 hover:bg-red-500/5 transition-all"
                   data-testid="btn-remove-clip"
                 >
                   <X className="h-3.5 w-3.5" /> {t("musicVideoTimeline.removeClipBtn")}
@@ -739,7 +739,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
             )}
 
             {scene.timestamp && (
-              <span className="flex items-center gap-1 text-xs text-white/30 shrink-0">
+              <span className="flex items-center gap-1 text-xs text-white/50 shrink-0">
                 <Clock className="h-3 w-3" /> {scene.timestamp}
                 {duration && <span className="text-white/20">· {duration}</span>}
               </span>
@@ -802,7 +802,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
           {scene.lyricLine && (
             <div className="px-4 py-2 border-b border-white/[0.04]">
-              <p className="text-xs italic text-white/30">"{scene.lyricLine}"</p>
+              <p className="text-xs italic text-white/50">"{scene.lyricLine}"</p>
             </div>
           )}
 
@@ -1283,7 +1283,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                 </h2>
               </div>
 
-              <p className="text-xs text-white/35 mt-1">
+              <p className="text-xs text-white/50 mt-1">
                 {t("musicVideoTimeline.timelineSubtitle")}
               </p>
             </div>

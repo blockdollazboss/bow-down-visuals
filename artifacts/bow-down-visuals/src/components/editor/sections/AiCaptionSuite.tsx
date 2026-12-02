@@ -775,7 +775,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                 <p className="text-sm font-bold text-white/80">
                   {file ? file.name : t("captionSuite.dropHint")}
                 </p>
-                <p className="text-[11px] text-white/35 mt-1">{t("captionSuite.dropSub")}</p>
+                <p className="text-[11px] text-white/50 mt-1">{t("captionSuite.dropSub")}</p>
               </button>
             </div>
           )}
@@ -810,7 +810,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                 <div className="h-full w-1/3 rounded-full bg-[#E8C468] animate-[captionSlide_1.6s_ease-in-out_infinite]" />
               </div>
               <p className="text-xs text-white/60">{GEN_TIPS[genTipIdx]}</p>
-              <p className="text-[11px] text-white/30">{t("captionSuite.keepTabOpen")}</p>
+              <p className="text-[11px] text-white/50">{t("captionSuite.keepTabOpen")}</p>
             </div>
           )}
 
@@ -848,7 +848,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                   </Button>
                 </div>
               </div>
-              <p className="text-[11px] text-white/35">{t("captionSuite.editHint")}</p>
+              <p className="text-[11px] text-white/50">{t("captionSuite.editHint")}</p>
               <div className="max-h-72 overflow-y-auto space-y-2 rounded-xl border border-white/[0.07] bg-black/30 p-3">
                 {lines.map((l) => (
                   <div key={l.id} className="flex items-center gap-2">
@@ -868,7 +868,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                       type="text" value={l.text}
                       onChange={(e) => updateLine(l.id, { text: e.target.value })}
                       placeholder={t("captionSuite.linePlaceholder")}
-                      className="flex-1 min-w-0 bg-white/[0.04] border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white/85 placeholder:text-white/25 focus:outline-none focus:border-[#E8C468]/50"
+                      className="flex-1 min-w-0 bg-white/[0.04] border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white/85 placeholder:text-white/50 focus:outline-none focus:border-[#E8C468]/50"
                     />
                     {l.id === "endcard" && (
                       <span className="shrink-0 text-[9px] font-black uppercase tracking-widest text-black bg-[#E8C468] rounded-full px-2 py-0.5">
@@ -882,7 +882,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                     )}
                     <button
                       type="button" onClick={() => deleteLine(l.id)}
-                      className="text-white/30 hover:text-red-400 transition-colors shrink-0"
+                      className="text-white/50 hover:text-red-400 transition-colors shrink-0"
                       aria-label={t("captionSuite.deleteLine")}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -1043,7 +1043,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                       </div>
                     )}
                   </div>
-                  <p className="text-[11px] text-white/30">{t("captionSuite.previewHint")}</p>
+                  <p className="text-[11px] text-white/50">{t("captionSuite.previewHint")}</p>
                 </div>
               )}
 
@@ -1248,7 +1248,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                   <div className="max-h-72 overflow-y-auto space-y-2 rounded-xl border border-white/[0.07] bg-black/30 p-3">
                     {activeTranslated.map((l) => (
                       <div key={l.id} className="flex items-center gap-2">
-                        <span className="w-32 shrink-0 text-[11px] text-white/35 font-mono truncate">
+                        <span className="w-32 shrink-0 text-[11px] text-white/50 font-mono truncate">
                           {l.start.toFixed(1)}{t("aiCaptionSuite.s")} {l.end.toFixed(1)}{t("aiCaptionSuite.s2")} </span>
                         <input aria-label={t("aiCaptionSuite.translatedCaptionText")}
                           type="text" value={l.text}

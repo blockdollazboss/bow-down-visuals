@@ -173,14 +173,14 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
       )}
 
       {!loaded ? (
-        <p className="mt-3 text-xs text-white/35">{t("wave9.dropDayKitPanel.checking")}</p>
+        <p className="mt-3 text-xs text-white/50">{t("wave9.dropDayKitPanel.checking")}</p>
       ) : !view ? (
         <div className="mt-4">
           <button type="button" onClick={() => void assemble()} disabled={working !== null} className={goldBtn}>
             {working === "assemble" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Package className="h-4 w-4" />}
             {t("wave9.dropDayPanel.assembleButton")}
           </button>
-          <p className="mt-2 text-[11px] text-white/35">
+          <p className="mt-2 text-[11px] text-white/50">
             {t("wave9.dropDayPanel.draftNote")}
           </p>
         </div>

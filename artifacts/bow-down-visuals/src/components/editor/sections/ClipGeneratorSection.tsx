@@ -779,7 +779,7 @@ export function ClipGeneratorSection({
           <button aria-expanded={showMoreClipControls}
             type="button"
             onClick={() => setShowMoreClipControls((v) => !v)}
-            className="flex items-center gap-1 text-[10px] font-bold text-white/35 hover:text-white/60 transition-colors"
+            className="flex items-center gap-1 text-[10px] font-bold text-white/50 hover:text-white/60 transition-colors"
             data-testid="btn-more-clip-options"
           >
             {showMoreClipControls ? t("clipGeneratorSection.hideOptions") : t("clipGeneratorSection.moreOptions")}
@@ -1289,7 +1289,7 @@ function SceneClipCard({
       <div className="px-2 py-1.5 flex items-center gap-1 flex-wrap">
         {timing && (
           <span
-            className="flex items-center gap-1 text-[9px] font-mono text-white/35 shrink-0 mr-1"
+            className="flex items-center gap-1 text-[9px] font-mono text-white/50 shrink-0 mr-1"
             title={t("clipGeneratorSection.timingTitle")}
             data-testid={`timing-readout-${index}`}
           >
@@ -1364,19 +1364,19 @@ function SceneClipCard({
               </p>
               <div className="flex items-end gap-2">
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] text-white/35 font-bold mb-1">{t("clipGeneratorSection.startsAt")}</p>
+                  <p className="text-[9px] text-white/50 font-bold mb-1">{t("clipGeneratorSection.startsAt")}</p>
                   <p className="text-xs font-mono text-white/70 h-8 flex items-center" data-testid={`timing-start-${index}`}>
                     {formatClock(timing.startSec)}
                   </p>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <label htmlFor={`scene-duration-${index}`} className="text-[9px] text-white/35 font-bold mb-1 block">
+                  <label htmlFor={`scene-duration-${index}`} className="text-[9px] text-white/50 font-bold mb-1 block">
                     {t("clipGeneratorSection.durationSecLabel")}
                   </label>
                   <DurationInput index={index} seconds={timing.durationSec} onCommit={onSetDuration} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] text-white/35 font-bold mb-1">{t("clipGeneratorSection.endsAt")}</p>
+                  <p className="text-[9px] text-white/50 font-bold mb-1">{t("clipGeneratorSection.endsAt")}</p>
                   <p className="text-xs font-mono text-white/70 h-8 flex items-center" data-testid={`timing-end-${index}`}>
                     {formatClock(timing.endSec)}
                   </p>
@@ -1391,7 +1391,7 @@ function SceneClipCard({
           {/* AI Prompt */}
           {scene.aiVideoPrompt && (
             <details className="group">
-              <summary className="text-[10px] text-white/35 hover:text-white/60 cursor-pointer font-bold list-none flex items-center gap-1.5">
+              <summary className="text-[10px] text-white/50 hover:text-white/60 cursor-pointer font-bold list-none flex items-center gap-1.5">
                 <Eye className="h-3 w-3" /> {t("clipGeneratorSection.videoPromptSummary")}
               </summary>
               <pre className="mt-1.5 text-[10px] text-white/50 leading-relaxed whitespace-pre-wrap bg-white/[0.02] border border-white/10 rounded-lg px-3 py-2 font-mono max-h-28 overflow-y-auto">
@@ -1427,7 +1427,7 @@ function SceneClipCard({
               <p className="text-[10px] font-bold text-white/50 mb-1.5 flex items-center gap-1.5">
                 <Link2 className="h-3 w-3" /> {t("clipGeneratorSection.reuseHeading")}
               </p>
-              <p className="text-[9px] text-white/35 mb-2 leading-snug">
+              <p className="text-[9px] text-white/50 mb-2 leading-snug">
                 {t("clipGeneratorSection.reuseBody")}
               </p>
               {siblingClips.length > 0 && (

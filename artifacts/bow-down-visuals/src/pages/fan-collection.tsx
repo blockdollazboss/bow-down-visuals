@@ -160,7 +160,7 @@ export default function FanCollectionPage() {
   if (view === "not-found" || !collection) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
-        <ShoppingBag className="h-10 w-10 text-white/30" />
+        <ShoppingBag className="h-10 w-10 text-white/50" />
         <h1 className="text-xl font-bold text-white">{t("fanCollection.no_collection_at_this_address")}</h1>
         <p className="max-w-sm text-sm text-white/50">
           {t("fanCollection.this_fan_doesn_t_have_a_public_profile_yet")}

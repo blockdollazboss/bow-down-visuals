@@ -201,7 +201,7 @@ export function WaitlistSuccess({ data }: { data: WaitlistPosition }) {
                 <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
                   m.unlocked ? "bg-primary/20 border border-primary/30" : "bg-white/[0.04] border border-white/10"
                 }`}>
-                  <Icon className={`h-4 w-4 ${m.unlocked ? "text-primary" : "text-white/30"}`} />
+                  <Icon className={`h-4 w-4 ${m.unlocked ? "text-primary" : "text-white/50"}`} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className={`text-sm font-bold ${m.unlocked ? "text-primary" : "text-white/80"}`}>

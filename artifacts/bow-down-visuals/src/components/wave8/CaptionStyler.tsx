@@ -208,7 +208,7 @@ export function CaptionStyler({ initialTranscript = "" }: { initialTranscript?: 
             onChange={(e) => setTranscript(e.target.value)}
             rows={4}
             placeholder={t("wave8.captionStyler.transcriptPlaceholder")}
-            className="mt-1.5 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 focus:border-primary/50 rounded-xl resize-none"
+            className="mt-1.5 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 focus:border-primary/50 rounded-xl resize-none"
           />
         </div>
         <div className="flex items-center gap-4">
@@ -307,7 +307,7 @@ export function CaptionStyler({ initialTranscript = "" }: { initialTranscript?: 
               className="w-full mt-3 accent-[#C9A84C]"
               aria-label={t("wave8.captionStyler.previewTitle")}
             />
-            <p className="text-xs text-white/30 mt-2">{t("wave8.captionStyler.previewHint")}</p>
+            <p className="text-xs text-white/50 mt-2">{t("wave8.captionStyler.previewHint")}</p>
           </div>
 
           <div className="flex flex-wrap gap-3">

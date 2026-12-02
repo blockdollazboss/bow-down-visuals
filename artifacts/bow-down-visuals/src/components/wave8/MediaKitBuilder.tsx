@@ -359,7 +359,7 @@ export default function MediaKitBuilder() {
                       {[kit.stats.genre, kit.stats.artistType, kit.stats.visualStyle].filter(Boolean).join(" · ")}
                     </p>
                   )}
-                  <p className="mt-3 text-[11px] text-white/30">
+                  <p className="mt-3 text-[11px] text-white/50">
                     {t("wave8.mediaKit.generatedOn", { date: new Date(kit.generatedAt).toLocaleDateString() })}
                   </p>
                 </div>
@@ -400,7 +400,7 @@ export default function MediaKitBuilder() {
                 >
                   {publicUrl}
                 </a>
-                <p className="mt-1 text-xs text-white/35">
+                <p className="mt-1 text-xs text-white/50">
                   {linkLive === null
                     ? ""
                     : linkLive

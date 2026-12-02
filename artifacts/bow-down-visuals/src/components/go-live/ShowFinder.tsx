@@ -84,7 +84,7 @@ interface PitchResponse {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const TYPE_ICON: Record<string, LucideIcon> = {
   "Open Mic": Mic2,
@@ -299,7 +299,7 @@ export default function ShowFinder() {
                 {t("shows.cityLabel")}
               </p>
               <div className="relative">
-                <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" aria-hidden="true" />
+                <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" aria-hidden="true" />
                 <input aria-label={t("shows.cityPlaceholder")}
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
@@ -369,7 +369,7 @@ export default function ShowFinder() {
                   <span className={`mt-2 block text-sm font-bold ${selected ? "text-white" : "text-white/70"}`}>
                     {t(o.labelKey)}
                   </span>
-                  <span className="block text-[11px] text-white/35">{t(o.blurbKey)}</span>
+                  <span className="block text-[11px] text-white/50">{t(o.blurbKey)}</span>
                 </button>
               );
             })}
@@ -492,7 +492,7 @@ export default function ShowFinder() {
                             <h3 className="text-lg font-black leading-snug">{opp.title}</h3>
                             <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-primary/80">
                               {opp.type}
-                              {opp.organizer && <span className="text-white/35"> · {opp.organizer}</span>}
+                              {opp.organizer && <span className="text-white/50"> · {opp.organizer}</span>}
                             </p>
                           </div>
                         </div>

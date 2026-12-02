@@ -140,7 +140,7 @@ export function AudioTranscribe({ onTranscript, onFileUrl, onFile, className = "
             <button
               type="button"
               onClick={clearFile}
-              className="h-9 w-9 rounded-xl flex items-center justify-center text-white/30 hover:text-white/60 hover:bg-white/[0.05] transition-colors"
+              className="h-9 w-9 rounded-xl flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/[0.05] transition-colors"
               aria-label="Remove file"
             >
               <X className="h-4 w-4" />
@@ -173,7 +173,7 @@ export function AudioTranscribe({ onTranscript, onFileUrl, onFile, className = "
       </div>
 
       {transcribing && (
-        <p className="text-xs text-white/35">
+        <p className="text-xs text-white/50">
           {phase === "uploading"
             ? "Sending your song — keep this tab open."
             : "Long songs can take a few minutes. You can cancel anytime."}

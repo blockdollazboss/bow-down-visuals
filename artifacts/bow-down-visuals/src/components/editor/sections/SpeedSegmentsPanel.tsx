@@ -285,7 +285,7 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
           {notice && <p className="text-[10px] text-[#C9A84C]">{notice}</p>}
           {/* The segments this curve exports as — shown, not hidden. */}
           {strip(curveSegments)}
-          <p className="text-[10px] text-white/35">
+          <p className="text-[10px] text-white/50">
             {t(curveSegments.length === 1 ? "speedSegmentsPanel.exportsAsOne" : "speedSegmentsPanel.exportsAsOther", { count: curveSegments.length, secs: outputDurationForSegments(curveSegments, 10).toFixed(1) })}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -331,7 +331,7 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-white/35">
+          <p className="text-[10px] text-white/50">
             {t("speedSegmentsPanel.segmentsNote", { secs: outputDurationForSegments(segments, 10).toFixed(1) })}
           </p>
         </>

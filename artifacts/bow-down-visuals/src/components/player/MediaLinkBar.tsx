@@ -109,13 +109,13 @@ export function MediaLinkBar({
         </Link>
       ))}
       {kind === "video" && duetsEnabled === false && (
-        <span className="inline-flex items-center gap-1.5 text-[11px] text-white/30 px-1 py-1.5"
+        <span className="inline-flex items-center gap-1.5 text-[11px] text-white/50 px-1 py-1.5"
           data-testid="duets-off-note">
           <Scissors className="h-3.5 w-3.5" /> {t("mediaLinkBar.duets_off_the_creator_turned_them_off_for")}
         </span>
       )}
       {kind === "video" && duetsEnabled !== false && (
-        <span className="inline-flex items-center gap-1.5 text-[11px] text-white/30 px-1 py-1.5">
+        <span className="inline-flex items-center gap-1.5 text-[11px] text-white/50 px-1 py-1.5">
           <Clapperboard className="h-3.5 w-3.5" /> {t("mediaLinkBar.made_for_remixing")}
         </span>
       )}

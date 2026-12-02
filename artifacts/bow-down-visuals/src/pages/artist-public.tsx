@@ -373,7 +373,7 @@ export default function ArtistPublic() {
   if (notFound || !profile) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
-        <Link2Off className="h-10 w-10 text-white/30" />
+        <Link2Off className="h-10 w-10 text-white/50" />
         <h1 className="text-xl font-bold text-white">{t("artistPublic.notFoundTitle")}</h1>
         <p className="max-w-sm text-sm text-white/50">
           {t("artistPublic.notFoundDesc")}

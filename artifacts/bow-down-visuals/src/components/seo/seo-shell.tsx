@@ -182,7 +182,7 @@ export function SeoHero({
           {secondaryCta.label}
         </Link>
       </div>
-      <p className="mt-4 text-xs text-white/35">
+      <p className="mt-4 text-xs text-white/50">
         Free to browse — login and credits only apply when you generate.
       </p>
     </div>
@@ -340,7 +340,7 @@ export function SeoSiblingNav({
               <h3 className="font-bold group-hover:text-[#e8c86a] transition-colors">
                 {l.label}
               </h3>
-              <ArrowRight className="h-4 w-4 shrink-0 text-white/30 group-hover:text-[#e8c86a] transition-colors" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-white/50 group-hover:text-[#e8c86a] transition-colors" />
             </div>
             <p className="mt-1.5 text-sm text-white/45">{l.blurb}</p>
           </Link>

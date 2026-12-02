@@ -222,7 +222,7 @@ export default function StepValidateIdea({ ctx, onPatchCtx, result, onResult, on
       )}
 
       {!user && !result && (
-        <p className="mt-2 text-center text-xs text-white/30">
+        <p className="mt-2 text-center text-xs text-white/50">
           {t("contentIntelligence.platformNote", { platform: INTEL_PLATFORM_LABELS[ctx.platform] })}
         </p>
       )}

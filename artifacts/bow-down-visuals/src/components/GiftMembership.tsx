@@ -158,7 +158,7 @@ export default function GiftMembership({ isLight }: { isLight: boolean }) {
     : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]";
   const inputCls = isLight
     ? "border-[#C9A84C]/50 bg-white/70 text-[#2A1E07] placeholder:text-[#6B5B36]/60"
-    : "border-white/15 bg-black/40 text-white placeholder:text-white/35";
+    : "border-white/15 bg-black/40 text-white placeholder:text-white/50";
 
   return (
     <section id="gift-membership" className={`mt-12 rounded-3xl border p-6 sm:p-8 ${cardCls}`}>

@@ -72,7 +72,7 @@ const mtoOutlineBtnCls = (isLight: boolean) =>
 const mtoInputCls = (isLight: boolean) =>
   isLight
     ? "w-full rounded-lg border border-[#C9A84C]/40 bg-white/60 px-3 py-2 text-xs text-[#2A1E07] placeholder:text-[#6B5B36]/50"
-    : "w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-white/30";
+    : "w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-white/50";
 
 const STATUS_KEY: Record<PhysicalPreorder["status"], string> = {
   awaiting_proof: "library.mtoAwaitingProof",

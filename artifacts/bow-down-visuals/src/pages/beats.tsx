@@ -708,13 +708,13 @@ export default function Beats() {
                 {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
               </select>
               <input aria-label={t("beats.moodPlaceholder")} value={mood} onChange={(e) => setMood(e.target.value)} placeholder={t("beats.moodPlaceholder")}
-                className="bg-black border border-white/10 rounded-lg px-3 py-1.5 text-sm w-36 placeholder:text-white/25" />
+                className="bg-black border border-white/10 rounded-lg px-3 py-1.5 text-sm w-36 placeholder:text-white/50" />
               <input aria-label={t("beats.minBpmPlaceholder")} value={minBpm} onChange={(e) => setMinBpm(e.target.value)} placeholder={t("beats.minBpmPlaceholder")} type="number"
-                className="bg-black border border-white/10 rounded-lg px-3 py-1.5 text-sm w-24 placeholder:text-white/25" />
+                className="bg-black border border-white/10 rounded-lg px-3 py-1.5 text-sm w-24 placeholder:text-white/50" />
               <input aria-label={t("beats.maxBpmPlaceholder")} value={maxBpm} onChange={(e) => setMaxBpm(e.target.value)} placeholder={t("beats.maxBpmPlaceholder")} type="number"
-                className="bg-black border border-white/10 rounded-lg px-3 py-1.5 text-sm w-24 placeholder:text-white/25" />
+                className="bg-black border border-white/10 rounded-lg px-3 py-1.5 text-sm w-24 placeholder:text-white/50" />
               <input aria-label={t("beats.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("beats.searchPlaceholder")}
-                className="bg-black border border-white/10 rounded-lg px-3 py-1.5 text-sm flex-1 min-w-[140px] placeholder:text-white/25" />
+                className="bg-black border border-white/10 rounded-lg px-3 py-1.5 text-sm flex-1 min-w-[140px] placeholder:text-white/50" />
               <button onClick={fetchBeats}
                 className="px-4 py-1.5 rounded-lg bg-[#C9A84C] text-black text-sm font-bold hover:bg-[#DDBB62]">
                 {t("beats.filterButton")}
@@ -837,11 +837,11 @@ export default function Beats() {
 
             <label className="block text-sm text-white/60 mb-1">{t("beats.titleLabel")}</label>
             <input aria-label={t("beats.titleLabel")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("beats.titlePlaceholder")}
-              className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm mb-4 placeholder:text-white/25" />
+              className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm mb-4 placeholder:text-white/50" />
 
             <label className="block text-sm text-white/60 mb-1">{t("beats.audioUrlLabel")}</label>
             <input aria-label={t("beats.audioUrlLabel")} value={audioUrl} onChange={(e) => setAudioUrl(e.target.value)} placeholder="https://…"
-              className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm mb-4 placeholder:text-white/25" />
+              className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm mb-4 placeholder:text-white/50" />
 
             {/* The preview + stems slots exist on the API since the
                 marketplace's first day / migration 0304 — but this form
@@ -850,13 +850,13 @@ export default function Beats() {
                 ever deliver stems (stack1100 X4). Both optional. */}
             <label className="block text-sm text-white/60 mb-1">{t("beats.previewUrlLabel")}</label>
             <input aria-label={t("beats.previewUrlLabel")} value={previewUrl} onChange={(e) => setPreviewUrl(e.target.value)} placeholder="https://…"
-              className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm placeholder:text-white/25" />
-            <p className="text-xs text-white/35 mt-1 mb-4">{t("beats.previewUrlHint")}</p>
+              className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm placeholder:text-white/50" />
+            <p className="text-xs text-white/50 mt-1 mb-4">{t("beats.previewUrlHint")}</p>
 
             <label className="block text-sm text-white/60 mb-1">{t("beats.stemsUrlLabel")}</label>
             <input aria-label={t("beats.stemsUrlLabel")} value={stemsUrl} onChange={(e) => setStemsUrl(e.target.value)} placeholder="https://…"
-              className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm placeholder:text-white/25" />
-            <p className="text-xs text-white/35 mt-1 mb-4">{t("beats.stemsUrlHint")}</p>
+              className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm placeholder:text-white/50" />
+            <p className="text-xs text-white/50 mt-1 mb-4">{t("beats.stemsUrlHint")}</p>
 
             <div className="grid grid-cols-3 gap-3 mb-4">
               <div>
@@ -869,19 +869,19 @@ export default function Beats() {
               <div>
                 <label className="block text-sm text-white/60 mb-1">{t("beats.bpmLabel")}</label>
                 <input aria-label={t("beats.bpmLabel")} value={bpm} onChange={(e) => setBpm(e.target.value)} type="number" placeholder="140"
-                  className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm placeholder:text-white/25" />
+                  className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm placeholder:text-white/50" />
               </div>
               <div>
                 <label className="block text-sm text-white/60 mb-1">{t("beats.keyLabel")}</label>
                 <input aria-label={t("beats.keyLabel")} value={musicalKey} onChange={(e) => setMusicalKey(e.target.value)} placeholder={t("beats.keyPlaceholder")}
-                  className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm placeholder:text-white/25" />
+                  className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm placeholder:text-white/50" />
               </div>
             </div>
 
             <label className="block text-sm text-white/60 mb-1">{t("beats.moodTagsLabel")}</label>
             <div className="flex gap-2 mb-4">
               <input aria-label={t("beats.moodTagsLabel")} value={moodTags} onChange={(e) => setMoodTags(e.target.value)} placeholder={t("beats.moodTagsPlaceholder")}
-                className="flex-1 bg-black border border-white/10 rounded-lg px-3 py-2 text-sm placeholder:text-white/25" />
+                className="flex-1 bg-black border border-white/10 rounded-lg px-3 py-2 text-sm placeholder:text-white/50" />
               <button onClick={runAiTags} title={t("beats.aiTagsTooltip")}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#C9A84C]/50 text-[#E3C566] text-sm font-semibold hover:bg-[#C9A84C]/10">
                 <Sparkles className="w-4 h-4" /> {t("beats.aiTagsButton", { cost: AI_TAGS_CREDIT_COST })}
@@ -891,7 +891,7 @@ export default function Beats() {
             <label className="block text-sm text-white/60 mb-1">{t("beats.descriptionLabel")}</label>
             <textarea aria-label={t("beats.descriptionLabel")} value={description} onChange={(e) => setDescription(e.target.value)} rows={3}
               placeholder={t("beats.descriptionPlaceholder")}
-              className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm mb-4 placeholder:text-white/25" />
+              className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm mb-4 placeholder:text-white/50" />
 
             <label className="block text-sm text-white/60 mb-2">{t("beats.licensePricesLabel")}</label>
             <div className="grid grid-cols-3 gap-3 mb-6">
@@ -1199,7 +1199,7 @@ export default function Beats() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-[11px] text-white/35 mt-2">{BEAT_PLAIN_TERMS_COPY.oneTapNote}</p>
+                  <p className="text-[11px] text-white/50 mt-2">{BEAT_PLAIN_TERMS_COPY.oneTapNote}</p>
                 </div>
               );
             })()}
@@ -1244,7 +1244,7 @@ export default function Beats() {
               })}
             </button>
             )}
-            <p className="text-[11px] text-white/35 text-center mt-2">{BEAT_PLAIN_TERMS_COPY.agreeHint}</p>
+            <p className="text-[11px] text-white/50 text-center mt-2">{BEAT_PLAIN_TERMS_COPY.agreeHint}</p>
             {licenseSecret && (
               /* The on-site payment step (owner law 2026-10-26: never
                  leave the site): the SAME <EmbeddedSessionCheckout>

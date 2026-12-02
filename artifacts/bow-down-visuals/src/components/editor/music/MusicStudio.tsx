@@ -299,7 +299,7 @@ export function MusicStudio({
                 <span className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/25 text-[10px] font-bold text-primary">{t("musicStudio.inVideo")}</span>
               )}
               {!songUploaded && (
-                <span className="px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-bold text-white/35">{t("musicStudio.noAudioYet")}</span>
+                <span className="px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-bold text-white/50">{t("musicStudio.noAudioYet")}</span>
               )}
             </div>
           </div>
@@ -335,8 +335,8 @@ export function MusicStudio({
             })}
           </div>
           <div className="flex items-center justify-between mt-1.5">
-            <span className="text-[10px] font-mono text-white/35 tabular-nums">{formatTime(headerPosition)}</span>
-            <span className="text-[10px] font-mono text-white/35 tabular-nums">{formatTime(headerDuration || durationSec)}</span>
+            <span className="text-[10px] font-mono text-white/50 tabular-nums">{formatTime(headerPosition)}</span>
+            <span className="text-[10px] font-mono text-white/50 tabular-nums">{formatTime(headerDuration || durationSec)}</span>
           </div>
         </div>
       </div>
@@ -362,7 +362,7 @@ export function MusicStudio({
           title={isSimple ? t("musicStudio.uploadStemMixingLiveIn") : undefined}
           className={`flex items-center justify-center gap-2 h-11 rounded-xl text-[13px] font-black transition-colors border ${
             isSimple
-              ? "bg-white/[0.03] text-white/35 border-white/10 cursor-not-allowed"
+              ? "bg-white/[0.03] text-white/50 border-white/10 cursor-not-allowed"
               : studioTab === "library"
                 ? "bg-primary text-black border-primary hover:bg-primary/90"
                 : "bg-white/[0.03] text-white/70 border-white/10 hover:bg-white/[0.06]"
@@ -378,7 +378,7 @@ export function MusicStudio({
           <div className="px-4 py-3 border-b border-white/[0.06] flex items-center gap-2">
             <ListMusic className="h-4 w-4 text-primary" />
             <p className="text-xs font-black uppercase tracking-widest text-white/70">{t("musicStudio.tracks")}</p>
-            <span className="ml-auto text-[10px] font-bold text-white/30">{ms.stems.length} {t("musicStudio.track")}{ms.stems.length !== 1 ? "s" : ""}</span>
+            <span className="ml-auto text-[10px] font-bold text-white/50">{ms.stems.length} {t("musicStudio.track")}{ms.stems.length !== 1 ? "s" : ""}</span>
           </div>
           <div className="divide-y divide-white/[0.05] max-h-56 overflow-y-auto">
             {ms.stems.slice(0, 8).map((stem) => (
@@ -388,7 +388,7 @@ export function MusicStudio({
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-white truncate">{stem.name}</p>
-                  <p className="text-[10px] text-white/35 truncate">{stem.type} · {formatTime(stem.durationSec)}</p>
+                  <p className="text-[10px] text-white/50 truncate">{stem.type} · {formatTime(stem.durationSec)}</p>
                 </div>
                 {ms.videoAudio.source !== "none" && stem.id === ms.stems[0]?.id && (
                   <span className="text-[9px] font-black uppercase tracking-wider text-primary">{t("musicStudio.inVideo")}</span>
@@ -420,7 +420,7 @@ export function MusicStudio({
                 data-mode-gate={locked ? "advanced" : undefined}
                 className={`flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-[11px] font-black transition-colors ${
                   locked
-                    ? "text-white/30 border border-transparent cursor-not-allowed"
+                    ? "text-white/50 border border-transparent cursor-not-allowed"
                     : active ? "bg-primary/15 text-primary border border-primary/30" : "text-white/40 hover:text-white/70 border border-transparent"
                 }`}
                 title={locked ? t("musicStudio.labelIsAdvancedModeTool", { label: m.label }) : m.note}
@@ -451,11 +451,11 @@ export function MusicStudio({
           <div className="flex-1 text-left">
             <p className="text-xs font-black text-white/80">{t("musicStudio.setupChecklist")}</p>
           </div>
-          <span className="text-[10px] font-bold text-white/30">
+          <span className="text-[10px] font-bold text-white/50">
             {STEPS.filter(s => s.done).length}/{STEPS.length} {t("musicStudio.done")}</span>
           {guideOpen
-            ? <ChevronUp className="h-4 w-4 text-white/30 shrink-0" />
-            : <ChevronDown className="h-4 w-4 text-white/30 shrink-0" />}
+            ? <ChevronUp className="h-4 w-4 text-white/50 shrink-0" />
+            : <ChevronDown className="h-4 w-4 text-white/50 shrink-0" />}
         </button>
 
         {guideOpen && (

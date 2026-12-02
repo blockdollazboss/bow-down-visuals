@@ -165,7 +165,7 @@ const PLAYBOOK_TIPS = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-cyan-400/60 focus:ring-1 focus:ring-cyan-400/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-cyan-400/60 focus:ring-1 focus:ring-cyan-400/40";
 
 function CopyButton({ text }: { text: string }) {
   const { t } = useTranslation();
@@ -310,7 +310,7 @@ export default function GamersHub() {
               <span key={i} className="flex items-center gap-2 text-sm text-white/70">
                 <Gamepad2 className="h-4 w-4 text-cyan-400" aria-hidden="true" />
                 <span className="font-bold text-white">{g.name}</span>
-                <span className="text-white/35">· {t(g.tag)}</span>
+                <span className="text-white/50">· {t(g.tag)}</span>
               </span>
             ))}
           </div>

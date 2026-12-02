@@ -85,7 +85,7 @@ function monthKey(d: Date): string {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const sectionTitle =
   "mb-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary/80";
@@ -457,7 +457,7 @@ export default function MoneyTrackerPanel() {
 
           {/* ── running totals ──────────────────────────────────────── */}
           <div className={`mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 rounded-2xl border px-5 py-3 text-xs ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3] text-[#6B5B36]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] text-white/50"}`}>
-            <span className="font-bold uppercase tracking-widest text-white/35">{t("moneyTracker.allTime")}</span>
+            <span className="font-bold uppercase tracking-widest text-white/50">{t("moneyTracker.allTime")}</span>
             <span>{t("moneyTracker.income")}: <b className="text-emerald-300">{fmtMoney(stats.allTimeIncomeCents)}</b></span>
             <span>{t("moneyTracker.expenses")}: <b className="text-red-300">{fmtMoney(stats.allTimeExpenseCents)}</b></span>
             <span>{t("moneyTracker.netProfit")}: <b className={stats.allTimeNetCents >= 0 ? "text-primary" : "text-amber-300"}>{fmtMoney(stats.allTimeNetCents)}</b></span>
@@ -544,7 +544,7 @@ export default function MoneyTrackerPanel() {
               {fType === "income" && releaseOptions.length > 0 && (
                 <div className="mt-4">
                   <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
-                    Release <span className="font-normal normal-case text-white/30">(optional — applies its splits to this income)</span>
+                    Release <span className="font-normal normal-case text-white/50">(optional — applies its splits to this income)</span>
                   </label>
                   <select aria-label="Release (optional — applies its splits to this income)"
                     value={fReleaseId}

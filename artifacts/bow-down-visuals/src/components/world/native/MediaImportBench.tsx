@@ -223,7 +223,7 @@ export function MediaImportBench({ isLight }: { isLight: boolean }) {
               {t("importPage.pasteLink")}
             </label>
             <div className="relative">
-              <Link2 className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+              <Link2 className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
               <input aria-label={t("importPage.pasteLink")}
                 type="url"
                 value={url}

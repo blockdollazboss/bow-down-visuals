@@ -86,7 +86,7 @@ interface TrackedTrend extends TrendItem {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 function confidenceColor(c: number): string {
   if (c >= 70) return "text-emerald-400";
@@ -446,7 +446,7 @@ export default function TrendPredictor() {
                       <p className={`font-display text-2xl font-black ${confidenceColor(trend.confidence)}`}>
                         {trend.confidence}%
                       </p>
-                      <p className="text-[10px] uppercase tracking-widest text-white/35">{t("trends.confidenceLabel")}</p>
+                      <p className="text-[10px] uppercase tracking-widest text-white/50">{t("trends.confidenceLabel")}</p>
                     </div>
                   </div>
 
@@ -578,13 +578,13 @@ export default function TrendPredictor() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-bold leading-snug">{wt.trend}</p>
-                      <p className="mt-1 text-[11px] uppercase tracking-widest text-white/35">
+                      <p className="mt-1 text-[11px] uppercase tracking-widest text-white/50">
                         {t("trends.watchlistMeta", { niche: wt.niche, confidence: wt.confidence })}
                       </p>
                     </div>
                     <button
                       onClick={() => untrackTrend(wt.trend)}
-                      className="text-white/30 transition hover:text-white"
+                      className="text-white/50 transition hover:text-white"
                       aria-label={t("trends.stopTracking", { trend: wt.trend })}
                     >
                       <X className="h-4 w-4" aria-hidden="true" />

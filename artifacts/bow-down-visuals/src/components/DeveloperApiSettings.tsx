@@ -205,7 +205,7 @@ export function DeveloperApiSettings() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t("developerApi.keyNamePlaceholder")}
                 maxLength={60}
-                className="w-64 rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-sm text-white outline-none focus:border-primary placeholder:text-white/25"
+                className="w-64 rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-sm text-white outline-none focus:border-primary placeholder:text-white/50"
               />
               <button
                 type="button"
@@ -493,7 +493,7 @@ function WebhooksSettings({
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder={t("developerApi.webhookUrlPlaceholder")}
                 maxLength={2048}
-                className="w-full max-w-md rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-sm text-white outline-none focus:border-primary placeholder:text-white/25"
+                className="w-full max-w-md rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-sm text-white outline-none focus:border-primary placeholder:text-white/50"
               />
               <button
                 type="button"

@@ -120,7 +120,7 @@ export function SocialKitPanel() {
             onChange={(e) => setBrandName(e.target.value)}
             placeholder={t("hubSpine.socialKit.brandPlaceholder")}
             maxLength={60}
-            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60"
+            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60"
           />
         </div>
         <div>
@@ -132,7 +132,7 @@ export function SocialKitPanel() {
             onChange={(e) => setTagline(e.target.value)}
             placeholder={t("hubSpine.socialKit.taglinePlaceholder")}
             maxLength={120}
-            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60"
+            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60"
           />
         </div>
       </div>
@@ -172,7 +172,7 @@ export function SocialKitPanel() {
           <><Palette className="h-4 w-4" /> {t("hubSpine.socialKit.generate")}</>
         )}
       </button>
-      <p className="text-[11px] text-white/30 mt-2">{t("hubSpine.socialKit.costNote")}</p>
+      <p className="text-[11px] text-white/50 mt-2">{t("hubSpine.socialKit.costNote")}</p>
 
       {assets.length > 0 && (
         <div className="mt-6">
@@ -195,7 +195,7 @@ export function SocialKitPanel() {
             )}
           </div>
           {project.attribution && (
-            <p className="mt-3 text-[10px] text-white/30">{t("hubSpine.madeWith")}</p>
+            <p className="mt-3 text-[10px] text-white/50">{t("hubSpine.madeWith")}</p>
           )}
         </div>
       )}

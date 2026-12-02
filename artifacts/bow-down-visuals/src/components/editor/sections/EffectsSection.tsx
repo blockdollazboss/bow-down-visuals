@@ -365,7 +365,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
         {/* Per-overlay intensity sliders + solo preview */}
         {settings.overlays.length > 0 && (
           <div className="mt-2 space-y-1 border-t border-white/[0.06] pt-3">
-            <p className="text-[10px] text-white/30 mb-2 uppercase tracking-wide font-semibold">
+            <p className="text-[10px] text-white/50 mb-2 uppercase tracking-wide font-semibold">
               {t("effectsSection.effectIntensity")}
             </p>
             {settings.overlays.map((ov) => {
@@ -392,7 +392,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                         className={`text-[9px] font-bold px-2 py-0.5 rounded border transition-colors ${
                           isSolo
                             ? "bg-[#C9A84C]/25 border-[#C9A84C]/50 text-[#C9A84C]"
-                            : "bg-white/[0.04] border-white/[0.08] text-white/30 hover:text-white/55"
+                            : "bg-white/[0.04] border-white/[0.08] text-white/50 hover:text-white/55"
                         }`}
                       >
                         {isSolo ? t("effectsSection.exitSolo") : t("effectsSection.previewOnlyThis")}
@@ -423,10 +423,10 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
         {/* ── Watermark settings ── */}
         {settings.overlays.includes("Logo / Watermark") && (
           <div className="mt-3 pt-2 border-t border-white/[0.06] space-y-3">
-            <p className="text-[10px] font-black text-white/30 uppercase tracking-wide">{t("effectsSection.watermarkHeading")}</p>
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-wide">{t("effectsSection.watermarkHeading")}</p>
             {/* Type selector */}
             <div>
-              <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("effectsSection.wmTypeLabel")}</label>
+              <label className="text-[10px] font-semibold text-white/50 uppercase tracking-wide block mb-1.5">{t("effectsSection.wmTypeLabel")}</label>
               <div className="flex gap-1.5">
                 {(["logo", "text", "none"] as const).map((wmType) => (
                   <button key={wmType} type="button"
@@ -464,7 +464,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                     ["safe from captions", (settings.overlayProtectCaptions ?? true) ? "yes" : "check safe areas"],
                   ] as [string, string][]).map(([label, val]) => (
                     <div key={label} className="flex items-center justify-between gap-2 text-[9px] font-mono">
-                      <span className="text-white/30">{label}</span>
+                      <span className="text-white/50">{label}</span>
                       <span className={val === "yes" ? "font-bold text-green-400" : val === "off" || val.startsWith("check") ? "font-bold text-amber-400" : "text-white/50"}>{val}</span>
                     </div>
                   ))}
@@ -474,7 +474,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
             {/* Text input */}
             {(settings.watermarkType ?? "logo") === "text" && (
               <div>
-                <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("effectsSection.textLabel")}</label>
+                <label className="text-[10px] font-semibold text-white/50 uppercase tracking-wide block mb-1.5">{t("effectsSection.textLabel")}</label>
                 <input aria-label={t("effectsSection.textLabel")} type="text"
                   value={settings.watermarkText ?? "Bow Down Visuals"}
                   onChange={(e) => setSettings({ ...settings, watermarkText: e.target.value })}
@@ -486,7 +486,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
             {/* Position */}
             {(settings.watermarkType ?? "logo") !== "none" && (<>
               <div>
-                <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("captionStyler.positionLabel")}</label>
+                <label className="text-[10px] font-semibold text-white/50 uppercase tracking-wide block mb-1.5">{t("captionStyler.positionLabel")}</label>
                 <div className="grid grid-cols-2 gap-1">
                   {(["top-left", "top-right", "bottom-left", "bottom-right"] as const).map((pos) => (
                     <button key={pos} type="button"
@@ -503,7 +503,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               </div>
               {/* Size */}
               <div>
-                <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("effectsSection.sizeLabel")}</label>
+                <label className="text-[10px] font-semibold text-white/50 uppercase tracking-wide block mb-1.5">{t("effectsSection.sizeLabel")}</label>
                 <div className="flex gap-1.5">
                   {(["small", "medium", "large"] as const).map((s) => (
                     <button key={s} type="button"
@@ -520,7 +520,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               </div>
               {/* Margin */}
               <div>
-                <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1">
+                <label className="text-[10px] font-semibold text-white/50 uppercase tracking-wide block mb-1">
                   {t("effectsSection.marginLabel", { px: settings.watermarkMargin ?? 16 })}
                 </label>
                 <input aria-label={t("effectsSection.sizeLabel")} type="range" min={4} max={48} step={2}
@@ -537,7 +537,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 <button type="button"
                   onClick={() => setSettings({ ...settings, watermarkShowOnPreview: !(settings.watermarkShowOnPreview ?? true) })}
                   className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
-                    (settings.watermarkShowOnPreview ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/30"
+                    (settings.watermarkShowOnPreview ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/50"
                   }`}>
                   {(settings.watermarkShowOnPreview ?? true) ? t("effectsSection.onLabel") : t("effectsSection.offLabel")}
                 </button>
@@ -547,7 +547,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 <button type="button"
                   onClick={() => setSettings({ ...settings, watermarkIncludeInExport: !(settings.watermarkIncludeInExport ?? true) })}
                   className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
-                    (settings.watermarkIncludeInExport ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/30"
+                    (settings.watermarkIncludeInExport ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/50"
                   }`}>
                   {(settings.watermarkIncludeInExport ?? true) ? t("effectsSection.onLabel") : t("effectsSection.offLabel")}
                 </button>
@@ -576,7 +576,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
         {/* ── Overlay Strength mode ── */}
         {settings.overlays.filter((o) => VISUAL_EFFECTS.includes(o)).length > 0 && (
           <div className="mt-3 pt-2 border-t border-white/[0.06]">
-            <label className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("effectsSection.overlayStrengthLabel")}</label>
+            <label className="text-[10px] font-semibold text-white/50 uppercase tracking-wide block mb-1.5">{t("effectsSection.overlayStrengthLabel")}</label>
             <div className="flex gap-1.5 flex-wrap">
               {(["off", "subtle", "visible", "music-video", "heavy"] as const).map((mode) => (
                 <button key={mode} type="button"
@@ -606,14 +606,14 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
         {/* ── Safe areas ── */}
         {settings.overlays.length > 0 && (
           <div className="mt-3 pt-2 border-t border-white/[0.06]">
-            <p className="text-[10px] font-black text-white/30 uppercase tracking-wide mb-2">{t("effectsSection.safeAreasTitle")}</p>
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-wide mb-2">{t("effectsSection.safeAreasTitle")}</p>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] text-white/40">{t("effectsSection.protectCaptions")}</span>
                 <button type="button"
                   onClick={() => setSettings({ ...settings, overlayProtectCaptions: !(settings.overlayProtectCaptions ?? true) })}
                   className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
-                    (settings.overlayProtectCaptions ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/30"
+                    (settings.overlayProtectCaptions ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/50"
                   }`}>
                   {(settings.overlayProtectCaptions ?? true) ? t("effectsSection.onLabel") : t("effectsSection.offLabel")}
                 </button>
@@ -623,7 +623,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 <button type="button"
                   onClick={() => setSettings({ ...settings, overlayProtectFace: !(settings.overlayProtectFace ?? true) })}
                   className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
-                    (settings.overlayProtectFace ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/30"
+                    (settings.overlayProtectFace ?? true) ? "bg-green-500/20 text-green-400" : "bg-white/5 text-white/50"
                   }`}>
                   {(settings.overlayProtectFace ?? true) ? t("effectsSection.onLabel") : t("effectsSection.offLabel")}
                 </button>
@@ -659,7 +659,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               <div className="bg-white/[0.02] rounded px-2.5 py-2 border border-white/[0.05] space-y-1">
                 {rows.map(([label, val, state]) => (
                   <div key={label} className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] font-mono text-white/30">{label}</span>
+                    <span className="text-[9px] font-mono text-white/50">{label}</span>
                     <span className={`text-[9px] font-mono font-bold ${
                       state === "ok" ? "text-green-400" : state === "warn" ? "text-amber-400" : "text-white/45"
                     }`}>{val}</span>
@@ -760,7 +760,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               </button>
             )}
           </div>
-          <p className="text-[10px] text-white/30 mt-2">
+          <p className="text-[10px] text-white/50 mt-2">
             {t("effectsSection.previewTestsNote")}
           </p>
         </EditorCard>

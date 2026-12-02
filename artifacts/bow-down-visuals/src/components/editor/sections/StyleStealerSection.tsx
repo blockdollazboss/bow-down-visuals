@@ -59,7 +59,7 @@ interface StyleStealerSectionProps {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none";
 
 export function StyleStealerSection({ settings, setSettings, bare }: StyleStealerSectionProps) {
   const { t } = useTranslation();
@@ -203,7 +203,7 @@ export function StyleStealerSection({ settings, setSettings, bare }: StyleSteale
             [t("videoEditor.styleStealerWhy", { defaultValue: "Why it works" }), f.whyItWorks],
           ].map(([label, val], i) => (
             <div key={i}>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">{label}</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">{label}</p>
               <p className="text-xs text-white/80 leading-relaxed mt-0.5">{val}</p>
             </div>
           ))}

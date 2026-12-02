@@ -100,7 +100,7 @@ function statusBadge(status: EligibilityItem["status"]): { labelKey: string; cls
 }
 
 const inputClass =
- "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+ "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 export default function MonetizationCoach() {
   const isLight = useIsLightTheme();
@@ -359,7 +359,7 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  <div className="flex flex-wrap justify-center gap-x-5 gap-y-4 max-w-4xl">
  {COACH_TAB_GROUPS.map((group) => (
  <div key={group.id} className="flex flex-col items-center gap-1.5">
- <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">
+ <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
  {t(group.labelKey, { defaultValue: group.defaultLabel })}
  </span>
  <div className="inline-flex flex-wrap justify-center rounded-2xl border border-white/10 bg-white/[0.03] p-1.5 gap-1">
@@ -457,7 +457,7 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  <span className={`block text-sm font-bold ${selected ? "text-white" : "text-white/70"}`}>
  {p.label}
  </span>
- <span className="block text-[11px] text-white/35">{p.blurb}</span>
+ <span className="block text-[11px] text-white/50">{p.blurb}</span>
  </span>
  </button>
  {selected && (
@@ -515,7 +515,7 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  <ArrowRight className="h-5 w-5" aria-hidden="true" />
  </Link>
  )}
- <p className="mt-2.5 text-xs text-white/35">
+ <p className="mt-2.5 text-xs text-white/50">
  {t("coach.costPerPlan", { cost: CREDIT_COST })}
  </p>
  {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -795,7 +795,7 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  key={group.labelKey}
  className={`rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}
  >
- <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">
+ <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
  {t(group.labelKey, { defaultValue: group.defaultLabel })}
  </p>
  <div className="flex flex-wrap gap-1.5">

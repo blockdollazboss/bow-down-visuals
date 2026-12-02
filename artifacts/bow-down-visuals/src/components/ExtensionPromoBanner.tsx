@@ -57,7 +57,7 @@ export default function ExtensionPromoBanner() {
         type="button"
         onClick={dismiss}
         aria-label="Dismiss"
-        className="absolute top-2 right-2 rounded-full p-1 text-white/30 hover:text-white transition"
+        className="absolute top-2 right-2 rounded-full p-1 text-white/50 hover:text-white transition"
       >
         <X className="h-3.5 w-3.5" />
       </button>

@@ -191,7 +191,7 @@ function inputCls(isLight: boolean) {
   return `w-full rounded-xl border px-3 py-2 text-sm outline-none bdv-touch-target ${
     isLight
       ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#7A5A12]"
-      : "border-white/15 bg-black/50 text-white placeholder:text-white/30 focus:border-[#d4af37]/60"
+      : "border-white/15 bg-black/50 text-white placeholder:text-white/50 focus:border-[#d4af37]/60"
   }`;
 }
 function muted(isLight: boolean) {
@@ -5015,7 +5015,7 @@ function CrownsCreatorDesk({ isLight }: { isLight: boolean }) {
                     data-testid="world-crowns-own-tier"
                     className={`flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
                   >
-                    <Crown className={`h-4 w-4 shrink-0 ${tier.isActive ? "text-[#d4af37]" : "text-white/30"}`} />
+                    <Crown className={`h-4 w-4 shrink-0 ${tier.isActive ? "text-[#d4af37]" : "text-white/50"}`} />
                     <span className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{tier.name}</span>
                     <span className={`text-xs ${muted(isLight)}`}>
                       {tierPriceLabel(tier, "monthly", tierStrings, i18n.language)}

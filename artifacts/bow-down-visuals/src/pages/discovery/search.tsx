@@ -193,7 +193,7 @@ export default function Search() {
             setCommittedQ(e.target.value);
           }}
           placeholder={t("worldSocialDesk.exploreSearchPlaceholder")}
-          className="w-full bg-transparent text-white placeholder:text-white/30 focus:outline-none"
+          className="w-full bg-transparent text-white placeholder:text-white/50 focus:outline-none"
         />
         {loading && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-[#e8c86a]" />}
       </form>

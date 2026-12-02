@@ -179,7 +179,7 @@ export function AutoChaptersCard({
             onChange={(e) => setTranscript(e.target.value)}
             rows={5}
             placeholder={t("autoChaptersCard.transcriptPlaceholder")}
-            className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-[12px] text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 resize-y"
+            className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-[12px] text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-y"
           />
         )}
         {mode === "audio" && (
@@ -282,7 +282,7 @@ export function AutoChaptersCard({
                   <button
                     type="button"
                     onClick={() => deleteChapter(i)}
-                    className="shrink-0 rounded-md p-1 text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                    className="shrink-0 rounded-md p-1 text-white/50 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                     aria-label={t("autoChaptersCard.deleteChapter")}
                     title={t("autoChaptersCard.deleteChapter")}
                   >
@@ -291,7 +291,7 @@ export function AutoChaptersCard({
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-white/30 leading-relaxed">
+            <p className="text-[10px] text-white/50 leading-relaxed">
               {t("autoChaptersCard.footerNote")}
             </p>
           </div>

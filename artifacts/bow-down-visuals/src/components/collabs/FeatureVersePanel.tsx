@@ -139,7 +139,7 @@ export function FeatureVersePanel({
     : "rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-white";
   const input = isLight
     ? "w-full rounded-xl border border-[#7A5A12]/30 bg-white px-3 py-2.5 text-sm text-[#2A2110] placeholder:text-[#2A2110]/35 outline-none focus:border-[#C9A84C]"
-    : "w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white placeholder:text-white/25 outline-none focus:border-amber-400/60";
+    : "w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-amber-400/60";
   const sub = isLight ? "text-[#2A2110]/60" : "text-white/50";
   const goldBtn = "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-amber-300 to-yellow-600 px-4 py-2.5 text-sm font-extrabold text-black transition hover:brightness-110 disabled:opacity-50";
   const ghostBtn = isLight

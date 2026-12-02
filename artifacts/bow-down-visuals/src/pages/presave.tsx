@@ -499,7 +499,7 @@ export default function PresaveLanding() {
                   {accountSaveState === "saved" ? t("presave.saved_to_your_library") : (data.accountPresave.actionLabel ?? t("presave.save_on_spotify"))}
                 </button>
                 {accountSaveMsg && <p className={`mt-2 text-xs ${accountSaveState === "error" ? "text-red-300" : "text-emerald-300"}`}>{accountSaveMsg}</p>}
-                <p className="mt-2 text-[11px] text-white/35">{t("presave.prefer_email_the_pre_save_below_still_joins")}</p>
+                <p className="mt-2 text-[11px] text-white/50">{t("presave.prefer_email_the_pre_save_below_still_joins")}</p>
               </div>
             )}
 
@@ -525,7 +525,7 @@ export default function PresaveLanding() {
                     value={email}
                     onChange={(e) => { setEmail(e.target.value); if (followState === "error") setFollowState("idle"); }}
                     placeholder={t("presave.emailPlaceholder")}
-                    className="w-full rounded-xl border border-white/15 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-primary focus:outline-none"
+                    className="w-full rounded-xl border border-white/15 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary focus:outline-none"
                     aria-label={t("presave.emailPlaceholder")}
                   />
                   <input
@@ -534,7 +534,7 @@ export default function PresaveLanding() {
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t("presave.namePlaceholder")}
                     maxLength={120}
-                    className="w-full rounded-xl border border-white/15 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-primary focus:outline-none"
+                    className="w-full rounded-xl border border-white/15 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary focus:outline-none"
                     aria-label={t("presave.namePlaceholder")}
                   />
                   <button
@@ -577,7 +577,7 @@ export default function PresaveLanding() {
                   </span>
                   <ExternalLink className="h-4 w-4 opacity-60" />
                 </a>
-                <p className="mt-1.5 text-[11px] text-white/35">
+                <p className="mt-1.5 text-[11px] text-white/50">
                   {data.routing.routedDestination.rule === "territory"
                     ? `Showing the destination for fans in ${data.routing.routedDestination.country}.`
                     : t("presave.showing_the_destination_for_your_language")}
@@ -655,7 +655,7 @@ export default function PresaveLanding() {
                     </a>
                   ))}
                 </div>
-                {released && <p className="mt-2 text-[11px] text-white/35">{t("presave.this_page_stays_live_it_s_the_release_s")}</p>}
+                {released && <p className="mt-2 text-[11px] text-white/50">{t("presave.this_page_stays_live_it_s_the_release_s")}</p>}
               </div>
             )}
 
@@ -716,7 +716,7 @@ export default function PresaveLanding() {
               )}
             </div>
 
-            <p className="mt-8 text-xs text-white/30">
+            <p className="mt-8 text-xs text-white/50">
               {t("presave.footer")}
             </p>
             {/* Artist handoff: the release owner can build promo cards for this release. */}

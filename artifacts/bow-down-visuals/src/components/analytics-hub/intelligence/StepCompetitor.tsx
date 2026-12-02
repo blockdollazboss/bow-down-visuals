@@ -128,7 +128,7 @@ export default function StepCompetitor({ ctx, onPatchCtx, result, onResult, onAd
                 />
               </div>
             </div>
-            <p className="flex items-start gap-1.5 text-xs leading-relaxed text-white/35">
+            <p className="flex items-start gap-1.5 text-xs leading-relaxed text-white/50">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {t("contentIntelligence.compHonesty")}
             </p>
@@ -208,7 +208,7 @@ export default function StepCompetitor({ ctx, onPatchCtx, result, onResult, onAd
           )}
 
           {result.disclaimer && (
-            <p className="mt-4 text-center text-[11px] italic leading-relaxed text-white/30">{result.disclaimer}</p>
+            <p className="mt-4 text-center text-[11px] italic leading-relaxed text-white/50">{result.disclaimer}</p>
           )}
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

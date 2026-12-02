@@ -170,7 +170,7 @@ export function TimelineSection({
                   <span className="text-[10px] font-mono text-white/40 tabular-nums">
                     {fmtSecs(currentTime)} / {fmtSecs(totalDuration)}
                   </span>
-                  <span className={`text-[10px] font-bold ${isPlaying ? "text-primary" : "text-white/30"}`}>
+                  <span className={`text-[10px] font-bold ${isPlaying ? "text-primary" : "text-white/50"}`}>
                     {isPlaying ? t("timelineSection.playing") : t("timelineSection.paused")}
                   </span>
                 </div>
@@ -245,7 +245,7 @@ export function TimelineSection({
                         {scene.section || `Scene ${scene.sceneNumber}`}
                       </p>
                       {scene.lyricLine && (
-                        <p className="text-[10px] text-white/30 truncate mt-0.5">
+                        <p className="text-[10px] text-white/50 truncate mt-0.5">
                           {scene.lyricLine}
                         </p>
                       )}
@@ -324,7 +324,7 @@ export function TimelineSection({
 
             {/* Summary footer */}
             <div className="mt-3 pt-3 border-t border-white/[0.06] flex items-center justify-between">
-              <span className="text-[10px] text-white/30 font-mono">
+              <span className="text-[10px] text-white/50 font-mono">
                 {t(approvedScenes.length === 1 ? "timelineSection.summaryOne" : "timelineSection.summaryOther", { clips: approvedScenes.length, transitions: approvedScenes.length - 1 })}
               </span>
               <button

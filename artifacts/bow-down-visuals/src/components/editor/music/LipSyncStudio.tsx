@@ -129,7 +129,7 @@ function ReadyRow({ icon, label, ready, value, hint }: ReadyRowProps) {
           {label}
           {value ? `: ${value}` : ""}
         </p>
-        {!ready && <p className="text-[10px] text-white/30">{hint}</p>}
+        {!ready && <p className="text-[10px] text-white/50">{hint}</p>}
       </div>
       <div
         className={`h-2 w-2 rounded-full shrink-0 ${ready ? "bg-green-400" : "bg-white/15"}`}
@@ -680,7 +680,7 @@ export function LipSyncStudio({
             </button>
           )}
           {!canRun && !runId && (
-            <p className="text-[10px] text-white/30">
+            <p className="text-[10px] text-white/50">
               {i18n.t("lipSyncStudio.runAllHint")}
             </p>
           )}
@@ -967,7 +967,7 @@ export function LipSyncStudio({
         </div>
 
         {!canStill && !stillBusy && (
-          <p className="text-[10px] text-white/30">
+          <p className="text-[10px] text-white/50">
             {!stillImageUsable
               ? i18n.t("lipSyncStudio.stillHintNoPhoto")
               : i18n.t("lipSyncStudio.stillTitleNoSong")}

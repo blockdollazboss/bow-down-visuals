@@ -78,7 +78,7 @@ function StylePresetGrid({
             }`}
           >
             <p className={`text-xs font-black ${active ? "text-white" : "text-white/60"}`}>{t(p.nameKey)}</p>
-            <p className="text-[10px] text-white/35 mt-0.5 leading-relaxed">{t(p.descKey)}</p>
+            <p className="text-[10px] text-white/50 mt-0.5 leading-relaxed">{t(p.descKey)}</p>
           </button>
         );
       })}
@@ -183,7 +183,7 @@ export function BrandingSection({ settings, setSettings, artistName, songTitle }
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-white/80">{t("brandingSection.enableIntro")}</p>
-              <p className="text-[11px] text-white/35">{t("brandingSection.enableIntroHint")}</p>
+              <p className="text-[11px] text-white/50">{t("brandingSection.enableIntroHint")}</p>
             </div>
             <Switch
               checked={ic.enabled}
@@ -257,7 +257,7 @@ export function BrandingSection({ settings, setSettings, artistName, songTitle }
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-white/80">{t("brandingSection.enableOutro")}</p>
-              <p className="text-[11px] text-white/35">{t("brandingSection.enableOutroHint")}</p>
+              <p className="text-[11px] text-white/50">{t("brandingSection.enableOutroHint")}</p>
             </div>
             <Switch
               checked={oc.enabled}
@@ -342,7 +342,7 @@ export function BrandingSection({ settings, setSettings, artistName, songTitle }
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-white/80">{t("brandingSection.enableWm")}</p>
-              <p className="text-[11px] text-white/35">{t("brandingSection.enableWmHint")}</p>
+              <p className="text-[11px] text-white/50">{t("brandingSection.enableWmHint")}</p>
             </div>
             <Switch
               checked={wm.enabled}
@@ -358,7 +358,7 @@ export function BrandingSection({ settings, setSettings, artistName, songTitle }
               <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
                 <div>
                   <p className="text-xs font-semibold text-white/70">{t("brandingSection.bdvWmLabel")}</p>
-                  <p className="text-[10px] text-white/30">{t("brandingSection.bdvWmHint")}</p>
+                  <p className="text-[10px] text-white/50">{t("brandingSection.bdvWmHint")}</p>
                 </div>
                 <Switch
                   checked={wm.bdvWatermark}
@@ -483,7 +483,7 @@ export function BrandingSection({ settings, setSettings, artistName, songTitle }
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-white/70">{t("brandingSection.showArtistName")}</p>
-                <p className="text-[10px] text-white/30">{t("brandingSection.showArtistNameHint")}</p>
+                <p className="text-[10px] text-white/50">{t("brandingSection.showArtistNameHint")}</p>
               </div>
               <Switch
                 checked={to.showArtistName}
@@ -507,7 +507,7 @@ export function BrandingSection({ settings, setSettings, artistName, songTitle }
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-white/70">{t("brandingSection.showSongTitle")}</p>
-                <p className="text-[10px] text-white/30">{t("brandingSection.showSongTitleHint")}</p>
+                <p className="text-[10px] text-white/50">{t("brandingSection.showSongTitleHint")}</p>
               </div>
               <Switch
                 checked={to.showSongTitle}

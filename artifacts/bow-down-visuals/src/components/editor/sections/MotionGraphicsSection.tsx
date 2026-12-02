@@ -401,7 +401,7 @@ export function MotionGraphicsSection({ playheadTimeSec, onAddToTimeline, active
                     <div className="text-xs font-bold text-white leading-tight">
                       {t(`motionGraphics.templates.${tpl.nameKey}`, { defaultValue: tpl.id })}
                     </div>
-                    <div className="text-[10px] text-white/35 mt-0.5 leading-tight line-clamp-2">
+                    <div className="text-[10px] text-white/50 mt-0.5 leading-tight line-clamp-2">
                       {t(`motionGraphics.templates.${tpl.descKey}`, { defaultValue: "" })}
                     </div>
                   </button>
@@ -450,7 +450,7 @@ export function MotionGraphicsSection({ playheadTimeSec, onAddToTimeline, active
               onChange={(e) =>
                 setTexts((prev) => ({ ...prev, [selectedId]: { ...prev[selectedId], [f.key]: e.target.value } }))
               }
-              className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
             />
           </div>
         ))}
@@ -541,7 +541,7 @@ export function MotionGraphicsSection({ playheadTimeSec, onAddToTimeline, active
             </>
           )}
         </button>
-        <p className="text-[10px] text-white/30 text-center">
+        <p className="text-[10px] text-white/50 text-center">
           {t("motionGraphics.addHint", { defaultValue: "Placed at the playhead" })} — {playheadTimeSec.toFixed(1)}s
         </p>
       </div>

@@ -125,7 +125,7 @@ export function GroupDigestSettings() {
         <div className="flex items-center gap-4 py-3.5 border-b border-white/[0.08]">
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-white">{t("settings.groupDigest.master.title")}</p>
-            <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{t("settings.groupDigest.master.desc")}</p>
+            <p className="text-[11px] text-white/50 mt-0.5 leading-relaxed">{t("settings.groupDigest.master.desc")}</p>
           </div>
           <Switch
             checked={prefs ? prefs.enabled : true}
@@ -138,7 +138,7 @@ export function GroupDigestSettings() {
           <div className="flex items-center gap-4 py-3.5 border-b border-white/[0.08]">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-white">{t("settings.groupDigest.frequency.title")}</p>
-              <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{t("settings.groupDigest.frequency.desc")}</p>
+              <p className="text-[11px] text-white/50 mt-0.5 leading-relaxed">{t("settings.groupDigest.frequency.desc")}</p>
             </div>
             <div className="flex shrink-0 overflow-hidden rounded-lg border border-white/15" role="group" aria-label={t("settings.groupDigest.frequency.title")}>
               {(["daily", "weekly"] as const).map((f) => (
@@ -162,7 +162,7 @@ export function GroupDigestSettings() {
           <div className="flex items-center gap-4 py-3.5">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-white">{t("settings.groupDigest.email.title")}</p>
-              <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{t("settings.groupDigest.email.desc")}</p>
+              <p className="text-[11px] text-white/50 mt-0.5 leading-relaxed">{t("settings.groupDigest.email.desc")}</p>
             </div>
             <Switch
               checked={prefs ? prefs.email_enabled : false}
@@ -172,7 +172,7 @@ export function GroupDigestSettings() {
             />
           </div>
         </div>
-        <p className="mt-3 text-[11px] text-white/35 leading-relaxed">{t("settings.groupDigest.note")}</p>
+        <p className="mt-3 text-[11px] text-white/50 leading-relaxed">{t("settings.groupDigest.note")}</p>
       </div>
       )}
     </section>

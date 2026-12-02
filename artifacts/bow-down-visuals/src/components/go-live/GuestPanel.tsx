@@ -59,7 +59,7 @@ export default function GuestPanel() {
 
   const panel = isLight ? "border-[#C9A84C]/40 bg-[#F7ECD2]/60" : "border-white/10 bg-[#0a0a0a]";
   const inputCls = `rounded-xl border px-3 py-2 text-sm focus:outline-none focus:border-amber-400/60 ${
-    isLight ? "border-[#C9A84C]/40 bg-white/70 text-zinc-900 placeholder:text-zinc-400" : "border-white/10 bg-black/60 text-white placeholder:text-white/25"
+    isLight ? "border-[#C9A84C]/40 bg-white/70 text-zinc-900 placeholder:text-zinc-400" : "border-white/10 bg-black/60 text-white placeholder:text-white/50"
   }`;
 
   const token = useCallback(async () => (await getAccessToken()) ?? "", [getAccessToken]);
@@ -480,7 +480,7 @@ export default function GuestPanel() {
             <p className="text-xs font-black uppercase tracking-widest text-[#fbbf24]">{tr("liveGuests.chatTitle")}</p>
             <div className="mt-2 max-h-44 space-y-1.5 overflow-y-auto pr-1">
               {messages.length === 0 ? (
-                <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/35"}`}>{tr("liveGuests.chatEmptyHost")}</p>
+                <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{tr("liveGuests.chatEmptyHost")}</p>
               ) : (
                 messages.map((m) => (
                   <p key={m.id} className="text-sm">
@@ -508,7 +508,7 @@ export default function GuestPanel() {
             </div>
           </div>
 
-          <p className={`mt-3 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/30"}`}>
+          <p className={`mt-3 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {tr("liveGuests.hostFooterNote")}
           </p>
         </>

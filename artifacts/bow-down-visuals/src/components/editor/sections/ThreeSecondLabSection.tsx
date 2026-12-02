@@ -39,7 +39,7 @@ interface ThreeSecondLabSectionProps {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none";
 
 function scoreColor(score: number): string {
   if (score >= 80) return "text-green-400";
@@ -257,11 +257,11 @@ export function ThreeSecondLabSection({ openingHint, bare, onApplyOpening }: Thr
               <div className="flex items-center gap-2 mb-1.5">
                 {i === 0 && <Trophy className="h-3.5 w-3.5 text-primary" />}
                 <span className={`text-lg font-black ${scoreColor(o.score)}`}>{o.score}</span>
-                <span className="text-[10px] text-white/35 uppercase tracking-widest">/ 100</span>
+                <span className="text-[10px] text-white/50 uppercase tracking-widest">/ 100</span>
               </div>
               <p className="text-sm font-bold text-white leading-snug">“{o.text}”</p>
               <p className="text-[11px] text-white/50 mt-1">{o.visual}</p>
-              <p className="text-[11px] text-white/35 mt-1 italic">{o.reasoning}</p>
+              <p className="text-[11px] text-white/50 mt-1 italic">{o.reasoning}</p>
               {onApplyOpening &&
                 (appliedText === o.text ? (
                   <p className="text-[11px] font-bold text-green-400 mt-2">

@@ -248,7 +248,7 @@ export default function ScriptWriter() {
             onChange={(e) => setTopic(e.target.value)}
             placeholder={t("scriptWriter.topicPlaceholder")}
             maxLength={300}
-            className="w-full rounded-xl bg-black/60 border border-white/15 px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-amber-400/60 mb-6"
+            className="w-full rounded-xl bg-black/60 border border-white/15 px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-amber-400/60 mb-6"
           />
 
           <div className="grid md:grid-cols-3 gap-6 mb-6">
@@ -311,26 +311,26 @@ export default function ScriptWriter() {
           <div data-min-stars="3" className="grid md:grid-cols-2 gap-4 mb-6">
             <div>
               <label className="block text-sm font-semibold text-white/70 mb-2">
-                {t("scriptWriter.audienceLabel")} <span className="text-white/30 font-normal">{t("scriptWriter.optionalTag")}</span>
+                {t("scriptWriter.audienceLabel")} <span className="text-white/50 font-normal">{t("scriptWriter.optionalTag")}</span>
               </label>
               <input aria-label={t("scriptWriter.audienceLabel")}
                 value={audience}
                 onChange={(e) => setAudience(e.target.value)}
                 placeholder={t("scriptWriter.audiencePlaceholder")}
                 maxLength={200}
-                className="w-full rounded-xl bg-black/60 border border-white/15 px-4 py-2.5 text-white placeholder:text-white/30 focus:outline-none focus:border-amber-400/60"
+                className="w-full rounded-xl bg-black/60 border border-white/15 px-4 py-2.5 text-white placeholder:text-white/50 focus:outline-none focus:border-amber-400/60"
               />
             </div>
             <div>
               <label className="block text-sm font-semibold text-white/70 mb-2">
-                {t("scriptWriter.ctaGoalLabel")} <span className="text-white/30 font-normal">{t("scriptWriter.optionalTag")}</span>
+                {t("scriptWriter.ctaGoalLabel")} <span className="text-white/50 font-normal">{t("scriptWriter.optionalTag")}</span>
               </label>
               <input aria-label={t("scriptWriter.ctaGoalLabel")}
                 value={ctaGoal}
                 onChange={(e) => setCtaGoal(e.target.value)}
                 placeholder={t("scriptWriter.ctaGoalPlaceholder")}
                 maxLength={200}
-                className="w-full rounded-xl bg-black/60 border border-white/15 px-4 py-2.5 text-white placeholder:text-white/30 focus:outline-none focus:border-amber-400/60"
+                className="w-full rounded-xl bg-black/60 border border-white/15 px-4 py-2.5 text-white placeholder:text-white/50 focus:outline-none focus:border-amber-400/60"
               />
             </div>
           </div>
@@ -433,13 +433,13 @@ export default function ScriptWriter() {
                       <span className="text-xs font-mono font-bold text-amber-300 bg-amber-400/10 border border-amber-400/25 rounded-md px-2 py-0.5">
                         {beat.timestamp}
                       </span>
-                      <span className="text-xs text-white/35">{t("scriptWriter.beatLabel", { n: i + 1 })}</span>
+                      <span className="text-xs text-white/50">{t("scriptWriter.beatLabel", { n: i + 1 })}</span>
                     </div>
                     <p className="text-white/90 leading-relaxed mb-2">{beat.spoken}</p>
                     <div className="grid sm:grid-cols-2 gap-2 text-xs">
                       {beat.visualCue && (
                         <p className="flex gap-1.5 text-white/50">
-                          <Eye className="w-3.5 h-3.5 shrink-0 mt-0.5 text-white/35" />
+                          <Eye className="w-3.5 h-3.5 shrink-0 mt-0.5 text-white/50" />
                           <span>
                             <span className="font-semibold text-white/65">{t("scriptWriter.onScreenLabel")} </span>
                             {beat.visualCue}
@@ -448,7 +448,7 @@ export default function ScriptWriter() {
                       )}
                       {beat.broll && (
                         <p className="flex gap-1.5 text-white/50">
-                          <FileText className="w-3.5 h-3.5 shrink-0 mt-0.5 text-white/35" />
+                          <FileText className="w-3.5 h-3.5 shrink-0 mt-0.5 text-white/50" />
                           <span>
                             <span className="font-semibold text-white/65">{t("scriptWriter.bRollLabel")} </span>
                             {beat.broll}
@@ -556,7 +556,7 @@ export default function ScriptWriter() {
               </div>
             )}
 
-            <p className="text-xs text-white/35 text-center">
+            <p className="text-xs text-white/50 text-center">
               {t("scriptWriter.creditsFooter", { used: result.creditsUsed, remaining: result.creditsRemaining })}
             </p>
           </section>

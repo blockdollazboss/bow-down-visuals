@@ -175,13 +175,13 @@ export function DiscordWebhookSettings() {
               placeholder="https://discord.com/api/webhooks/…"
               autoComplete="off"
               spellCheck={false}
-              className="w-full rounded-xl bg-black/60 border border-white/10 px-4 py-2.5 pr-11 text-sm font-mono placeholder:text-white/25 focus:outline-none focus:border-amber-400/60"
+              className="w-full rounded-xl bg-black/60 border border-white/10 px-4 py-2.5 pr-11 text-sm font-mono placeholder:text-white/50 focus:outline-none focus:border-amber-400/60"
               data-testid="input-discord-webhook"
             />
             <button
               type="button"
               onClick={() => setShowUrl((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/70"
               aria-label={showUrl ? "Hide webhook URL" : "Show webhook URL"}
               aria-pressed={showUrl}
             >
@@ -197,7 +197,7 @@ export function DiscordWebhookSettings() {
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
               placeholder="#announcements"
-              className="mt-1.5 w-full rounded-xl bg-black/60 border border-white/10 px-4 py-2.5 text-sm placeholder:text-white/25 focus:outline-none focus:border-amber-400/60"
+              className="mt-1.5 w-full rounded-xl bg-black/60 border border-white/10 px-4 py-2.5 text-sm placeholder:text-white/50 focus:outline-none focus:border-amber-400/60"
               data-testid="input-discord-channel"
             />
           </label>
@@ -214,7 +214,7 @@ export function DiscordWebhookSettings() {
               >
                 <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition-all ${mentionEveryone ? "left-[18px]" : "left-0.5"}`} />
               </button>
-              {mentionEveryone ? <Bell className="h-4 w-4 text-amber-300" /> : <BellOff className="h-4 w-4 text-white/30" />}
+              {mentionEveryone ? <Bell className="h-4 w-4 text-amber-300" /> : <BellOff className="h-4 w-4 text-white/50" />}
               Default <span className="font-mono font-bold text-amber-200">@everyone</span> ping
             </label>
           </div>

@@ -68,7 +68,7 @@ async function railMessage(res: Response): Promise<string | null> {
 }
 
 const inputCls =
-  "rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm text-white placeholder:text-white/30 outline-none focus:border-white/30";
+  "rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/30";
 const labelCls = "block text-[11px] font-semibold uppercase tracking-wider text-white/40";
 
 interface WindowDraft {
@@ -522,7 +522,7 @@ export function CommunityGrantsAdmin({ authHeaders }: { authHeaders: () => Promi
           })}
         </div>
       )}
-      <p className="mt-3 text-[11px] text-white/30">{t("admin.grants.footerNote")}</p>
+      <p className="mt-3 text-[11px] text-white/50">{t("admin.grants.footerNote")}</p>
     </div>
   );
 }

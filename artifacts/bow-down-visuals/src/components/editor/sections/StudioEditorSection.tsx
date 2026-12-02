@@ -130,7 +130,7 @@ function ClipValidRow({ v }: { v: ClipValidation }) {
           <span className="text-[9px] font-bold text-white shrink-0">#{v.clipNum}</span>
           <span className="text-[9px] text-white/60 truncate">{v.section}</span>
         </span>
-        <span className="text-[8px] font-mono text-white/30 shrink-0">{fmt(v.timelineStart)}–{fmt(v.timelineEnd)}</span>
+        <span className="text-[8px] font-mono text-white/50 shrink-0">{fmt(v.timelineStart)}–{fmt(v.timelineEnd)}</span>
         <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ${v.ready ? "bg-green-500/15 text-green-400" : "bg-amber-500/15 text-amber-400"}`}>
           {v.ready ? t("studioEditorSection.readyBadge") : t("studioEditorSection.notReadyBadge")}
         </span>
@@ -282,7 +282,7 @@ function ClipRepairPanel({
           {t("studioEditorSection.clipBadge", { n: clipNum, section: scene.section || t("studioEditorSection.sceneFallback", { n: clipNum }) })}
         </span>
       </div>
-      <p className="text-[9px] text-white/35">
+      <p className="text-[9px] text-white/50">
         {t("studioEditorSection.repairIntro")}
       </p>
       {timelineLocked && (
@@ -298,7 +298,7 @@ function ClipRepairPanel({
           ["studioEditorSection.sceneIdLabel",       scene.id.slice(0, 16) + "…"],
         ] as [string, string][]).map(([k, v]) => (
           <div key={k} className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-2">
-            <p className="text-[7px] text-white/30 uppercase tracking-wider mb-1">{t(k)}</p>
+            <p className="text-[7px] text-white/50 uppercase tracking-wider mb-1">{t(k)}</p>
             <p className={`text-[8px] font-mono break-all leading-tight ${v.startsWith("⚠") ? "text-red-400" : "text-white/55"}`}>{v}</p>
           </div>
         ))}
@@ -314,7 +314,7 @@ function ClipRepairPanel({
             : <Wrench className="h-3.5 w-3.5 shrink-0" />}
           <div>
             <p className="text-[11px] font-bold">{t("studioEditorSection.repairBtnTitle", { n: clipNum })}</p>
-            <p className="text-[8px] text-white/35">{t("studioEditorSection.repairBtnSub")}</p>
+            <p className="text-[8px] text-white/50">{t("studioEditorSection.repairBtnSub")}</p>
           </div>
         </button>
 
@@ -325,7 +325,7 @@ function ClipRepairPanel({
           <ImageOff className="h-3.5 w-3.5 shrink-0" />
           <div>
             <p className="text-[11px] font-bold">{t("studioEditorSection.placeholderBtnTitle", { n: clipNum })}</p>
-            <p className="text-[8px] text-white/35">
+            <p className="text-[8px] text-white/50">
               {t("studioEditorSection.placeholderBtnSub")}
             </p>
           </div>
@@ -338,7 +338,7 @@ function ClipRepairPanel({
           <Sparkles className="h-3.5 w-3.5 shrink-0" />
           <div>
             <p className="text-[11px] font-bold">{t("studioEditorSection.regenBtnTitle", { n: clipNum, section: scene.section ?? "Scene" })}</p>
-            <p className="text-[8px] text-white/35">
+            <p className="text-[8px] text-white/50">
               {t("studioEditorSection.regenBtnSub")}
             </p>
           </div>
@@ -358,16 +358,16 @@ function ClipRepairPanel({
               : t("studioEditorSection.resultFailed")}
           </p>
           {result.attachedUrlValue && (
-            <p className="text-[7px] font-mono text-white/35 break-all">{result.attachedUrlValue}</p>
+            <p className="text-[7px] font-mono text-white/50 break-all">{result.attachedUrlValue}</p>
           )}
-          <p className="text-[8px] font-bold text-white/30 uppercase tracking-wider">
+          <p className="text-[8px] font-bold text-white/50 uppercase tracking-wider">
             {t("studioEditorSection.resultHeading", { n: clipNum })}
           </p>
           <div className="space-y-0.5">
             {debugRows.map(([k, v, ok]) => (
               <div key={k} className="flex gap-2 text-[8px] font-mono">
                 <span className={ok ? "text-green-400/60" : "text-white/25"}>{ok ? "✓" : "○"}</span>
-                <span className="text-white/30 shrink-0 min-w-[140px]">{t(k)}</span>
+                <span className="text-white/50 shrink-0 min-w-[140px]">{t(k)}</span>
                 <span className={ok ? "text-white/55" : "text-amber-400 break-all"}>{v}</span>
               </div>
             ))}
@@ -578,7 +578,7 @@ export function StudioEditorSection({
             <span className="text-primary text-base">✦</span>
             {t("studioEditorSection.headerTitle")}
           </h2>
-          <p className="text-[10px] text-white/30 mt-0.5">
+          <p className="text-[10px] text-white/50 mt-0.5">
             {t("studioEditorSection.headerMeta", { count: scenes.length, total: audioDuration ? fmt(audioDuration) : "--:--" })}
             {isLocked && <span className="ml-2 text-primary/60">{lockedTimeline ? t("studioEditorSection.lockedSuffixId", { id: lockedTimeline.id }) : t("studioEditorSection.lockedSuffix")}</span>}
           </p>
@@ -682,7 +682,7 @@ export function StudioEditorSection({
               <div className="grid grid-cols-3 gap-2 text-center text-[9px]">
                 {([[ "studioEditorSection.statSource", `${clipDur.toFixed(1)}s`, false], ["studioEditorSection.statTrimmed", `${effectiveDur.toFixed(1)}s`, true], ["studioEditorSection.statInTimeline", fmt(clipStart), false]] as [string, string, boolean][]).map(([k, v, accent]) => (
                   <div key={k} className="rounded-lg border border-white/[0.06] bg-white/[0.02] py-1.5">
-                    <p className="text-white/30">{t(k as string)}</p>
+                    <p className="text-white/50">{t(k as string)}</p>
                     <p className={`font-mono font-bold mt-0.5 ${accent ? "text-primary" : "text-white/60"}`}>{v}</p>
                   </div>
                 ))}
@@ -721,7 +721,7 @@ export function StudioEditorSection({
       {/* ── Readiness status ── */}
       <div className={`rounded-xl border px-3 py-2.5 ${isStable ? "border-green-500/20 bg-green-500/[0.03]" : "border-white/[0.06] bg-white/[0.02]"}`}>
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[9px] font-black text-white/35 uppercase tracking-widest">{t("studioEditorSection.stableTitle")}</p>
+          <p className="text-[9px] font-black text-white/50 uppercase tracking-widest">{t("studioEditorSection.stableTitle")}</p>
           <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${isStable ? "bg-green-500/15 text-green-400 border-green-500/20" : "bg-amber-500/15 text-amber-400 border-amber-500/20"}`}>
             {isStable ? t("studioEditorSection.stableBadgeOk") : t("studioEditorSection.stableBadgeNo")}
           </span>
@@ -730,7 +730,7 @@ export function StudioEditorSection({
           {stableChecks.map((c) => (
             <div key={c.label} className="flex items-start gap-2 text-[9px]">
               <span className={`shrink-0 mt-0.5 ${c.ok ? "text-green-400" : "text-white/25"}`}>{c.ok ? "✓" : "○"}</span>
-              <span className={`flex-1 ${c.ok ? "text-white/50" : "text-white/30"}`}>{c.label}</span>
+              <span className={`flex-1 ${c.ok ? "text-white/50" : "text-white/50"}`}>{c.label}</span>
               <span className={`font-mono text-right max-w-[200px] ${c.ok ? "text-white/20" : "text-amber-400"}`}>{c.detail}</span>
             </div>
           ))}
@@ -771,7 +771,7 @@ export function StudioEditorSection({
             </span>
             <div className="flex items-center gap-2">
               <button type="button" onClick={(e) => { e.stopPropagation(); copyJson(); }}
-                className="flex items-center gap-1 text-[9px] text-white/35 hover:text-white/70 border border-white/[0.08] rounded px-1.5 py-0.5 font-normal normal-case tracking-normal">
+                className="flex items-center gap-1 text-[9px] text-white/50 hover:text-white/70 border border-white/[0.08] rounded px-1.5 py-0.5 font-normal normal-case tracking-normal">
                 {copied ? <><Check className="h-2.5 w-2.5 text-green-400" /> {t("common.copied")}</> : <><Copy className="h-2.5 w-2.5" /> {t("studioEditorSection.copyJsonBtn")}</>}
               </button>
               <button type="button" onClick={(e) => { e.stopPropagation(); onGoToExport(); }}
@@ -805,8 +805,8 @@ export function StudioEditorSection({
                     className="grid grid-cols-[1.5rem_1fr_4rem_4rem_4rem] gap-1 px-1.5 py-1 rounded text-[8px] font-mono border border-white/5 bg-white/[0.02]">
                     <span className="text-white/25">{c.sceneIdx + 1}</span>
                     <span className="text-white/50 truncate">{c.title}</span>
-                    <span className="text-white/35 text-right">{fmt(c.startSec)}</span>
-                    <span className="text-white/35 text-right">{c.dur.toFixed(1)}s</span>
+                    <span className="text-white/50 text-right">{fmt(c.startSec)}</span>
+                    <span className="text-white/50 text-right">{c.dur.toFixed(1)}s</span>
                     <span className="text-right">
                       {c.url ? <span className="text-green-400/60">{t("studioEditorSection.urlYes")}</span> : <span className="text-amber-400">{t("studioEditorSection.urlNo")}</span>}
                     </span>
@@ -815,7 +815,7 @@ export function StudioEditorSection({
               </div>
               <details>
                 <summary className="text-[8px] text-white/25 cursor-pointer hover:text-white/50 py-1">{t("studioEditorSection.showRawJson")}</summary>
-                <pre className="text-[7px] text-white/30 font-mono overflow-x-auto max-h-40 mt-1 leading-relaxed bg-black/30 rounded p-2">
+                <pre className="text-[7px] text-white/50 font-mono overflow-x-auto max-h-40 mt-1 leading-relaxed bg-black/30 rounded p-2">
                   {JSON.stringify(lockedTimeline, null, 2)}
                 </pre>
               </details>

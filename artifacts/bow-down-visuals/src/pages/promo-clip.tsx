@@ -163,8 +163,8 @@ function getClips(project: Project): SceneData[] {
 
 /* ─────────────────────────── STYLE TOKENS ─────────────────────────── */
 
-const inputClass    = "h-11 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 focus:border-primary/50 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0 transition-colors rounded-xl";
-const textareaClass = "bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 focus:border-primary/50 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0 transition-colors rounded-xl resize-none";
+const inputClass    = "h-11 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 focus:border-primary/50 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0 transition-colors rounded-xl";
+const textareaClass = "bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 focus:border-primary/50 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0 transition-colors rounded-xl resize-none";
 const selectClass   = "h-11 w-full rounded-xl bg-white/[0.04] border border-white/[0.08] text-white px-3 text-sm focus:outline-none focus:border-primary/50 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0 transition-colors appearance-none cursor-pointer";
 
 /* ─────────────────────────── SUB-COMPONENTS ─────────────────────────── */
@@ -195,7 +195,7 @@ function ChipBtn({ label, sub, selected, onClick }: { label: string; sub?: strin
       }`}
     >
       <span>{label}</span>
-      {sub && <span className="text-[10px] font-normal text-white/30 mt-0.5">{sub}</span>}
+      {sub && <span className="text-[10px] font-normal text-white/50 mt-0.5">{sub}</span>}
     </button>
   );
 }
@@ -222,7 +222,7 @@ function StyledSelect({ name, placeholder, options, ids, value, onChange }: {
           <option key={o} value={ids ? ids[i] : o} style={{ background: isLight ? "#FAF6ED" : "#111" }}>{o}</option>
         ))}
       </select>
-      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30 rotate-90 pointer-events-none" />
+      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 rotate-90 pointer-events-none" />
     </div>
   );
 }
@@ -572,7 +572,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
           </p>
           <div className="flex flex-wrap gap-2 mt-5">
             {OUTPUT_TAGS.map((tag) => (
-              <span key={tag} className="text-xs bg-white/[0.04] border border-white/[0.07] text-white/35 px-3 py-1 rounded-full">{t(`promo-clip.tags.${tag}`)}</span>
+              <span key={tag} className="text-xs bg-white/[0.04] border border-white/[0.07] text-white/50 px-3 py-1 rounded-full">{t(`promo-clip.tags.${tag}`)}</span>
             ))}
           </div>
         </div>
@@ -638,7 +638,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
             <button
               type="button"
               onClick={() => switchMode("select")}
-              className="inline-flex items-center gap-1.5 text-sm text-white/35 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> {t("promo-clip.changeMode")}
             </button>
@@ -673,20 +673,20 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                   <button
                     type="button"
                     onClick={() => { setSelectedProject(null); setPromoType(""); setPlatform(""); setSelectedClipIds([]); }}
-                    className="text-xs text-white/30 hover:text-white/70 transition-colors shrink-0 px-2 py-1 rounded-lg hover:bg-white/[0.05]"
+                    className="text-xs text-white/50 hover:text-white/70 transition-colors shrink-0 px-2 py-1 rounded-lg hover:bg-white/[0.05]"
                   >
                     {t("promo-clip.change")}
                   </button>
                 </div>
               ) : projectsLoading ? (
-                <div className="flex items-center gap-2 text-white/35 py-6">
+                <div className="flex items-center gap-2 text-white/50 py-6">
                   <Loader2 className="h-4 w-4 animate-spin" /> {t("promo-clip.loadingProjects")}
                 </div>
               ) : projectsError ? (
                 <div className="text-center py-10">
                   <FolderOpen className="h-8 w-8 text-white/15 mx-auto mb-3" />
                   <p className="text-white/50 text-sm mb-1">{t("promo-clip.projectsLoadError", { defaultValue: "We couldn't load your projects" })}</p>
-                  <p className="text-white/35 text-sm mb-4">{t("promo-clip.projectsLoadErrorBody", { defaultValue: "Your projects are safe — this just couldn't reach them. Check your connection and try again." })}</p>
+                  <p className="text-white/50 text-sm mb-4">{t("promo-clip.projectsLoadErrorBody", { defaultValue: "Your projects are safe — this just couldn't reach them. Check your connection and try again." })}</p>
                   <Button size="sm" variant="outline" className="border-white/10 text-white/60" onClick={() => void loadProjects()} data-testid="btn-retry-projects">
                     {t("promo-clip.retryLoad", { defaultValue: "Try again" })}
                   </Button>
@@ -694,7 +694,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
               ) : projects.length === 0 ? (
                 <div className="text-center py-10">
                   <FolderOpen className="h-8 w-8 text-white/15 mx-auto mb-3" />
-                  <p className="text-white/35 text-sm mb-4">{t("promo-clip.noProjects")}</p>
+                  <p className="text-white/50 text-sm mb-4">{t("promo-clip.noProjects")}</p>
                   <Link href="/song-and-video">
                     <Button size="sm" variant="outline" className="border-white/10 text-white/50">
                       {t("promo-clip.createProjectFirst")}
@@ -718,7 +718,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                   {/* Project grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1">
                     {filteredProjects.length === 0 ? (
-                      <p className="text-white/30 text-sm py-4 col-span-2">{t("promo-clip.noProjectsMatch")}</p>
+                      <p className="text-white/50 text-sm py-4 col-span-2">{t("promo-clip.noProjectsMatch")}</p>
                     ) : filteredProjects.map((p) => {
                       const clipCount = getClips(p).length;
                       return (
@@ -740,7 +740,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                             <p className="text-sm font-semibold text-white truncate">
                               {p.artist_name || p.title}
                             </p>
-                            <p className="text-xs text-white/35 truncate">
+                            <p className="text-xs text-white/50 truncate">
                               {p.song_title || p.project_type}
                             </p>
                             <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
@@ -878,7 +878,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                   onClick={() => setAdvancedOpen((v) => !v)}
                   className="flex items-center justify-between w-full px-5 py-4"
                 >
-                  <span className="text-xs font-bold text-white/35 uppercase tracking-wider">{t("promo-clip.advanced.title")}</span>
+                  <span className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("promo-clip.advanced.title")}</span>
                   {advancedOpen ? <ChevronUp className="h-4 w-4 text-white/25" /> : <ChevronDown className="h-4 w-4 text-white/25" />}
                 </button>
                 {advancedOpen && (
@@ -964,7 +964,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
             <button
               type="button"
               onClick={() => switchMode("select")}
-              className="inline-flex items-center gap-1.5 text-sm text-white/35 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> {t("promo-clip.changeMode")}
             </button>
@@ -1072,7 +1072,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                     onClick={() => setScratchAdvancedOpen((v) => !v)}
                     className="flex items-center justify-between w-full px-5 py-3.5"
                   >
-                    <span className="text-xs font-bold text-white/30 uppercase tracking-wider">{t("promo-clip.advanced.specialInstructions")}</span>
+                    <span className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("promo-clip.advanced.specialInstructions")}</span>
                     {scratchAdvancedOpen ? <ChevronUp className="h-4 w-4 text-white/25" /> : <ChevronDown className="h-4 w-4 text-white/25" />}
                   </button>
                   {scratchAdvancedOpen && (
@@ -1129,7 +1129,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
               <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <div>
                   <p className="text-sm font-semibold text-white">{t("promo-clip.videoEditor.title")}</p>
-                  <p className="text-xs text-white/35 mt-0.5">{t("promo-clip.videoEditor.desc")}</p>
+                  <p className="text-xs text-white/50 mt-0.5">{t("promo-clip.videoEditor.desc")}</p>
                 </div>
                 <OpenVideoEditorButton
                   projectId={selectedProject.id}

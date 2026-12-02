@@ -87,13 +87,13 @@ export default function Features() {
       <section className="mx-auto max-w-7xl px-5 md:px-8 pb-6">
         <div className="flex flex-col md:flex-row md:items-center gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label={t("features.search_features_try_thumbnail_vo")}
               placeholder={t("features.search_features_try_thumbnail_vo")}
-              className="w-full rounded-xl border border-white/10 bg-black/60 pl-11 pr-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
+              className="w-full rounded-xl border border-white/10 bg-black/60 pl-11 pr-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
             />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -162,7 +162,7 @@ export default function Features() {
                   <h3 className="mt-4 text-lg font-bold">{featureName(f, t)}</h3>
                   <p className="mt-1.5 flex-1 text-sm leading-relaxed text-white/55">{featureTagline(f, t)}</p>
                   <div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4">
-                    <span className="text-[11px] font-semibold uppercase tracking-widest text-white/35">
+                    <span className="text-[11px] font-semibold uppercase tracking-widest text-white/50">
                       {featureCategoryLabel(cat, t)}
                     </span>
                     <Link href={f.route}>

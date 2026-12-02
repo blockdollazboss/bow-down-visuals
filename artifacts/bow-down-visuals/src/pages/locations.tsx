@@ -156,7 +156,7 @@ export default function LocationsPage({ embedded }: { embedded?: boolean } = {})
             onChange={(e) => setLabel(e.target.value)}
             placeholder={t("locations.namePlaceholder")}
             disabled={saving}
-            className="flex-1 min-w-[160px] rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none focus:border-white/25"
+            className="flex-1 min-w-[160px] rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/25"
           />
           <input aria-label={t("locations.imageUrlPlaceholder")}
             type="url"
@@ -164,7 +164,7 @@ export default function LocationsPage({ embedded }: { embedded?: boolean } = {})
             onChange={(e) => setImageUrl(e.target.value)}
             placeholder={t("locations.imageUrlPlaceholder")}
             disabled={saving}
-            className="flex-1 min-w-[200px] rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none focus:border-white/25"
+            className="flex-1 min-w-[200px] rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/25"
           />
           <Button
             onClick={() => void handleAddByUrl()}

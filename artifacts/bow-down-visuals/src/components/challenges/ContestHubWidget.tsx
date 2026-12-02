@@ -186,7 +186,7 @@ export default function ContestHubWidget() {
         "rounded-2xl border px-4 py-3 flex items-center gap-3",
         isLight ? "border-[#c9a84c]/30 bg-[#F7F1E3]" : "border-primary/25 bg-[#14100a]",
       )} data-testid="contest-hub-load-error">
-        <Trophy className="h-5 w-5 text-white/30 shrink-0" />
+        <Trophy className="h-5 w-5 text-white/50 shrink-0" />
         <span className="flex-1 text-xs font-bold text-white/50">{t("weekly_contest.load_error")}</span>
         <button type="button" onClick={() => void loadWeekly()}
           className="text-[11px] font-bold text-amber-200/80 hover:text-amber-200 transition-colors bdv-touch-target">

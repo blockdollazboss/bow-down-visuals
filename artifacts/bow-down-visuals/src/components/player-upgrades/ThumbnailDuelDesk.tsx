@@ -89,7 +89,7 @@ function CoverSlot({
         className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
           isLight
             ? "bg-black/[0.04] border-black/10 text-black/80 placeholder:text-black/30 focus:border-[#7A5A12]/50"
-            : "bg-white/[0.05] border-white/10 text-white placeholder:text-white/25 focus:border-[#e8c86a]/50"
+            : "bg-white/[0.05] border-white/10 text-white placeholder:text-white/50 focus:border-[#e8c86a]/50"
         }`}
       />
       {candidates.length > 0 && (

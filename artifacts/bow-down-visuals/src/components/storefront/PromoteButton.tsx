@@ -197,7 +197,7 @@ export default function PromoteButton({ product }: { product: StoreProductDTO })
           >
             <CalendarClock className="h-4 w-4 text-primary" />
             {t("promoteButton.schedule_the_drop_post")}
-            <ExternalLink className="ml-auto h-3 w-3 text-white/30" />
+            <ExternalLink className="ml-auto h-3 w-3 text-white/50" />
           </a>
 
           {/* The promote page's one deep-link prefill is ?focus= (it
@@ -207,7 +207,7 @@ export default function PromoteButton({ product }: { product: StoreProductDTO })
             <span className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-left text-xs font-semibold text-white transition hover:border-primary/40">
               <Palette className="h-4 w-4 text-primary" />
               {t("promoteButton.make_promo_visuals")}
-              <ExternalLink className="ml-auto h-3 w-3 text-white/30" />
+              <ExternalLink className="ml-auto h-3 w-3 text-white/50" />
             </span>
           </Link>
 
@@ -218,7 +218,7 @@ export default function PromoteButton({ product }: { product: StoreProductDTO })
             >
               <Mail className="h-4 w-4 text-primary" />
               {t("promoteButton.email_your_list")}
-              <ExternalLink className="ml-auto h-3 w-3 text-white/30" />
+              <ExternalLink className="ml-auto h-3 w-3 text-white/50" />
             </button>
           ) : (
             <div className="rounded-xl border border-white/10 bg-black/30 p-2">
@@ -258,7 +258,7 @@ export default function PromoteButton({ product }: { product: StoreProductDTO })
         </div>
 
         {emailMsg && !showEmail && <p className="mt-2 text-[11px] text-white/50">{emailMsg}</p>}
-        <p className="mt-3 border-t border-white/10 pt-2 text-[10px] leading-relaxed text-white/30">
+        <p className="mt-3 border-t border-white/10 pt-2 text-[10px] leading-relaxed text-white/50">
           {t("promoteButton.share_links_carry_your_referral_code_every")}
         </p>
       </div>

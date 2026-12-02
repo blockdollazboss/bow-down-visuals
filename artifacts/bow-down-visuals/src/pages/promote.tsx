@@ -82,7 +82,7 @@ interface PromoResponse {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const { t } = useTranslation();
@@ -385,7 +385,7 @@ export default function Promote() {
 
           {/* Focus */}
           <label className="mt-7 block text-xs font-bold uppercase tracking-widest text-white/45">
-            {t("promote.form.angle")} <span className="normal-case text-white/30">{t("promote.form.optional")}</span>
+            {t("promote.form.angle")} <span className="normal-case text-white/50">{t("promote.form.optional")}</span>
           </label>
           <input aria-label={t("promote.form.angle")}
             value={focus}

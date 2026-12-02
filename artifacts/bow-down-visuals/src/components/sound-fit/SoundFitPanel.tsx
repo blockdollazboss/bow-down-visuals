@@ -147,7 +147,7 @@ export default function SoundFitPanel() {
   const panelCls = isLight
     ? "rounded-3xl border border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3] p-6"
     : "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6";
-  const inputCls = "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none focus:border-primary/50";
+  const inputCls = "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none focus:border-primary/50";
 
   const itemCard = (item: SoundFitItem) => (
     <div key={item.id} className="rounded-2xl border border-white/10 bg-black/30 p-4">

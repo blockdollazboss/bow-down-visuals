@@ -114,7 +114,7 @@ export function AccountEmailSettings() {
             className={`w-full sm:w-64 rounded-xl border px-3 py-2.5 text-sm outline-none ${
               isLight
                 ? "border-[#C9A84C]/50 bg-[#FCF7EA] text-[#2A1E07] placeholder:text-[#8a6d2f]/50 focus:border-[#C9A84C]"
-                : "border-white/15 bg-black/50 text-white placeholder:text-white/25 focus:border-primary/50"
+                : "border-white/15 bg-black/50 text-white placeholder:text-white/50 focus:border-primary/50"
             }`}
           />
           <button

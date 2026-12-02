@@ -289,7 +289,7 @@ export function LogoMakerTool() {
                 onChange={(e) => setBrandName(e.target.value)}
                 placeholder={t("logoMaker.brandNamePlaceholder")}
                 maxLength={60}
-                className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+                className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
               />
             </div>
 
@@ -301,7 +301,7 @@ export function LogoMakerTool() {
                 onChange={(e) => setTagline(e.target.value)}
                 placeholder={t("logoMaker.taglinePlaceholder")}
                 maxLength={80}
-                className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+                className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
               />
             </div>
 
@@ -358,7 +358,7 @@ export function LogoMakerTool() {
               <span className="inline-flex items-center gap-2"><Sparkles className="h-4 w-4" /> {t("logoMaker.generateButton", { cost, count: cost })}</span>
             </button>
             {creditsRemaining != null && (
-              <p className="text-center text-xs text-white/35">{t("logoMaker.creditsRemaining", { count: creditsRemaining })}</p>
+              <p className="text-center text-xs text-white/50">{t("logoMaker.creditsRemaining", { count: creditsRemaining })}</p>
             )}
           </div>
         ) : null}

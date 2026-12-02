@@ -716,7 +716,7 @@ export function BackgroundReplaceSection({
                         placeholder={t(`${ns}.ai.promptPlaceholder`, {
                           defaultValue: "e.g. a moody jazz club with gold stage lights…",
                         })}
-                        className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-[#C9A84C]/50 focus:outline-none resize-none"
+                        className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-[#C9A84C]/50 focus:outline-none resize-none"
                         data-testid="wave9b-bg-ai-prompt"
                       />
                     </div>
@@ -781,7 +781,7 @@ export function BackgroundReplaceSection({
                       : t(`${ns}.ai.generate`, { defaultValue: "Generate background ({{cost}} VB)", cost: aiCost })}
                   </button>
                   {aiConfigured && (
-                    <p className="text-[11px] text-white/35 mt-1.5">
+                    <p className="text-[11px] text-white/50 mt-1.5">
                       {t(`${ns}.ai.priceNote`, {
                         defaultValue: "Charged exactly {{cost}} VB when a background generates — a failed generation is refunded.",
                         cost: aiCost,
@@ -817,7 +817,7 @@ export function BackgroundReplaceSection({
                     <div className="h-14" style={{ background: p.swatch }} />
                     <div className="px-3 py-2 bg-black/40">
                       <p className="text-xs font-black text-white">{t(p.nameKey)}</p>
-                      <p className="text-[10px] text-white/35 leading-snug mt-0.5">{t(p.descKey)}</p>
+                      <p className="text-[10px] text-white/50 leading-snug mt-0.5">{t(p.descKey)}</p>
                     </div>
                   </button>
                 ))}
@@ -963,7 +963,7 @@ export function BackgroundReplaceSection({
             </div>
 
             {phase === "done" && resultUrl && (
-              <p className="text-[11px] text-white/35 leading-relaxed">{t(`${ns}.doneNote`)}</p>
+              <p className="text-[11px] text-white/50 leading-relaxed">{t(`${ns}.doneNote`)}</p>
             )}
           </>
         )}

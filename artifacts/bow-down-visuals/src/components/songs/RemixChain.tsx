@@ -213,7 +213,7 @@ export function RemixChain({ songId, songTitle, songAudioUrl }: RemixChainProps)
             <Crown className="h-3 w-3" /> {t("wave9.remix.masterSet")}
           </span>
         )}
-        {open ? <ChevronUp className="h-3.5 w-3.5 text-white/30 shrink-0" /> : <ChevronDown className="h-3.5 w-3.5 text-white/30 shrink-0" />}
+        {open ? <ChevronUp className="h-3.5 w-3.5 text-white/50 shrink-0" /> : <ChevronDown className="h-3.5 w-3.5 text-white/50 shrink-0" />}
       </button>
 
       {open && (
@@ -241,7 +241,7 @@ export function RemixChain({ songId, songTitle, songAudioUrl }: RemixChainProps)
               </button>
             </div>
           ) : versions.length === 0 ? (
-            <p className="text-[11px] text-white/35 py-1">{t("wave9.remix.empty")}</p>
+            <p className="text-[11px] text-white/50 py-1">{t("wave9.remix.empty")}</p>
           ) : (
             <div className="space-y-1.5">
               {versions.map((v) => {
@@ -335,7 +335,7 @@ export function RemixChain({ songId, songTitle, songAudioUrl }: RemixChainProps)
                           )}
                         </>
                       ) : (
-                        <p className="text-[10px] text-white/30">{t("wave9.remix.pickVersion", { slot: i === 0 ? "A" : "B" })}</p>
+                        <p className="text-[10px] text-white/50">{t("wave9.remix.pickVersion", { slot: i === 0 ? "A" : "B" })}</p>
                       )}
                     </div>
                   ))}
@@ -354,7 +354,7 @@ export function RemixChain({ songId, songTitle, songAudioUrl }: RemixChainProps)
                 </button>
               </div>
               <input aria-label={t("wave9.remix.labelPlaceholder")}
-                className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white placeholder:text-white/25 outline-none focus:border-primary/50"
+                className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white placeholder:text-white/50 outline-none focus:border-primary/50"
                 placeholder={t("wave9.remix.labelPlaceholder")}
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
@@ -372,13 +372,13 @@ export function RemixChain({ songId, songTitle, songAudioUrl }: RemixChainProps)
                 ))}
               </select>
               <textarea aria-label={t("wave9.remix.notesPlaceholder")}
-                className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white placeholder:text-white/25 outline-none focus:border-primary/50 min-h-[56px] resize-y"
+                className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white placeholder:text-white/50 outline-none focus:border-primary/50 min-h-[56px] resize-y"
                 placeholder={t("wave9.remix.notesPlaceholder")}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
               <input aria-label={t("wave9.remix.audioUrlPlaceholder")}
-                className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white placeholder:text-white/25 outline-none focus:border-primary/50"
+                className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white placeholder:text-white/50 outline-none focus:border-primary/50"
                 placeholder={t("wave9.remix.audioUrlPlaceholder")}
                 value={audioUrl}
                 onChange={(e) => setAudioUrl(e.target.value)}

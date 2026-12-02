@@ -444,7 +444,7 @@ export default function CreatorPricing() {
               ))}
             </div>
           )}
-          <p className="mt-4 text-xs text-white/35">
+          <p className="mt-4 text-xs text-white/50">
             {showTestModeNote
               ? t("creatorPricing.realUSDTestModePrices")
               : t("creatorPricing.realUSDPricesApproved2026")}

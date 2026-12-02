@@ -132,7 +132,7 @@ export default function StepHookLab({ ctx, onPatchCtx, result, onResult, onAdvan
                 placeholder={t("contentIntelligence.hookPlaceholder")}
                 className={inputClass}
               />
-              <p className="mt-2 text-xs text-white/35">
+              <p className="mt-2 text-xs text-white/50">
                 {t("contentIntelligence.hookContext", {
                   platform: INTEL_PLATFORM_LABELS[ctx.platform],
                   niche: ctx.niche || t("contentIntelligence.yourNiche"),

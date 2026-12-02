@@ -260,7 +260,7 @@ export function SubjectReframeCard({
                 setPhase("idle");
               }}
               placeholder={t("videoEditor.subjectReframe.sourcePlaceholder")}
-              className="mt-2.5 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+              className="mt-2.5 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-primary/60"
             />
           )}
         </div>

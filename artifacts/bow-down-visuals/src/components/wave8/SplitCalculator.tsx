@@ -61,7 +61,7 @@ type RowStatus = "idle" | "posting" | "posted" | "failed";
 const PDF_CREDITS = getCreditCost("/api/wave8/splits/pdf")?.cost ?? 50;
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40";
 
@@ -707,7 +707,7 @@ export default function SplitCalculator() {
                       {generating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <FileDown className="h-4 w-4" aria-hidden="true" />}
                       {generating ? t("wave8.splits.generating") : t("wave8.splits.generatePdf")}
                     </button>
-                    <p className="mt-2 text-xs text-white/35">{t("wave8.splits.pdfNote")}</p>
+                    <p className="mt-2 text-xs text-white/50">{t("wave8.splits.pdfNote")}</p>
                     {cardError[sheet.id] && (
                       <p className="mt-2 flex items-center gap-1.5 text-sm text-red-300">
                         <AlertTriangle className="h-4 w-4" aria-hidden="true" /> {cardError[sheet.id]}

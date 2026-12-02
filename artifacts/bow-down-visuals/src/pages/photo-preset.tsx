@@ -64,7 +64,7 @@ export default function PhotoPresetPage() {
             <dl className="mt-6 grid grid-cols-2 gap-3">
               {ROWS.map((r) => (
                 <div key={r.key} className="rounded-xl border border-white/10 bg-black/30 px-3 py-2">
-                  <dt className="text-[11px] uppercase tracking-wide text-white/35">{r.label}</dt>
+                  <dt className="text-[11px] uppercase tracking-wide text-white/50">{r.label}</dt>
                   <dd className="text-sm font-semibold">{String(preset.recipe.develop[r.key] ?? 0)}</dd>
                 </div>
               ))}

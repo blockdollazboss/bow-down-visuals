@@ -131,14 +131,14 @@ export function LinkedCharactersSection({
         <Users className="h-4 w-4 text-[#C9A84C]" />
         <p className="text-sm font-bold text-white">Linked Characters</p>
       </div>
-      <p className="text-xs text-white/35 mb-3">
+      <p className="text-xs text-white/50 mb-3">
         Co-stars for {vault.artist_name}. Linked characters are automatically pulled into scenes
         whenever a generation needs another character.
       </p>
 
       {loading ? (
         <div className="flex items-center justify-center py-4">
-          <Loader2 className="h-5 w-5 animate-spin text-white/30" />
+          <Loader2 className="h-5 w-5 animate-spin text-white/50" />
         </div>
       ) : loadError ? (
         <div className="flex flex-wrap items-center gap-3 py-2">
@@ -155,7 +155,7 @@ export function LinkedCharactersSection({
           </button>
         </div>
       ) : links.length === 0 ? (
-        <p className="text-xs text-white/30 py-2">
+        <p className="text-xs text-white/50 py-2">
           No linked characters yet. Link one below to build {vault.artist_name}'s cast.
         </p>
       ) : (
@@ -187,7 +187,7 @@ export function LinkedCharactersSection({
                 <button aria-label="Remove link"
                   type="button"
                   onClick={() => handleUnlink(link.id)}
-                  className="text-white/30 hover:text-red-400 transition-colors p-1"
+                  className="text-white/50 hover:text-red-400 transition-colors p-1"
                   title="Remove link"
                 >
                   <Trash2 className="h-4 w-4" />

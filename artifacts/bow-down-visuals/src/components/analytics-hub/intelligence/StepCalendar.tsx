@@ -121,7 +121,7 @@ export default function StepCalendar({ ctx, onPatchCtx, result, onResult, onAdva
                 placeholder={t("contentIntelligence.nichePlaceholder")}
                 className={inputClass}
               />
-              <p className="mt-2 text-xs text-white/35">
+              <p className="mt-2 text-xs text-white/50">
                 {t("contentIntelligence.calendarHookNote", { hook: ctx.hook ? `“${ctx.hook.slice(0, 80)}${ctx.hook.length > 80 ? "…" : ""}”` : t("contentIntelligence.noHookYet") })}
               </p>
             </div>
@@ -203,7 +203,7 @@ export default function StepCalendar({ ctx, onPatchCtx, result, onResult, onAdva
                 </div>
                 <p className="mt-2 text-sm font-bold leading-snug text-white">{d.title}</p>
                 {d.hook && <p className="mt-1.5 text-xs italic leading-relaxed text-primary/80">“{d.hook}”</p>}
-                <p className="mt-2 text-[11px] text-white/35">
+                <p className="mt-2 text-[11px] text-white/50">
                   {d.format && <span className="capitalize">{d.format} · </span>}
                   {d.bestTime}
                 </p>

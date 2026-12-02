@@ -44,7 +44,7 @@ interface SavedPlan {
 const PLAN_COST = 100;
 
 const inputCls =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-[#d4af37]/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-[#d4af37]/60 focus:outline-none";
 
 /** Default the launch week to next Monday (drops launch on a Monday). */
 function nextMondayISO(): string {
@@ -360,7 +360,7 @@ export default function MerchDropPlanner() {
                     </>
                   )}
                 </button>
-                <p className="mt-2 text-xs text-white/35">
+                <p className="mt-2 text-xs text-white/50">
                   {t("wave8.merchDrop.queuedBadge", { n: plan.launchPosts.length })}
                 </p>
               </div>
@@ -389,7 +389,7 @@ export default function MerchDropPlanner() {
               </button>
             </p>
           ) : savedPlans.length === 0 ? (
-            <p className="text-sm text-white/35">{t("wave8.merchDrop.savedEmpty")}</p>
+            <p className="text-sm text-white/50">{t("wave8.merchDrop.savedEmpty")}</p>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
               {savedPlans.map((s) => (

@@ -1088,7 +1088,7 @@ export function TimelineDock({
 
     return [
       {
-        key: "split", label: <span>{t("timelineDock.splitAtPlayheadLabel")} <span className="ml-1 text-[10px] text-white/30 font-mono">S</span></span>,
+        key: "split", label: <span>{t("timelineDock.splitAtPlayheadLabel")} <span className="ml-1 text-[10px] text-white/50 font-mono">S</span></span>,
         icon: <Scissors className="h-3.5 w-3.5" />,
         disabled: timelineLocked || !idxCanSplit,
         disabledTitle: timelineLocked ? timelineLockedMessage() : idxCanSplit ? undefined : t("timelineDock.splitDisabledTitle"),

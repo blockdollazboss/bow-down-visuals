@@ -83,7 +83,7 @@ export default function Contact() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="bg-background border-white/[0.1] text-white placeholder:text-white/25 focus-visible:ring-primary/40 focus-visible:border-primary/50"
+                    className="bg-background border-white/[0.1] text-white placeholder:text-white/50 focus-visible:ring-primary/40 focus-visible:border-primary/50"
                   />
                 </div>
 
@@ -96,7 +96,7 @@ export default function Contact() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="bg-background border-white/[0.1] text-white placeholder:text-white/25 focus-visible:ring-primary/40 focus-visible:border-primary/50"
+                    className="bg-background border-white/[0.1] text-white placeholder:text-white/50 focus-visible:ring-primary/40 focus-visible:border-primary/50"
                   />
                 </div>
 
@@ -109,7 +109,7 @@ export default function Contact() {
                     rows={5}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="bg-background border-white/[0.1] text-white placeholder:text-white/25 focus-visible:ring-primary/40 focus-visible:border-primary/50 resize-none"
+                    className="bg-background border-white/[0.1] text-white placeholder:text-white/50 focus-visible:ring-primary/40 focus-visible:border-primary/50 resize-none"
                   />
                 </div>
 

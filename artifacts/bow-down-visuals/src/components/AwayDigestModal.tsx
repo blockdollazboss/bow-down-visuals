@@ -122,7 +122,7 @@ export function AwayDigestModal() {
             <button
               onClick={() => setOpen(false)}
               aria-label={t("retention.awayDigest.dismiss")}
-              className="text-white/30 hover:text-white/70 transition-colors shrink-0 p-1"
+              className="text-white/50 hover:text-white/70 transition-colors shrink-0 p-1"
             >
               <X className="h-5 w-5" />
             </button>
@@ -136,7 +136,7 @@ export function AwayDigestModal() {
 
           {digest.completedJobs.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[10px] font-black tracking-[0.18em] text-white/35 uppercase px-1">
+              <p className="text-[10px] font-black tracking-[0.18em] text-white/50 uppercase px-1">
                 {t("retention.awayDigest.jobsCompleted")}
               </p>
               {digest.completedJobs.map((j) => (
@@ -168,7 +168,7 @@ export function AwayDigestModal() {
 
           {digest.newProjects.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[10px] font-black tracking-[0.18em] text-white/35 uppercase px-1">
+              <p className="text-[10px] font-black tracking-[0.18em] text-white/50 uppercase px-1">
                 {t("retention.awayDigest.newProjects")}
               </p>
               {digest.newProjects.map((p) => (
@@ -211,7 +211,7 @@ export function AwayDigestModal() {
                 {t("retention.awayDigest.jackpot")}:{" "}
                 <span className="text-primary">{t("retention.awayDigest.jackpotPrize", { prize: formatVB(digest.jackpot.prizeCredits) })}</span>
               </p>
-              <p className="text-[11px] text-white/35 mt-0.5">
+              <p className="text-[11px] text-white/50 mt-0.5">
                 {t("retention.awayDigest.jackpotEnds", { date: new Date(digest.jackpot.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) })}
               </p>
             </Row>
@@ -222,14 +222,14 @@ export function AwayDigestModal() {
               <p className="text-xs font-bold text-white/80">
                 {t("retention.awayDigest.streak")}:{" "}
                 <span className="text-orange-300">{t("retention.awayDigest.streakDays", { count: digest.streak.currentStreak })}</span>
-                <span className="text-white/30 font-medium"> · {t("retention.awayDigest.streakBest", { count: digest.streak.longestStreak })}</span>
+                <span className="text-white/50 font-medium"> · {t("retention.awayDigest.streakBest", { count: digest.streak.longestStreak })}</span>
               </p>
             </Row>
           )}
 
           {digest.missedDrops.length > 0 && (
             <div className="space-y-2 pt-1">
-              <p className="text-[10px] font-black tracking-[0.18em] text-white/35 uppercase px-1">
+              <p className="text-[10px] font-black tracking-[0.18em] text-white/50 uppercase px-1">
                 {t("retention.awayDigest.missedDrops")}
               </p>
               {digest.missedDrops.map((m) => (
@@ -238,7 +238,7 @@ export function AwayDigestModal() {
                     <Gift className="h-4 w-4 text-primary/70 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-black text-white truncate">{t(`retention.drops.${m.key}.title`)}</p>
-                      <p className="text-[10px] text-white/30">
+                      <p className="text-[10px] text-white/50">
                         {new Date(`${m.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                       </p>
                     </div>
@@ -258,7 +258,7 @@ export function AwayDigestModal() {
             {t("retention.awayDigest.dismiss")}
           </button>
           <Link href="/settings">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white/35 hover:text-white/60 transition-colors cursor-pointer">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white/50 hover:text-white/60 transition-colors cursor-pointer">
               <Settings2 className="h-3.5 w-3.5" />{t("retention.awayDigest.managePrefs")}
             </span>
           </Link>

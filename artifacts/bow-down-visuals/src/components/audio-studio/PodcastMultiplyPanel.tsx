@@ -211,14 +211,14 @@ export function PodcastMultiplyPanel(props: {
                 {kit.showNotes}
               </pre>
               {!kit.summaryIncluded && (
-                <p className="text-[11px] text-white/35">
+                <p className="text-[11px] text-white/50">
                   {t("wave9.podcastMultiplyPanel.noSummary")}
                 </p>
               )}
             </div>
           )}
 
-          <p className="text-[11px] text-white/35">
+          <p className="text-[11px] text-white/50">
             {kit.timingsEstimated
               ? <>{t("wave9.podcastMultiplyPanel.timingsNote")}{" "}</>
               : ""}

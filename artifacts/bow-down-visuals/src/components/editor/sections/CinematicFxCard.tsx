@@ -240,7 +240,7 @@ export function CinematicFxCard({
           const fx = FX_OPTIONS.find((o) => o.name === name);
           if (!fx) return null;
           return (
-            <p key={name} className="text-[10px] leading-snug text-white/35">
+            <p key={name} className="text-[10px] leading-snug text-white/50">
               <span className="font-bold text-white/55">{t(fx.chipKey)}:</span>{" "}
               {t(fx.descKey)}{" "}
               <span className={fx.noteExact ? "text-green-400/80 font-semibold" : "text-amber-400 font-semibold"}>
@@ -250,7 +250,7 @@ export function CinematicFxCard({
           );
         })}
         {selected.length === 0 && (
-          <p className="text-[10px] text-white/30">{t("cinematicFxCard.pickAtLeast")}</p>
+          <p className="text-[10px] text-white/50">{t("cinematicFxCard.pickAtLeast")}</p>
         )}
       </div>
 
@@ -281,12 +281,12 @@ export function CinematicFxCard({
           <span className="block text-[11px] font-bold text-white/75">
             {t("cinematicFxCard.tagTitle")}
           </span>
-          <span className="block text-[10px] text-white/35">
+          <span className="block text-[10px] text-white/50">
             {t("cinematicFxCard.tagDesc")}
           </span>
         </span>
         <span className={`shrink-0 px-2 py-0.5 rounded text-[9px] font-black uppercase ${
-          attribution ? "bg-[#C9A84C]/25 text-[#C9A84C]" : "bg-white/5 text-white/30"
+          attribution ? "bg-[#C9A84C]/25 text-[#C9A84C]" : "bg-white/5 text-white/50"
         }`}>
           {attribution ? t("common.on") : t("common.off")}
         </span>
@@ -368,7 +368,7 @@ export function CinematicFxCard({
           </div>
           {/* Handoff chain: captions → multi-ratio export → scheduler */}
           <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-2.5 border-t border-white/[0.06]">
-            <span className="text-[10px] font-black uppercase tracking-wide text-white/30 mr-1">{t("cinematicFxCard.nextLabel")}</span>
+            <span className="text-[10px] font-black uppercase tracking-wide text-white/50 mr-1">{t("cinematicFxCard.nextLabel")}</span>
             {onGoToCaptions && (
               <button
                 type="button" onClick={onGoToCaptions}

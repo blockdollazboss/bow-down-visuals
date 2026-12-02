@@ -57,7 +57,7 @@ function TimeFields({ start, end, onStart, onEnd }: {
     <span className="inline-flex items-center gap-1">
       <input aria-label={t("lanesPanel.startAria")} type="number" step={0.1} min={0} value={start} className={num}
         onChange={(e) => onStart(Number(e.target.value))} title={t("lanesPanel.startTitle")} />
-      <span className="text-white/30 text-[10px]">→</span>
+      <span className="text-white/50 text-[10px]">→</span>
       <input aria-label={t("lanesPanel.endAria")} type="number" step={0.1} min={0} value={end} className={num}
         onChange={(e) => onEnd(Number(e.target.value))} title={t("lanesPanel.endTitle")} />
     </span>
@@ -119,7 +119,7 @@ export function LanesPanel({ settings, setSettings }: {
                 )}
               </span>
             </div>
-            {lane.items.length === 0 && <p className="text-[11px] text-white/30">{t("lanesPanel.emptyLane")}</p>}
+            {lane.items.length === 0 && <p className="text-[11px] text-white/50">{t("lanesPanel.emptyLane")}</p>}
             <div className="space-y-1.5">
               {lane.items.map((it) => (
                 <div key={it.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-2 py-1.5">
@@ -149,7 +149,7 @@ export function LanesPanel({ settings, setSettings }: {
         <div>
           <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider mb-1.5">{t("lanesPanel.captionsLane")}</p>
           {lanes.captionLane.items.length === 0 && (
-            <p className="text-[11px] text-white/30">{t("lanesPanel.emptyCaptions")}</p>
+            <p className="text-[11px] text-white/50">{t("lanesPanel.emptyCaptions")}</p>
           )}
           <div className="space-y-1.5">
             {lanes.captionLane.items.map((it) => (
@@ -201,7 +201,7 @@ export function LanesPanel({ settings, setSettings }: {
                   value={settings.audioDucking.voiceUrl ?? ""}
                   onChange={(e) => setSettings({ ...settings, audioDucking: { ...settings.audioDucking, voiceUrl: e.target.value.trim() || null } })}
                   placeholder={t("lanesPanel.voiceUrlLabel")}
-                  className="w-full bg-black/50 border border-white/10 rounded px-2 py-1.5 text-[11px] text-white/80 placeholder:text-white/25 focus:outline-none focus:border-[#C9A84C]/50"
+                  className="w-full bg-black/50 border border-white/10 rounded px-2 py-1.5 text-[11px] text-white/80 placeholder:text-white/50 focus:outline-none focus:border-[#C9A84C]/50"
                 />
                 {!settings.audioDucking.voiceUrl && (
                   <p className="text-[11px] text-amber-200/80">
@@ -221,7 +221,7 @@ export function LanesPanel({ settings, setSettings }: {
               <Plus className="h-3 w-3" /> {t("lanesPanel.adjustmentClip")}
             </button>
           </div>
-          <p className="text-[11px] text-white/35 mb-1.5">
+          <p className="text-[11px] text-white/50 mb-1.5">
             {t("lanesPanel.adjustmentNote")}
           </p>
           <div className="space-y-1.5">

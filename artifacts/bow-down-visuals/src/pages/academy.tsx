@@ -129,7 +129,7 @@ const LEVEL_OPTS: { key: AcademyLevel; blurbKey: string }[] = [
 ];
 
 const inputClass =
- "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+ "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 /* Every Academy AI rail costs 100 VB (registry-priced for all three
    endpoints), so the spend rides confirmedFetch — the CreditConfirm
@@ -431,7 +431,7 @@ function AcademyMain() {
  }`}
  >
  <span className={`block text-sm font-bold ${selected ? "text-white" : "text-white/70"}`}>{t(LEVEL_META[l.key].labelKey)}</span>
- <span className="block text-[11px] text-white/35">{t(l.blurbKey)}</span>
+ <span className="block text-[11px] text-white/50">{t(l.blurbKey)}</span>
  </button>
  );
  })}
@@ -481,7 +481,7 @@ function AcademyMain() {
  <ArrowRight className="h-5 w-5" aria-hidden="true" />
  </Link>
  )}
- <p className="mt-2.5 text-xs text-white/35">{t("academy.pathCostNote", { credits: CREDIT_COST })}</p>
+ <p className="mt-2.5 text-xs text-white/50">{t("academy.pathCostNote", { credits: CREDIT_COST })}</p>
  </div>
 
  {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -577,7 +577,7 @@ function AcademyMain() {
  </div>
  <div className="p-6">
  <div className="flex items-start justify-between gap-3">
- <span className="flex items-center gap-1 text-[11px] text-white/35">
+ <span className="flex items-center gap-1 text-[11px] text-white/50">
  <Clock className="h-3 w-3" aria-hidden="true" /> {course.duration}
  </span>
  </div>
@@ -663,7 +663,7 @@ function CourseDetail(props: CourseDetailProps) {
 
  <div className="flex flex-wrap items-center gap-3">
  <span className={`rounded-full border px-3 py-1 text-[11px] font-bold ${isLight ? badge.clsLight : badge.cls}`}>{t(badge.labelKey)}</span>
- <span className="flex items-center gap-1 text-xs text-white/35">
+ <span className="flex items-center gap-1 text-xs text-white/50">
  <Clock className="h-3 w-3" aria-hidden="true" /> {course.duration}
  </span>
  {doneCount > 0 && (
@@ -713,12 +713,12 @@ function CourseDetail(props: CourseDetailProps) {
  </button>
  <button onClick={() => onOpenLesson(lesson.id)} className="min-w-0 flex-1 text-left">
  <p className="flex items-center gap-2 text-[15px] font-bold text-white">
- <span className="text-white/30">{String(i + 1).padStart(2, "0")}</span>
+ <span className="text-white/50">{String(i + 1).padStart(2, "0")}</span>
  {lesson.title}
  </p>
  <p className="mt-0.5 truncate text-sm text-white/45">{lesson.summary}</p>
  </button>
- <span className="hidden shrink-0 text-[11px] text-white/35 sm:block">{t("academy.lessonMinutes", { minutes: lesson.minutes })}</span>
+ <span className="hidden shrink-0 text-[11px] text-white/50 sm:block">{t("academy.lessonMinutes", { minutes: lesson.minutes })}</span>
  <button
  onClick={() => onOpenLesson(lesson.id)}
  className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${

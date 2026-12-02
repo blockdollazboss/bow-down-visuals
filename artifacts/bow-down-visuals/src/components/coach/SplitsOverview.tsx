@@ -208,7 +208,7 @@ export default function SplitsOverview() {
                   <span className="font-black text-primary">{s.sharePct}%</span>
                 </span>
               ))}
-              <span className="inline-flex items-center rounded-full border border-white/10 px-3 py-1.5 text-[11px] text-white/35">
+              <span className="inline-flex items-center rounded-full border border-white/10 px-3 py-1.5 text-[11px] text-white/50">
                 v{r.activeSplits[0]!.agreementVersion} · edits apply to future earnings only
               </span>
             </div>

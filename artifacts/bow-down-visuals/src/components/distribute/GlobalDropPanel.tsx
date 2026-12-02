@@ -149,7 +149,7 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
       </p>
 
       {!loaded ? (
-        <p className="mt-3 text-xs text-white/30">{t("wave9.globalDropPanel.loading")}</p>
+        <p className="mt-3 text-xs text-white/50">{t("wave9.globalDropPanel.loading")}</p>
       ) : !pkg ? (
         <button
           type="button"
@@ -171,10 +171,10 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
                   {v.status === "approved" ? (
                     <CheckCircle2 className="h-4 w-4 text-emerald-300" />
                   ) : (
-                    <Circle className="h-4 w-4 text-white/30" />
+                    <Circle className="h-4 w-4 text-white/50" />
                   )}
                   <span className="text-xs font-bold text-white">{v.label}</span>
-                  <span className="text-[11px] text-white/35">{t("wave9.globalDropPanel.fromSource", { title: v.sourceTitle })}</span>
+                  <span className="text-[11px] text-white/50">{t("wave9.globalDropPanel.fromSource", { title: v.sourceTitle })}</span>
                   <Link href={v.translateLink} className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 hover:text-amber-200">
                     <Languages className="h-3.5 w-3.5" /> {t("wave9.globalDropPanel.translateDub")}
                   </Link>
@@ -184,13 +184,13 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
                     value={titles[code] ?? ""}
                     onChange={(e) => setTitles((t) => ({ ...t, [code]: e.target.value }))}
                     placeholder={t("wave9.globalDropPanel.translatedTitle", { language: v.label })}
-                    className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white placeholder:text-white/25"
+                    className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white placeholder:text-white/50"
                   />
                   <input aria-label={t("wave9.globalDropPanel.versionUrl")}
                     value={urls[code] ?? ""}
                     onChange={(e) => setUrls((t) => ({ ...t, [code]: e.target.value }))}
                     placeholder={t("wave9.globalDropPanel.versionUrl")}
-                    className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white placeholder:text-white/25"
+                    className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white placeholder:text-white/50"
                   />
                 </div>
                 <div className="mt-2 flex gap-2">

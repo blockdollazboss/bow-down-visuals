@@ -250,7 +250,7 @@ function AdvancedPanel({ days, setDays }: { days: number | null; setDays: (d: nu
                       </span>
                     </Link>
                   ) : (
-                    <span className="text-xs text-white/30">— open lane —</span>
+                    <span className="text-xs text-white/50">— open lane —</span>
                   )}
                 </div>
               ))}

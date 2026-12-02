@@ -147,7 +147,7 @@ export default function StreamWidgetsPanel({ streamId }: { streamId: string | nu
             inputMode="numeric"
             placeholder={t("wave9.streamWidgetsPanel.goalPlaceholder")}
             aria-label={t("wave9.streamWidgetsPanel.tipGoalAriaLabel")}
-            className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#C9A84C]/70 focus:outline-none"
+            className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#C9A84C]/70 focus:outline-none"
             data-testid="widget-goal-input"
           />
           <button

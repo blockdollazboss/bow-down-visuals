@@ -161,8 +161,8 @@ export default function PublicPressKit() {
           {kit.top_tracks.map((t, i) => (
             <a key={i} href={t.url} target="_blank" rel="noreferrer"
                className="flex items-center justify-between px-5 py-3.5 hover:bg-white/[0.04] transition-colors border-b border-white/5 last:border-0">
-              <span className="text-sm"><span className="text-white/30 mr-3">{i + 1}</span>{t.title}</span>
-              <ExternalLink className="h-4 w-4 text-white/30" />
+              <span className="text-sm"><span className="text-white/50 mr-3">{i + 1}</span>{t.title}</span>
+              <ExternalLink className="h-4 w-4 text-white/50" />
             </a>
           ))}
         </div>

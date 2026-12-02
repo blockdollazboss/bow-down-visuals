@@ -37,7 +37,7 @@ import {
  * a failed read, never a painted-empty list). */
 
 const inputCls =
-  "rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm text-white placeholder:text-white/30 outline-none focus:border-white/30";
+  "rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/30";
 const labelCls = "block text-[11px] font-semibold uppercase tracking-wider text-white/40";
 
 function fmtWhen(iso: string): string {
@@ -258,7 +258,7 @@ export function WorldDropAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
             onChange={(e) => setAmountVb(e.target.value)}
             className={`${inputCls} mt-1 w-full`}
           />
-          <p className="mt-1 text-[11px] text-white/35">{t("admin.worldDrops.rangeLine")}</p>
+          <p className="mt-1 text-[11px] text-white/50">{t("admin.worldDrops.rangeLine")}</p>
         </div>
         <div>
           <label className={labelCls} htmlFor="drop-claims">{t("admin.worldDrops.claimsLabel")}</label>

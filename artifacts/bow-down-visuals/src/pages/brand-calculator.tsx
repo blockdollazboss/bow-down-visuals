@@ -97,7 +97,7 @@ interface CalcResponse {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 function fmtMoney(n: number): string {
   return "$" + Math.round(n).toLocaleString("en-US");
@@ -249,7 +249,7 @@ export default function BrandDealCalculator() {
                   <span className={`block text-sm font-bold ${selected ? "text-white" : "text-white/70"}`}>
                     {p.label}
                   </span>
-                  <span className="block text-[11px] text-white/35">{p.blurb}</span>
+                  <span className="block text-[11px] text-white/50">{p.blurb}</span>
                 </button>
               );
             })}
@@ -318,7 +318,7 @@ export default function BrandDealCalculator() {
                   <span className={`block text-sm font-bold ${selected ? "text-white" : "text-white/70"}`}>
                     {c.label}
                   </span>
-                  <span className="block text-[11px] text-white/35">{c.blurb}</span>
+                  <span className="block text-[11px] text-white/50">{c.blurb}</span>
                 </button>
               );
             })}

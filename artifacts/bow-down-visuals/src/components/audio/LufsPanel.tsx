@@ -120,7 +120,7 @@ function WaveformBars({ peaks, active, color }: { peaks: number[] | null; active
   const { t } = useTranslation();
   if (!peaks) {
     return (
-      <div className="flex h-16 items-center justify-center gap-1.5 text-xs text-white/30">
+      <div className="flex h-16 items-center justify-center gap-1.5 text-xs text-white/50">
         <Volume2 className="h-4 w-4" /> {t("lufs.waveformUnavailable", { defaultValue: "Waveform unavailable" })}
       </div>
     );
@@ -655,10 +655,10 @@ export function LufsPanel() {
               dragOver ? "border-primary/60 bg-primary/5" : "border-white/10 hover:border-white/25"
             }`}
           >
-            <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+            <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
             <div>
               <p className="font-semibold text-white/70">{t("lufs.dropPrompt", { defaultValue: "Drop your audio here or tap to upload" })}</p>
-              <p className="text-xs text-white/35 mt-1">{t("lufs.dropFormats", { defaultValue: "MP3 · WAV · M4A · AAC · OGG · FLAC — up to 50 MB" })}</p>
+              <p className="text-xs text-white/50 mt-1">{t("lufs.dropFormats", { defaultValue: "MP3 · WAV · M4A · AAC · OGG · FLAC — up to 50 MB" })}</p>
             </div>
             <input
               ref={fileInputRef}
@@ -727,7 +727,7 @@ export function LufsPanel() {
                     {fmtNum(analysis.ebur128.shortTermMax)} / {fmtNum(analysis.ebur128.shortTermMean)} {t("lufsPanel.lufs")}</span>
                 </p>
               </div>
-              <p className="mt-1.5 text-[11px] text-white/30">
+              <p className="mt-1.5 text-[11px] text-white/50">
                 {t("lufs.eburHint", { defaultValue: "max / average across the whole track." })}
               </p>
             </div>
@@ -741,7 +741,7 @@ export function LufsPanel() {
                   <AudioWaveform className="h-4 w-4 text-primary" />
                   {t("lufs.liveMeterTitle", { defaultValue: "Live meter (browser)" })}
                 </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-white/35">
+                <p className="mt-1 text-[11px] leading-relaxed text-white/50">
                   {t("lufs.liveMeterNote", { defaultValue: "Real-time K-weighted estimate as the file plays — ungated, for feel. The server's integrated number above is the authoritative one." })}
                 </p>
               </div>
@@ -821,7 +821,7 @@ export function LufsPanel() {
                 {t("lufs.normalizeButton", { defaultValue: "Normalize to {target} LUFS · {cost} VB", target: targetLufs, cost: LUFS_NORMALIZE_CREDIT_COST })}
               </button>
               {creditsRemaining != null && (
-                <p className="text-center text-xs text-white/35">
+                <p className="text-center text-xs text-white/50">
                   {t("lufs.creditsRemaining", { n: creditsRemaining, defaultValue: "{n} Visual Bucs left" })}
                 </p>
               )}
@@ -933,7 +933,7 @@ export function LufsPanel() {
               onEnded={() => setPlaying(false)}
               className="hidden"
             />
-            <p className="text-xs text-white/35 text-center">
+            <p className="text-xs text-white/50 text-center">
               {t("lufs.abHint", { defaultValue: "Flip between the two — playback position is kept." })}
             </p>
           </div>

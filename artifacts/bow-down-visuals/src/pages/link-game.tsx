@@ -121,7 +121,7 @@ export default function LinkGame() {
                 className={`mt-2 w-full rounded-xl border px-4 py-3 text-center text-2xl font-black uppercase tracking-[0.3em] outline-none transition focus:border-[#d4a017] ${
                   isLight
                     ? "border-[#C9A84C]/50 bg-white/70 text-[#2A1E07] placeholder:text-[#8a6d2f]/50"
-                    : "border-white/15 bg-black/40 text-white placeholder:text-white/25"
+                    : "border-white/15 bg-black/40 text-white placeholder:text-white/50"
                 }`}
               />
               {error ? (

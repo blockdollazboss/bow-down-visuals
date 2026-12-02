@@ -59,7 +59,7 @@ interface RenderJobResponse {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const ASPECTS: { key: LyricVideoAspect; label: string; icon: typeof MonitorPlay }[] = [
   { key: "16:9", label: "Widescreen 16:9", icon: MonitorPlay },
@@ -426,7 +426,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
                   >
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-mono text-white/35">L{i + 1}</span>
+                        <span className="text-[11px] font-mono text-white/50">L{i + 1}</span>
                         {!line.matched && (
                           <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">
                             {t("lyricVideo.checkTiming")}
@@ -456,7 +456,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
                         className="w-20 rounded-lg border border-white/10 bg-black/60 px-2 py-1.5 text-center font-mono text-xs text-white outline-none focus:border-primary/60"
                         aria-label={t("lyricVideo.lineStartTime", { n: i + 1 })}
                       />
-                      <span className="text-white/30">→</span>
+                      <span className="text-white/50">→</span>
                       <input
                         value={formatLyricTime(line.endSec)}
                         onChange={(e) => {

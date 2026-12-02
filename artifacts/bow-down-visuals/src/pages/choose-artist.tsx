@@ -212,7 +212,7 @@ export default function ChooseArtist() {
             </div>
             <div>
               <p className="text-white/60 font-semibold mb-1">{t("chooseArtist.loadErrorTitle", { defaultValue: "We couldn't load your artists" })}</p>
-              <p className="text-sm text-white/35">{t("chooseArtist.loadErrorDescription", { defaultValue: "Your profiles are safe — this page just couldn't reach them. Check your connection and try again." })}</p>
+              <p className="text-sm text-white/50">{t("chooseArtist.loadErrorDescription", { defaultValue: "Your profiles are safe — this page just couldn't reach them. Check your connection and try again." })}</p>
             </div>
             <Button
               onClick={() => setRetryNonce((n) => n + 1)}
@@ -230,7 +230,7 @@ export default function ChooseArtist() {
             </div>
             <div>
               <p className="text-white/60 font-semibold mb-1">{t("chooseArtist.emptyTitle")}</p>
-              <p className="text-sm text-white/35">{t("chooseArtist.emptyDescription")}</p>
+              <p className="text-sm text-white/50">{t("chooseArtist.emptyDescription")}</p>
             </div>
             <Link href="/artist-setup">
               <Button
@@ -253,7 +253,7 @@ export default function ChooseArtist() {
               </p>
               <Camera className="h-4 w-4 text-[#C9A84C]" />
             </div>
-            <p className="text-center text-xs text-white/35 mb-4">
+            <p className="text-center text-xs text-white/50 mb-4">
               {t("chooseArtist.dragHint")}
             </p>
             {orderError && (
@@ -567,7 +567,7 @@ export default function ChooseArtist() {
           <button
             type="button"
             onClick={handleContinueWithout}
-            className="w-full py-3 text-sm text-white/35 hover:text-white/60 transition-colors"
+            className="w-full py-3 text-sm text-white/50 hover:text-white/60 transition-colors"
             data-testid="btn-continue-without"
           >
             {t("chooseArtist.skipForNow")}

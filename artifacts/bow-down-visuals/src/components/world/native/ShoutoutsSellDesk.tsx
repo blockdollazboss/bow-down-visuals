@@ -478,7 +478,7 @@ export function ShoutoutsSellDesk({ isLight, isGuest }: { isLight: boolean; isGu
                             className={`min-w-[180px] flex-1 rounded-lg border px-3 py-1.5 text-xs ${
                               isLight
                                 ? "border-[#C9A84C]/30 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60"
-                                : "border-white/10 bg-black text-white placeholder:text-white/25"
+                                : "border-white/10 bg-black text-white placeholder:text-white/50"
                             }`}
                           />
                           <button

@@ -342,7 +342,7 @@ export function FillerRemoverCard({
                 <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-1.5">
                   {t(`fillerRemover.group${group.id[0].toUpperCase()}${group.id.slice(1)}`)}
                   {group.id === "risky" && (
-                    <span className="normal-case font-normal text-white/30"> · {t("fillerRemover.riskyHint")}</span>
+                    <span className="normal-case font-normal text-white/50"> · {t("fillerRemover.riskyHint")}</span>
                   )}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -377,7 +377,7 @@ export function FillerRemoverCard({
                     }
                   }}
                   placeholder={t("fillerRemover.customWordsPlaceholder")}
-                  className="flex-1 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-[#C9A84C]/50"
+                  className="flex-1 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#C9A84C]/50"
                   data-testid="filler-custom-input"
                 />
                 <button
@@ -455,7 +455,7 @@ export function FillerRemoverCard({
               {t("fillerRemover.analyzeButton", { cost: CREDIT_COST })}
             </button>
             {creditsRemaining != null && (
-              <p className="text-[11px] text-white/35">{t("fillerRemover.creditsRemaining", { n: creditsRemaining })}</p>
+              <p className="text-[11px] text-white/50">{t("fillerRemover.creditsRemaining", { n: creditsRemaining })}</p>
             )}
           </div>
         )}

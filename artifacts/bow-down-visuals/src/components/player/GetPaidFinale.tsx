@@ -141,7 +141,7 @@ export function GetPaidFinale({
       </div>
 
       {!isOwner && artistSlug && (
-        <p className="mt-4 text-xs text-white/35"> {t("getPaidFinale.creator")} <Link href={`/artist/${artistSlug}`}><span className="text-[#e8c86a] hover:underline">{t("getPaidFinale.thisIsYourUploadClaim")}</span></Link>
+        <p className="mt-4 text-xs text-white/50"> {t("getPaidFinale.creator")} <Link href={`/artist/${artistSlug}`}><span className="text-[#e8c86a] hover:underline">{t("getPaidFinale.thisIsYourUploadClaim")}</span></Link>
         </p>
       )}
     </section>

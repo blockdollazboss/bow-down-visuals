@@ -239,7 +239,7 @@ export function ClipSequencePlayer({
           {title}
         </span>
 
-        <span className="ml-auto text-[10px] text-white/30 font-mono">
+        <span className="ml-auto text-[10px] text-white/50 font-mono">
           {idx + 1} / {clips.length} clip{clips.length !== 1 ? "s" : ""}
         </span>
       </div>
@@ -297,7 +297,7 @@ export function ClipSequencePlayer({
               the clip on the scene card to get a fresh link.
             </p>
             {currentVideoUrl && (
-              <p className="text-[10px] text-white/30 font-mono max-w-[90%] break-all text-center">
+              <p className="text-[10px] text-white/50 font-mono max-w-[90%] break-all text-center">
                 {currentVideoUrl}
               </p>
             )}
@@ -426,7 +426,7 @@ export function ClipSequencePlayer({
               className={`shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10px] font-bold transition-all ${
                 i === idx
                   ? "border-primary/50 bg-primary/15 text-primary"
-                  : "border-white/10 bg-white/[0.03] text-white/35 hover:border-primary/20 hover:text-primary/50"
+                  : "border-white/10 bg-white/[0.03] text-white/50 hover:border-primary/20 hover:text-primary/50"
               }`}
             >
               {clip.approved && <CheckCircle2 className="h-2.5 w-2.5" />}

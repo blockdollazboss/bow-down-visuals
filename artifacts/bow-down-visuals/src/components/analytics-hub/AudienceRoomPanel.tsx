@@ -142,7 +142,7 @@ export function AudienceRoomPanel() {
                 />
               ))}
             </div>
-            <div className="mt-2 flex justify-between text-[10px] font-bold text-white/35">
+            <div className="mt-2 flex justify-between text-[10px] font-bold text-white/50">
               <span>00:00</span>
               <span>06:00</span>
               <span>12:00</span>

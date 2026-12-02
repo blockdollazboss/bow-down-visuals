@@ -142,7 +142,7 @@ const COLOR_DEFS: Array<{ key: ColorKey; labelKey: string; swatch: string }> = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const goldBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 px-6 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed";
@@ -1044,7 +1044,7 @@ export default function BrandingShop() {
                     </>
                   )}
                 </button>
-                <p className="text-xs text-white/35">
+                <p className="text-xs text-white/50">
                   {t("brandingShop.refundNote")}
                 </p>
               </div>
@@ -1055,7 +1055,7 @@ export default function BrandingShop() {
                 <div className="flex h-full min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 p-8 text-center">
                   <Palette className="mb-3 h-10 w-10 text-white/20" />
                   <p className="text-sm font-semibold text-white/50">{t("brandingShop.emptyDesignTitle")}</p>
-                  <p className="mt-1 max-w-sm text-xs text-white/35">
+                  <p className="mt-1 max-w-sm text-xs text-white/50">
                     {t("brandingShop.emptyDesignText")}
                   </p>
                 </div>
@@ -1140,7 +1140,7 @@ export default function BrandingShop() {
               <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
                 <Package className="mx-auto mb-3 h-10 w-10 text-white/20" />
                 <p className="text-sm font-semibold text-white/60">{t("brandingShop.ordersLoadError", { defaultValue: "We couldn't load your orders" })}</p>
-                <p className="mt-1 text-xs text-white/35">{t("brandingShop.ordersLoadErrorBody", { defaultValue: "Your orders are safe — this page just couldn't reach them. Check your connection and try again." })}</p>
+                <p className="mt-1 text-xs text-white/50">{t("brandingShop.ordersLoadErrorBody", { defaultValue: "Your orders are safe — this page just couldn't reach them. Check your connection and try again." })}</p>
                 <button
                   type="button"
                   onClick={() => void loadOrders()}
@@ -1154,7 +1154,7 @@ export default function BrandingShop() {
               <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
                 <Package className="mx-auto mb-3 h-10 w-10 text-white/20" />
                 <p className="text-sm font-semibold text-white/50">{t("brandingShop.noOrdersTitle")}</p>
-                <p className="mt-1 text-xs text-white/35">{t("brandingShop.noOrdersText")}</p>
+                <p className="mt-1 text-xs text-white/50">{t("brandingShop.noOrdersText")}</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -1234,7 +1234,7 @@ export default function BrandingShop() {
                         )}
                       </p>
                     )}
-                    <p className="mt-2 text-xs text-white/35">
+                    <p className="mt-2 text-xs text-white/50">
                       {o.provider === "printful"
                         ? t("brandingShop.providerNotePrintful")
                         : t("brandingShop.providerNoteDemo")}
@@ -1370,7 +1370,7 @@ export default function BrandingShop() {
                         </div>
                         <div className="text-right">
                           <div className="text-sm font-bold text-primary">{money(p.priceCents * item.qty)}</div>
-                          <button onClick={() => updateQty(idx, -item.qty)} className="mt-1 text-white/30 hover:text-red-400" aria-label={t("brandingShop.removeItemAria")}>
+                          <button onClick={() => updateQty(idx, -item.qty)} className="mt-1 text-white/50 hover:text-red-400" aria-label={t("brandingShop.removeItemAria")}>
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
@@ -1412,7 +1412,7 @@ export default function BrandingShop() {
                   )}
                 </button>
                 {showTestModeNote && (
-                <p className="mt-2 text-center text-xs text-white/35">
+                <p className="mt-2 text-center text-xs text-white/50">
                   {t("brandingShop.noPaymentNote")}
                 </p>
                 )}
@@ -1770,7 +1770,7 @@ function MerchTab() {
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t("merch.titlePlaceholder")}
               maxLength={80}
-              className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+              className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/50 outline-none focus:border-primary/60"
             />
           </div>
           <div>
@@ -1783,7 +1783,7 @@ function MerchTab() {
               placeholder={t("merch.descriptionPlaceholder")}
               maxLength={500}
               rows={3}
-              className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/25 outline-none focus:border-primary/60 resize-none"
+              className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 py-3.5 text-white placeholder:text-white/50 outline-none focus:border-primary/60 resize-none"
             />
           </div>
 
@@ -1795,7 +1795,7 @@ function MerchTab() {
             <span className="inline-flex items-center gap-2"><Sparkles className="h-4 w-4" /> {t("merch.generateButton")}</span>
           </button>
           {creditsRemaining != null && (
-            <p className="text-center text-xs text-white/35">{t("merch.creditsRemaining", { count: creditsRemaining })}</p>
+            <p className="text-center text-xs text-white/50">{t("merch.creditsRemaining", { count: creditsRemaining })}</p>
           )}
 
           {/* Progress */}
@@ -1944,7 +1944,7 @@ function MerchTab() {
                         onChange={(e) => setPriceEdits((p) => ({ ...p, [d.id]: e.target.value }))}
                         placeholder={t("merch.pricePlaceholder")}
                         inputMode="decimal"
-                        className="w-20 bg-transparent text-sm font-bold text-white placeholder:text-white/25 outline-none"
+                        className="w-20 bg-transparent text-sm font-bold text-white placeholder:text-white/50 outline-none"
                       />
                     </div>
                     <button
@@ -2008,7 +2008,7 @@ function MerchTab() {
           })}
 
           {designs.length > 0 && (
-            <p className="flex items-center gap-2 text-xs text-white/35">
+            <p className="flex items-center gap-2 text-xs text-white/50">
               <Pencil className="h-3.5 w-3.5" /> {t("merch.priceNote")}
             </p>
           )}

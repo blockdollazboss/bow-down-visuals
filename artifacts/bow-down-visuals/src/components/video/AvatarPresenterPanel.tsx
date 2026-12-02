@@ -173,11 +173,11 @@ export function AvatarPresenterPanel({ value, onChange }: AvatarPresenterPanelPr
               value={value.script}
               onChange={(e) => set({ script: e.target.value.slice(0, 4000) })}
               placeholder={t("avatarPresenter.scriptPlaceholder", { defaultValue: "What should the presenter say? (saved with your plan — generation unlocks when the provider is connected)" })}
-              className="mt-1.5 w-full min-h-[90px] bg-white/[0.04] border border-white/[0.08] text-white placeholder:text-white/25 focus:border-primary/50 transition-colors rounded-xl resize-none p-3 text-sm"
+              className="mt-1.5 w-full min-h-[90px] bg-white/[0.04] border border-white/[0.08] text-white placeholder:text-white/50 focus:border-primary/50 transition-colors rounded-xl resize-none p-3 text-sm"
             />
           </div>
           {!configured && (
-            <p className="text-[11px] text-white/35 leading-relaxed">
+            <p className="text-[11px] text-white/50 leading-relaxed">
               {t("avatarPresenter.savedNote", {
                 defaultValue: "Your presenter choice is saved with the video plan. Generation itself stays disabled until the provider key is added — you won't be charged.",
               })}

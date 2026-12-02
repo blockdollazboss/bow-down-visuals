@@ -175,7 +175,7 @@ export function SongSegmentPicker({ audioUrl, label = "Your Song", initialSegmen
       <div className="flex items-center justify-between mb-3">
         <p className="text-[11px] font-bold text-white/50 tracking-[0.14em] uppercase">
           {label} · <span className="text-white/80">{fmt(segmentLen)}</span> selected
-          <span className="text-white/30"> of {fmt(duration)}</span>
+          <span className="text-white/50"> of {fmt(duration)}</span>
         </p>
         <div className="flex items-center gap-2">
           <button
@@ -219,7 +219,7 @@ export function SongSegmentPicker({ audioUrl, label = "Your Song", initialSegmen
         {/* bars */}
         <div className="absolute inset-0 flex items-center gap-[2px] px-2">
           {loading ? (
-            <p className="w-full text-center text-[11px] text-white/30">Loading waveform…</p>
+            <p className="w-full text-center text-[11px] text-white/50">Loading waveform…</p>
           ) : bars.map((p, i) => {
             const pct = (i / bars.length) * 100;
             const inRange = pct >= startPct && pct <= endPct;
@@ -314,7 +314,7 @@ export function SongSegmentPicker({ audioUrl, label = "Your Song", initialSegmen
       {/* time labels */}
       <div className="flex items-center justify-between mt-2">
         <span className="text-[11px] font-mono text-[#C9A84C] font-bold">{fmt(start)}</span>
-        <span className="text-[10px] text-white/30">
+        <span className="text-[10px] text-white/50">
           {locked ? "🔒 Locked in — scenes will be built for this slice" : "Drag the gold handles to pick your section"}
         </span>
         <span className="text-[11px] font-mono text-[#C9A84C] font-bold">{fmt(end)}</span>

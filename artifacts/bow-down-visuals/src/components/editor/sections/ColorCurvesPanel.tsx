@@ -167,7 +167,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
           />
         ))}
       </svg>
-      <p className="text-[10px] text-white/35">
+      <p className="text-[10px] text-white/50">
         {t("colorCurvesPanel.hint")}
       </p>
 
@@ -178,7 +178,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold border border-white/15 text-white/70 hover:bg-white/5">
             <Activity className="h-3.5 w-3.5" /> {t("colorCurvesPanel.analyseBtn")}
           </button>
-          <span className="text-[10px] text-white/35">{t("colorCurvesPanel.scopesNote")}</span>
+          <span className="text-[10px] text-white/50">{t("colorCurvesPanel.scopesNote")}</span>
         </div>
         {scopeError && <p className="text-[11px] text-red-300">{scopeError}</p>}
         {scopes && (
@@ -232,7 +232,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
           </div>
         )}
         {scopes && (
-          <p className="text-[10px] text-white/30">
+          <p className="text-[10px] text-white/50">
             {t("colorCurvesPanel.analysedNote", { pixels: scopes.sampledPixels.toLocaleString(), width: scopes.width, height: scopes.height })}
           </p>
         )}

@@ -105,7 +105,7 @@ export default function CaptionPacks() {
                 <h2 className="text-xl font-bold mb-2">{pack.title}</h2>
                 <p className={`text-sm mb-4 flex-1 ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{pack.blurb}</p>
                 <div className={`rounded-xl border px-4 py-3 mb-3 ${isLight ? "bg-[#C9A84C]/[0.10] border-[#C9A84C]/30" : "bg-black/40 border-white/[0.07]"}`}>
-                  <p className={`text-[11px] uppercase tracking-wider mb-1 ${isLight ? "text-[#8A7A56]" : "text-white/35"}`}>
+                  <p className={`text-[11px] uppercase tracking-wider mb-1 ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>
                     {t("templatesCaptions.topic_starter")}
                   </p>
                   <p className={`text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white/90"}`}>

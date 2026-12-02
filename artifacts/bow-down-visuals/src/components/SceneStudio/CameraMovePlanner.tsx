@@ -380,7 +380,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
           <h3 className="text-sm font-black text-white uppercase tracking-wider">
             {t(`${ns}.title`)}
           </h3>
-          <p className="text-xs text-white/30 mt-0.5 truncate">{t(`${ns}.subtitle`)}</p>
+          <p className="text-xs text-white/50 mt-0.5 truncate">{t(`${ns}.subtitle`)}</p>
         </div>
         <span className="text-[10px] font-black text-primary/80 uppercase tracking-widest border border-primary/30 bg-primary/10 rounded-full px-2.5 py-1 shrink-0">
           {t(`${ns}.buildCost`, { cost: BUILD_CREDITS })}
@@ -504,7 +504,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
             <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1.5">
               {t(`${ns}.deckLabel`)}
             </p>
-            <p className="text-[11px] text-white/35 leading-relaxed mb-2.5">{t(`${ns}.stackRule`)}</p>
+            <p className="text-[11px] text-white/50 leading-relaxed mb-2.5">{t(`${ns}.stackRule`)}</p>
             {deckFallback && (
               <p className="text-[11px] text-amber-300/80 mb-2.5">{t(`${ns}.deckFallback`)}</p>
             )}
@@ -545,7 +545,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
                             <p className={`text-[11px] font-black uppercase tracking-wide ${selected ? "text-primary" : "text-white/70"}`}>
                               {p.name}
                             </p>
-                            <p className="text-[10px] text-white/30 mt-0.5 leading-snug">{p.blurb}</p>
+                            <p className="text-[10px] text-white/50 mt-0.5 leading-snug">{p.blurb}</p>
                           </button>
                         );
                       })}
@@ -675,7 +675,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-white/30">{t(`${ns}.previewHint`)}</p>
+              <p className="text-[11px] text-white/50">{t(`${ns}.previewHint`)}</p>
             </div>
           )}
         </div>

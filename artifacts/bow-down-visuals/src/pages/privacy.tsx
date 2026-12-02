@@ -32,7 +32,7 @@ export default function Privacy() {
       <PolicyNav />
       <main className="max-w-4xl mx-auto px-5 py-16"><div className="content-panel p-6 md:p-8">
         <h1 className="text-3xl font-black text-white mb-2">{t("privacy.title")}</h1>
-        <p className="text-white/30 text-sm mb-10">{t("privacy.lastUpdated")}</p>
+        <p className="text-white/50 text-sm mb-10">{t("privacy.lastUpdated")}</p>
 
         <div className="prose prose-invert prose-sm max-w-none space-y-8 text-white/70 leading-relaxed">
 

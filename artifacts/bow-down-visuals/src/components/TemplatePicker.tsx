@@ -117,7 +117,7 @@ export default function TemplatePicker({ activeId, onSelect, onClose }: Template
                 </div>
                 <p className="text-sm font-black text-white mt-3">{t.name}</p>
                 <p className="text-[11px] font-bold text-[#C9A84C]/90 mt-0.5">{t.tagline}</p>
-                <p className="text-[10px] text-white/35 mt-1.5 leading-relaxed">{t.description}</p>
+                <p className="text-[10px] text-white/50 mt-1.5 leading-relaxed">{t.description}</p>
                 {active && (
                   <span className="absolute top-2 right-2 text-[9px] font-black uppercase tracking-wider text-black bg-[#C9A84C] rounded-full px-2 py-0.5">
                     Active

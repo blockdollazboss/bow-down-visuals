@@ -133,7 +133,7 @@ export default function VideoTemplates() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("videoTemplatesPage.searchPlaceholder", { defaultValue: "Search templates — try “lyric”, “promo”, “travel”…" })}
-              className={`w-full bg-transparent text-sm outline-none ${isLight ? "text-[#2A1E07] placeholder:text-[#8A7A56]" : "text-white placeholder:text-white/35"}`}
+              className={`w-full bg-transparent text-sm outline-none ${isLight ? "text-[#2A1E07] placeholder:text-[#8A7A56]" : "text-white placeholder:text-white/50"}`}
               data-testid="vt-search"
             />
             {query && (
@@ -181,7 +181,7 @@ export default function VideoTemplates() {
             <option value="most-clips">{t("videoTemplatesPage.sortMostClips", { defaultValue: "Most clips first" })}</option>
           </select>
         </div>
-        <p className={`text-center text-xs mb-10 ${isLight ? "text-[#8A7A56]" : "text-white/35"}`} data-testid="vt-count">
+        <p className={`text-center text-xs mb-10 ${isLight ? "text-[#8A7A56]" : "text-white/50"}`} data-testid="vt-count">
           {t("videoTemplatesPage.resultsCount", { count: filtered.length, defaultValue: "{{count}} templates" })}
         </p>
 
@@ -235,7 +235,7 @@ export default function VideoTemplates() {
                 </div>
                 <p className={`text-sm mb-3 flex-1 ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{tpl.description}</p>
                 <div className={`rounded-xl border px-4 py-3 mb-5 ${isLight ? "bg-[#C9A84C]/[0.10] border-[#C9A84C]/30" : "bg-black/40 border-white/[0.07]"}`}>
-                  <p className={`text-[11px] uppercase tracking-wider mb-1 ${isLight ? "text-[#8A7A56]" : "text-white/35"}`}>
+                  <p className={`text-[11px] uppercase tracking-wider mb-1 ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>
                     {t("videoTemplatesPage.outcomeLabel")}
                   </p>
                   <p className={`text-sm font-bold ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{tpl.outcome}</p>

@@ -782,7 +782,7 @@ function DropControls({ product, getToken, onChanged }: {
                 className={`${inputCls} mt-2`}
                 aria-label={t("storeDashboard.dropDateAndTimeYour")}
               />
-              <p className="mt-1 text-[10px] text-white/35">{t("storeDashboard.yourLocalTimeFansSee")}</p>
+              <p className="mt-1 text-[10px] text-white/50">{t("storeDashboard.yourLocalTimeFansSee")}</p>
               {err && <p className="mt-2 text-[11px] font-bold text-red-400">{err}</p>}
               <div className="mt-3 flex gap-2">
                 <button
@@ -1195,7 +1195,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
     }
   };
 
-  const inputCls = "w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/25";
+  const inputCls = "w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50";
 
   return (
     <div>
@@ -1311,13 +1311,13 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
             {form.kind === "ticket" && (
               <div className="mt-3">
                 <input aria-label={t("storeDashboard.eventID")} value={form.eventId} onChange={(e) => setForm({ ...form, eventId: e.target.value })} placeholder={t("storeDashboard.eventIDFromYourShows")} className={inputCls} />
-                <p className="mt-1 text-[10px] text-white/35">{t("storeDashboard.ticketSalesCreateEventRSVP")}</p>
+                <p className="mt-1 text-[10px] text-white/50">{t("storeDashboard.ticketSalesCreateEventRSVP")}</p>
               </div>
             )}
             {form.kind === "gift_card" && (
               <div className="mt-3">
                 <input aria-label={t("storeDashboard.amountsFansCanPickE")} value={form.denominations} onChange={(e) => setForm({ ...form, denominations: e.target.value })} placeholder={t("storeDashboard.amountsFansCanPickE")} className={inputCls} />
-                <p className="mt-1 text-[10px] text-white/35"> {t("storeDashboard.youSetAmounts5500")} </p>
+                <p className="mt-1 text-[10px] text-white/50"> {t("storeDashboard.youSetAmounts5500")} </p>
               </div>
             )}
           </div>
@@ -1444,7 +1444,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
             </button>
             <button onClick={() => setShowForm(false)} className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/60"> {t("storeDashboard.cancel")} </button>
           </div>
-          <p className="mt-2 text-[10px] text-white/30">{t("storeDashboard.realMoneyListing5Platform")}</p>
+          <p className="mt-2 text-[10px] text-white/50">{t("storeDashboard.realMoneyListing5Platform")}</p>
         </div>
       )}
 
@@ -1496,7 +1496,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                     <Link href={p.links.productUrl}>
                       <span className="cursor-pointer font-bold text-white hover:text-primary">{p.title}</span>
                     </Link>
-                    <p className="text-[10px] text-white/30">→ {p.links.productUrl}</p>
+                    <p className="text-[10px] text-white/50">→ {p.links.productUrl}</p>
                   </td>
                   <td className="px-4 py-3 text-xs text-white/60">{KIND_EMOJI[p.kind]} {KIND_LABELS[p.kind]}</td>
                   <td className="px-4 py-3 font-bold text-primary">
@@ -1547,7 +1547,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                   </td>
                   <td className="px-4 py-3" data-min-stars="4">
                     {p.priceCents === 0 ? (
-                      <span className="text-[11px] text-white/30">—</span>
+                      <span className="text-[11px] text-white/50">—</span>
                     ) : (
                       <button
                         onClick={() => openBumpEditor(p)}
@@ -1835,7 +1835,7 @@ function OrdersTab() {
                     ) : (
                       <span className="font-bold text-white">{o.productTitle}</span>
                     )}
-                    <p className="text-[10px] text-white/35">
+                    <p className="text-[10px] text-white/50">
                       {o.source === "shop"
                         ? <>{t("storeDashboard.shopSale")}{o.shopName ? ` · ${o.shopName}` : ""}</>
                         : <>{KIND_EMOJI[o.productKind as StoreProductKind] ?? "📦"} {o.productKind}</>} · ×{o.quantity}
@@ -1880,7 +1880,7 @@ function OrdersTab() {
           </table>
         </div>
       )}
-      <p className="mt-3 text-[11px] text-white/35"> {t("storeDashboard.honestMathOnEveryRow")}{totals?.platformFeePct ?? 5}{t("storeDashboard.whatSYoursRealDollars")} </p>
+      <p className="mt-3 text-[11px] text-white/50"> {t("storeDashboard.honestMathOnEveryRow")}{totals?.platformFeePct ?? 5}{t("storeDashboard.whatSYoursRealDollars")} </p>
     </div>
   );
 }
@@ -2010,7 +2010,7 @@ function GiftCardsTab() {
                 onChange={(e) => setLookupCode(e.target.value)}
                 placeholder={t("storeDashboard.bdvXXXXXXXXXXXXXXXX")}
                 aria-label={t("storeDashboard.giftCardCode")}
-                className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/60 px-3 py-2 font-mono text-sm text-white placeholder:text-white/25"
+                className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/60 px-3 py-2 font-mono text-sm text-white placeholder:text-white/50"
               />
               <button onClick={doLookup} disabled={!lookupCode.trim()} className="shrink-0 rounded-lg border border-white/15 px-4 py-2 text-sm font-bold text-white/80 hover:bg-white/10 disabled:opacity-50"> {t("storeDashboard.check")} </button>
             </div>
@@ -2139,7 +2139,7 @@ function DiscountsTab() {
     } catch { /* clipboard blocked — user can select manually */ }
   };
 
-  const inputCls = "w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/25";
+  const inputCls = "w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50";
 
   return (
     <div>
@@ -2203,7 +2203,7 @@ function DiscountsTab() {
                 {c.expiresAt && t("storeDashboard.expiresToLocaleDateString", { toLocaleDateString: new Date(c.expiresAt).toLocaleDateString() })}
               </p>
               {c.appliesTo && (
-                <p className="mt-1 text-[11px] text-white/35">{t("storeDashboard.appliesTo")} {c.appliesTo}</p>
+                <p className="mt-1 text-[11px] text-white/50">{t("storeDashboard.appliesTo")} {c.appliesTo}</p>
               )}
               <div className="mt-3 flex gap-2">
                 <button onClick={() => toggle(c)} className="rounded-full border border-white/15 px-3 py-1 text-[11px] font-bold text-white/70 hover:text-white">

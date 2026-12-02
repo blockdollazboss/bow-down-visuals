@@ -196,7 +196,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
     <div className="px-3 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.08] space-y-2.5" data-testid="effects-rail">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-1.5">
-          <Zap className="h-3 w-3 text-primary" /> {t("effectsRail.viralEffects")} <span className="normal-case tracking-normal font-semibold text-white/30"> {t("effectsRail.wovenIntoThisGenerationStack")} {maxStack} {t("effectsRail.noExtraCharge")} </span>
+          <Zap className="h-3 w-3 text-primary" /> {t("effectsRail.viralEffects")} <span className="normal-case tracking-normal font-semibold text-white/50"> {t("effectsRail.wovenIntoThisGenerationStack")} {maxStack} {t("effectsRail.noExtraCharge")} </span>
         </p>
         <button
           type="button"
@@ -249,7 +249,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
               </div>
             );
           })}
-          <p className="text-[9px] text-white/30 leading-snug">
+          <p className="text-[9px] text-white/50 leading-snug">
             {matchSource === "ai" ? t("effectsRail.aiMatched") : t("effectsRail.matched")} {t("effectsRail.fromYourScene")} {loadTrackedTrendSignals().length > 0 ? t("effectsRail.trendsYouReTracking") : ""}.{" "}
             {matchDisclaimer ?? t("effectsRail.nothingIsAppliedUntilYou")}
           </p>
@@ -259,7 +259,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
       {/* Effect picker, grouped by category */}
       {categories.map((cat) => (
         <div key={cat.name}>
-          <p className="text-[9px] font-bold text-white/30 uppercase tracking-widest mb-1">{cat.name}</p>
+          <p className="text-[9px] font-bold text-white/50 uppercase tracking-widest mb-1">{cat.name}</p>
           <div className="flex gap-1.5 flex-wrap">
             {cat.recipes.map((r) => {
               const picked = pickedIds.includes(r.id);

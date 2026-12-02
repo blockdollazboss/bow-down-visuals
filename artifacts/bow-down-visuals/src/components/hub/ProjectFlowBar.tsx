@@ -112,7 +112,7 @@ export function ProjectFlowBar({
       <button
         type="button"
         onClick={() => setDismissed(true)}
-        className="text-white/30 hover:text-white/70 transition-colors"
+        className="text-white/50 hover:text-white/70 transition-colors"
         aria-label={t("projectFlowBar.dismiss_project_assets")}
       >
         <X className="w-4 h-4" />

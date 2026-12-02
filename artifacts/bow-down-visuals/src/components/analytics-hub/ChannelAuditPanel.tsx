@@ -101,7 +101,7 @@ function scoreBar(score: number): string {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const labelClass =
   "mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40";
@@ -208,7 +208,7 @@ export default function ChannelAuditPanel() {
               />
             </div>
             <div>
-              <p className={labelClass}>{t("audit.handleLabel")} <span className="normal-case font-normal text-white/30">{t("audit.optional")}</span></p>
+              <p className={labelClass}>{t("audit.handleLabel")} <span className="normal-case font-normal text-white/50">{t("audit.optional")}</span></p>
               <input aria-label={t("audit.handlePlaceholder")}
                 value={handle}
                 onChange={(e) => setHandle(e.target.value)}
@@ -238,7 +238,7 @@ export default function ChannelAuditPanel() {
           </div>
 
           <div className="mt-5">
-            <p className={labelClass}>{t("audit.bioLabel")} <span className="normal-case font-normal text-white/30">{t("audit.bioOptional")}</span></p>
+            <p className={labelClass}>{t("audit.bioLabel")} <span className="normal-case font-normal text-white/50">{t("audit.bioOptional")}</span></p>
             <textarea aria-label={t("audit.bioPlaceholder")}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
@@ -249,7 +249,7 @@ export default function ChannelAuditPanel() {
           </div>
 
           <div className="mt-5">
-            <p className={labelClass}>{t("audit.cadenceLabel")} <span className="normal-case font-normal text-white/30">{t("audit.optional")}</span></p>
+            <p className={labelClass}>{t("audit.cadenceLabel")} <span className="normal-case font-normal text-white/50">{t("audit.optional")}</span></p>
             <input aria-label={t("audit.cadencePlaceholder")}
               value={postsPerWeek}
               onChange={(e) => setPostsPerWeek(e.target.value)}
@@ -260,7 +260,7 @@ export default function ChannelAuditPanel() {
 
           <div className="mt-5">
             <p className={labelClass}>
-              {t("audit.recentPostsLabel")} <span className="normal-case font-normal text-white/30">{t("audit.recentPostsOptional")}</span>
+              {t("audit.recentPostsLabel")} <span className="normal-case font-normal text-white/50">{t("audit.recentPostsOptional")}</span>
             </p>
             <textarea aria-label={t("audit.recentPostsPlaceholder")}
               value={recentPosts}
@@ -320,7 +320,7 @@ export default function ChannelAuditPanel() {
                   <p className="mt-2 text-lg font-semibold leading-relaxed text-white/90">
                     “{result.verdict}”
                   </p>
-                  <p className="mt-3 text-xs italic text-white/35">{result.disclaimer}</p>
+                  <p className="mt-3 text-xs italic text-white/50">{result.disclaimer}</p>
                 </div>
               </div>
             </div>
@@ -396,11 +396,11 @@ export default function ChannelAuditPanel() {
                       <p className="font-bold text-white group-hover:text-primary">{a.label}</p>
                       <p className="mt-0.5 text-xs text-white/40">{a.hint}</p>
                     </div>
-                    <ArrowRight className="h-5 w-5 shrink-0 text-white/30 transition group-hover:translate-x-1 group-hover:text-primary" aria-hidden="true" />
+                    <ArrowRight className="h-5 w-5 shrink-0 text-white/50 transition group-hover:translate-x-1 group-hover:text-primary" aria-hidden="true" />
                   </Link>
                 ))}
               </div>
-              <p className="mt-5 flex items-center justify-center gap-2 text-xs text-white/30">
+              <p className="mt-5 flex items-center justify-center gap-2 text-xs text-white/50">
                 <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("audit.hookStudioNote")}
               </p>

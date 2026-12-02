@@ -90,7 +90,7 @@ function AwardBadge({ tier, size = "sm" }: { tier: string; size?: "sm" | "lg" })
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 const goldBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -485,7 +485,7 @@ export default function MilestoneTracker() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold">
                         {m.trackTitle}
-                        <span className="ml-2 text-xs font-semibold uppercase tracking-widest text-white/35">{m.platform}</span>
+                        <span className="ml-2 text-xs font-semibold uppercase tracking-widest text-white/50">{m.platform}</span>
                       </p>
                       <p className="mt-0.5 text-xs text-white/45">
                         {formatCount(m.streamCount)} {t("milestones.streams")} · {t("milestones.loggedFrom", { source: m.source === "csv" ? "CSV" : t("milestones.manual") })} · {new Date(m.createdAt).toLocaleDateString()}

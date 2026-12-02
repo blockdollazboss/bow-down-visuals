@@ -98,7 +98,7 @@ function WaveformBars({ peaks, active, color }: { peaks: number[] | null; active
   const { t } = useTranslation();
   if (!peaks) {
     return (
-      <div className="flex h-16 items-center justify-center gap-1.5 text-xs text-white/30">
+      <div className="flex h-16 items-center justify-center gap-1.5 text-xs text-white/50">
         <Volume2 className="h-4 w-4" /> {t("deverb.waveformUnavailable")}
       </div>
     );
@@ -425,7 +425,7 @@ export function DeverbPanel() {
                   dragOver ? "border-primary/60 bg-primary/5" : "border-white/10 hover:border-white/25"
                 }`}
               >
-                <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+                <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
                 {file ? (
                   <div>
                     <p className="font-semibold text-white">{file.name}</p>
@@ -434,7 +434,7 @@ export function DeverbPanel() {
                 ) : (
                   <div>
                     <p className="font-semibold text-white/70">{t("deverb.dropPrompt")}</p>
-                    <p className="text-xs text-white/35 mt-1">{t("deverb.dropFormats")}</p>
+                    <p className="text-xs text-white/50 mt-1">{t("deverb.dropFormats")}</p>
                   </div>
                 )}
                 <input
@@ -480,7 +480,7 @@ export function DeverbPanel() {
                 {t("deverb.deverbButton", { cost: DEVERB_CREDIT_COST_VB })}
               </button>
               {creditsRemaining != null && (
-                <p className="text-center text-xs text-white/35">{t("deverb.creditsRemaining", { n: creditsRemaining })}</p>
+                <p className="text-center text-xs text-white/50">{t("deverb.creditsRemaining", { n: creditsRemaining })}</p>
               )}
             </div>
           ) : null}
@@ -553,7 +553,7 @@ export function DeverbPanel() {
                   onEnded={() => setPlaying(false)}
                   className="hidden"
                 />
-                <p className="text-xs text-white/35 text-center">
+                <p className="text-xs text-white/50 text-center">
                   {t("deverb.abHint")}
                 </p>
               </div>

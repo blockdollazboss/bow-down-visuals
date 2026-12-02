@@ -159,7 +159,7 @@ export default function StudioGearShop() {
     ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]"
     : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]";
   const inputCls =
-    "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+    "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
   const goldBtn =
     "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 px-6 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed";
 
@@ -673,7 +673,7 @@ export default function StudioGearShop() {
                     </span>
                     <button
                       onClick={() => setCart((prev) => prev.filter((_, j) => j !== i))}
-                      className="text-white/35 hover:text-white"
+                      className="text-white/50 hover:text-white"
                       aria-label={t("studioGearShop.removeItem")}
                     >
                       <X className="h-4 w-4" />
@@ -712,7 +712,7 @@ export default function StudioGearShop() {
                   <>{t("studioGearShop.placeOrderTestCheckout")}{formatGearMoney(cartTotal)})</>
                 )}
               </button>
-              <p className="mt-2 text-center text-xs text-white/35">
+              <p className="mt-2 text-center text-xs text-white/50">
                 {serverTestMode === true ? `${STUDIO_GEAR_FULFILLMENT.testModeNote} ` : ""}{t("studioGearShop.customPiecesWaitForYour")} </p>
             </>
           )}

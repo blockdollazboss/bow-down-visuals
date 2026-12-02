@@ -77,7 +77,7 @@ interface Dashboard {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const cardClass = (isLight: boolean) =>
   isLight
@@ -397,7 +397,7 @@ export default function Tips() {
                             {t("tips.goalReached")}
                           </div>
                         ) : (
-                          <p className="mt-2 text-[11px] text-white/35">{t("tips.goalPaidOnlyNote")}</p>
+                          <p className="mt-2 text-[11px] text-white/50">{t("tips.goalPaidOnlyNote")}</p>
                         )}
                         <button onClick={() => void removeGoal()} disabled={removingGoal}
                           className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-white/70 transition hover:bg-white/[0.08] disabled:opacity-40">
@@ -438,7 +438,7 @@ export default function Tips() {
                             <span className="text-sm font-bold text-primary">${tip.amount.toFixed(2)}</span>
                           </div>
                           {tip.message && <p className="mt-1 text-xs text-white/50">“{tip.message}”</p>}
-                          <p className="mt-1 text-[11px] text-white/30">
+                          <p className="mt-1 text-[11px] text-white/50">
                             {t("tips.tipMeta", { date: new Date(tip.createdAt).toLocaleString(), status: tip.status === "pending_payment" ? t("tips.intentRecorded") : tip.status })}
                           </p>
                         </div>

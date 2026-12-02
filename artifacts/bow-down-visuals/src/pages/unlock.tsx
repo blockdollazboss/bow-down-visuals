@@ -120,7 +120,7 @@ export default function UnlockGatePage() {
                 </button>
               )}
               {msg && <p className={`mt-3 text-xs ${state === "locked" ? "text-amber-300" : "text-emerald-300"}`}>{msg}</p>}
-              <p className="mt-6 text-xs text-white/30">{t("hubSpine.madeWith")}</p>
+              <p className="mt-6 text-xs text-white/50">{t("hubSpine.madeWith")}</p>
             </>
           )}
         </div>

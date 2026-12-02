@@ -56,7 +56,7 @@ interface FilingPlan {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 function money(n: number): string {
   return n % 1 === 0 ? `$${n.toLocaleString()}` : `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -315,7 +315,7 @@ export default function LlcGuide() {
           <div className="mt-5 rounded-2xl border border-white/10 bg-black/50 p-4">
             <div className="max-h-72 space-y-3 overflow-y-auto pr-1">
               {messages.length === 0 && (
-                <p className="py-6 text-center text-sm text-white/30">
+                <p className="py-6 text-center text-sm text-white/50">
                   {t("llcGuide.chatEmpty")}
                 </p>
               )}
@@ -385,7 +385,7 @@ export default function LlcGuide() {
               </p>
             )}
             {user && (
-              <p className="mt-2.5 text-center text-xs text-white/35">
+              <p className="mt-2.5 text-center text-xs text-white/50">
                 {t("llcGuide.creditNote", { cost: CREDIT_COST })}
               </p>
             )}
@@ -472,7 +472,7 @@ export default function LlcGuide() {
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             )}
-            <p className="mt-2.5 text-xs text-white/35">
+            <p className="mt-2.5 text-xs text-white/50">
               {t("llcGuide.creditNotePlan", { cost: CREDIT_COST })}
             </p>
             {planOutOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -589,7 +589,7 @@ export default function LlcGuide() {
                     <span className={`block text-sm font-bold ${done ? "text-white/50 line-through" : "text-white"}`}>
                       {i + 1}. {step.title}
                     </span>
-                    <span className={`mt-1 block text-sm leading-relaxed ${done ? "text-white/30" : "text-white/55"}`}>
+                    <span className={`mt-1 block text-sm leading-relaxed ${done ? "text-white/50" : "text-white/55"}`}>
                       {step.detail}
                     </span>
                   </span>
@@ -643,15 +643,15 @@ export default function LlcGuide() {
             {estimate && (
               <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">{t("llcGuide.statFiling")}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">{t("llcGuide.statFiling")}</p>
                   <p className="font-display mt-1 text-xl font-black text-white">{money(estimate.filing)}</p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">{t("llcGuide.statAgent")}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">{t("llcGuide.statAgent")}</p>
                   <p className="font-display mt-1 text-xl font-black text-white">{money(estimate.agentCost)}</p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">{t("llcGuide.statEin")}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">{t("llcGuide.statEin")}</p>
                   <p className={`font-display mt-1 text-xl font-black ${isLight ? "text-emerald-600" : "text-emerald-400"}`}>{t("llcGuide.freeStat")}</p>
                 </div>
                 <div className="rounded-xl border border-primary/40 bg-primary/10 p-3.5 text-center">
@@ -681,7 +681,7 @@ export default function LlcGuide() {
           <div className="mt-3 max-h-96 overflow-y-auto overflow-x-auto rounded-2xl border border-white/10">
             <table className="w-full min-w-[420px] text-left text-sm">
               <thead className={`sticky top-0 ${isLight ? "bg-[#F4E7C3]" : "bg-[#0d0b08]"}`}>
-                <tr className={`text-[10px] uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/35"}`}>
+                <tr className={`text-[10px] uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                   <th className="px-4 py-3 font-bold">{t("llcGuide.thState")}</th>
                   <th className="px-4 py-3 text-right font-bold">{t("llcGuide.thFilingFee")}</th>
                   <th className="hidden px-4 py-3 font-bold sm:table-cell">{t("llcGuide.thOngoing")}</th>
@@ -692,7 +692,7 @@ export default function LlcGuide() {
                 {filteredStates.map((s) => (
                   <tr key={s.code} className="border-t border-white/5 transition hover:bg-primary/[0.04]">
                     <td className="px-4 py-2.5 font-semibold text-white/90">
-                      {s.name} <span className="text-white/30">({s.code})</span>
+                      {s.name} <span className="text-white/50">({s.code})</span>
                     </td>
                     <td className="px-4 py-2.5 text-right font-black text-primary">{money(s.filingFee)}</td>
                     <td className="hidden px-4 py-2.5 text-white/55 sm:table-cell">{s.ongoing}</td>
@@ -701,7 +701,7 @@ export default function LlcGuide() {
                 ))}
                 {filteredStates.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-white/35">
+                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-white/50">
                       {t("llcGuide.noStatesMatch", { q: feeSearch })}
                     </td>
                   </tr>
@@ -709,7 +709,7 @@ export default function LlcGuide() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-white/30">
+          <p className="mt-3 text-xs text-white/50">
             {t("llcGuide.sourcesNote")}
           </p>
         </section>

@@ -358,7 +358,7 @@ export default function LightningSetup({
                   placeholder={t("lightningSetup.namePlaceholder")}
                   maxLength={80}
                   autoFocus
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-lg font-bold text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-lg font-bold text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
                 />
               </div>
               {avatarUrl && (
@@ -404,7 +404,7 @@ export default function LightningSetup({
                   }}
                   placeholder={t("lightningSetup.linkPlaceholder")}
                   maxLength={40}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+                  className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
                 />
                 <span className="w-8 shrink-0 text-center">
                   {slugState === "checking" && <Loader2 className="mx-auto h-4 w-4 animate-spin text-white/40" />}
@@ -469,7 +469,7 @@ export default function LightningSetup({
                     ? t("lightningSetup.vibeExamplePodcast")
                     : t("lightningSetup.vibeExampleDefault")
             }
-            className="mt-5 w-full rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-400/60"
+            className="mt-5 w-full rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
           />
 
           <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">

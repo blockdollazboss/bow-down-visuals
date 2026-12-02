@@ -29,7 +29,7 @@ interface FinishResult {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none";
 
 export function FinishMySong() {
   const isLight = useIsLightTheme();
@@ -168,7 +168,7 @@ export function FinishMySong() {
               {t("finishMySong.finished", { defaultValue: "Your finished song" })}
             </p>
             <audio src={result.songUrl} controls className="w-full" />
-            <p className="mt-2 text-[11px] text-white/35">{result.influence}</p>
+            <p className="mt-2 text-[11px] text-white/50">{result.influence}</p>
           </div>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-primary mb-1">{t("finishMySong.lyrics", { defaultValue: "Full lyrics" })}</p>

@@ -414,7 +414,7 @@ export function ShowInvitesBlock({
                 className={`mt-2 w-full rounded-xl border px-3 py-2 text-sm outline-none transition ${
                   isLight
                     ? "border-[#C9A84C]/50 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]/60 focus:border-[#7A5A12]"
-                    : "border-[#d4af37]/25 bg-white/5 text-white placeholder:text-white/35 focus:border-[#d4af37]/70"
+                    : "border-[#d4af37]/25 bg-white/5 text-white placeholder:text-white/50 focus:border-[#d4af37]/70"
                 }`}
                 data-testid="world-show-invite-search"
               />

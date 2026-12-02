@@ -111,7 +111,7 @@ export default function TemplatesHub() {
                   <Button
                     disabled
                     variant="outline"
-                    className="w-full border-white/10 text-white/30"
+                    className="w-full border-white/10 text-white/50"
                   >
                     {t("home.teaserTitle")}
                   </Button>

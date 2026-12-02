@@ -116,7 +116,7 @@ export default function FomoFeed({ getToken }: { getToken: () => Promise<string 
   if (!feed && feedFailed) {
     return (
       <section className={`rounded-2xl border px-4 py-3 flex items-center gap-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`} data-testid="fomo-feed-load-error">
-        <Activity className="h-5 w-5 text-white/30 shrink-0" />
+        <Activity className="h-5 w-5 text-white/50 shrink-0" />
         <span className="flex-1 text-xs font-bold text-white/50">{t("fomoFeed.load_error")}</span>
         <button type="button" onClick={() => void loadFeed()}
           className="text-[11px] font-bold text-amber-200/80 hover:text-amber-200 transition-colors bdv-touch-target">
@@ -214,7 +214,7 @@ export default function FomoFeed({ getToken }: { getToken: () => Promise<string 
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="flex-1 min-w-0 text-[13px] text-white/80 truncate">{itemText(item)}</span>
-                <span className="text-[11px] text-white/35 shrink-0 font-semibold">{relTime(item.ts)}</span>
+                <span className="text-[11px] text-white/50 shrink-0 font-semibold">{relTime(item.ts)}</span>
               </li>
             );
           })}

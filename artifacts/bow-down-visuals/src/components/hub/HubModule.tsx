@@ -101,7 +101,7 @@ function AssetCard({ asset }: { asset: HubAsset }) {
         <button
           type="button"
           onClick={() => removeAsset(asset.id)}
-          className="text-white/30 hover:text-red-400 transition-colors shrink-0"
+          className="text-white/50 hover:text-red-400 transition-colors shrink-0"
           aria-label={t("hub.removeAssetAria", { label: asset.label })}
         >
           <Trash2 className="w-4 h-4" />
@@ -174,7 +174,7 @@ function TypePicker({ onPick }: { onPick: (t: HubProjectType) => void }) {
           return (
             <div key={f.key}>
               <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">{f.label}</p>
-              <p className="text-white/35 text-xs mb-3">{f.blurb}</p>
+              <p className="text-white/50 text-xs mb-3">{f.blurb}</p>
               <div className="grid sm:grid-cols-2 gap-3">
                 {members.map((w) => {
                   const Icon: LucideIcon = w.icon;
@@ -325,7 +325,7 @@ function GuidedView({ onNewProject }: { onNewProject: () => void }) {
       {/* Preloaded concept */}
       {project.concept && (
         <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-white/35 mb-2">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-white/50 mb-2">
             {t("hub.yourConcept")}
             {template && <span className="text-primary/70 normal-case">{t("hub.templateNameSuffix", { name: template.name })}</span>}
           </p>
@@ -365,7 +365,7 @@ function GuidedView({ onNewProject }: { onNewProject: () => void }) {
         </div>
       ) : (
         <div className={`rounded-2xl border p-6 md:p-8 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-white/35 mb-3">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-white/50 mb-3">
             {t("hub.stepN", { n: safeIdx + 1 })}
             {done
               ? <span className="text-emerald-400"> · {t("hub.doneWord")}</span>
@@ -444,7 +444,7 @@ function GuidedView({ onNewProject }: { onNewProject: () => void }) {
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </Button>
               </Link>
-              <p className="text-white/35 text-xs text-center">
+              <p className="text-white/50 text-xs text-center">
                 {t("hub.anythingLandsBack")}
               </p>
               <div className="text-center">
@@ -501,7 +501,7 @@ function AllStepsView() {
   return (
     <>
       <div className="flex items-center gap-3 flex-wrap">
-        <span className="text-white/30 text-sm">·</span>
+        <span className="text-white/50 text-sm">·</span>
         <div className="flex gap-1 p-0.5 rounded-lg bg-white/[0.04] border border-white/10 max-w-full overflow-x-auto">
           {PROJECT_WORKFLOWS.map((w) => (
             <button
@@ -516,7 +516,7 @@ function AllStepsView() {
             </button>
           ))}
         </div>
-        <span className="text-white/30 text-sm">
+        <span className="text-white/50 text-sm">
           {t("hub.trayAssetCount", { count: project.assets.length })}
         </span>
       </div>
@@ -540,7 +540,7 @@ function AllStepsView() {
               } ${isNext ? "ring-1 ring-primary/40" : ""}`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-white/50 uppercase tracking-wider">
                   {isNext ? <span className="text-primary">{t("hub.upNext")}</span> : t("hub.stepN", { n: i + 1 })}
                 </span>
                 {done && (
@@ -551,7 +551,7 @@ function AllStepsView() {
               </div>
               <Icon className={`w-6 h-6 mb-1.5 ${active ? "text-primary" : "text-white/50"}`} />
               <p className="text-white font-semibold text-sm">{s.label}</p>
-              <p className="text-white/35 text-[11px] mt-0.5 hidden sm:block">{s.creditNote}</p>
+              <p className="text-white/50 text-[11px] mt-0.5 hidden sm:block">{s.creditNote}</p>
             </button>
           );
         })}
@@ -599,7 +599,7 @@ function AllStepsView() {
           <h3 className="text-white font-semibold mb-1 flex items-center gap-2">
             <Music4 className="w-4 h-4 text-primary" /> {t("hub.projectAssets")}
           </h3>
-          <p className="text-white/35 text-xs mb-4">
+          <p className="text-white/50 text-xs mb-4">
             {t("hub.trayExplainer")}
           </p>
           {project.assets.length === 0 ? (
@@ -734,8 +734,8 @@ export function HubModule() {
                 {project.name}
               </button>
             )}
-            <span className="text-white/30 text-sm">·</span>
-            <span className="text-white/30 text-sm">{getWorkflow(project.type).title}</span>
+            <span className="text-white/50 text-sm">·</span>
+            <span className="text-white/50 text-sm">{getWorkflow(project.type).title}</span>
             {/* Virality: project-level "Made with Bow Down Visuals" credit.
                 Default ON — flows into every export/share from every tool. */}
             <button

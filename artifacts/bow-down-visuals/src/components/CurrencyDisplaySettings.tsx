@@ -73,7 +73,7 @@ export function CurrencyDisplaySettings() {
         </select>
       </label>
 
-      <p className={`mt-3 text-[11px] leading-relaxed ${isLight ? "text-[#8A7A56]" : "text-white/35"}`}>
+      <p className={`mt-3 text-[11px] leading-relaxed ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>
         {t("currencyDisplay.approxNote")} {t("currencyDisplay.vbNote")} {t("currencyDisplay.ratesNote")}
       </p>
     </section>

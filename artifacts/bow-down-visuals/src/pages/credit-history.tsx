@@ -211,7 +211,7 @@ export default function CreditHistory() {
                     <p className="text-4xl font-black text-[#fbbf24] leading-tight">
                       {composition?.total?.toLocaleString("en-US") ?? profile?.credits?.toLocaleString("en-US") ?? "—"}
                     </p>
-                    <p className="text-xs text-white/30 mt-0.5">{t("credit-history.visual_bucs_available")}</p>
+                    <p className="text-xs text-white/50 mt-0.5">{t("credit-history.visual_bucs_available")}</p>
                   </div>
                 </div>
                 <Button asChild className="bg-gradient-to-r from-[#fbbf24] to-[#d4a017] hover:brightness-110 transition text-black font-bold shadow-[0_0_16px_rgba(251,191,36,0.35)]">
@@ -258,7 +258,7 @@ export default function CreditHistory() {
                 <ShoppingCart className="h-5 w-5 text-[#fbbf24]" />
                 <h2 className="text-xl font-black tracking-tight">{t("credit-history.purchase_history")}</h2>
                 {payments.length > 0 && (
-                  <span className="ml-auto text-xs text-white/30">{payments.length} purchase{payments.length !== 1 ? "s" : ""}</span>
+                  <span className="ml-auto text-xs text-white/50">{payments.length} purchase{payments.length !== 1 ? "s" : ""}</span>
                 )}
               </div>
 
@@ -327,7 +327,7 @@ export default function CreditHistory() {
                 <TrendingDown className="h-5 w-5 text-white/50" />
                 <h2 className="text-xl font-black tracking-tight">{t("credit-history.visual_buc_activity")}</h2>
                 {usage.length > 0 && (
-                  <span className="ml-auto text-xs text-white/30">{usage.length} transaction{usage.length !== 1 ? "s" : ""}</span>
+                  <span className="ml-auto text-xs text-white/50">{usage.length} transaction{usage.length !== 1 ? "s" : ""}</span>
                 )}
               </div>
 

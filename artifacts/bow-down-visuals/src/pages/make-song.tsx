@@ -133,13 +133,13 @@ function FieldWrapper({ label, hint, children }: { label: string; hint?: string;
     <div className="space-y-2">
       <Label className="text-sm font-semibold text-white/70 uppercase tracking-wider">{label}</Label>
       {children}
-      {hint && <p className="text-xs text-white/30 leading-snug mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-white/50 leading-snug mt-1">{hint}</p>}
     </div>
   );
 }
 
 const inputClass =
-  "h-11 bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 placeholder:text-white/25 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl hover:border-white/[0.18]";
+  "h-11 bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 placeholder:text-white/50 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl hover:border-white/[0.18]";
 
 const selectClass =
   "h-11 w-full rounded-xl bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 text-sm focus:outline-none focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 appearance-none cursor-pointer hover:border-white/[0.18]";
@@ -179,7 +179,7 @@ function StyledSelect({
           </option>
         ))}
       </select>
-      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30 rotate-90 pointer-events-none" />
+      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 rotate-90 pointer-events-none" />
     </div>
   );
 }
@@ -633,7 +633,7 @@ export function MakeSongModule() {
                   onChange={(e) => setSimplePrompt(e.target.value)}
                   placeholder={t("makeSong.upbeatPopSongAboutSummer")}
                   rows={4}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-none"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none"
                 />
                 <p className="text-xs text-white/40 mt-2"> {t("makeSong.justDescribeItAIWrites")} </p>
               </div>
@@ -678,7 +678,7 @@ export function MakeSongModule() {
                 <Upload className="h-4 w-4 text-primary" />
                 <p className="text-sm font-bold text-white">{t("makeSong.haveSongTitle")}</p>
               </div>
-              <p className="text-xs text-white/35 mb-3 leading-relaxed">
+              <p className="text-xs text-white/50 mb-3 leading-relaxed">
                 {t("makeSong.haveSongHint")}
               </p>
               <AudioTranscribe
@@ -803,7 +803,7 @@ export function MakeSongModule() {
                 <Textarea
                   {...register("specialInstructions")}
                   placeholder={t("makeSong.specialInstructionsPlaceholder")}
-                  className="min-h-[100px] bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 py-3 placeholder:text-white/25 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl resize-none hover:border-white/[0.18]"
+                  className="min-h-[100px] bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 py-3 placeholder:text-white/50 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl resize-none hover:border-white/[0.18]"
                 />
               </FieldWrapper>
             </div>

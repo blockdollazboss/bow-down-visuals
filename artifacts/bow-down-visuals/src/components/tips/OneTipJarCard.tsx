@@ -101,7 +101,7 @@ export function OneTipJarCard({ handle, isLight }: { handle: string; isLight: bo
                 <li key={i} className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] bg-black/20 px-3 py-2">
                   <div className="min-w-0">
                     <span className="text-sm font-bold text-white/85">{e.fromLabel}</span>
-                    <span className="text-xs text-white/35"> · {JAR_DOOR_LABELS[e.door]}</span>
+                    <span className="text-xs text-white/50"> · {JAR_DOOR_LABELS[e.door]}</span>
                     {e.message && <span className="block text-xs text-white/50 truncate">“{e.message}”</span>}
                   </div>
                   <span className={`text-sm font-black ${e.unit === "USD" ? "text-emerald-300" : "text-amber-300"}`}>

@@ -564,7 +564,7 @@ export function WallpapersDesk() {
     : "rounded-3xl border border-white/10 bg-white/[0.03] p-6 md:p-7";
   const inputClass = isLight
     ? "w-full rounded-xl border border-[#c9a84c]/30 bg-white px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:border-[#d4a017]/60 focus:outline-none"
-    : "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none";
+    : "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none";
   const goldButton = "inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] px-5 py-2.5 text-sm font-black text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40";
   const ghostButton = isLight
     ? "inline-flex items-center gap-2 rounded-xl border border-[#c9a84c]/40 bg-white px-4 py-2.5 text-sm font-bold text-stone-700 transition hover:border-[#d4a017]/70 disabled:opacity-40"
@@ -917,7 +917,7 @@ export function WallpapersDesk() {
             {currentArt ? (
               <img src={currentArt} alt={t("wallpapers.currentArtAlt", { defaultValue: "Your selected art" })} className="h-full w-full object-cover" />
             ) : (
-              <div className={`flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center ${isLight ? "text-stone-400" : "text-white/30"}`}>
+              <div className={`flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center ${isLight ? "text-stone-400" : "text-white/50"}`}>
                 <span className="relative flex items-end justify-center">
                   <User className="h-16 w-16" />
                   <Crown className="absolute -top-4 h-7 w-7 text-primary" />

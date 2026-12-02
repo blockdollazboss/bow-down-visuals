@@ -234,7 +234,7 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
               <div className="flex items-center justify-between gap-4 pt-1">
                 <div>
                   <p className="text-sm font-semibold text-white/80">{t("aiAutoMix.cleanRadioMode")}</p>
-                  <p className="text-[11px] text-white/35">{t("aiAutoMix.stripExplicitWordsInPlan")}</p>
+                  <p className="text-[11px] text-white/50">{t("aiAutoMix.stripExplicitWordsInPlan")}</p>
                 </div>
                 <Switch checked={opts.cleanRadioMode} onCheckedChange={(v) => patch({ cleanRadioMode: v })} aria-label={t("aiAutoMix.cleanRadioMode")} data-testid="toggle-clean-radio" />
               </div>
@@ -364,7 +364,7 @@ function ChainBlock({ title, items, ordered }: { title: string; items: string[];
 function InfoTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
-      <p className="text-[9px] font-black text-white/35 uppercase tracking-widest mb-1">{label}</p>
+      <p className="text-[9px] font-black text-white/50 uppercase tracking-widest mb-1">{label}</p>
       <p className="text-xs text-white/70 leading-relaxed">{value}</p>
     </div>
   );

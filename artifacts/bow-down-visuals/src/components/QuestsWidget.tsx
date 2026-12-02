@@ -230,7 +230,7 @@ export default function QuestsWidget({
   if (!data.enabled) {
     return (
       <section className={`rounded-2xl border px-4 py-3 flex items-center gap-3 opacity-70 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-        <Target className="h-5 w-5 text-white/30 shrink-0" />
+        <Target className="h-5 w-5 text-white/50 shrink-0" />
         <span className="flex-1 text-xs font-bold text-white/40 uppercase tracking-wide">{t("retention.quests_title")}</span>
         {toggle}
       </section>
@@ -351,7 +351,7 @@ export default function QuestsWidget({
                         </Link>
                       )
                     ) : inWorld ? (
-                      <span data-testid={`world-daily-elsewhere-${q.key}`} className="shrink-0 text-[10px] font-black uppercase tracking-wide text-white/35">
+                      <span data-testid={`world-daily-elsewhere-${q.key}`} className="shrink-0 text-[10px] font-black uppercase tracking-wide text-white/50">
                         On the website
                       </span>
                     ) : null}
@@ -393,7 +393,7 @@ export default function QuestsWidget({
                     {q.reward > 0 ? (
                       <span className="text-[11px] font-bold text-amber-300/90 shrink-0">{q.reward} VB</span>
                     ) : (
-                      <span className="text-[10px] font-black uppercase tracking-wide text-white/35 border border-white/10 rounded-full px-2 py-0.5 shrink-0">
+                      <span className="text-[10px] font-black uppercase tracking-wide text-white/50 border border-white/10 rounded-full px-2 py-0.5 shrink-0">
                         {t("share.reward_tbd", { defaultValue: "Reward TBD" })}
                       </span>
                     )}
@@ -435,7 +435,7 @@ export default function QuestsWidget({
                     </Link>
                   )
                 ) : inWorld ? (
-                  <span data-testid={`world-quest-elsewhere-${q.key}`} className="shrink-0 text-[10px] font-black uppercase tracking-wide text-white/35">
+                  <span data-testid={`world-quest-elsewhere-${q.key}`} className="shrink-0 text-[10px] font-black uppercase tracking-wide text-white/50">
                     On the website
                   </span>
                 ) : null}

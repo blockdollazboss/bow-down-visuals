@@ -92,7 +92,7 @@ export function DailyDropCard({ inWorld = false }: { inWorld?: boolean } = {}) {
         <div className="flex-1 min-w-[200px]">
           <p className="text-[10px] font-black tracking-[0.22em] text-primary/70 uppercase flex items-center gap-2">
             {t("retention.dailyDrop.title")}
-            <span className="inline-flex items-center gap-1 normal-case tracking-normal font-bold text-white/35 text-[10px]">
+            <span className="inline-flex items-center gap-1 normal-case tracking-normal font-bold text-white/50 text-[10px]">
               <span className="text-primary/60">{KIND_ICON[drop.kind]}</span>
               {t(KIND_LABEL_KEY[drop.kind])}
             </span>

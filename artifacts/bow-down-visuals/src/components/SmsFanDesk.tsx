@@ -53,7 +53,7 @@ export default function SmsFanDesk() {
     : "rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur";
   const inputClass = isLight
     ? "w-full rounded-xl border border-[#C9A84C]/40 bg-white/60 px-4 py-3 text-sm text-[#2A1E07] placeholder:text-[#6B5B36]/60 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
-    : "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+    : "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
   const { getAccessToken } = useAuth();
   const [lists, setLists] = useState<SmsList[]>([]);
   const [listId, setListId] = useState("");

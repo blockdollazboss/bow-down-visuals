@@ -427,7 +427,7 @@ export function ExportSection({
             <p className="text-xs font-black text-white group-hover:text-primary transition-colors">
               {t("exportSection.aiEditTitle")} {settings.aiEdit?.applied ? t("exportSection.aiEditApplied") : t("exportSection.aiEditGo")}
             </p>
-            <p className="text-[10px] text-white/35 mt-0.5">
+            <p className="text-[10px] text-white/50 mt-0.5">
               {settings.aiEdit?.applied
                 ? t("exportSection.aiEditActive", { style: settings.aiEdit.style })
                 : t("exportSection.aiEditHint")}
@@ -468,7 +468,7 @@ export function ExportSection({
                     <span className={`text-sm font-bold block ${active ? "text-primary" : "text-white/80"}`}>
                       {t(opt.labelKey)}
                     </span>
-                    <span className="text-[11px] text-white/35 block">{t(opt.descKey)}</span>
+                    <span className="text-[11px] text-white/50 block">{t(opt.descKey)}</span>
                   </span>
                   {avail ? (
                     <span className="text-[10px] font-bold text-green-400/70 shrink-0">{t("exportSection.available")}</span>
@@ -695,7 +695,7 @@ export function ExportSection({
           )}
           {/* ── Platform presets: one tap sets format + resolution ── */}
           <div>
-            <p className="text-[10px] font-semibold text-white/35 uppercase tracking-wide block mb-1.5">{t("exportSection.platformPresets")}</p>
+            <p className="text-[10px] font-semibold text-white/50 uppercase tracking-wide block mb-1.5">{t("exportSection.platformPresets")}</p>
             <div className="grid grid-cols-2 gap-1.5">
               {([
                 { name: "YouTube", format: "16:9", resolution: "1080p", descKey: "exportSection.presetLandscape" },
@@ -757,7 +757,7 @@ export function ExportSection({
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-white/80">{t("exportSection.customWmTitle")}</p>
-                    <p className="text-[11px] text-white/35 mt-0.5">{t("exportSection.customWmNote")}</p>
+                    <p className="text-[11px] text-white/50 mt-0.5">{t("exportSection.customWmNote")}</p>
                   </div>
                   <button
                     type="button"
@@ -781,7 +781,7 @@ export function ExportSection({
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-white/80">{t("exportSection.defaultWmTitle")}</p>
-                    <p className="text-[11px] text-white/35 mt-0.5">{t("exportSection.defaultWmNote")}</p>
+                    <p className="text-[11px] text-white/50 mt-0.5">{t("exportSection.defaultWmNote")}</p>
                   </div>
                 </div>
               )}
@@ -1280,7 +1280,7 @@ function CaptionExportCard({ mode, hasCaptions, onChange }: CaptionExportCardPro
     >
       <div className="space-y-3">
         {!hasCaptions && (
-          <div className="flex items-start gap-2.5 p-3 rounded-xl border border-white/10 bg-white/[0.03] text-xs text-white/35">
+          <div className="flex items-start gap-2.5 p-3 rounded-xl border border-white/10 bg-white/[0.03] text-xs text-white/50">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-white/45" />
             {t("exportSection.noCaptionsNote")}
           </div>
@@ -1312,7 +1312,7 @@ function CaptionExportCard({ mode, hasCaptions, onChange }: CaptionExportCardPro
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] text-white/35 block mt-0.5">{t(opt.descKey)}</span>
+                  <span className="text-[11px] text-white/50 block mt-0.5">{t(opt.descKey)}</span>
                 </span>
                 {active && (
                   <span className="ml-1 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />

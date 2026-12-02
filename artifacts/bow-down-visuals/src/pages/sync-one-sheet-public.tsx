@@ -151,7 +151,7 @@ export default function SyncOneSheetPublic() {
               { label: t("syncPitch.statStems"), value: sheet.stemsAvailable ? t("syncPitch.yes") : t("syncPitch.no") },
             ].map((s) => (
               <div key={s.label} className="rounded-2xl border border-white/10 bg-black/40 p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">{s.label}</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">{s.label}</p>
                 <p className="mt-1 text-sm font-semibold text-white">{s.value}</p>
               </div>
             ))}
@@ -221,7 +221,7 @@ export default function SyncOneSheetPublic() {
           >
             {t("syncPitch.publicCtaButton")}
           </a>
-          <p className="mt-3 text-[11px] uppercase tracking-widest text-white/30">
+          <p className="mt-3 text-[11px] uppercase tracking-widest text-white/50">
             {t("syncPitch.madeWith")}
           </p>
         </div>

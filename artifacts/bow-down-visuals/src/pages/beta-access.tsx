@@ -77,7 +77,7 @@ export default function BetaAccess() {
   const isLight = useIsLightTheme();
   const inputClass = isLight
     ? "h-11 bg-white/70 border-[#C9A84C]/40 text-[#2A1E07] placeholder:text-[#8A7A56]/60 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0 rounded-xl text-sm"
-    : "h-11 bg-white/[0.05] border-white/[0.10] text-white placeholder:text-white/30 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0 rounded-xl text-sm";
+    : "h-11 bg-white/[0.05] border-white/[0.10] text-white placeholder:text-white/50 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0 rounded-xl text-sm";
   const selectClass = isLight
     ? "h-11 w-full bg-white/70 border border-[#C9A84C]/40 text-[#2A1E07] rounded-xl px-3 text-sm appearance-none cursor-pointer focus:outline-none focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 transition-colors"
     : "h-11 w-full bg-white/[0.05] border border-white/[0.10] text-white rounded-xl px-3 text-sm appearance-none cursor-pointer focus:outline-none focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 transition-colors";
@@ -240,7 +240,7 @@ export default function BetaAccess() {
                 </div>
               )}
               <h2 className="text-xl font-semibold text-white mb-1">{t("betaAccess.formTitle")}</h2>
-              <p className="text-sm text-white/35 mb-6">{t("betaAccess.formSubtitle")}</p>
+              <p className="text-sm text-white/50 mb-6">{t("betaAccess.formSubtitle")}</p>
 
               <form onSubmit={handleSubmit} className="space-y-5">
 
@@ -322,14 +322,14 @@ export default function BetaAccess() {
                 {/* Message */}
                 <div className="space-y-2">
                   <Label className="text-sm font-semibold text-white/60 uppercase tracking-wider">
-                    {t("betaAccess.messageLabel")} <span className="text-white/30 font-normal normal-case tracking-normal">{t("betaAccess.optional")}</span>
+                    {t("betaAccess.messageLabel")} <span className="text-white/50 font-normal normal-case tracking-normal">{t("betaAccess.optional")}</span>
                   </Label>
                   <Textarea
                     value={form.message}
                     onChange={(e) => update("message", e.target.value)}
                     placeholder={t("betaAccess.messagePlaceholder")}
                     rows={3}
-                    className="bg-white/[0.05] border-white/[0.10] text-white placeholder:text-white/30 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 rounded-xl text-sm resize-none"
+                    className="bg-white/[0.05] border-white/[0.10] text-white placeholder:text-white/50 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 rounded-xl text-sm resize-none"
                   />
                 </div>
 

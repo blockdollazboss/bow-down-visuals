@@ -279,7 +279,7 @@ export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: Piano
           {rows.map((p) => (
             <div
               key={p}
-              className={`flex items-center justify-end pr-1.5 text-[9px] font-mono ${p % 12 === 0 ? "text-amber-300/90" : "text-white/30"}`}
+              className={`flex items-center justify-end pr-1.5 text-[9px] font-mono ${p % 12 === 0 ? "text-amber-300/90" : "text-white/50"}`}
               style={{ height: ROW_H }}
             >
               {p % 12 === 0 ? pitchLabel(p) : ""}

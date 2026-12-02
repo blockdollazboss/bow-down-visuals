@@ -283,12 +283,12 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-white">{d.title}</p>
                         {d.hook && <p className="mt-0.5 text-xs italic text-primary/75">“{d.hook}”</p>}
-                        <p className="mt-1 text-[11px] text-white/35 capitalize">
+                        <p className="mt-1 text-[11px] text-white/50 capitalize">
                           {d.platform}{d.format ? ` · ${d.format}` : ""}{d.bestTime ? ` · ${d.bestTime}` : ""}
                         </p>
                       </div>
                     ) : (
-                      <p className="text-xs italic text-white/30">{t("contentIntelligence.restDay")}</p>
+                      <p className="text-xs italic text-white/50">{t("contentIntelligence.restDay")}</p>
                     )}
                   </div>
                 ))}

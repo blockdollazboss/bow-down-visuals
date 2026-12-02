@@ -220,7 +220,7 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
                       placeholder={t("wave9.karaokePanel.timedLyricsPlaceholder")}
                       rows={4}
                       maxLength={20000}
-                      className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none resize-y"
+                      className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm placeholder:text-white/50 focus:border-[#e8c86a]/50 focus:outline-none resize-y"
                     />
                     <Button
                       size="sm"
@@ -262,7 +262,7 @@ export function KaraokePanel({ songId, audioUrl, title, isLight }: {
                           i === activeIdx
                             ? "text-[#e8c86a] font-bold text-base"
                             : i < activeIdx
-                              ? isLight ? "text-[#8A7A56]" : "text-white/35"
+                              ? isLight ? "text-[#8A7A56]" : "text-white/50"
                               : isLight ? "text-[#2A1E07]" : "text-white/70"
                         }`}
                       >

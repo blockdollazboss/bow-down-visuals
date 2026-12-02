@@ -252,7 +252,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
             onChange={(e) => setPillarsText(e.target.value)}
             placeholder={t("wave8.calendar.pillarsPlaceholder")}
             maxLength={400}
-            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
           />
         </div>
         <div>
@@ -264,7 +264,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
             onChange={(e) => setVoice(e.target.value)}
             placeholder={t("wave8.calendar.voicePlaceholder")}
             maxLength={500}
-            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
           />
         </div>
         <div className="flex items-end">
@@ -417,7 +417,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
                               <button
                                 onClick={() => void handleDelete(slot.id)}
                                 aria-label={t("wave8.calendar.deleteSlot")}
-                                className="rounded-full p-1 text-white/30 transition hover:bg-red-500/15 hover:text-red-300"
+                                className="rounded-full p-1 text-white/50 transition hover:bg-red-500/15 hover:text-red-300"
                               >
                                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -443,7 +443,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
                                   {t(`wave8.calendar.${GHOST_KEY[g.kind]}`, { day: day.label })}
                                 </p>
                               </div>
-                              <span className="mt-1.5 inline-block rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white/35">
+                              <span className="mt-1.5 inline-block rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white/50">
                                 {g.kind}
                               </span>
                             </div>
@@ -455,7 +455,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
               })}
             </div>
             {!isEmptyWeek && (
-              <p className="mt-3 text-center text-[11px] text-white/30">
+              <p className="mt-3 text-center text-[11px] text-white/50">
                 {t("wave8.calendar.dragHint")}
               </p>
             )}

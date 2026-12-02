@@ -438,7 +438,7 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
                       <span className="text-[11px] font-bold text-primary whitespace-nowrap">{aiCost} {t("harmony.vb")}</span>
                     </div>
                     <p className="text-xs text-white/40 mt-1.5 leading-relaxed">{t("harmony.modeAiBlurb")}</p>
-                    <p className={`text-[11px] font-semibold mt-1 ${aiModeInfo?.available === false ? "text-amber-400/90" : "text-white/30"}`}>
+                    <p className={`text-[11px] font-semibold mt-1 ${aiModeInfo?.available === false ? "text-amber-400/90" : "text-white/50"}`}>
                       {aiModeInfo?.available === false ? t("harmony.aiNeedsSetup") : t("harmony.aiCheckNote")}
                     </p>
                   </button>
@@ -467,7 +467,7 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
                 </div>
                 {selectedStyle && <p className="text-xs text-white/40 mt-2">{selectedStyle.blurb}</p>}
                 {selectedStyle && selectedStyle.parts.length > 0 && (
-                  <p className="text-[11px] text-white/30 mt-1">
+                  <p className="text-[11px] text-white/50 mt-1">
                     {t("harmony.partsLine", { parts: selectedStyle.parts.map((p) => `${p.label} (${p.semitones > 0 ? "+" : ""}${p.semitones})`).join(" · ") })}
                   </p>
                 )}
@@ -477,15 +477,15 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-white/70 mb-1.5">
-                    {t("harmony.keyHintLabel")} <span className="text-white/30 font-normal">{t("harmony.optional")}</span>
+                    {t("harmony.keyHintLabel")} <span className="text-white/50 font-normal">{t("harmony.optional")}</span>
                   </label>
                   <input aria-label={t("harmony.keyHintLabel")}
                     value={keyHint}
                     onChange={(e) => setKeyHint(e.target.value.slice(0, 16))}
                     placeholder={t("harmony.keyHintPlaceholder")}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50"
                   />
-                  <p className="text-[11px] text-white/30 mt-1">{t("harmony.keyHintHint")}</p>
+                  <p className="text-[11px] text-white/50 mt-1">{t("harmony.keyHintHint")}</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-white/70 mb-1.5">
@@ -500,7 +500,7 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
                     onChange={(e) => setMixLevel(Number(e.target.value))}
                     className="w-full accent-[#FFD700]"
                   />
-                  <div className="flex justify-between text-[11px] text-white/30">
+                  <div className="flex justify-between text-[11px] text-white/50">
                     <span>{t("harmony.mixLow")}</span>
                     <span>{t("harmony.mixHigh")}</span>
                   </div>
@@ -510,14 +510,14 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
               {/* Lyrics (for the lyric-video handoff) */}
               <div>
                 <label className="block text-sm font-medium text-white/70 mb-1.5">
-                  {t("harmony.lyricsLabel")} <span className="text-white/30 font-normal">{t("harmony.lyricsOptional")}</span>
+                  {t("harmony.lyricsLabel")} <span className="text-white/50 font-normal">{t("harmony.lyricsOptional")}</span>
                 </label>
                 <textarea aria-label={t("harmony.lyricsLabel")}
                   value={lyrics}
                   onChange={(e) => setLyrics(e.target.value)}
                   placeholder={t("harmony.lyricsPlaceholder")}
                   rows={3}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-none"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none"
                 />
               </div>
 
@@ -592,7 +592,7 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
                   </span>
                 </div>
                 <audio controls src={result.mixedPreviewUrl} className="w-full h-9" />
-                <p className="text-[11px] text-white/35 mt-2 leading-relaxed">{result.modeNote}</p>
+                <p className="text-[11px] text-white/50 mt-2 leading-relaxed">{result.modeNote}</p>
                 <p className="text-[11px] text-primary/80 font-semibold mt-1">{MADE_WITH}</p>
               </div>
 

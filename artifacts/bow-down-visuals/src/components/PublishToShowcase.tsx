@@ -94,7 +94,7 @@ export function PublishToShowcase({ mediaType, mediaUrl, thumbnailUrl, defaultTi
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t("showcasePublish.titlePlaceholder")}
               maxLength={120}
-              className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none"
+              className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/50 focus:outline-none"
             />
           </div>
           <div>
@@ -105,7 +105,7 @@ export function PublishToShowcase({ mediaType, mediaUrl, thumbnailUrl, defaultTi
               placeholder={t("showcasePublish.descPlaceholder")}
               maxLength={500}
               rows={2}
-              className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none resize-none"
+              className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/50 focus:outline-none resize-none"
             />
           </div>
           <div>
@@ -115,7 +115,7 @@ export function PublishToShowcase({ mediaType, mediaUrl, thumbnailUrl, defaultTi
               onChange={(e) => setCreatorName(e.target.value)}
               placeholder={t("showcasePublish.creatorPlaceholder")}
               maxLength={60}
-              className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none"
+              className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/50 focus:outline-none"
             />
           </div>
           <Button
@@ -126,7 +126,7 @@ export function PublishToShowcase({ mediaType, mediaUrl, thumbnailUrl, defaultTi
           >
             {publishing ? <><Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> {t("showcasePublish.publishing")}</> : t("showcasePublish.btnPublish")}
           </Button>
-          <p className="text-[11px] text-white/30 text-center">
+          <p className="text-[11px] text-white/50 text-center">
             {t("showcasePublish.note")}
           </p>
         </div>

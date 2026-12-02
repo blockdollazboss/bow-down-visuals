@@ -29,7 +29,7 @@ export function EditorCard({
           )}
           <div className="flex-1 min-w-0">
             {title && <h3 className="text-xs font-black text-white uppercase tracking-wider">{title}</h3>}
-            {subtitle && <p className="text-[11px] text-white/35 mt-0.5">{subtitle}</p>}
+            {subtitle && <p className="text-[11px] text-white/50 mt-0.5">{subtitle}</p>}
           </div>
           {right}
         </div>
@@ -198,7 +198,7 @@ export function TextInput({
       placeholder={placeholder}
       aria-label={ariaLabel ?? placeholder}
       data-testid={testId}
-      className="w-full bg-white/[0.04] border border-white/[0.1] rounded-lg px-3 py-2 text-sm text-white/80 placeholder:text-white/25 focus:outline-none focus:border-primary/40 transition-colors"
+      className="w-full bg-white/[0.04] border border-white/[0.1] rounded-lg px-3 py-2 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-primary/40 transition-colors"
     />
   );
 }

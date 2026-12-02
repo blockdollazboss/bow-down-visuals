@@ -311,7 +311,7 @@ function GoLiveMain() {
             <label className="block">
               <span className="text-xs font-bold text-white/60 uppercase tracking-wider">{t("goLive.gameLabel")}</span>
               <div className="relative mt-1.5">
-                <Gamepad2 className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
+                <Gamepad2 className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
                 <input
                   value={game}
                   onChange={(e) => setGame(e.target.value)}
@@ -337,7 +337,7 @@ function GoLiveMain() {
             >
               <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition-all ${mentionEveryone ? "left-[18px]" : "left-0.5"}`} />
             </button>
-            {mentionEveryone ? <Bell className="h-4 w-4 text-amber-300" /> : <BellOff className="h-4 w-4 text-white/30" />}
+            {mentionEveryone ? <Bell className="h-4 w-4 text-amber-300" /> : <BellOff className="h-4 w-4 text-white/50" />}
             {t("goLive.pingBefore")}<span className="font-mono font-bold text-amber-200">@everyone</span>{t("goLive.pingAfter")}
           </div>
 
@@ -456,7 +456,7 @@ function GoLiveMain() {
                   </div>
                   <button
                     onClick={() => handleDeleteStream(s.id)}
-                    className="text-white/30 hover:text-red-400 transition-colors p-1.5"
+                    className="text-white/50 hover:text-red-400 transition-colors p-1.5"
                     aria-label={t("goLive.cancelStreamAria", { title: s.title })}
                     data-testid={`btn-cancel-stream-${s.id}`}
                   >

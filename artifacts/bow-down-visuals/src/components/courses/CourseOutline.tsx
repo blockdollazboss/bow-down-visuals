@@ -92,7 +92,7 @@ export default function CourseOutline({ productId }: { productId: string }) {
                       </span>
                     )
                   ) : (
-                    <Lock className="h-3.5 w-3.5 shrink-0 text-white/30" />
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-white/50" />
                   )}
                   {lesson.dripDayOffset > 0 && (
                     <span className="shrink-0 rounded-full border border-white/15 px-2 py-0.5 text-[11px] font-semibold text-white/50">

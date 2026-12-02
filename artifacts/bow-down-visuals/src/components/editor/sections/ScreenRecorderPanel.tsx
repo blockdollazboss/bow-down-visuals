@@ -615,7 +615,7 @@ export function ScreenRecorderPanel({
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] text-white/30 mt-1.5">{tr("sourceHint")}</p>
+              <p className="text-[10px] text-white/50 mt-1.5">{tr("sourceHint")}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -674,7 +674,7 @@ export function ScreenRecorderPanel({
                   {tr(introOn ? "introOn" : "introOff")}
                 </button>
               </div>
-              <p className="text-[10px] text-white/30">{tr("brandNote")}</p>
+              <p className="text-[10px] text-white/50">{tr("brandNote")}</p>
             </div>
 
             <button
@@ -738,7 +738,7 @@ export function ScreenRecorderPanel({
                     </button>
                   ))}
                 </div>
-                <p className="text-[10px] text-white/30 mt-1.5">{tr("dragHint")}</p>
+                <p className="text-[10px] text-white/50 mt-1.5">{tr("dragHint")}</p>
               </div>
             )}
 
@@ -864,7 +864,7 @@ export function ScreenRecorderPanel({
             >
               <Send className="h-4 w-4" /> {tr("sendToTimeline")}
             </button>
-            <p className="text-[10px] text-white/30 text-center">{tr("uploadNote")}</p>
+            <p className="text-[10px] text-white/50 text-center">{tr("uploadNote")}</p>
             <button
               type="button"
               onClick={fullReset}

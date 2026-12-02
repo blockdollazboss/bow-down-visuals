@@ -94,7 +94,7 @@ const PLATFORM_OPTS: PlatformOpt[] = [
 const NICHE_PRESETS = ["music", "gaming", "comedy", "fitness", "beauty", "tech", "education", "lifestyle"];
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-primary/20";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-primary/20";
 const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40";
 
 async function api<T>(path: string, token: string | null, init?: RequestInit): Promise<T> {
@@ -781,7 +781,7 @@ function PostingAccountsStrip(props: {
               : null;
             return (
               <div key={s.platform} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3">
-                <Icon className={`h-4 w-4 shrink-0 ${s.state === "none" ? "text-white/35" : "text-primary"}`} />
+                <Icon className={`h-4 w-4 shrink-0 ${s.state === "none" ? "text-white/50" : "text-primary"}`} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-white/85">
                     {label}
@@ -1025,7 +1025,7 @@ function QueueTab(props: {
               <FromReleaseChip post={p} />
               <ProvenanceChip post={p} />
             </div>
-            <p className="mt-1.5 truncate text-sm text-white/70">{p.caption || <span className="italic text-white/30">{t("scheduler.noCaption")}</span>}</p>
+            <p className="mt-1.5 truncate text-sm text-white/70">{p.caption || <span className="italic text-white/50">{t("scheduler.noCaption")}</span>}</p>
             <p className="mt-1 flex items-center gap-1.5 text-[13px] text-white/45">
               <Clock3 className="h-3.5 w-3.5" />
               {p.scheduledAt ? prettyDateTime(p.scheduledAt) : "—"}
@@ -1082,7 +1082,7 @@ function DraftsTab(props: {
       {props.posts.map((p) => (
         <div key={p.id} className={`rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
           <MediaThumb post={p} large />
-          <p className="mt-3 line-clamp-2 min-h-[2.5rem] text-sm text-white/70">{p.caption || <span className="italic text-white/30">{t("scheduler.noCaption")}</span>}</p>
+          <p className="mt-3 line-clamp-2 min-h-[2.5rem] text-sm text-white/70">{p.caption || <span className="italic text-white/50">{t("scheduler.noCaption")}</span>}</p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {p.platforms.map((pl) => (
               <span key={pl} className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white/60">
@@ -1149,7 +1149,7 @@ function PostedTab(props: { posts: ScheduledPostShape[] }) {
                 </span>
               ))}
             </div>
-            <p className="mt-1.5 truncate text-sm text-white/70">{p.caption || <span className="italic text-white/30">{t("scheduler.noCaption")}</span>}</p>
+            <p className="mt-1.5 truncate text-sm text-white/70">{p.caption || <span className="italic text-white/50">{t("scheduler.noCaption")}</span>}</p>
             <p className="mt-1 text-[13px] text-white/45">
               {p.postedAt ? `Posted ${prettyDateTime(p.postedAt)}` : `Updated ${prettyDateTime(p.updatedAt)}`}
               {p.lastError && p.status === "failed" && <span className="text-red-300/80"> · {p.lastError.slice(0, 120)}</span>}
@@ -1846,7 +1846,7 @@ function BestTimeOptimizer(props: {
                 </span>
               )}
             </div>
-            <p className="mt-2 max-w-3xl text-[12px] italic leading-relaxed text-white/35">{result.benchmarkNote}</p>
+            <p className="mt-2 max-w-3xl text-[12px] italic leading-relaxed text-white/50">{result.benchmarkNote}</p>
 
             {/* top slots */}
             <h3 className="mt-8 font-display text-lg font-black">{t("scheduler.bestTime.topSlots")}</h3>
@@ -1909,7 +1909,7 @@ function BestTimeOptimizer(props: {
                         <div className="grid gap-1" style={{ gridTemplateColumns: "76px repeat(24, minmax(0, 1fr))" }}>
                           <div />
                           {Array.from({ length: 24 }, (_, h) => (
-                            <div key={h} className="text-center text-[9px] font-semibold uppercase tracking-wide text-white/30">
+                            <div key={h} className="text-center text-[9px] font-semibold uppercase tracking-wide text-white/50">
                               {h % 3 === 0 ? hourLabel(h) : ""}
                             </div>
                           ))}
@@ -2011,12 +2011,12 @@ function SharedScheduleView(props: { shared: SharedSchedule; ctaHref: string; ct
           ))}
         </div>
 
-        <p className="mt-4 text-[12px] italic text-white/35">{t("scheduler.shared.honesty")}</p>
+        <p className="mt-4 text-[12px] italic text-white/50">{t("scheduler.shared.honesty")}</p>
 
         <Button asChild className="mt-6 bg-primary font-bold text-black hover:bg-primary/90">
           <a href={ctaHref}>{ctaLabel}</a>
         </Button>
-        <p className="mt-3 text-[11px] uppercase tracking-widest text-white/30">{t("scheduler.shared.powered")}</p>
+        <p className="mt-3 text-[11px] uppercase tracking-widest text-white/50">{t("scheduler.shared.powered")}</p>
       </div>
     </div>
   );
@@ -2320,7 +2320,7 @@ function ComposerModal(props: {
             >
               {uploading ? <Loader2 className="h-8 w-8 animate-spin text-primary" /> : <Upload className="h-8 w-8 text-primary/70" />}
               <span className="text-sm font-semibold">{uploading ? t("scheduler.composer.uploading") : t("scheduler.composer.uploadCta")}</span>
-              <span className="text-[12px] text-white/35">{t("scheduler.composer.uploadNote")}</span>
+              <span className="text-[12px] text-white/50">{t("scheduler.composer.uploadNote")}</span>
             </button>
           )}
           <input
@@ -2395,7 +2395,7 @@ function ComposerModal(props: {
             className={`${inputClass} resize-y`}
           />
           {hubProject.attribution ? (
-            <p className="mt-1.5 text-[11px] text-white/35">
+            <p className="mt-1.5 text-[11px] text-white/50">
               {t("hubSpine.madeWith")} · {t("scheduler.composer.attributionNote")}{" "}
               <a href="/create?panel=hub" className="text-primary/80 hover:underline">{t("scheduler.composer.attributionChange")}</a>
             </p>
@@ -2501,7 +2501,7 @@ function ComposerModal(props: {
             <input aria-label={t("scheduler.composer.time")} type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`${inputClass} [color-scheme:dark]`} />
           </div>
         </div>
-        <p className="mt-2 text-[12px] text-white/35">
+        <p className="mt-2 text-[12px] text-white/50">
           {t("scheduler.composer.timezoneNote", { tz: props.timezone })}
         </p>
 

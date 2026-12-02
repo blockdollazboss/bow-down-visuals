@@ -324,7 +324,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
           <h3 className="text-sm font-black text-white uppercase tracking-wider">
             {t(`${ns}.title`)}
           </h3>
-          <p className="text-xs text-white/30 mt-0.5 truncate">{t(`${ns}.subtitle`)}</p>
+          <p className="text-xs text-white/50 mt-0.5 truncate">{t(`${ns}.subtitle`)}</p>
         </div>
         <span className="text-[10px] font-black text-primary/80 uppercase tracking-widest border border-primary/30 bg-primary/10 rounded-full px-2.5 py-1 shrink-0">
           {t(`${ns}.planCost`, { cost: PLAN_CREDITS })}
@@ -437,7 +437,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
                     <button aria-label={t(`${ns}.removeShot`)}
                       onClick={() => removeShot(shot.id)}
                       disabled={shots.length <= 1}
-                      className="ml-auto text-white/30 hover:text-red-400 transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
+                      className="ml-auto text-white/50 hover:text-red-400 transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
                       title={t(`${ns}.removeShot`)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -557,7 +557,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/[0.04] transition-colors text-left"
                   >
                     <span className="text-xs font-bold text-white/70 truncate flex-1">{p.name}</span>
-                    <span className="text-[10px] text-white/30 shrink-0">
+                    <span className="text-[10px] text-white/50 shrink-0">
                       {p.shots.length} {t(`${ns}.shotsWord`)}
                     </span>
                   </button>
@@ -614,7 +614,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-white/30">
+              <p className="text-[11px] text-white/50">
                 {t(`${ns}.sendHint`)}
               </p>
             </div>

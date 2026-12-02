@@ -113,7 +113,7 @@ export default function HookRewriter({ onUseAsTopic }: HookRewriterProps) {
             placeholder={t("wave8.hookRewriter.postPlaceholder")}
             maxLength={2000}
             rows={4}
-            className="w-full resize-y rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+            className="w-full resize-y rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
           />
         </div>
         <div className="flex flex-col gap-4">
@@ -126,7 +126,7 @@ export default function HookRewriter({ onUseAsTopic }: HookRewriterProps) {
               onChange={(e) => setNiche(e.target.value)}
               placeholder={t("wave8.hookRewriter.nichePlaceholder")}
               maxLength={100}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
             />
           </div>
           <Button

@@ -71,7 +71,7 @@ const SHOW_NOTES_COST = 100;
 const AUDIOGRAM_COST = getCreditCost("/api/audiogram")?.cost ?? 250;
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const SECTIONS = [
   { key: "warmup", icon: Flame },
@@ -441,7 +441,7 @@ export default function GuestQuestions({ guestName: prefillGuest }: { guestName?
             placeholder={t("podcast.guestQuestions.form.bioPh")}
             className={`${inputClass} resize-y`}
           />
-          <p className="mt-1.5 text-xs text-white/35">
+          <p className="mt-1.5 text-xs text-white/50">
             {t("podcast.guestQuestions.form.honestyNote")}
           </p>
         </div>
@@ -507,7 +507,7 @@ export default function GuestQuestions({ guestName: prefillGuest }: { guestName?
                   <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
                     <s.icon className="h-3.5 w-3.5" />
                     {t(`podcast.guestQuestions.sections.${s.key}`)}
-                    <span className="text-white/30">· {items.length}</span>
+                    <span className="text-white/50">· {items.length}</span>
                   </h3>
                   <ol className="space-y-2.5">
                     {items.map((q, i) => (
@@ -530,7 +530,7 @@ export default function GuestQuestions({ guestName: prefillGuest }: { guestName?
           </div>
 
           {(result.creditsUsed != null || result.creditsRemaining != null) && (
-            <p className="mt-4 text-center text-xs text-white/35">
+            <p className="mt-4 text-center text-xs text-white/50">
               {t("podcast.guestQuestions.results.creditsNote", {
                 used: result.creditsUsed ?? QUESTION_COST,
                 remaining: result.creditsRemaining ?? 0,

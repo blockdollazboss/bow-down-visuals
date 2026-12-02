@@ -168,7 +168,7 @@ export default function Showcase() {
         ) : items.length === 0 ? (
           <div className={`text-center py-16 rounded-2xl border ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3] text-[#2A1E07] shadow-[0_10px_30px_rgba(122,90,18,0.12)]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <p className={`${isLight ? "text-[#6B5B36]" : "text-white/50"} mb-2`}>The showcase is just getting started.</p>
-            <p className={`text-sm ${isLight ? "text-[#8A7A56]" : "text-white/35"}`}>Be the first to publish your creation.</p>
+            <p className={`text-sm ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>Be the first to publish your creation.</p>
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

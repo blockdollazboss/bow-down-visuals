@@ -73,7 +73,7 @@ function CopyBtn({ text }: { text: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}
-      className="flex items-center gap-1 text-[10px] text-white/30 hover:text-primary transition-colors px-2 py-1 rounded hover:bg-primary/10"
+      className="flex items-center gap-1 text-[10px] text-white/50 hover:text-primary transition-colors px-2 py-1 rounded hover:bg-primary/10"
     >
       {copied ? <><Check className="h-3 w-3 text-green-400" /> {t("myClips.copied")}</> : <><Copy className="h-3 w-3" /> {t("myClips.copyUrl")}</>}
     </button>
@@ -210,13 +210,13 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
             </div>
             <div>
               <p className="text-sm font-bold text-white">{t("myClips.attachToScene")}</p>
-              <p className="text-[11px] text-white/35">{t("myClips.noCharge")}</p>
+              <p className="text-[11px] text-white/50">{t("myClips.noCharge")}</p>
             </div>
           </div>
           <button
             aria-label={t("myClips.close")}
             onClick={onClose}
-            className="h-7 w-7 flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-white/30 hover:text-white transition-colors"
+            className="h-7 w-7 flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-white/50 hover:text-white transition-colors"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -231,7 +231,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold text-white truncate">{clip.title || t("myClips.sceneClip")}</p>
-              <p className="text-[10px] text-white/35">{formatDate(clip.created_at)}</p>
+              <p className="text-[10px] text-white/50">{formatDate(clip.created_at)}</p>
             </div>
           </div>
 
@@ -255,7 +255,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
             <div className="text-center py-6">
               <Layers className="h-8 w-8 text-white/20 mx-auto mb-2" />
               <p className="text-sm text-white/50 font-medium">{t("myClips.noProjects")}</p>
-              <p className="text-[11px] text-white/30 mt-1">{t("myClips.noProjectsHint")}</p>
+              <p className="text-[11px] text-white/50 mt-1">{t("myClips.noProjectsHint")}</p>
             </div>
           ) : attachedInfo ? (
             /* Success state */
@@ -288,13 +288,13 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
                       <div className="min-w-0">
                         <p className="text-sm font-semibold truncate">{p.title}</p>
                         {(p.artist_name || p.song_title) && (
-                          <p className="text-[10px] text-white/35 truncate">
+                          <p className="text-[10px] text-white/50 truncate">
                             {[p.artist_name, p.song_title].filter(Boolean).join(" — ")}
                           </p>
                         )}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                        <span className="text-[10px] text-white/30">{(p.output_data?.scenes ?? []).length} {t("myClips.scenes")}</span>
+                        <span className="text-[10px] text-white/50">{(p.output_data?.scenes ?? []).length} {t("myClips.scenes")}</span>
                         {selectedProject?.id === p.id && <Check className="h-3.5 w-3.5 text-primary" />}
                       </div>
                     </button>
@@ -306,7 +306,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
               {selectedProject && scenes.length === 0 && (
                 <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-3 py-3 text-center">
                   <p className="text-xs font-bold text-amber-400">{t("myClips.noScenes")}</p>
-                  <p className="text-[10px] text-white/35 mt-0.5"> {t("myClips.openVisualVibesLoadYour")} </p>
+                  <p className="text-[10px] text-white/50 mt-0.5"> {t("myClips.openVisualVibesLoadYour")} </p>
                   <Link
                     href={`/video-editor?project=${selectedProject.id}`}
                     className="inline-flex items-center gap-1 mt-2 text-[10px] font-bold text-primary hover:underline"
@@ -335,7 +335,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
                             <p className="text-sm font-semibold"> {t("myClips.scene")} {scene.sceneNumber ?? "?"}{scene.section ? ` — ${scene.section}` : ""}
                             </p>
                             {scene.timestamp && (
-                              <p className="text-[10px] text-white/35">{scene.timestamp}</p>
+                              <p className="text-[10px] text-white/50">{scene.timestamp}</p>
                             )}
                             {scene.lyricLine && (
                               <p className="text-[10px] text-white/25 truncate mt-0.5 italic">"{scene.lyricLine}"</p>
@@ -476,7 +476,7 @@ function CopyTextBtn({ text, label }: { text: string; label: string }) {
 }
 
 const seoInputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => void }) {
   const { t } = useTranslation();
@@ -561,13 +561,13 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
             </div>
             <div>
               <p className="text-sm font-bold text-white">{t("myClips.videoSEOScore")}</p>
-              <p className="text-[11px] text-white/35">{t("myClips.n75VisualBucsTitleDescription")}</p>
+              <p className="text-[11px] text-white/50">{t("myClips.n75VisualBucsTitleDescription")}</p>
             </div>
           </div>
           <button
             aria-label={t("myClips.close")}
             onClick={onClose}
-            className="h-7 w-7 flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-white/30 hover:text-white transition-colors"
+            className="h-7 w-7 flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-white/50 hover:text-white transition-colors"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -583,7 +583,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{clip.title || t("myClips.sceneClip")}</p>
-                  <p className="text-[10px] text-white/35">{t("myClips.scoreThisClipSPublish")}</p>
+                  <p className="text-[10px] text-white/50">{t("myClips.scoreThisClipSPublish")}</p>
                 </div>
               </div>
 
@@ -876,8 +876,8 @@ function ClipCard({
               {clip.title || t("myClips.sceneClip")}
             </p>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <Calendar className="h-3 w-3 text-white/30 shrink-0" />
-              <p className="text-[11px] text-white/35">{formatDate(clip.created_at)}</p>
+              <Calendar className="h-3 w-3 text-white/50 shrink-0" />
+              <p className="text-[11px] text-white/50">{formatDate(clip.created_at)}</p>
             </div>
             {characterName && (
               <p className="text-[11px] text-[#C9A84C] mt-0.5 truncate">{t("myClips.madeAs")} {characterName}</p>
@@ -894,7 +894,7 @@ function ClipCard({
           <div>
             <button aria-expanded={showPrompt}
               onClick={() => setShowPrompt((s) => !s)}
-              className="text-[10px] text-white/30 hover:text-white/60 transition-colors flex items-center gap-1"
+              className="text-[10px] text-white/50 hover:text-white/60 transition-colors flex items-center gap-1"
             >
               <Film className="h-3 w-3" />
               {showPrompt ? t("myClips.hidePrompt") : t("myClips.showPrompt")}
@@ -921,7 +921,7 @@ function ClipCard({
           onClick={() => onSeoScore(clip)}
           className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-bold text-amber-400 border border-amber-400/25 bg-amber-400/5 hover:bg-amber-400/10 hover:border-amber-400/40 transition-colors"
         >
-          <Target className="h-3.5 w-3.5" /> {t("myClips.seoScore")} <span className="text-white/30 font-normal">· 75</span>
+          <Target className="h-3.5 w-3.5" /> {t("myClips.seoScore")} <span className="text-white/50 font-normal">· 75</span>
         </button>
 
         {/* Extract audio — pull the MP3 out of this clip */}
@@ -948,7 +948,7 @@ function ClipCard({
               <Film className="h-3.5 w-3.5" />
             )}
             {extracting ? t("myClips.extracting") : t("myClips.extractAudio")}{" "}
-            <span className="text-white/30 font-normal">· {t("myClips.extractAudioCost")}</span>
+            <span className="text-white/50 font-normal">· {t("myClips.extractAudioCost")}</span>
           </button>
         )}
 
@@ -1000,7 +1000,7 @@ function ClipCard({
                 >{t("myClips.yes")}</button>
                 <button
                   onClick={() => setConfirmDelete(false)}
-                  className="text-[10px] text-white/30 hover:text-white/60 transition-colors px-2 py-1"
+                  className="text-[10px] text-white/50 hover:text-white/60 transition-colors px-2 py-1"
                 >{t("myClips.no")}</button>
               </>
             ) : (
@@ -1126,7 +1126,7 @@ export default function MyClips() {
             </div>
             <div>
               <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">{t("myClips.title")}</h1>
-              <p className="text-white/35 text-sm">
+              <p className="text-white/50 text-sm">
                 {loading ? t("myClips.loading") : t("myClips.lengthClipSGenerated", { length: clips.length, s: clips.length !== 1 ? "s" : "" })}
               </p>
             </div>

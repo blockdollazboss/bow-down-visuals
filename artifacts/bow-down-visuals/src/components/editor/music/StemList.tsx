@@ -206,7 +206,7 @@ export function StemList({ settings, onChange, variant }: StemListProps) {
                       className="w-full bg-transparent text-sm font-semibold text-white/85 focus:outline-none disabled:opacity-70"
                       data-testid={`stem-name-${stem.id}`}
                     />
-                    <p className="text-[10px] text-white/30 truncate">
+                    <p className="text-[10px] text-white/50 truncate">
                       {stem.type} · {(stem.fileSize / (1024 * 1024)).toFixed(1)}MB
                       {stem.durationSec ? ` · ${formatDuration(stem.durationSec)}` : ""}
                     </p>

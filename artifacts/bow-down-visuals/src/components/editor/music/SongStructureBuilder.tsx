@@ -52,7 +52,7 @@ const DEFAULT_BARS: Record<string, number> = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 let sectionKey = 0;
 function newSection(type: string): StructureSection & { key: number } {
@@ -266,7 +266,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
           <p className="text-sm font-black text-white">{t("wave9.structure.title")}</p>
           <p className="text-[11px] text-white/40">{t("wave9.structure.subtitle")}</p>
         </div>
-        {open ? <ChevronUp className="h-4 w-4 text-white/30 shrink-0" /> : <ChevronDown className="h-4 w-4 text-white/30 shrink-0" />}
+        {open ? <ChevronUp className="h-4 w-4 text-white/50 shrink-0" /> : <ChevronDown className="h-4 w-4 text-white/50 shrink-0" />}
       </button>
 
       {open && (
@@ -305,7 +305,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
                 }`}
               >
                 <GripVertical className="h-4 w-4 text-white/25 cursor-grab shrink-0" />
-                <span className="text-[10px] font-black text-white/30 w-5 shrink-0">{i + 1}</span>
+                <span className="text-[10px] font-black text-white/50 w-5 shrink-0">{i + 1}</span>
                 <span className="text-[13px] font-black text-white flex-1 truncate">{s.type}</span>
                 <label className="flex items-center gap-1.5 text-[11px] text-white/45 shrink-0">
                   {t("wave9.structure.bars")}
@@ -331,7 +331,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
             ))}
           </div>
 
-          <p className="text-[11px] text-white/35">
+          <p className="text-[11px] text-white/50">
             {t("wave9.structure.totalBars", { count: totalBars })}
           </p>
 
@@ -387,14 +387,14 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
                 <div key={i} className="rounded-xl border border-white/10 bg-black/40 p-3">
                   <div className="flex items-baseline gap-2 flex-wrap">
                     <span className="text-sm font-black text-primary">{a.type}</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-white/35">
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-white/50">
                       {t("wave9.structure.barRange", { start: a.startsAtBar, bars: a.bars })}
                     </span>
                     <span className="ml-auto text-[10px] font-bold uppercase tracking-wide text-primary/80">{a.energy}</span>
                   </div>
                   <p className="mt-1 text-xs text-white/55 leading-relaxed">{a.direction}</p>
                   {a.lyricMap && (
-                    <p className="mt-1 text-[11px] text-white/35 italic">{a.lyricMap}</p>
+                    <p className="mt-1 text-[11px] text-white/50 italic">{a.lyricMap}</p>
                   )}
                 </div>
               ))}
@@ -451,7 +451,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
                     >
                       {s.name}
                     </button>
-                    <span className="text-[10px] text-white/30 shrink-0">{s.sections.length} sections</span>
+                    <span className="text-[10px] text-white/50 shrink-0">{s.sections.length} sections</span>
                     <button
                       type="button"
                       onClick={() => void deleteSaved(s.id)}
@@ -464,7 +464,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
                 ))}
               </div>
             ) : (
-              <p className="text-[11px] text-white/30">{t("wave9.structure.noSaved")}</p>
+              <p className="text-[11px] text-white/50">{t("wave9.structure.noSaved")}</p>
             )}
           </div>
 

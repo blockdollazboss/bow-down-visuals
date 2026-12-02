@@ -67,7 +67,7 @@ export function AltTextField({
           <Accessibility className="h-3.5 w-3.5 text-[#d4af37]" />
           {label}
         </label>
-        <span className={`text-[11px] ${value.length >= ALT_TEXT_MAX_CHARS ? "text-red-400" : "text-white/30"}`}>
+        <span className={`text-[11px] ${value.length >= ALT_TEXT_MAX_CHARS ? "text-red-400" : "text-white/50"}`}>
           {value.length}/{ALT_TEXT_MAX_CHARS}
         </span>
       </div>
@@ -79,7 +79,7 @@ export function AltTextField({
           maxLength={ALT_TEXT_MAX_CHARS}
           placeholder="e.g. A performer in a gold jacket on a dark stage, red lights, crowd silhouettes below."
           aria-label={label}
-          className="w-full resize-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 pr-9 text-sm text-white placeholder:text-white/25 focus:border-[#d4af37]/60 focus:outline-none"
+          className="w-full resize-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 pr-9 text-sm text-white placeholder:text-white/50 focus:border-[#d4af37]/60 focus:outline-none"
         />
         {value && (
           <button
@@ -103,7 +103,7 @@ export function AltTextField({
           {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
           {generating ? "Describing…" : "Describe with AI — free"}
         </button>
-        <span className="text-[11px] text-white/35">
+        <span className="text-[11px] text-white/50">
           For fans using screen readers. Describe the scene — never name a person. You can edit or clear it.
         </span>
       </div>

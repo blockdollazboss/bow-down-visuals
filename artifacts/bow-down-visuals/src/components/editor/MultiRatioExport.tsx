@@ -334,9 +334,9 @@ export function MultiRatioExportCard({
               value={manualUrl}
               onChange={(e) => setManualUrl(e.target.value)}
               placeholder={t("videoEditor.multiRatio.sourcePlaceholder")}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-primary/60"
             />
-            <p className="mt-1 text-[11px] text-white/35">{t("videoEditor.multiRatio.sourceHint")}</p>
+            <p className="mt-1 text-[11px] text-white/50">{t("videoEditor.multiRatio.sourceHint")}</p>
           </div>
         )}
 
@@ -733,7 +733,7 @@ export function ExtractAudioCard({ videoUrl }: { videoUrl: string | null }) {
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder={t("videoEditor.extractAudio.sourcePlaceholder")}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/25 outline-none focus:border-primary/60"
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-primary/60"
             />
           </div>
         )}

@@ -54,19 +54,19 @@ export function TranscriptEditPanel({ scenes, settings, totalDuration, onTextEdi
         </p>
       )}
       {!onTextEdit && (
-        <p className="text-[11px] text-white/35 mb-2">{t("transcriptEditPanel.connectNote")}</p>
+        <p className="text-[11px] text-white/50 mb-2">{t("transcriptEditPanel.connectNote")}</p>
       )}
       {segments.length === 0 ? (
-        <p className="text-[11px] text-white/30">{t("transcriptEditPanel.empty")}</p>
+        <p className="text-[11px] text-white/50">{t("transcriptEditPanel.empty")}</p>
       ) : (
         <div className="space-y-1.5">
           {segments.map((seg, i) => (
             <div key={seg.sceneId} className="flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-2 py-1.5">
-              <span className="text-[10px] font-mono text-white/35 w-14 shrink-0">
+              <span className="text-[10px] font-mono text-white/50 w-14 shrink-0">
                 {seg.startSec.toFixed(1)}–{seg.endSec.toFixed(1)}s
               </span>
               <p className="flex-1 min-w-0 text-[11px] text-white/80 truncate" title={seg.text}>
-                {seg.text || <span className="text-white/30">{t("transcriptEditPanel.noText")}</span>}
+                {seg.text || <span className="text-white/50">{t("transcriptEditPanel.noText")}</span>}
               </p>
               <button type="button" disabled={!onTextEdit || i === 0} onClick={() => move(i, -1)}
                 className="inline-flex items-center text-[10px] font-bold text-white/50 hover:text-white border border-white/10 rounded px-1.5 py-1 disabled:opacity-30" aria-label={t("transcriptEditPanel.moveEarlier")} title={t("transcriptEditPanel.moveEarlier")}>
@@ -84,7 +84,7 @@ export function TranscriptEditPanel({ scenes, settings, totalDuration, onTextEdi
           ))}
         </div>
       )}
-      <p className="text-[10px] text-white/30 mt-2">
+      <p className="text-[10px] text-white/50 mt-2">
         {t("transcriptEditPanel.footerNote")}
       </p>
     </EditorCard>

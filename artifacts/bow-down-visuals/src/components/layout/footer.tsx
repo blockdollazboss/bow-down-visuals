@@ -111,10 +111,10 @@ export function SiteFooter() {
   const T = {
     label: isLight ? "text-[#8a6d2f]" : "text-white/50",
     link: isLight ? "text-[#4A3B22] hover:text-[#8a6d2f]" : "text-white/60 hover:text-white",
-    body: isLight ? "text-[#4A3B22]/80" : "text-white/35",
+    body: isLight ? "text-[#4A3B22]/80" : "text-white/50",
     muted: isLight ? "text-[#8a6d2f]/70 hover:text-primary" : "text-white/40 hover:text-primary",
     copy: isLight ? "text-[#8a6d2f]/70" : "text-white/45",
-    fine: isLight ? "text-[#8a6d2f]/50" : "text-white/35",
+    fine: isLight ? "text-[#8a6d2f]/50" : "text-white/50",
     icon: isLight ? "text-[#8a6d2f]" : "text-white/50",
     border: isLight ? "border-[#c9a84c]/25" : "border-[#C9A84C]/20",
     socialBorder: isLight ? "border-[#c9a84c]/40 bg-[#FDFBF5]" : "border-[#C9A84C]/30 bg-[#C9A84C]/[0.05]",

@@ -352,7 +352,7 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
             <Label className="flex items-center gap-1.5">
               <LayoutTemplate className="h-3.5 w-3.5 text-[#C9A84C]" />
               {t("books.templates.shelfTitle", { defaultValue: "Start from a template" })}
-              <span className="text-white/35 font-normal normal-case">
+              <span className="text-white/50 font-normal normal-case">
                 {t("books.templates.shelfNote", { defaultValue: "— optional, always free" })}
               </span>
             </Label>
@@ -389,7 +389,7 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
                 <ul className="mt-2 space-y-1 max-h-44 overflow-y-auto pr-1">
                   {bookTemplateSeed(selectedTemplate).chapters.map((ch) => (
                     <li key={ch.position} className="flex items-baseline gap-2 text-xs">
-                      <span className={`shrink-0 text-[9px] font-bold uppercase tracking-wider ${ch.kind === "chapter" ? "text-white/30" : "text-[#C9A84C]/70"}`}>
+                      <span className={`shrink-0 text-[9px] font-bold uppercase tracking-wider ${ch.kind === "chapter" ? "text-white/50" : "text-[#C9A84C]/70"}`}>
                         {ch.kind === "front" ? t("books.front") : ch.kind === "back" ? t("books.back") : t("books.chapter")}
                       </span>
                       <span className="text-white/70">{ch.title}</span>
@@ -683,7 +683,7 @@ function BookEditor({
                   <button
                     aria-label={t("books.deleteChapter")}
                     onClick={(e) => { e.stopPropagation(); setConfirmDeleteChapterId(c.id); }}
-                    className="opacity-0 group-hover:opacity-100 text-white/30 hover:text-red-400"
+                    className="opacity-0 group-hover:opacity-100 text-white/50 hover:text-red-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -746,7 +746,7 @@ function BookEditor({
                 className="min-h-[50vh] bg-white/[0.02] border-white/10 text-white/90 leading-relaxed text-base"
                 style={{ fontFamily: "Georgia, serif", fontSize: "17px", lineHeight: "1.8" }}
               />
-              <p className="text-white/30 text-xs mt-2">{countWords(content).toLocaleString()} {t("books.wordsInThisChapter")}</p>
+              <p className="text-white/50 text-xs mt-2">{countWords(content).toLocaleString()} {t("books.wordsInThisChapter")}</p>
             </>
           ) : (
             <div className="text-center py-20 text-white/40">
@@ -1076,7 +1076,7 @@ function AiAssistPanel({
         <Sparkles className="h-4 w-4 text-[#C9A84C]" />
         <p className="text-sm font-bold text-[#C9A84C]">{t("books.aiGhostwriter")}</p>
       </div>
-      <p className="text-white/30 text-xs mb-4">{t("books.n100VisualBucsPerAssist")}</p>
+      <p className="text-white/50 text-xs mb-4">{t("books.n100VisualBucsPerAssist")}</p>
 
       <Textarea
         value={instruction}

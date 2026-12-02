@@ -42,7 +42,7 @@ import { getCreditCost } from "@/lib/credit-costs";
 const CREDIT_COST = getCreditCost("/api/setlist/flow")?.cost ?? 100;
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 interface LibrarySong {
   id: string;
@@ -429,7 +429,7 @@ export default function SetlistBuilder() {
               <div className={`no-print rounded-2xl border border-dashed p-12 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <ListMusic className="h-10 w-10 text-white/15 mx-auto mb-4" />
                 <p className="text-white/50 font-semibold mb-1">{t("setlist.emptyTitle")}</p>
-                <p className="text-white/30 text-sm">{t("setlist.emptyDesc")}</p>
+                <p className="text-white/50 text-sm">{t("setlist.emptyDesc")}</p>
               </div>
             ) : (
               <ol className="space-y-3">
@@ -503,7 +503,7 @@ export default function SetlistBuilder() {
                         <button aria-label={t("setlist.stageNotesTitle")}
                           onClick={() => setNotesOpen((p) => ({ ...p, [s.id]: !p[s.id] }))}
                           data-min-stars="3"
-                          className="rounded-lg p-1.5 text-white/30 hover:text-white hover:bg-white/10 transition"
+                          className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition"
                           title={t("setlist.stageNotesTitle")}
                         >
                           <StickyNote className="h-4 w-4" />
@@ -511,7 +511,7 @@ export default function SetlistBuilder() {
                         <button aria-label={t("setlist.moveUp")}
                           onClick={() => handleMove(i, i - 1)}
                           disabled={i === 0}
-                          className="rounded-lg p-1.5 text-white/30 hover:text-white hover:bg-white/10 transition disabled:opacity-20"
+                          className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition disabled:opacity-20"
                           title={t("setlist.moveUp")}
                         >
                           <ChevronUp className="h-4 w-4" />
@@ -519,14 +519,14 @@ export default function SetlistBuilder() {
                         <button aria-label={t("setlist.moveDown")}
                           onClick={() => handleMove(i, i + 1)}
                           disabled={i === songs.length - 1}
-                          className="rounded-lg p-1.5 text-white/30 hover:text-white hover:bg-white/10 transition disabled:opacity-20"
+                          className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition disabled:opacity-20"
                           title={t("setlist.moveDown")}
                         >
                           <ChevronDown className="h-4 w-4" />
                         </button>
                         <button aria-label={t("setlist.removeSong")}
                           onClick={() => removeSong(s.id)}
-                          className="rounded-lg p-1.5 text-white/30 hover:text-red-400 hover:bg-red-500/10 transition"
+                          className="rounded-lg p-1.5 text-white/50 hover:text-red-400 hover:bg-red-500/10 transition"
                           title={t("setlist.removeSong")}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -675,7 +675,7 @@ export default function SetlistBuilder() {
                   <li key={ls.id} className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-white truncate">{ls.title}</p>
-                      <p className="text-xs text-white/35">{ls.duration_sec ? formatDuration(parseDurationInput(ls.duration_sec)) : "Unknown length"}</p>
+                      <p className="text-xs text-white/50">{ls.duration_sec ? formatDuration(parseDurationInput(ls.duration_sec)) : "Unknown length"}</p>
                     </div>
                     <button
                       onClick={() => addFromLibrary(ls)}

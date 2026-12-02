@@ -41,7 +41,7 @@ interface Insight {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 const labelClass = "mb-1.5 block text-xs font-bold uppercase tracking-widest text-white/50";
 
 function fmtMoney(amount: string, currency = "USD"): string {
@@ -387,7 +387,7 @@ export default function RoyaltyTrackerPanel() {
               </>
             ) : sectionErrors.summary ? null : (
               <div className={`mb-8 rounded-2xl border border-dashed p-8 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <Upload className="mx-auto mb-3 h-8 w-8 text-white/30" />
+                <Upload className="mx-auto mb-3 h-8 w-8 text-white/50" />
                 <p className="font-bold">{t("royalties.empty.title")}</p>
                 <p className="mx-auto mt-1 max-w-md text-sm text-white/50">
                   {t("royalties.empty.desc")}

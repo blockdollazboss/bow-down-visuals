@@ -359,7 +359,7 @@ export function PromoCardsPanel() {
             onChange={(e) => setReleaseTitle(e.target.value)}
             placeholder={t("hubSpine.promoCards.releasePlaceholder")}
             maxLength={60}
-            className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
           />
         </div>
         <div>
@@ -371,7 +371,7 @@ export function PromoCardsPanel() {
             onChange={(e) => setArtistName(e.target.value)}
             placeholder={t("hubSpine.promoCards.artistPlaceholder")}
             maxLength={60}
-            className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
           />
         </div>
       </div>
@@ -409,7 +409,7 @@ export function PromoCardsPanel() {
               onChange={(e) => setMilestoneLabel(e.target.value.toUpperCase())}
               maxLength={24}
               placeholder="1M STREAMS"
-              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm font-black uppercase text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm font-black uppercase text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
             />
           </div>
         )}
@@ -457,7 +457,7 @@ export function PromoCardsPanel() {
               value={coverArt}
               onChange={(e) => setCoverArt(e.target.value)}
               placeholder={t("hubSpine.promoCards.coverPlaceholder")}
-              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
             />
           )}
           {coverArt && (
@@ -487,7 +487,7 @@ export function PromoCardsPanel() {
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Megaphone className="h-4 w-4" />}
         {loading ? t("hubSpine.promoCards.generating") : t("hubSpine.promoCards.generate")}
       </button>
-      <p className="mt-2 text-xs text-white/35">{t("hubSpine.promoCards.costNote")}</p>
+      <p className="mt-2 text-xs text-white/50">{t("hubSpine.promoCards.costNote")}</p>
 
       {error && (
         <p className="mt-4 flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
@@ -566,9 +566,9 @@ export function PromoCardsPanel() {
               onChange={(e) => setCaption(e.target.value)}
               rows={4}
               maxLength={280}
-              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
             />
-            <p className="mt-1 text-right text-[11px] text-white/30">{caption.length}/280</p>
+            <p className="mt-1 text-right text-[11px] text-white/50">{caption.length}/280</p>
           </div>
         </div>
       )}
@@ -686,7 +686,7 @@ export function PromoCardsPanel() {
               ))}
             </div>
             {historyHasMore && historyLimit !== null && (
-              <p className="mt-3 text-xs text-white/35">
+              <p className="mt-3 text-xs text-white/50">
                 {t("hubSpine.promoCards.historyMoreNote", { limit: historyLimit })}
               </p>
             )}

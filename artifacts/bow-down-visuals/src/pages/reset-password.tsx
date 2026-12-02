@@ -132,7 +132,7 @@ export default function ResetPassword() {
                   aria-label={t("resetPassword.new_password")}
                   placeholder={t("resetPassword.new_password")}
                   autoComplete="new-password"
-                  className="h-10 text-sm bg-white/5 border-white/10 focus:border-[#c9a84c]/60 placeholder:text-white/25"
+                  className="h-10 text-sm bg-white/5 border-white/10 focus:border-[#c9a84c]/60 placeholder:text-white/50"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -142,7 +142,7 @@ export default function ResetPassword() {
                   aria-label={t("resetPassword.confirm_new_password")}
                   placeholder={t("resetPassword.confirm_new_password")}
                   autoComplete="new-password"
-                  className="h-10 text-sm bg-white/5 border-white/10 focus:border-[#c9a84c]/60 placeholder:text-white/25"
+                  className="h-10 text-sm bg-white/5 border-white/10 focus:border-[#c9a84c]/60 placeholder:text-white/50"
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                 />

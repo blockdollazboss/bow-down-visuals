@@ -62,7 +62,7 @@ export function StemFxChainEditor({
           </button>
         ))}
         {chain.length === 0 && (
-          <span className="text-[11px] text-white/35">{t("stemFxChainEditor.noChainYetThisStem")}</span>
+          <span className="text-[11px] text-white/50">{t("stemFxChainEditor.noChainYetThisStem")}</span>
         )}
       </div>
 

@@ -518,7 +518,7 @@ export default function TemplatesTabPanel({
                     {tpl.name}
                   </p>
                   <p className="text-[11px] text-white/45 leading-snug mt-0.5 line-clamp-2">{tpl.tagline}</p>
-                  <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-white/35">
+                  <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-white/50">
                     {t("videoTemplates.slotsLabel", { count: tpl.slots.length })} · ~{Math.round(tpl.outputSeconds)}s
                   </p>
                 </button>
@@ -576,7 +576,7 @@ export default function TemplatesTabPanel({
                     <p className="text-sm font-bold text-white">
                       <span className="text-[#e8c86a] mr-1.5">{idx + 1}.</span> {slot.label}
                     </p>
-                    <span className="text-[10px] uppercase tracking-wider text-white/35 font-semibold">
+                    <span className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">
                       {slot.kind === "photo"
                         ? t("videoTemplates.kindPhoto")
                         : slot.kind === "video"
@@ -663,7 +663,7 @@ export default function TemplatesTabPanel({
                             <img src={scene.thumbnailUrl} alt="" className="h-12 w-full object-cover" />
                           ) : (
                             <div className="h-12 w-full bg-white/5 flex items-center justify-center">
-                              <Film className="h-5 w-5 text-white/30" />
+                              <Film className="h-5 w-5 text-white/50" />
                             </div>
                           )}
                           <p className="text-[10px] text-white/60 py-1 bg-black/40">
@@ -681,7 +681,7 @@ export default function TemplatesTabPanel({
                         value={urlDrafts[slot.key] ?? ""}
                         onChange={(e) => setUrlDrafts((p) => ({ ...p, [slot.key]: e.target.value }))}
                         placeholder="https://…"
-                        className="flex-1 min-w-0 rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-white/25 focus:border-[#e8c86a]/60 focus:outline-none"
+                        className="flex-1 min-w-0 rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none"
                       />
                       <Button size="sm" onClick={() => commitUrlDraft(slot)} className="bg-[#e8c86a] text-black hover:brightness-110">
                         <Check className="h-4 w-4" />
@@ -712,7 +712,7 @@ export default function TemplatesTabPanel({
                   }
                   maxLength={140}
                   placeholder={ov.text}
-                  className="w-full rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/60 focus:outline-none"
+                  className="w-full rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none"
                 />
               ))}
             </div>
@@ -722,7 +722,7 @@ export default function TemplatesTabPanel({
           <div className="space-y-2">
             <p className="text-xs font-black uppercase tracking-widest text-white/50 flex items-center gap-1.5">
               <Music2 className="h-3.5 w-3.5 text-[#e8c86a]" /> {t("videoTemplates.musicBed")}
-              <span className="normal-case font-medium text-white/35 tracking-normal">({t("videoTemplates.optional")})</span>
+              <span className="normal-case font-medium text-white/50 tracking-normal">({t("videoTemplates.optional")})</span>
             </p>
             {musicBedUrl ? (
               <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
@@ -757,7 +757,7 @@ export default function TemplatesTabPanel({
                 />
               </div>
             )}
-            <p className="text-[11px] text-white/35">{t("videoTemplates.musicBedHint")}</p>
+            <p className="text-[11px] text-white/50">{t("videoTemplates.musicBedHint")}</p>
           </div>
 
           {/* Branded end card (virality) */}
@@ -783,7 +783,7 @@ export default function TemplatesTabPanel({
             <Sparkles className="h-4 w-4 mr-2" />
             {t("videoTemplates.applyCta", { price })}
           </Button>
-          <p className="text-[11px] text-white/35 text-center -mt-3">{t("videoTemplates.refundedNote")}</p>
+          <p className="text-[11px] text-white/50 text-center -mt-3">{t("videoTemplates.refundedNote")}</p>
         </div>
       )}
 
@@ -801,7 +801,7 @@ export default function TemplatesTabPanel({
               style={{ width: `${Math.min(100, Math.max(4, jobProgress))}%` }}
             />
           </div>
-          <p className="text-[11px] text-white/35">{t("videoTemplates.renderingHint")}</p>
+          <p className="text-[11px] text-white/50">{t("videoTemplates.renderingHint")}</p>
         </div>
       )}
 

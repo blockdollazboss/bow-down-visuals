@@ -74,7 +74,7 @@ interface InvoiceGeneratorPanelProps {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/50";
 
@@ -537,7 +537,7 @@ export default function InvoiceGeneratorPanel({ prefillBrand, prefillCreator }: 
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
           {loading ? t("outreach.invoice.generating") : t("outreach.invoice.generate", { cost: INVOICE_COST })}
         </button>
-        <p className="mt-2 text-xs text-white/35">
+        <p className="mt-2 text-xs text-white/50">
           {t("outreach.invoice.autoNumber")}
         </p>
         {!user && <p className="mt-3 text-xs text-white/40">{t("outreach.invoice.signInPrompt")}</p>}

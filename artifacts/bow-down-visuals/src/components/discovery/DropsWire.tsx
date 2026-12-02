@@ -203,7 +203,7 @@ export function DropsWire() {
                     />
                   </div>
                 </div>
-                <p className="mt-1 pl-1 text-[11px] text-white/30">
+                <p className="mt-1 pl-1 text-[11px] text-white/50">
                   {item.source === "discovery" && (
                     <span className="mr-1.5 rounded-full border border-[#e8c86a]/60 px-1.5 py-px text-[9px] font-black uppercase text-[#e8c86a]">
                       {t("worldSocialDesk.hallDiscoveryBadge")}

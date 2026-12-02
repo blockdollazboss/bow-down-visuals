@@ -206,12 +206,12 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
               />
             ))}
             {keyframes.length === 0 && (
-              <p className="absolute inset-0 flex items-center justify-center text-[11px] text-white/30 pointer-events-none">
+              <p className="absolute inset-0 flex items-center justify-center text-[11px] text-white/50 pointer-events-none">
                 {t("keyframesSection.firstKf")}
               </p>
             )}
           </div>
-          <p className="text-[10px] text-white/30 mt-1">
+          <p className="text-[10px] text-white/50 mt-1">
             {t("keyframesSection.trackHint")}
           </p>
         </div>
@@ -306,7 +306,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
                   r="1.6" fill={selectedId === k.id ? "#C9A84C" : "#fff"} />
               ))}
             </svg>
-            <p className="text-[10px] text-white/30">
+            <p className="text-[10px] text-white/50">
               {t("keyframesSection.graphNote")}
             </p>
             {selected && (
@@ -355,7 +355,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
                     </div>
                   );
                 })}
-                <p className="text-[10px] text-white/30">
+                <p className="text-[10px] text-white/50">
                   {t("keyframesSection.handlesNote")}
                 </p>
               </div>

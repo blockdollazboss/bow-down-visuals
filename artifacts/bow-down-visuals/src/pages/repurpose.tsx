@@ -99,7 +99,7 @@ interface JobResponse {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const cardClass = (isLight: boolean) =>
   isLight
@@ -639,7 +639,7 @@ function StreamVodClips() {
                   {c.outputUrl ? (
                     <video src={c.outputUrl} controls playsInline className="aspect-[9/16] w-full bg-black" />
                   ) : (
-                    <div className="flex aspect-[9/16] items-center justify-center text-white/30">
+                    <div className="flex aspect-[9/16] items-center justify-center text-white/50">
                       <Play className="h-8 w-8" />
                     </div>
                   )}

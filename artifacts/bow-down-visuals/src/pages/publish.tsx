@@ -910,12 +910,12 @@ export default function Publish() {
               {showCreateProfile || true ? (
                 <div className="mt-3 flex flex-col sm:flex-row gap-2">
                   <div className={`flex flex-1 items-center rounded-xl border px-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/80" : "border-white/10 bg-black/40"}`}>
-                    <span className="text-xs text-white/35">bowdownvisuals.com/artist/</span>
+                    <span className="text-xs text-white/50">bowdownvisuals.com/artist/</span>
                     <input aria-label={t("publish.slugPlaceholder")}
                       value={newSlug}
                       onChange={(e) => setNewSlug(slugify(e.target.value))}
                       placeholder={t("publish.slugPlaceholder")}
-                      className="w-full bg-transparent px-1 py-2.5 text-sm font-bold text-amber-200 outline-none placeholder:text-white/25"
+                      className="w-full bg-transparent px-1 py-2.5 text-sm font-bold text-amber-200 outline-none placeholder:text-white/50"
                     />
                   </div>
                   <button
@@ -982,7 +982,7 @@ export default function Publish() {
             >
               <o.icon className="h-4 w-4" />
               <span>{o.label}</span>
-              <span className={cn("hidden sm:inline text-[10px] font-medium", contentType === o.v ? "text-black/60" : "text-white/35")}>{o.hint}</span>
+              <span className={cn("hidden sm:inline text-[10px] font-medium", contentType === o.v ? "text-black/60" : "text-white/50")}>{o.hint}</span>
             </button>
           ))}
         </div>
@@ -1084,7 +1084,7 @@ export default function Publish() {
               onChange={(e) => setTitle(e.target.value)}
               placeholder={vertical === "podcast" ? t("publish.titlePlaceholderPodcast") : vertical === "film" ? t("publish.titlePlaceholderFilm") : t("publish.untitled")}
               maxLength={160}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm font-bold outline-none placeholder:text-white/25 focus:border-amber-400/60"
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm font-bold outline-none placeholder:text-white/50 focus:border-amber-400/60"
             />
           </div>
           <div>
@@ -1095,7 +1095,7 @@ export default function Publish() {
               placeholder={t("publish.descriptionPlaceholder")}
               rows={3}
               maxLength={2000}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/25 focus:border-amber-400/60"
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/50 focus:border-amber-400/60"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1118,7 +1118,7 @@ export default function Publish() {
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 placeholder={t("publish.tagsPlaceholder")}
-                className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/25 focus:border-amber-400/60"
+                className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/50 focus:border-amber-400/60"
               />
             </div>
           </div>
@@ -1131,7 +1131,7 @@ export default function Publish() {
                   onChange={(e) => setIsrc(e.target.value)}
                   placeholder={t("distribute.us_xxx_26_00001")}
                   maxLength={32}
-                  className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/25 focus:border-amber-400/60"
+                  className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/50 focus:border-amber-400/60"
                 />
               </div>
             )}
@@ -1143,7 +1143,7 @@ export default function Publish() {
                     value={season}
                     onChange={(e) => setSeason(e.target.value.replace(/[^0-9]/g, ""))}
                     placeholder="1" inputMode="numeric" maxLength={4}
-                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/25 focus:border-amber-400/60"
+                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/50 focus:border-amber-400/60"
                   />
                 </div>
                 <div>
@@ -1152,7 +1152,7 @@ export default function Publish() {
                     value={episode}
                     onChange={(e) => setEpisode(e.target.value.replace(/[^0-9]/g, ""))}
                     placeholder="3" inputMode="numeric" maxLength={4}
-                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/25 focus:border-amber-400/60"
+                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none placeholder:text-white/50 focus:border-amber-400/60"
                   />
                 </div>
               </>
@@ -1244,12 +1244,12 @@ export default function Publish() {
               </div>
               {priceMode === "paid" && (
                 <div className={`mt-2 flex items-center rounded-xl border px-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/80 focus-within:border-[#C9A84C]" : "border-white/10 bg-black/40 focus-within:border-amber-400/60"}`}>
-                  <DollarSign className="h-4 w-4 text-white/35" />
+                  <DollarSign className="h-4 w-4 text-white/50" />
                   <input aria-label={t("publish.downloadsLabel")}
                     value={priceDollars}
                     onChange={(e) => setPriceDollars(e.target.value.replace(/[^0-9.]/g, ""))}
                     placeholder="1.99" inputMode="decimal"
-                    className="w-full bg-transparent px-1 py-3 text-sm font-bold outline-none placeholder:text-white/25"
+                    className="w-full bg-transparent px-1 py-3 text-sm font-bold outline-none placeholder:text-white/50"
                   />
                 </div>
               )}
@@ -1431,7 +1431,7 @@ export default function Publish() {
                 <div className={`flex items-center gap-3 rounded-2xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                   {d.artwork_url
                     ? <img src={d.artwork_url} alt="" className="h-12 w-12 rounded-xl object-cover border border-white/10 shrink-0" />
-                    : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] text-white/30">
+                    : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] text-white/50">
                         {d.kind === "audio" ? <AudioLines className="h-5 w-5" /> : <Video className="h-5 w-5" />}
                       </div>}
                   <div className="min-w-0 flex-1">

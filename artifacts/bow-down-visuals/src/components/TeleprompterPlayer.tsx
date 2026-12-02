@@ -329,7 +329,7 @@ export function TeleprompterPlayer({ script, onClose }: TeleprompterPlayerProps)
             </span>
           </div>
 
-          <p className="text-center text-[11px] text-white/35">
+          <p className="text-center text-[11px] text-white/50">
             {t("scriptWriter.teleprompterHint")}
           </p>
         </div>

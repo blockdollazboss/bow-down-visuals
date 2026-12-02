@@ -1264,7 +1264,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     }`}
                   >
                     <p className="text-xs font-bold">{t(s.labelKey)}</p>
-                    <p className="text-[10px] text-white/35 mt-0.5">{t(s.hintKey)}</p>
+                    <p className="text-[10px] text-white/50 mt-0.5">{t(s.hintKey)}</p>
                   </button>
                 );
               })}
@@ -1278,7 +1278,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               {t("captionsSection.timingInfoDuration", { duration: fmtDuration(songDuration) })}
             </p>
           ) : (
-            <p className="text-[11px] text-white/35 flex items-center gap-1.5">
+            <p className="text-[11px] text-white/50 flex items-center gap-1.5">
               <Info className="h-3 w-3 shrink-0" />
               {t("captionsSection.timingInfoEstimated")}
             </p>
@@ -1312,14 +1312,14 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {/* Pre-flight status */}
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 space-y-0.5">
-              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">{t("captionsSection.audioSourceLabel")}</p>
+              <p className="text-[10px] text-white/50 font-semibold uppercase tracking-wide">{t("captionsSection.audioSourceLabel")}</p>
               <p className={`text-sm font-black ${audioUrl ? "text-green-400" : "text-red-400/70"}`}>
                 {audioUrl ? t("captionsSection.audioFound") : t("captionsSection.noAudio")}
               </p>
             </div>
             <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 space-y-0.5">
-              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">{t("captionsSection.songDurationLabel")}</p>
-              <p className={`text-sm font-black ${songDuration ? "text-white/75" : "text-white/35"}`}>
+              <p className="text-[10px] text-white/50 font-semibold uppercase tracking-wide">{t("captionsSection.songDurationLabel")}</p>
+              <p className={`text-sm font-black ${songDuration ? "text-white/75" : "text-white/50"}`}>
                 {songDuration ? fmtDuration(songDuration) : t("captionsSection.unknown")}
               </p>
             </div>
@@ -1359,7 +1359,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {/* Rebuild details */}
           {rebuildDetails && (
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-1.5">
-              <p className="text-[10px] font-black text-white/35 uppercase tracking-widest mb-2">{t("captionsSection.rebuildSyncStatusTitle")}</p>
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-2">{t("captionsSection.rebuildSyncStatusTitle")}</p>
               {[
                 [t("captionsSection.detailAudioFound"),            rebuildDetails.audioFound   ? t("captionsSection.yesCheck") : t("captionsSection.noValue"),  rebuildDetails.audioFound   ? "text-green-400" : "text-red-400"],
                 [t("captionsSection.detailTimestampedTranscript"),  rebuildDetails.hasTranscript ? t("captionsSection.yesCheck") : t("captionsSection.noValue"), rebuildDetails.hasTranscript ? "text-green-400" : "text-red-400"],
@@ -1367,10 +1367,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 [t("captionsSection.detailInvalidRows"),           String(rebuildDetails.invalidRows),              rebuildDetails.invalidRows > 0 ? "text-red-400" : "text-green-400"],
                 [t("captionsSection.detailLastCaptionEndsAt"),   rebuildDetails.lastEndsAt > 0 ? `${rebuildDetails.lastEndsAt.toFixed(1)}s` : "—", "text-white/70"],
                 [t("captionsSection.detailSongDuration"),          rebuildDetails.songDuration != null ? `${rebuildDetails.songDuration.toFixed(1)}s` : "—", "text-white/70"],
-                [t("captionsSection.detailSaved"),                  rebuildDetails.saved ? t("captionsSection.yesCheck") : t("captionsSection.noValue"),          rebuildDetails.saved ? "text-green-400" : "text-white/35"],
+                [t("captionsSection.detailSaved"),                  rebuildDetails.saved ? t("captionsSection.yesCheck") : t("captionsSection.noValue"),          rebuildDetails.saved ? "text-green-400" : "text-white/50"],
               ].map(([label, value, cls]) => (
                 <div key={label} className="flex items-center justify-between text-[11px]">
-                  <span className="text-white/35">{label}:</span>
+                  <span className="text-white/50">{label}:</span>
                   <span className={`font-bold ${cls}`}>{value}</span>
                 </div>
               ))}
@@ -1413,14 +1413,14 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {/* Pre-flight status */}
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 space-y-0.5">
-              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">{t("captionsSection.audioSourceLabel")}</p>
+              <p className="text-[10px] text-white/50 font-semibold uppercase tracking-wide">{t("captionsSection.audioSourceLabel")}</p>
               <p className={`text-sm font-black ${audioUrl ? "text-green-400" : "text-red-400/70"}`}>
                 {audioUrl ? t("captionsSection.audioFound") : t("captionsSection.noAudio")}
               </p>
             </div>
             <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 space-y-0.5">
-              <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">{t("captionsSection.captionsLabel")}</p>
-              <p className={`text-sm font-black ${c.lines.length > 0 ? "text-white/75" : "text-white/35"}`}>
+              <p className="text-[10px] text-white/50 font-semibold uppercase tracking-wide">{t("captionsSection.captionsLabel")}</p>
+              <p className={`text-sm font-black ${c.lines.length > 0 ? "text-white/75" : "text-white/50"}`}>
                 {c.lines.length > 0 ? t("captionsSection.linesCount", { count: c.lines.length }) : t("captionsSection.none")}
               </p>
             </div>
@@ -1508,7 +1508,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] text-white/40">{t("captionsSection.detailNeedsReview")}</span>
-                  <span className={`text-[11px] font-bold ${aiSyncDetails.needsReview > 0 ? "text-amber-400" : "text-white/35"}`}>
+                  <span className={`text-[11px] font-bold ${aiSyncDetails.needsReview > 0 ? "text-amber-400" : "text-white/50"}`}>
                     {aiSyncDetails.needsReview}
                   </span>
                 </div>
@@ -1566,7 +1566,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   : "—",
                 color: songDuration != null ? "text-green-400"
                   : audioSourceLoading ? "text-yellow-400"
-                  : "text-white/35",
+                  : "text-white/50",
               },
               { label: t("captionsSection.captionsLabel"), value: String(c.lines.length) },
               { label: t("captionsSection.lastCaptionEndsLabel"), value: c.lines.length > 0 ? `${lastCaptionEnd.toFixed(1)}s` : "—" },
@@ -1575,13 +1575,13 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 value: !songDuration && audioSourceLoading ? t("captionsSection.loadingAudio")
                   : syncLabel,
                 color: !songDuration || c.lines.length === 0
-                  ? audioSourceLoading ? "text-yellow-400" : "text-white/35"
+                  ? audioSourceLoading ? "text-yellow-400" : "text-white/50"
                   : isSynced ? "text-green-400"
                   : "text-yellow-400",
               },
             ].map(({ label, value, color }) => (
               <div key={label} className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 space-y-0.5">
-                <p className="text-[10px] text-white/35 font-semibold uppercase tracking-wide">{label}</p>
+                <p className="text-[10px] text-white/50 font-semibold uppercase tracking-wide">{label}</p>
                 <p className={`text-sm font-black ${color ?? "text-white/75"}`}>{value}</p>
               </div>
             ))}
@@ -1772,7 +1772,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 }`}
               >
                 <p className={`text-sm font-black ${active ? "text-white" : "text-white/65"}`}>{t(m.labelKey)}</p>
-                <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{t(m.descKey)}</p>
+                <p className="text-[11px] text-white/50 mt-0.5 leading-relaxed">{t(m.descKey)}</p>
               </button>
             );
           })}
@@ -1809,7 +1809,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   }`}
                 >
                   <p className={`text-xs font-black ${active ? "text-white" : "text-white/60"}`}>{t(p.nameKey)}</p>
-                  <p className="text-[10px] text-white/35 mt-0.5 leading-relaxed">{t(p.descKey)}</p>
+                  <p className="text-[10px] text-white/50 mt-0.5 leading-relaxed">{t(p.descKey)}</p>
                 </button>
               );
             })}
@@ -1914,7 +1914,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
             {/* ── Caption Style Status ── */}
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-1">
-              <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">{t("captionsSection.styleAppliedTitle")}</p>
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("captionsSection.styleAppliedTitle")}</p>
               {[
                 [t("captionsSection.styleRowPreset"),           (() => { const p = CAPTION_STYLE_PRESET_DEFS.find(p => p.id === c.stylePreset); return p ? t(p.nameKey) : c.stylePreset; })()],
                 [t("captionStyler.positionLabel"),         c.position],
@@ -1924,7 +1924,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 [t("captionsSection.styleRowMasterPlayer"), t("captionsSection.yesCheck")],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between text-[11px]">
-                  <span className="text-white/30">{label}:</span>
+                  <span className="text-white/50">{label}:</span>
                   <span className="text-white/55 font-semibold">{value}</span>
                 </div>
               ))}
@@ -1959,7 +1959,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 <div key={key} className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
                   <div>
                     <p className="text-xs font-semibold text-white/70">{label}</p>
-                    <p className="text-[10px] text-white/30">{hint}</p>
+                    <p className="text-[10px] text-white/50">{hint}</p>
                   </div>
                   <Switch
                     checked={c[key]}
@@ -1976,7 +1976,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold text-white/70">{t("captionsSection.showArtistNameLabel")}</p>
-                  <p className="text-[10px] text-white/30">{t("captionsSection.showArtistNameHint")}</p>
+                  <p className="text-[10px] text-white/50">{t("captionsSection.showArtistNameHint")}</p>
                 </div>
                 <Switch
                   checked={c.showArtistName}
@@ -1996,7 +1996,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold text-white/70">{t("captionsSection.showSongTitleLabel")}</p>
-                  <p className="text-[10px] text-white/30">{t("captionsSection.showSongTitleHint")}</p>
+                  <p className="text-[10px] text-white/50">{t("captionsSection.showSongTitleHint")}</p>
                 </div>
                 <Switch
                   checked={c.showSongTitle}
@@ -2029,7 +2029,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             <div className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
               <div>
                 <p className="text-xs font-semibold text-white/70">{t("captionsSection.showSafeAreaLabel")}</p>
-                <p className="text-[10px] text-white/30">{t("captionsSection.showSafeAreaHint")}</p>
+                <p className="text-[10px] text-white/50">{t("captionsSection.showSafeAreaHint")}</p>
               </div>
               <Switch
                 checked={c.showSafeArea ?? false}
@@ -2067,7 +2067,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
             {/* Caption Layout Debug */}
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-1">
-              <p className="text-[10px] font-black text-white/30 uppercase tracking-widest mb-1.5">
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">
                 {t("captionsSection.debugTitle")}
               </p>
               {(() => {
@@ -2095,7 +2095,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   [t("captionsSection.debugExportSameLayout"), t("captionsSection.debugExportValue"), "green"],
                 ] as [string, string, string][]).map(([label, value, tone]) => (
                   <div key={label} className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] font-mono text-white/30">{label}</span>
+                    <span className="text-[9px] font-mono text-white/50">{label}</span>
                     <span className={`text-[9px] font-mono font-bold ${
                       tone === "green"
                         ? "text-green-400"
@@ -2124,7 +2124,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               data-testid="caption-full-lyrics-input"
               className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
             />
-            <p className="text-[11px] text-white/30">
+            <p className="text-[11px] text-white/50">
               {t("captionsSection.fullLyricsHint")}
             </p>
           </div>
@@ -2155,7 +2155,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               data-testid="caption-bestbar-input"
               className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
             />
-            <p className="text-[11px] text-white/30">{t("captionsSection.bestBarHint")}</p>
+            <p className="text-[11px] text-white/50">{t("captionsSection.bestBarHint")}</p>
           </div>
         </EditorCard>
       )}
@@ -2257,7 +2257,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           }`}
         >
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-black uppercase tracking-widest text-white/35">{t("captionsSection.healthTitle")}</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-white/50">{t("captionsSection.healthTitle")}</p>
             <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
               health.status === "healthy"
                 ? "bg-green-500/15 text-green-400"
@@ -2267,10 +2267,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             </span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 text-[11px]">
-            <span className="text-white/30">{t("captionsSection.healthValidRows")} <span className="text-green-400 font-bold">{health.valid}</span></span>
-            <span className="text-white/30">{t("captionsSection.healthInvalidRows")} <span className={health.invalid > 0 ? "text-red-400 font-bold" : "text-white/30"}>{health.invalid}</span></span>
-            <span className="text-white/30">{t("captionsSection.healthSong")} <span className="text-white/60 font-bold">{songDuration ? fmtDuration(songDuration) : "—"}</span></span>
-            <span className="text-white/30">{t("captionsSection.healthLastEnds")} <span className="text-white/60 font-bold">{health.lastEnd > 0 ? `${health.lastEnd.toFixed(1)}s` : "—"}</span></span>
+            <span className="text-white/50">{t("captionsSection.healthValidRows")} <span className="text-green-400 font-bold">{health.valid}</span></span>
+            <span className="text-white/50">{t("captionsSection.healthInvalidRows")} <span className={health.invalid > 0 ? "text-red-400 font-bold" : "text-white/50"}>{health.invalid}</span></span>
+            <span className="text-white/50">{t("captionsSection.healthSong")} <span className="text-white/60 font-bold">{songDuration ? fmtDuration(songDuration) : "—"}</span></span>
+            <span className="text-white/50">{t("captionsSection.healthLastEnds")} <span className="text-white/60 font-bold">{health.lastEnd > 0 ? `${health.lastEnd.toFixed(1)}s` : "—"}</span></span>
           </div>
           {health.invalid > 0 && (
             <Button
@@ -2294,14 +2294,14 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           <div className="space-y-2">
             {/* Header */}
             <div className="grid grid-cols-[70px_70px_1fr_auto] gap-2 px-1">
-              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">{t("captionsSection.colStart")}</span>
-              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">{t("captionsSection.colEnd")}</span>
-              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">{t("captionsSection.colText")}</span>
-              <span className="text-[10px] font-black text-white/30 uppercase tracking-wider">{t("captionsSection.colDel")}</span>
+              <span className="text-[10px] font-black text-white/50 uppercase tracking-wider">{t("captionsSection.colStart")}</span>
+              <span className="text-[10px] font-black text-white/50 uppercase tracking-wider">{t("captionsSection.colEnd")}</span>
+              <span className="text-[10px] font-black text-white/50 uppercase tracking-wider">{t("captionsSection.colText")}</span>
+              <span className="text-[10px] font-black text-white/50 uppercase tracking-wider">{t("captionsSection.colDel")}</span>
             </div>
 
             {/* Selection hint */}
-            <p className="text-[10px] text-white/30 px-1 -mt-1">
+            <p className="text-[10px] text-white/50 px-1 -mt-1">
               {t("captionsSection.selectionHint")}
             </p>
 

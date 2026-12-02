@@ -11,7 +11,7 @@ import { Mail, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
    QR codes, video descriptions. Posts to the public subscribe endpoint. */
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 interface JoinList {
   name: string;
@@ -123,7 +123,7 @@ export default function JoinList() {
               >
                 {submitting ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : t("auth.countMeIn")}
               </button>
-              <p className="text-center text-xs text-white/35">{t("auth.noSpam")}</p>
+              <p className="text-center text-xs text-white/50">{t("auth.noSpam")}</p>
             </form>
           </div>
         )}

@@ -142,7 +142,7 @@ export function FeedbackPromptHost() {
                 onClick={() => setRating(n)}
                 className="rounded-lg p-1 transition hover:scale-110"
               >
-                <Star className={`h-7 w-7 ${n <= rating ? "fill-[#d4a017] text-[#d4a017]" : isLight ? "text-[#C9A84C]/60" : "text-white/30"}`} />
+                <Star className={`h-7 w-7 ${n <= rating ? "fill-[#d4a017] text-[#d4a017]" : isLight ? "text-[#C9A84C]/60" : "text-white/50"}`} />
               </button>
             ))}
           </div>

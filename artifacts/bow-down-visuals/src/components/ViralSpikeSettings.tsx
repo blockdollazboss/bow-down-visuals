@@ -98,7 +98,7 @@ export function ViralSpikeSettings() {
         <div className="mt-4 flex items-center gap-4 py-3.5">
           <div className="min-w-0 flex-1">
             <p className={`text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("settings.viralSpike.toggleTitle")}</p>
-            <p className={`mt-0.5 text-[11px] leading-relaxed ${isLight ? "text-[#5c5138]" : "text-white/35"}`}>{t("settings.viralSpike.toggleDesc")}</p>
+            <p className={`mt-0.5 text-[11px] leading-relaxed ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>{t("settings.viralSpike.toggleDesc")}</p>
           </div>
           <Switch
             checked={enabled ?? true}

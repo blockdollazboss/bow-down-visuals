@@ -443,7 +443,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
               onChange={(e) => setPrompt(e.target.value)}
               rows={4}
               placeholder={t("cartoonStudio.videoPromptPlaceholder")}
-              className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 focus:border-primary/50 focus:outline-none resize-y mb-5"
+              className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/50 focus:outline-none resize-y mb-5"
             />
 
             <div className="flex flex-wrap gap-5 mb-6">
@@ -545,7 +545,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
               onChange={(e) => setPrompt(e.target.value)}
               rows={4}
               placeholder={t("cartoonStudio.characterPlaceholder")}
-              className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 focus:border-primary/50 focus:outline-none resize-y mb-5"
+              className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/50 focus:outline-none resize-y mb-5"
             />
 
             <button
@@ -615,7 +615,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                 onClick={() => fileRef.current?.click()}
                 className="w-full rounded-xl border-2 border-dashed border-white/15 hover:border-primary/40 bg-white/[0.02] px-6 py-12 flex flex-col items-center gap-3 transition-colors"
               >
-                <Upload className="h-8 w-8 text-white/30" />
+                <Upload className="h-8 w-8 text-white/50" />
                 <span className="text-sm font-bold text-white/60">
                   {t("cartoonStudio.uploadPrompt")}
                 </span>

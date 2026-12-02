@@ -523,8 +523,8 @@ export function ColorGradeSection({
               </button>
             </div>
             <div className="flex items-center gap-1.5 pt-1 border-t border-white/[0.06]">
-              <Share2 className="h-3 w-3 text-white/30" />
-              <p className="text-[10px] text-white/30">
+              <Share2 className="h-3 w-3 text-white/50" />
+              <p className="text-[10px] text-white/50">
                 {t("colorGradeSection.shareNote")}
               </p>
             </div>

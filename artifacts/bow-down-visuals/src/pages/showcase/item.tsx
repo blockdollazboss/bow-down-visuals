@@ -203,7 +203,7 @@ export default function ShowcaseItemPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-white/35 mb-12">
+          <div className="flex items-center gap-2 text-xs text-white/50 mb-12">
             <Eye className="h-3.5 w-3.5" /> {item.views} views
           </div>
 

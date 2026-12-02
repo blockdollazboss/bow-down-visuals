@@ -321,7 +321,7 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
               value={projectTitle}
               onChange={e => setProjectTitle(e.target.value)}
               placeholder={t("generationResult.projectTitlePlaceholder")}
-              className="max-w-xs h-8 text-sm bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/25 focus:border-primary/50 rounded-lg"
+              className="max-w-xs h-8 text-sm bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 focus:border-primary/50 rounded-lg"
               data-testid="input-project-title"
             />
           </div>

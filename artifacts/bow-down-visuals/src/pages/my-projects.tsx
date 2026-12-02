@@ -363,7 +363,7 @@ function ResultModal({
               {content}
             </pre>
           ) : (
-            <p className="text-white/30 italic text-sm">{t("myProjects.noContentSaved")}</p>
+            <p className="text-white/50 italic text-sm">{t("myProjects.noContentSaved")}</p>
           )}
         </div>
       </div>
@@ -472,9 +472,9 @@ function ProjectCard({
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1.5 flex-nowrap">
-              <span className="text-xs text-white/30 whitespace-nowrap">{date}</span>
+              <span className="text-xs text-white/50 whitespace-nowrap">{date}</span>
               {project.credits_used > 0 && (
-                <Badge className="text-[10px] border-white/10 bg-white/5 text-white/35 ml-1 shrink-0 whitespace-nowrap">
+                <Badge className="text-[10px] border-white/10 bg-white/5 text-white/50 ml-1 shrink-0 whitespace-nowrap">
                   {formatBucs(project.credits_used * 100)}
                 </Badge>
               )}
@@ -515,7 +515,7 @@ function ProjectCard({
             </Button>
             <button aria-label={t("myProjects.deleteProject")}
               onClick={handleDelete}
-              className="h-8 w-8 rounded-lg flex items-center justify-center text-white/30 hover:text-red-400 hover:bg-red-500/5 transition-colors"
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-red-400 hover:bg-red-500/5 transition-colors"
               title={t("myProjects.deleteProject")}
             >
               <Trash2 className="h-4 w-4" />
@@ -643,7 +643,7 @@ function DraftCard({ draft, onDelete }: { draft: DraftRow; onDelete: (id: string
             <span className="text-[11px] font-semibold text-yellow-400/60">{label}</span>
             <span className="text-white/15 text-xs">·</span>
             <Clock className="h-3 w-3 text-white/25 shrink-0" />
-            <span className="text-xs text-white/30">{date} {time}</span>
+            <span className="text-xs text-white/50">{date} {time}</span>
           </div>
           <h3 className="text-base font-bold text-white truncate">{title}</h3>
           {draft.draft_data?.rawResult && (
@@ -654,7 +654,7 @@ function DraftCard({ draft, onDelete }: { draft: DraftRow; onDelete: (id: string
         </div>
         <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
           <button aria-label={t("myProjects.downloadBackupJson")} onClick={handleDownload} title={t("myProjects.downloadBackupJson")} data-min-stars="6"
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-white/30 hover:text-white/60 hover:bg-white/5 transition-colors">
+            className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 transition-colors">
             <Download className="h-4 w-4" />
           </button>
           <Button size="sm" onClick={handleRecover}
@@ -662,7 +662,7 @@ function DraftCard({ draft, onDelete }: { draft: DraftRow; onDelete: (id: string
             <RefreshCcw className="h-3.5 w-3.5" /> {t("myProjects.recover")}
           </Button>
           <button aria-label="Delete project" onClick={handleDelete}
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-white/30 hover:text-red-400 hover:bg-red-500/5 transition-colors">
+            className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-red-400 hover:bg-red-500/5 transition-colors">
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
@@ -705,7 +705,7 @@ function ClipCard({ clip, onDelete }: { clip: ClipRow; onDelete: (id: string) =>
           <div className="flex items-center gap-1 shrink-0">
             {clip.video_url && (
               <a href={clip.video_url} target="_blank" rel="noopener noreferrer"
-                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors"
+                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white/70 hover:bg-white/5 transition-colors"
                 title={t("myProjects.openVideoUrl")}>
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
@@ -725,7 +725,7 @@ function ClipCard({ clip, onDelete }: { clip: ClipRow; onDelete: (id: string) =>
         </div>
         {clip.prompt && (
           <button aria-expanded={showPrompt} onClick={() => setShowPrompt(!showPrompt)} data-min-stars="4"
-            className="text-[11px] text-white/30 hover:text-white/50 transition-colors text-left w-full">
+            className="text-[11px] text-white/50 hover:text-white/50 transition-colors text-left w-full">
             {showPrompt ? t("myProjects.hidePrompt") : t("myProjects.showPrompt")}
           </button>
         )}
@@ -1016,7 +1016,7 @@ export default function MyProjects() {
               {t(tabItem.labelKey)}
               {tabItem.count > 0 && (
                 <span className={`ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                  tab === tabItem.id ? "bg-primary/20 text-primary" : "bg-white/5 text-white/30"
+                  tab === tabItem.id ? "bg-primary/20 text-primary" : "bg-white/5 text-white/50"
                 }`}>{tabItem.count}</span>
               )}
             </button>
@@ -1096,7 +1096,7 @@ export default function MyProjects() {
             </div>
           ) : (
             <div className="space-y-3">
-              <p className="text-xs text-white/30 mb-4">
+              <p className="text-xs text-white/50 mb-4">
                 {t("myProjects.draftsHint")}
               </p>
               {drafts.map((draft) => (
@@ -1137,7 +1137,7 @@ export default function MyProjects() {
             </div>
           ) : (
             <div>
-              <p className="text-xs text-white/30 mb-5">
+              <p className="text-xs text-white/50 mb-5">
                 {t("myProjects.clipsSaved", { count: clips.length })}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1201,7 +1201,7 @@ export default function MyProjects() {
                         {t(WEBSITE_TEMPLATE_LABEL_KEYS[site.template] ?? "myProjects.tabWebsites")}
                       </p>
                     </div>
-                    <Globe className="h-5 w-5 shrink-0 text-white/30" />
+                    <Globe className="h-5 w-5 shrink-0 text-white/50" />
                   </div>
                   <p className="mt-2 text-xs text-white/40">
                     {t("myProjects.websiteVersionMeta", { version: site.latestVersion, count: site.fileCount })}
@@ -1261,7 +1261,7 @@ export default function MyProjects() {
             </div>
           ) : (
             <div className="space-y-3">
-              <p className="text-xs text-white/30 mb-4">
+              <p className="text-xs text-white/50 mb-4">
                 {t("myProjects.generationsLogged", { count: history.length })}
               </p>
               {history.map((row) => {
@@ -1328,14 +1328,14 @@ export default function MyProjects() {
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border text-amber-400 bg-amber-400/10 border-amber-400/20">{t("myProjects.visualBucsRefunded")}</span>
                           )}
                           {row.credits_used != null && row.credits_used > 0 && (
-                            <span className="text-[10px] text-white/30">{formatBucs(row.credits_used * 100)}</span>
+                            <span className="text-[10px] text-white/50">{formatBucs(row.credits_used * 100)}</span>
                           )}
                         </div>
                         {projectLabel && (
                           <p className="text-sm font-semibold text-white truncate">{projectLabel}</p>
                         )}
                         {!isClip && row.result_preview && (
-                          <p className="text-[11px] text-white/30 line-clamp-2">{row.result_preview}</p>
+                          <p className="text-[11px] text-white/50 line-clamp-2">{row.result_preview}</p>
                         )}
                         <p className="text-[10px] text-white/20">{new Date(row.created_at).toLocaleString()}</p>
                       </div>

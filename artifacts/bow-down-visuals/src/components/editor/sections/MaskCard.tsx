@@ -356,7 +356,7 @@ export function MaskCard({
                           {preset.showpiece && <Sparkles className="h-2.5 w-2.5 inline mr-0.5 -mt-0.5" />}
                           {t(preset.labelKey)}
                         </p>
-                        <p className="text-[9px] text-white/35 leading-tight mt-0.5">{t(preset.descKey)}</p>
+                        <p className="text-[9px] text-white/50 leading-tight mt-0.5">{t(preset.descKey)}</p>
                       </div>
                     </button>
                   );
@@ -400,7 +400,7 @@ export function MaskCard({
                 maxLength={80}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={t("videoEditor.mask.textPlaceholder")}
-                className="w-full mt-1 rounded-lg bg-black/40 border border-white/10 px-3 py-2 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-[#C9A84C]/60"
+                className="w-full mt-1 rounded-lg bg-black/40 border border-white/10 px-3 py-2 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-[#C9A84C]/60"
                 data-testid="pro-mask-text"
               />
             </div>

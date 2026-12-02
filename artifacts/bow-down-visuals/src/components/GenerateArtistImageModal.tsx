@@ -277,7 +277,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
               onChange={(e) => applyShootChange({ outfit: e.target.value })}
               disabled={generating}
               placeholder="Or describe a custom outfit…"
-              className="w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 disabled:opacity-50"
+              className="w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 disabled:opacity-50"
             />
 
             <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mt-4 mb-2">Pose</p>
@@ -314,7 +314,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
               onChange={(e) => applyShootChange({ background: e.target.value })}
               disabled={generating}
               placeholder="Or describe a custom backdrop…"
-              className="w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 disabled:opacity-50"
+              className="w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 disabled:opacity-50"
             />
           </>
         )}
@@ -327,7 +327,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
           onChange={(e) => setPrompt(e.target.value)}
           disabled={generating}
           rows={isShoot ? 3 : 4}
-          className="mt-1.5 w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 disabled:opacity-50"
+          className="mt-1.5 w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 disabled:opacity-50"
           placeholder={isShoot ? "Your shoot brief — the chips above fill this in, edit it freely…" : "e.g. cinematic hip-hop artist portrait, gold chains, dark studio lighting…"}
         />
         </div>
@@ -416,7 +416,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
             Look saved to your shoot results below — roll another outfit!
           </p>
         )}
-        {generating && <p className="mt-2 text-[11px] text-white/30">Usually takes 30–90 seconds. You can close this and come back — use the recent list below.</p>}
+        {generating && <p className="mt-2 text-[11px] text-white/50">Usually takes 30–90 seconds. You can close this and come back — use the recent list below.</p>}
 
         {/* Recent generations */}
         {recent.length > 0 && (

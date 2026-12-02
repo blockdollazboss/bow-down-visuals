@@ -153,7 +153,7 @@ export function LookRailsPanel({ scene, onPick }: {
               </div>
             </div>
             {suppressedHere && (
-              <p className="text-[10px] text-white/30 flex items-start gap-1 pl-24">
+              <p className="text-[10px] text-white/50 flex items-start gap-1 pl-24">
                 <Info className="h-3 w-3 shrink-0 mt-px" />
                 {suppressedHere.reason === "free-text"
                   ? rail === "lighting"
@@ -166,7 +166,7 @@ export function LookRailsPanel({ scene, onPick }: {
         );
       })}
 
-      <p className="text-[10px] text-white/30 leading-relaxed">
+      <p className="text-[10px] text-white/50 leading-relaxed">
         {clauses.length > 0 ? (
           <>{t("lookRailsPanel.addsToPrompt")} <span className="text-white/50">{clauses.map((c) => c.phrase).join(" · ")}</span></>
         ) : (
@@ -199,7 +199,7 @@ export function LookRailsPanel({ scene, onPick }: {
               <div key={rail} className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs text-white/80">
-                    <span className="text-white/35 font-semibold">{LOOK_RAIL_TITLES[rail]}: </span>
+                    <span className="text-white/50 font-semibold">{LOOK_RAIL_TITLES[rail]}: </span>
                     {option.label}
                   </p>
                   {proposal.reasons[rail] && (

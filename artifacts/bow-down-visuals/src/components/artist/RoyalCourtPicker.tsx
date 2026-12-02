@@ -223,10 +223,10 @@ export default function RoyalCourtPicker() {
             <input aria-label={t("royalCourtPicker.searchLabel")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("royalCourtPicker.searchLabel")}              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/30"
+              placeholder={t("royalCourtPicker.searchLabel")}              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/50"
             />
           </div>
-          <p className="mb-2 text-[11px] uppercase tracking-widest text-white/35">
+          <p className="mb-2 text-[11px] uppercase tracking-widest text-white/50">
             {query.trim() ? t("royalCourtPicker.searchResults") : t("royalCourtPicker.followingLabel")}          </p>
           {candidatesError ? (
             <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5">
@@ -299,7 +299,7 @@ export default function RoyalCourtPicker() {
               </span>
             )}
             {!savedMessage && !saveError && (
-              <span className="text-xs text-white/35">{t("royalCourtPicker.hint")}</span>            )}
+              <span className="text-xs text-white/50">{t("royalCourtPicker.hint")}</span>            )}
           </div>
         </>
       )}

@@ -180,7 +180,7 @@ export function NotificationsBell() {
               <div className="px-4 py-10 text-center">
                 <AlertTriangle className="mx-auto mb-3 h-8 w-8 text-[#e8c86a]" />
                 <p className="text-sm font-semibold text-white/60">{t("notificationsBell.couldn_t_load_notifications")}</p>
-                <p className="mt-1 text-xs text-white/35">{t("notificationsBell.something_went_wrong_on_our_end_that_s_not")}</p>
+                <p className="mt-1 text-xs text-white/50">{t("notificationsBell.something_went_wrong_on_our_end_that_s_not")}</p>
                 <button type="button" onClick={() => void load()} className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#e8c86a] px-5 py-2 text-xs font-bold text-black hover:brightness-110">
                   <RotateCcw className="h-3.5 w-3.5" /> {t("shop.retryLoad")}
                 </button>
@@ -189,7 +189,7 @@ export function NotificationsBell() {
               <div className="px-4 py-10 text-center">
                 <Bell className="mx-auto mb-3 h-8 w-8 text-white/20" />
                 <p className="text-sm font-semibold text-white/60">{t("notificationsBell.all_quiet_on_the_cheat_code_front")}</p>
-                <p className="mt-1 text-xs text-white/35">
+                <p className="mt-1 text-xs text-white/50">
                   {t("notificationsBell.follow_creators_and_you_ll_hear_about_every")}
                 </p>
               </div>
@@ -205,7 +205,7 @@ export function NotificationsBell() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold leading-snug">{n.title}</p>
                       {n.body && <p className="mt-0.5 truncate text-xs text-white/45">{n.body}</p>}
-                      <p className="mt-1 text-[11px] text-white/30">{timeAgo(n.created_at)} {t("notificationsBell.ago")}</p>
+                      <p className="mt-1 text-[11px] text-white/50">{timeAgo(n.created_at)} {t("notificationsBell.ago")}</p>
                     </div>
                     {!n.is_read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#e8c86a]" />}
                   </div>

@@ -2675,7 +2675,7 @@ export default function BroadcastStudio() {
         </div>
       </section>
 
-      <p className={`mt-6 flex items-center gap-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/35"}`}>
+      <p className={`mt-6 flex items-center gap-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         <RotateCcw className="h-3.5 w-3.5 shrink-0" />
         {t("broadcastStudio.footerNote")}
       </p>

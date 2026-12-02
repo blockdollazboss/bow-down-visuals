@@ -772,7 +772,7 @@ export default function WebsiteBuilder() {
             onChange={(e) => setImageryStyle(e.target.value)}
             placeholder={t("websiteBuilder.brandImageryPlaceholder")}
             maxLength={500}
-            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
           />
         </div>
       )}
@@ -786,7 +786,7 @@ export default function WebsiteBuilder() {
             onChange={(e) => setAvoidList(e.target.value)}
             placeholder={t("websiteBuilder.brandAvoidPlaceholder")}
             maxLength={1000}
-            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
           />
         </div>
       )}
@@ -1168,7 +1168,7 @@ export default function WebsiteBuilder() {
                         onChange={(e) => setLogoUrlDraft(e.target.value)}
                         placeholder={t("websiteBuilder.brandLogoUrlPlaceholder")}
                         maxLength={2000}
-                        className="flex-1 rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+                        className="flex-1 rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1284,7 +1284,7 @@ export default function WebsiteBuilder() {
               onChange={(e) => setBusinessName(e.target.value)}
               placeholder="e.g. TRGDY TRBLZ"
               maxLength={120}
-              className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
             />
           </div>
           <div>
@@ -1297,7 +1297,7 @@ export default function WebsiteBuilder() {
               placeholder={t("websiteBuilder.descriptionPlaceholder")}
               rows={5}
               maxLength={3000}
-              className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -1310,7 +1310,7 @@ export default function WebsiteBuilder() {
                 onChange={(e) => setStyle(e.target.value)}
                 placeholder={t("websiteBuilder.stylePlaceholder")}
                 maxLength={500}
-                className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
               />
             </div>
             <div>
@@ -1322,7 +1322,7 @@ export default function WebsiteBuilder() {
                 onChange={(e) => setColorScheme(e.target.value)}
                 placeholder={t("websiteBuilder.colorsPlaceholder")}
                 maxLength={200}
-                className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
               />
             </div>
           </div>
@@ -1540,7 +1540,7 @@ export default function WebsiteBuilder() {
                   onChange={(e) => setEditRequest(e.target.value)}
                   placeholder={t("websiteBuilder.editPlaceholder")}
                   maxLength={1000}
-                  className="flex-1 rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+                  className="flex-1 rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
                 />
                 <button
                   onClick={applyEdit}

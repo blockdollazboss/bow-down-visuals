@@ -403,7 +403,7 @@ export function SongWorkflow({
               placeholder={t("songWorkflow.pasteYourSongLyricsHere")}
               rows={8}
               data-testid="textarea-manual-lyrics"
-              className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white/80 placeholder:text-white/25 focus:outline-none focus:border-primary/40 resize-none leading-relaxed"
+              className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white/80 placeholder:text-white/50 focus:outline-none focus:border-primary/40 resize-none leading-relaxed"
             />
             <Button
               onClick={submitManualLyrics}
@@ -412,7 +412,7 @@ export function SongWorkflow({
               data-testid="btn-generate-captions-from-lyrics"
             >
               <Sparkles className="h-4 w-4 mr-2" />{t("songWorkflow.generateCaptionsFromLyrics")}</Button>
-            <p className="text-[10px] text-white/30">{t("songWorkflow.lyricsSavedToProjectAnd")}</p>
+            <p className="text-[10px] text-white/50">{t("songWorkflow.lyricsSavedToProjectAnd")}</p>
           </div>
         )}
 
@@ -425,17 +425,17 @@ export function SongWorkflow({
                 <span className="flex items-center gap-1 text-[10px] text-green-400/70">
                   <Clock className="h-2.5 w-2.5" />{t("songWorkflow.exactTimestamps")}</span>
               ) : (
-                <span className="text-[10px] text-white/30">{t("songWorkflow.n2SLineEstimated")}</span>
+                <span className="text-[10px] text-white/50">{t("songWorkflow.n2SLineEstimated")}</span>
               )}
             </div>
             <p className="text-xs text-white/65 leading-relaxed line-clamp-4">{activeTranscript}</p>
-            <p className="text-[10px] text-white/35">{t("songWorkflow.click")} <span className="text-white/55 font-semibold">{t("songWorkflow.useLyricsForCaptions")}</span> {t("songWorkflow.toFillCaptionsTabAnd")}</p>
+            <p className="text-[10px] text-white/50">{t("songWorkflow.click")} <span className="text-white/55 font-semibold">{t("songWorkflow.useLyricsForCaptions")}</span> {t("songWorkflow.toFillCaptionsTabAnd")}</p>
           </div>
         )}
 
         {/* ── Credits note (idle only) ── */}
         {txState === "idle" && (
-          <p className="text-[10px] text-white/30 px-1">{t("songWorkflow.transcriptionUsesOurOwnEngine")}</p>
+          <p className="text-[10px] text-white/50 px-1">{t("songWorkflow.transcriptionUsesOurOwnEngine")}</p>
         )}
       </div>
     </EditorCard>

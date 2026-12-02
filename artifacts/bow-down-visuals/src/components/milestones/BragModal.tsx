@@ -240,7 +240,7 @@ export default function BragModal({ achievement, creatorName, avatarUrl, onClose
             value={caption}
             onChange={(e) => setCaption(e.target.value.slice(0, 2000))}
             rows={5}
-            className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
+            className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40"
           />
 
           {error && (
@@ -314,7 +314,7 @@ export default function BragModal({ achievement, creatorName, avatarUrl, onClose
               {t("milestones.bragDownload")}
             </button>
           </div>
-          <p className="mt-3 text-center text-[11px] leading-relaxed text-white/35">
+          <p className="mt-3 text-center text-[11px] leading-relaxed text-white/50">
             {t("milestones.bragFootnote")}
           </p>
         </div>

@@ -362,7 +362,7 @@ export function ProToolsSection({
           <input aria-label={t("proToolsSection.lookAria")}
             type="text" value={look} onChange={(e) => setLook(e.target.value)}
             placeholder={t("proToolsSection.lookPlaceholder")}
-            className="w-full px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-[#C9A84C]/50"
+            className="w-full px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#C9A84C]/50"
             data-testid="pro-look-input"
           />
           <div>
@@ -401,7 +401,7 @@ export function ProToolsSection({
               <button
                 type="button"
                 onClick={() => patchProTools({ colorCorrection: defaultColorCorrection(), colorGradePreset: null })}
-                className="text-[11px] font-bold text-white/35 hover:text-white/60 transition-colors pt-1"
+                className="text-[11px] font-bold text-white/50 hover:text-white/60 transition-colors pt-1"
                 data-testid="pro-color-reset"
               >
                 {t("proToolsSection.resetSliders")}
@@ -486,7 +486,7 @@ export function ProToolsSection({
                   className="h-8 w-11 rounded cursor-pointer bg-transparent"
                   data-testid="pro-chroma-bg"
                 />
-                <span className="text-[11px] text-white/35">{t("proToolsSection.backdropHint")}</span>
+                <span className="text-[11px] text-white/50">{t("proToolsSection.backdropHint")}</span>
               </div>
             </div>
           </Collapsible>
@@ -557,7 +557,7 @@ export function ProToolsSection({
                   data-testid="pro-reverse-toggle"
                 />
                 {t("proToolsSection.reverseLabel")}
-                <span className="font-normal text-white/30">{t("proToolsSection.reverseNote")}</span>
+                <span className="font-normal text-white/50">{t("proToolsSection.reverseNote")}</span>
               </label>
             </div>
           </Collapsible>
@@ -565,7 +565,7 @@ export function ProToolsSection({
           <div className="pt-3 border-t border-white/5" data-testid="pro-slow-mo">
             <p className="text-[11px] font-bold text-white/60 mb-1.5">
               {t("proToolsSection.slowMoHeading")}
-              <span className="font-normal text-white/35">{t("proToolsSection.slowMoPrice")}</span>
+              <span className="font-normal text-white/50">{t("proToolsSection.slowMoPrice")}</span>
             </p>
             <p className="text-[11px] text-white/40 mb-2">
               {t("proToolsSection.slowMoBody", { factor: slowFactor })}

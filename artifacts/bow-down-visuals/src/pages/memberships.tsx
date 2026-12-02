@@ -56,7 +56,7 @@ const GOLD_BTN_GATED = (isLight: boolean) =>
 const CARD =
   "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6";
 const INPUT =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none";
 
 /* Calendar months later, clamped to the target month's last day —
    mirrors the server's pause math (lib/membership-pause addMonths),
@@ -223,7 +223,7 @@ function FanClubJoin({
           </button>
         ))}
         <input aria-label={t("memberships.giftItRecipientSUser")}
-          className="ml-auto w-64 rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-xs text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
+          className="ml-auto w-64 rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-xs text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
           placeholder={t("memberships.giftItRecipientSUser")}
           value={giftFor}
           onChange={(e) => setGiftFor(e.target.value)}
@@ -1127,13 +1127,13 @@ export default function Memberships() {
                   <input aria-label={t("memberships.tierNamePlaceholder")} className={INPUT} placeholder={t("memberships.tierNamePlaceholder")} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
                   <div>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
                       <input aria-label={t("memberships.pricePlaceholder")} className={INPUT + " pl-9"} placeholder={t("memberships.pricePlaceholder")} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" />
                     </div>
                     {/* The rail caps a tier at $999.99/mo and this form
                         clamps to it silently — state the cap where the
                         number is typed instead of rewriting it quietly. */}
-                    <p className="mt-1 text-[11px] text-white/35">{t("memberships.upTo99999Month")}</p>
+                    <p className="mt-1 text-[11px] text-white/50">{t("memberships.upTo99999Month")}</p>
                   </div>
                 </div>
                 <textarea aria-label={t("memberships.descriptionPlaceholder")} className={INPUT} placeholder={t("memberships.descriptionPlaceholder")} value={description} onChange={(e) => setDescription(e.target.value)} rows={2} maxLength={500} />
@@ -1156,7 +1156,7 @@ export default function Memberships() {
                   </label>
                   <div>
                     <div className="relative">
-                      <BadgePercent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
+                      <BadgePercent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
                       <input aria-label={t("memberships.annualDiscountFansPayYearly")}
                         className={INPUT + " pl-9"}
                         placeholder={t("memberships.annualDiscountFansPayYearly")}
@@ -1165,7 +1165,7 @@ export default function Memberships() {
                         inputMode="numeric"
                       />
                     </div>
-                    <p className="mt-1 text-[11px] text-white/35">{t("memberships.n090RailSCap")}</p>
+                    <p className="mt-1 text-[11px] text-white/50">{t("memberships.n090RailSCap")}</p>
                   </div>
                 </div>
                 <div>

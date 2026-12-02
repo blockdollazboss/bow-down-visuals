@@ -8,7 +8,7 @@ import { OutOfCredits } from "@/components/OutOfCredits";
    Gold/black luxury styling matching the rest of the hub. */
 
 export const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 export const labelClass =
   "mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40";
@@ -83,7 +83,7 @@ export function StepFooter({
         ) : null}
         {loading ? loadingLabel : ctaLabel}
       </button>
-      <p className="mt-2.5 text-xs text-white/35">{costNote}</p>
+      <p className="mt-2.5 text-xs text-white/50">{costNote}</p>
       {outOfCredits && (
         <div className="mx-auto mt-4 max-w-md">
           <OutOfCredits />

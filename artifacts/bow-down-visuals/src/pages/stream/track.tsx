@@ -94,7 +94,7 @@ export default function StreamTrackPage() {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <EarnEmptyState what="drop" />
-          <p className="text-white/30 text-xs mt-2">{t("streamTrack.lookingForSomethingSpecificIt")}</p>
+          <p className="text-white/50 text-xs mt-2">{t("streamTrack.lookingForSomethingSpecificIt")}</p>
           <Link href="/showcase"><span className="text-[#e8c86a] underline text-sm">{t("streamTrack.backToShowcase")}</span></Link>
       </div>
     );

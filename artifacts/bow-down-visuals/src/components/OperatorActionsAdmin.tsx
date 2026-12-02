@@ -201,7 +201,7 @@ export function OperatorActionsAdmin({ authHeaders }: { authHeaders: () => Promi
                         {a.target && (
                           <span className="truncate" title={a.target}>{a.target}</span>
                         )}
-                        <span className="text-white/30">{new Date(a.createdAt).toLocaleString()}</span>
+                        <span className="text-white/50">{new Date(a.createdAt).toLocaleString()}</span>
                       </div>
                     </div>
                   ))}
@@ -211,7 +211,7 @@ export function OperatorActionsAdmin({ authHeaders }: { authHeaders: () => Promi
           )}
         </>
       )}
-      <p className="mt-3 text-[11px] text-white/30">{t("admin.operatorActions.footerNote")}</p>
+      <p className="mt-3 text-[11px] text-white/50">{t("admin.operatorActions.footerNote")}</p>
     </div>
   );
 }

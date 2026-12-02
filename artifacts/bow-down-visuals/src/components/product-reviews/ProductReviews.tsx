@@ -230,7 +230,7 @@ export default function ProductReviews({
                 maxLength={120}
                 placeholder={t("productReviews.headlineOptional")}
                 aria-label={t("productReviews.reviewHeadline")}
-                className="mt-3 w-full rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-sm outline-none placeholder:text-white/30 focus:border-amber-400/60"
+                className="mt-3 w-full rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-sm outline-none placeholder:text-white/50 focus:border-amber-400/60"
               />
               <textarea
                 value={body}
@@ -239,7 +239,7 @@ export default function ProductReviews({
                 rows={3}
                 placeholder={t("productReviews.whatDidYouThinkQuality")}
                 aria-label={t("productReviews.yourReview")}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-sm outline-none placeholder:text-white/30 focus:border-amber-400/60"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-sm outline-none placeholder:text-white/50 focus:border-amber-400/60"
               />
               {formError && <p className="mt-2 text-sm font-bold text-red-300">{formError}</p>}
               <button
@@ -265,7 +265,7 @@ export default function ProductReviews({
                   <span className="text-sm font-bold">{r.buyer.displayName}</span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-2 py-0.5 text-[11px] font-bold text-emerald-300">
                     <BadgeCheck className="h-3 w-3" /> {t("productReviews.verifiedPurchase")} </span>
-                  <span className="ml-auto text-xs text-white/35">
+                  <span className="ml-auto text-xs text-white/50">
                     {new Date(r.createdAt).toLocaleDateString()}
                   </span>
                 </div>

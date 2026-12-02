@@ -78,7 +78,7 @@ const EMPTY_RULES: SegmentRules = {
 
 const cardClass = "rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur";
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/25 outline-none focus:border-primary/60";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none focus:border-primary/60";
 const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 export default function FanSegmentsPanel() {
@@ -252,7 +252,7 @@ export default function FanSegmentsPanel() {
 
   const previewList = (preview: FanPreview[]) =>
     preview.length === 0 ? (
-      <p className="mt-2 text-xs text-white/35">{t("email-list.fan_seg_preview_empty")}</p>
+      <p className="mt-2 text-xs text-white/50">{t("email-list.fan_seg_preview_empty")}</p>
     ) : (
       <ul className="mt-2 space-y-1">
         {preview.map((f) => (

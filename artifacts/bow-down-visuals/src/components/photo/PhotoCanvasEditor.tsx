@@ -471,7 +471,7 @@ export function PhotoCanvasEditor() {
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-black/40">
           <canvas ref={canvasRef} width={doc.width} height={doc.height} className="h-auto w-full" onContextMenu={onCanvasContextMenu} />
-          <p className="px-4 py-2 text-[11px] text-white/35">
+          <p className="px-4 py-2 text-[11px] text-white/50">
             {t("photoCanvasEditor.previewNote")}
           </p>
         </div>
@@ -522,7 +522,7 @@ export function PhotoCanvasEditor() {
                     {matting ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Eraser className="mr-1.5 h-4 w-4" />}
                     {matting ? t("photoCanvasEditor.removingBg") : t("photoCanvasEditor.removeBg")}
                   </Button>
-                  <p className="text-[11px] text-white/35">
+                  <p className="text-[11px] text-white/50">
                     {t("photoCanvasEditor.mattingNote")}
                   </p>
                 </div>
@@ -546,7 +546,7 @@ export function PhotoCanvasEditor() {
                 <h3 className="text-sm font-bold text-white">{t("photoCanvasEditor.developTitle", { name: activeImage.name })}</h3>
                 <Button size="sm" variant="ghost" onClick={() => patch(activeImage, { develop: { ...DEFAULT_DEVELOP } } as Partial<PhotoLayer>)}>{t("photoCanvasEditor.reset")}</Button>
               </div>
-              <p className="text-[11px] text-white/35">{t("photoCanvasEditor.developNote")}</p>
+              <p className="text-[11px] text-white/50">{t("photoCanvasEditor.developNote")}</p>
               {DEVELOP_SLIDERS.map((s) => (
                 <div key={s.key} className="flex items-center gap-2">
                   <Label className="w-32 text-xs text-white/50">{t(DEVELOP_SLIDER_LABEL_KEYS[s.key]!)}</Label>
@@ -643,7 +643,7 @@ export function PhotoCanvasEditor() {
                 {t("common.tryAgain")}
               </button>
             </p>
-          ) : presets.length === 0 && <p className="text-xs text-white/35">{t("photoCanvasEditor.noPresetsSavedYet")}</p>}
+          ) : presets.length === 0 && <p className="text-xs text-white/50">{t("photoCanvasEditor.noPresetsSavedYet")}</p>}
           <ul className="space-y-1.5">
             {presets.map((p) => (
               <li key={p.id} className="flex items-center gap-2 text-sm text-white/70">
@@ -674,12 +674,12 @@ export function PhotoCanvasEditor() {
           </Button>
         </div>
         {designSummary.rasterCount > 0 && (
-          <p className="text-[11px] text-white/35">
+          <p className="text-[11px] text-white/50">
             {t(designSummary.rasterCount === 1 ? "photoCanvasEditor.photoLayerCountOne" : "photoCanvasEditor.photoLayerCountMany", { count: designSummary.rasterCount })}
           </p>
         )}
         {doc.layers.length > 0 && designSummary.vectorCount === 0 && (
-          <p className="text-[11px] text-white/35">
+          <p className="text-[11px] text-white/50">
             {t("photoCanvasEditor.noVectorLayersNote")}
           </p>
         )}

@@ -253,9 +253,9 @@ export function ProducerTagMaker() {
             onChange={(e) => setText(e.target.value.slice(0, 120))}
             placeholder={t("producerTag.textPlaceholder")}
             maxLength={120}
-            className="h-12 bg-white/[0.04] border-white/[0.08] text-white text-base placeholder:text-white/25 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 rounded-xl"
+            className="h-12 bg-white/[0.04] border-white/[0.08] text-white text-base placeholder:text-white/50 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 rounded-xl"
           />
-          <p className="text-xs text-white/30 mt-1.5 text-right">{text.length}/120</p>
+          <p className="text-xs text-white/50 mt-1.5 text-right">{text.length}/120</p>
         </div>
 
         <div>
@@ -440,7 +440,7 @@ export function ProducerTagMaker() {
                       className="min-w-0 flex-1 text-left"
                     >
                       <p className="text-white text-sm font-semibold truncate">“{tag.text}”</p>
-                      <p className="text-white/35 text-[11px] mt-0.5">
+                      <p className="text-white/50 text-[11px] mt-0.5">
                         {presetLabel(tag.preset)} · {tag.voiceName}
                       </p>
                     </button>
@@ -448,7 +448,7 @@ export function ProducerTagMaker() {
                       type="button"
                       onClick={() => deleteTag(tag.id)}
                       title={t("producerTag.deleteTag")}
-                      className="p-1.5 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0"
+                      className="p-1.5 rounded-lg text-white/50 hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

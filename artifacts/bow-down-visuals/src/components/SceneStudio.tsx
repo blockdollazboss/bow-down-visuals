@@ -916,7 +916,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
               {referenceNote}
             </p>
           )}
-          <p className="text-[11px] text-white/30 mt-0.5">{genTimeHint}</p>
+          <p className="text-[11px] text-white/50 mt-0.5">{genTimeHint}</p>
           {progress !== null && (
             <div className="mt-2 h-1 w-full rounded-full bg-white/10 overflow-hidden">
               <div
@@ -950,7 +950,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
         <button
           aria-label={t("sceneStudio.dismissAria")}
           onClick={() => { setError(null); }}
-          className="text-white/30 hover:text-white/60 transition-colors shrink-0"
+          className="text-white/50 hover:text-white/60 transition-colors shrink-0"
         >
           <X className="h-4 w-4" />
         </button>
@@ -983,7 +983,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
               >{t("sceneStudio.yesLabel")}</button>
               <button
                 onClick={() => setShowRemoveConfirm(false)}
-                className="text-[10px] text-white/30 hover:text-white/60 transition-colors"
+                className="text-[10px] text-white/50 hover:text-white/60 transition-colors"
               >{t("sceneStudio.noLabel")}</button>
             </div>
           ) : (
@@ -1012,7 +1012,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
           >
             <Film className="h-3 w-3" /> {t("sceneStudio.makePromoClip")}
           </Link>
-          <span className="text-[10px] text-white/35">{t("sceneStudio.promoClipSub")}</span>
+          <span className="text-[10px] text-white/50">{t("sceneStudio.promoClipSub")}</span>
         </div>
       </div>
     );
@@ -1186,7 +1186,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
       <div>
         <button aria-expanded={showFinalPrompt}
           onClick={() => setShowFinalPrompt((s) => !s)}
-          className="flex items-center gap-1.5 text-[10px] font-bold text-white/30 hover:text-white/60 transition-colors mb-1.5"
+          className="flex items-center gap-1.5 text-[10px] font-bold text-white/50 hover:text-white/60 transition-colors mb-1.5"
         >
           <Eye className="h-3 w-3" />
           {showFinalPrompt ? t("sceneStudio.hideFinalPrompt") : t("sceneStudio.previewFinalPrompt")}
@@ -1865,7 +1865,7 @@ function SceneCard({ scene, index, onUpdate, artistVault, videoStyle, platform, 
           {/* Collapse toggle */}
           <button aria-expanded={!collapsed}
             onClick={() => setCollapsed((c) => !c)}
-            className="text-white/30 hover:text-white/60 transition-colors"
+            className="text-white/50 hover:text-white/60 transition-colors"
             aria-label={collapsed ? t("sceneStudio.expandAria") : t("sceneStudio.collapseAria")}
           >
             {collapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
@@ -1940,7 +1940,7 @@ function SceneCard({ scene, index, onUpdate, artistVault, videoStyle, platform, 
                     </p>
                     {scene.location && (
                       <p className="text-xs text-white/60 leading-relaxed">
-                        <span className="text-white/30">{t("sceneStudio.locationFieldLabel")}</span>{scene.location}
+                        <span className="text-white/50">{t("sceneStudio.locationFieldLabel")}</span>{scene.location}
                       </p>
                     )}
                     {scene.locationImageUrl && (
@@ -1967,17 +1967,17 @@ function SceneCard({ scene, index, onUpdate, artistVault, videoStyle, platform, 
                     </p>
                     {scene.cameraMovement && (
                       <p className="text-xs text-white/60 leading-relaxed">
-                        <span className="text-white/30">{t("sceneStudio.cameraFieldLabel")}</span>{scene.cameraMovement}
+                        <span className="text-white/50">{t("sceneStudio.cameraFieldLabel")}</span>{scene.cameraMovement}
                       </p>
                     )}
                     {scene.lighting && (
                       <p className="text-xs text-white/60 leading-relaxed">
-                        <span className="text-white/30">{t("sceneStudio.lightingFieldLabel")}</span>{scene.lighting}
+                        <span className="text-white/50">{t("sceneStudio.lightingFieldLabel")}</span>{scene.lighting}
                       </p>
                     )}
                     {scene.mood && (
                       <p className="text-xs text-white/60 leading-relaxed">
-                        <span className="text-white/30">{t("sceneStudio.moodFieldLabel")}</span>{scene.mood}
+                        <span className="text-white/50">{t("sceneStudio.moodFieldLabel")}</span>{scene.mood}
                       </p>
                     )}
                   </div>
@@ -2006,7 +2006,7 @@ function SceneCard({ scene, index, onUpdate, artistVault, videoStyle, platform, 
 
               {/* Negative Prompt */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-white/30 uppercase tracking-widest block">
+                <label className="text-[10px] font-black text-white/50 uppercase tracking-widest block">
                   {t("sceneStudio.negativePromptLabel")}
                 </label>
                 <textarea aria-label={t("sceneStudio.negativePromptLabel")}
@@ -2034,7 +2034,7 @@ function SceneCard({ scene, index, onUpdate, artistVault, videoStyle, platform, 
           </div>
 
           {/* Silent preview note */}
-          <p className="text-[11px] text-white/30 flex items-start gap-1.5">
+          <p className="text-[11px] text-white/50 flex items-start gap-1.5">
             <Film className="h-3 w-3 text-primary/40 shrink-0 mt-0.5" />
             {t("sceneStudio.silentNote")}
           </p>
@@ -2244,7 +2244,7 @@ export function SceneStudio({
             <h2 className="text-lg font-black text-white uppercase tracking-wider">
               {t("sceneStudio.heading")}
             </h2>
-            <p className="text-xs text-white/30 mt-0.5">
+            <p className="text-xs text-white/50 mt-0.5">
               {t(scenes.length !== 1 ? "sceneStudio.scenesCountOther" : "sceneStudio.scenesCountOne", { count: scenes.length })}
               {clipsReady > 0 ? t(clipsReady !== 1 ? "sceneStudio.clipsReadyPartOther" : "sceneStudio.clipsReadyPartOne", { count: clipsReady }) : ""}
             </p>

@@ -122,7 +122,7 @@ function WaveformBars({ peaks, active, color }: { peaks: number[] | null; active
   const { t } = useTranslation();
   if (!peaks) {
     return (
-      <div className="flex h-16 items-center justify-center gap-1.5 text-xs text-white/30">
+      <div className="flex h-16 items-center justify-center gap-1.5 text-xs text-white/50">
         <Volume2 className="h-4 w-4" /> {t("audioCleanup.waveformUnavailable")}
       </div>
     );
@@ -390,7 +390,7 @@ function CleanupPanel() {
                 dragOver ? "border-primary/60 bg-primary/5" : "border-white/10 hover:border-white/25"
               }`}
             >
-              <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+              <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
               {file ? (
                 <div>
                   <p className="font-semibold text-white">{file.name}</p>
@@ -399,7 +399,7 @@ function CleanupPanel() {
               ) : (
                 <div>
                   <p className="font-semibold text-white/70">{t("audioCleanup.dropPrompt")}</p>
-                  <p className="text-xs text-white/35 mt-1">{t("audioCleanup.dropFormats")}</p>
+                  <p className="text-xs text-white/50 mt-1">{t("audioCleanup.dropFormats")}</p>
                 </div>
               )}
               <input
@@ -450,7 +450,7 @@ function CleanupPanel() {
               {t("audioCleanup.cleanupButton", { cost: CLEANUP_CREDIT_COST * 100 })}
             </button>
             {creditsRemaining != null && (
-              <p className="text-center text-xs text-white/35">{t("audioCleanup.creditsRemaining", { n: creditsRemaining })}</p>
+              <p className="text-center text-xs text-white/50">{t("audioCleanup.creditsRemaining", { n: creditsRemaining })}</p>
             )}
           </div>
         ) : null}
@@ -526,7 +526,7 @@ function CleanupPanel() {
                 onEnded={() => setPlaying(false)}
                 className="hidden"
               />
-              <p className="text-xs text-white/35 text-center">
+              <p className="text-xs text-white/50 text-center">
                 {t("audioCleanup.abHint")}
               </p>
             </div>
@@ -568,7 +568,7 @@ function CleanupPanel() {
               }}
             />
             {noiseReductionDb != null && (
-              <p className="text-center text-[11px] text-white/30">
+              <p className="text-center text-[11px] text-white/50">
                 {t("audioCleanup.noiseEstimateNote")}
               </p>
             )}
@@ -894,7 +894,7 @@ function VocalOnlyPreset() {
               dragOver ? "border-primary/60 bg-primary/5" : "border-white/10 hover:border-white/25"
             }`}
           >
-            <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+            <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
@@ -903,7 +903,7 @@ function VocalOnlyPreset() {
             ) : (
               <div>
                 <p className="font-semibold text-white/70">{t("vocalRemoval.dropPrompt")}</p>
-                <p className="text-xs text-white/35 mt-1">{t("vocalRemoval.dropHint", { max: VOCAL_MAX_MB })}</p>
+                <p className="text-xs text-white/50 mt-1">{t("vocalRemoval.dropHint", { max: VOCAL_MAX_MB })}</p>
               </div>
             )}
             <input
@@ -939,7 +939,7 @@ function VocalOnlyPreset() {
             {t("vocalRemoval.removeButton", { cost: VOCAL_CREDIT_COST * 100 })}
           </button>
           {creditsRemaining != null && (
-            <p className="text-center text-xs text-white/35">{t("vocalRemoval.creditsRemaining", { count: creditsRemaining })}</p>
+            <p className="text-center text-xs text-white/50">{t("vocalRemoval.creditsRemaining", { count: creditsRemaining })}</p>
           )}
         </div>
       ) : null}
@@ -970,7 +970,7 @@ function VocalOnlyPreset() {
             <div className="flex items-center gap-2.5 mb-3">
               <Music2 className="h-4 w-4 text-primary" />
               <p className="font-bold text-white text-sm">{t("vocalRemoval.instrumental")}</p>
-              <span className="text-[10px] uppercase tracking-wider text-white/30">{t("vocalRemoval.karaokeReady")}</span>
+              <span className="text-[10px] uppercase tracking-wider text-white/50">{t("vocalRemoval.karaokeReady")}</span>
             </div>
             <audio src={instrumentalUrl} controls className="w-full" />
             <a
@@ -987,7 +987,7 @@ function VocalOnlyPreset() {
             <div className="flex items-center gap-2.5 mb-3">
               <AudioLines className="h-4 w-4 text-primary" />
               <p className="font-bold text-white text-sm">{t("vocalRemoval.acapella")}</p>
-              <span className="text-[10px] uppercase tracking-wider text-white/30">{t("vocalRemoval.isolatedVocals")}</span>
+              <span className="text-[10px] uppercase tracking-wider text-white/50">{t("vocalRemoval.isolatedVocals")}</span>
             </div>
             <audio src={acapellaUrl} controls className="w-full" />
             <a
@@ -1025,7 +1025,7 @@ function VocalOnlyPreset() {
                         i === activeWordIndex
                           ? "text-primary font-black"
                           : i < activeWordIndex
-                            ? "text-white/35"
+                            ? "text-white/50"
                             : "text-white/75"
                       }`}
                     >
@@ -1034,7 +1034,7 @@ function VocalOnlyPreset() {
                   ))}
                 </p>
               </div>
-              <p className="mt-2 text-xs text-white/35">
+              <p className="mt-2 text-xs text-white/50">
                 {t("vocalRemoval.lyricsNote")}
               </p>
             </div>
@@ -1218,7 +1218,7 @@ function InstrumentalPreset() {
               dragOver ? "border-primary/60 bg-primary/5" : "border-white/10 hover:border-white/25"
             }`}
           >
-            <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+            <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
@@ -1227,7 +1227,7 @@ function InstrumentalPreset() {
             ) : (
               <div>
                 <p className="font-semibold text-white/70">{t("stems.dropHint")}</p>
-                <p className="text-xs text-white/35 mt-1">{t("stems.dropFormats")}</p>
+                <p className="text-xs text-white/50 mt-1">{t("stems.dropFormats")}</p>
               </div>
             )}
             <input
@@ -1247,7 +1247,7 @@ function InstrumentalPreset() {
             {t("stems.instrumentalSplitButton", { cost: STEMS_INSTRUMENTAL_CREDIT_COST * 100 })}
           </button>
           {creditsRemaining != null && (
-            <p className="text-center text-xs text-white/35">{t("stems.creditsRemaining", { count: creditsRemaining })}</p>
+            <p className="text-center text-xs text-white/50">{t("stems.creditsRemaining", { count: creditsRemaining })}</p>
           )}
         </div>
       )}
@@ -1262,7 +1262,7 @@ function InstrumentalPreset() {
           <p className="text-sm text-white/40 mt-1">
             {t("stems.instrumentalProgressHint")}
           </p>
-          {sourceName && <p className="text-xs text-white/30 mt-2">{sourceName}</p>}
+          {sourceName && <p className="text-xs text-white/50 mt-2">{sourceName}</p>}
         </div>
       )}
 
@@ -1724,7 +1724,7 @@ function StemsPanel() {
                 dragOver ? "border-primary/60 bg-primary/5" : "border-white/10 hover:border-white/25"
               }`}
             >
-              <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+              <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
               {file ? (
                 <div>
                   <p className="font-semibold text-white">{file.name}</p>
@@ -1733,7 +1733,7 @@ function StemsPanel() {
               ) : (
                 <div>
                   <p className="font-semibold text-white/70">{t("stems.dropHint")}</p>
-                  <p className="text-xs text-white/35 mt-1">{t("stems.dropFormats")}</p>
+                  <p className="text-xs text-white/50 mt-1">{t("stems.dropFormats")}</p>
                 </div>
               )}
               <input
@@ -1780,7 +1780,7 @@ function StemsPanel() {
                 : t("stems.splitButton", { cost: STEMS_CREDIT_COST * 100 })}
             </button>
             {creditsRemaining != null && (
-              <p className="text-center text-xs text-white/35">{t("stems.creditsRemaining", { count: creditsRemaining })}</p>
+              <p className="text-center text-xs text-white/50">{t("stems.creditsRemaining", { count: creditsRemaining })}</p>
             )}
           </div>
         )}
@@ -1795,7 +1795,7 @@ function StemsPanel() {
             <p className="text-sm text-white/40 mt-1">
               {t("stems.progressHint")}
             </p>
-            {sourceName && <p className="text-xs text-white/30 mt-2">{sourceName}</p>}
+            {sourceName && <p className="text-xs text-white/50 mt-2">{sourceName}</p>}
           </div>
         )}
 
@@ -1864,7 +1864,7 @@ function StemsPanel() {
                       style={{ width: `${Math.min(100, progress * 100)}%` }}
                     />
                   </div>
-                  <p className="mt-1.5 text-xs text-white/35">
+                  <p className="mt-1.5 text-xs text-white/50">
                     {solo ? t("stems.soloing", { label: stemsList.find((s) => s.key === solo)?.label }) : t("stems.allStems")} ·{" "}
                     {t("stems.seekHint")}
                   </p>
@@ -1879,7 +1879,7 @@ function StemsPanel() {
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <p className={`font-bold ${s.accent}`}>{s.label}</p>
-                      <p className="text-[11px] text-white/35">{s.blurb}</p>
+                      <p className="text-[11px] text-white/50">{s.blurb}</p>
                     </div>
                     <a
                       href={stems[s.key]}
@@ -2227,7 +2227,7 @@ function LoudnessPicker({ value, onChange }: { value: MasterLoudnessKey; onChang
           >
             <p className={`font-bold text-sm ${value === loud.key ? "text-amber-300" : "text-white/80"}`}>{t(`mixMaster.loudness.${loud.key}.label`)}</p>
             <p className="text-[11px] text-white/40 mt-0.5 leading-snug">{t(`mixMaster.loudness.${loud.key}.blurb`)}</p>
-            <p className="text-[10px] text-white/30 mt-1 font-mono">{loud.spec}</p>
+            <p className="text-[10px] text-white/50 mt-1 font-mono">{loud.spec}</p>
           </button>
         ))}
       </div>
@@ -2399,7 +2399,7 @@ function JobResult({
             onPause={() => setPlaying(false)}
           />
         </div>
-        <p className="text-[11px] text-white/30 mt-2">
+        <p className="text-[11px] text-white/50 mt-2">
           {t("mixMaster.listeningTo")} <span className="text-white/60 font-semibold">{abSide === "before" ? t("audioStudio.yourOriginal") : t("audioStudio.processedVersion")}</span>
           {loudnessMatch && inputLufs != null && outputLufs != null && (
             <> {t("audioStudio.levelMatched")}{abSide === "before" ? t("audioStudio.beforeAtToFixedDB", { toFixed: (20 * Math.log10(gainBefore)).toFixed(1) }) : t("audioStudio.afterAtToFixedDB", { toFixed: (20 * Math.log10(gainAfter)).toFixed(1) })}{t("audioStudio.soYouReJudgingTone")}</>
@@ -2422,24 +2422,24 @@ function JobResult({
               { label: t("mixMaster.statTruePeakOut", { defaultValue: "True peak out" }), value: fmtDb(stats.outputTruePeak ?? stats.targetTruePeak) },
             ].map((s) => (
               <div key={s.label} className={`rounded-xl border px-3 py-2.5 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "bg-black/40 border-white/[0.06]"}`}>
-                <p className="text-[10px] text-white/35 uppercase tracking-wider">{s.label}</p>
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">{s.label}</p>
                 <p className="text-sm font-black text-amber-300 mt-1 font-mono">{s.value}</p>
               </div>
             ))}
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-1 mt-3">
             {typeof stats.inputLra === "number" && (
-              <p className="text-[11px] text-white/30">
+              <p className="text-[11px] text-white/50">
                 {t("mixMaster.dynamicRange")}: <span className="text-white/55 font-mono">{stats.inputLra.toFixed(1)} {t("audioStudio.lu")}</span>
               </p>
             )}
             {typeof stats.referenceLufs === "number" && (
-              <p className="text-[11px] text-white/30">
+              <p className="text-[11px] text-white/50">
                 {t("mixMaster.referenceLoudness")}: <span className="text-white/55 font-mono">{fmtLufs(stats.referenceLufs)}</span> <span className="text-white/25">{t("audioStudio.usedAsTarget")}</span>
               </p>
             )}
             {data.genre && (
-              <p className="text-[11px] text-white/30">{t("audioStudio.chain")} <span className="text-white/55 capitalize">{data.genre.replace("-", " ")}</span>
+              <p className="text-[11px] text-white/50">{t("audioStudio.chain")} <span className="text-white/55 capitalize">{data.genre.replace("-", " ")}</span>
               </p>
             )}
           </div>
@@ -2685,7 +2685,7 @@ function MasterPanel() {
                   {(adlibHandoff.adlibs ?? []).map((a, i) => (
                     <div key={i} className="text-[13px]">
                       <span className="font-black text-[#C9A84C]">“{a.line}”</span>
-                      {a.placement && <span className="text-white/35 text-xs ml-2 uppercase tracking-wide">{a.placement}</span>}
+                      {a.placement && <span className="text-white/50 text-xs ml-2 uppercase tracking-wide">{a.placement}</span>}
                       {a.delivery && <span className="text-white/50 text-xs block mt-0.5">{a.delivery}</span>}
                     </div>
                   ))}
@@ -2693,7 +2693,7 @@ function MasterPanel() {
               )}
               {(adlibHandoff.stacks ?? []).length > 0 && (
                 <div className="mt-3">
-                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/35 mb-1.5">
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50 mb-1.5">
                     {t("mixMaster.adlibStacksLabel", { defaultValue: "Vocal stacks" })}
                   </p>
                   {(adlibHandoff.stacks ?? []).map((s, i) => (
@@ -2709,7 +2709,7 @@ function MasterPanel() {
               type="button"
               onClick={() => setAdlibHandoff(null)}
               aria-label={t("mixMaster.adlibDismiss", { defaultValue: "Dismiss ad-lib plan" })}
-              className="rounded-lg p-1.5 text-white/35 hover:text-white hover:bg-white/10 transition shrink-0"
+              className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition shrink-0"
             >
               <X className="h-4 w-4" />
             </button>
@@ -2739,7 +2739,7 @@ function MasterPanel() {
               dragOver ? "border-[#C9A84C]/60 bg-[#C9A84C]/5" : "border-white/10 hover:border-white/25"
             }`}
           >
-            <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+            <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
@@ -2748,7 +2748,7 @@ function MasterPanel() {
             ) : (
               <div>
                 <p className="font-semibold text-white/70">{t("mixMaster.dropMixHint")}</p>
-                <p className="text-xs text-white/35 mt-1">{t("mixMaster.fileTypes")}</p>
+                <p className="text-xs text-white/50 mt-1">{t("mixMaster.fileTypes")}</p>
               </div>
             )}
             <input ref={fileInputRef} type="file" accept={MASTER_AUDIO_ACCEPT} className="hidden"
@@ -2776,7 +2776,7 @@ function MasterPanel() {
               : t("mixMaster.masterButton", { cost: MASTER_CREDIT_COST * 100, defaultValue: `Master my track — ${MASTER_CREDIT_COST * 100} Visual Bucs` })}
           </button>
           {typeof creditsRemaining === "number" && (
-            <p className="text-center text-xs text-white/35">{t("mixMaster.creditsRemaining", { n: creditsRemaining, defaultValue: `${creditsRemaining} Visual Bucs remaining` })}</p>
+            <p className="text-center text-xs text-white/50">{t("mixMaster.creditsRemaining", { n: creditsRemaining, defaultValue: `${creditsRemaining} Visual Bucs remaining` })}</p>
           )}
         </div>
       )}
@@ -2932,9 +2932,9 @@ function MixPanel() {
                 dragOver ? "border-[#C9A84C]/60 bg-[#C9A84C]/5" : "border-white/10 hover:border-white/25"
               }`}
             >
-              <Upload className="h-7 w-7 text-white/30 mx-auto mb-2" />
+              <Upload className="h-7 w-7 text-white/50 mx-auto mb-2" />
               <p className="font-semibold text-white/70 text-sm">{t("mixMaster.dropStemsHint")}</p>
-              <p className="text-xs text-white/35 mt-1">{t("mixMaster.dropStemsTypes", { max: MASTER_MAX_STEMS, defaultValue: `Vocals, drums, bass, keys… up to ${MASTER_MAX_STEMS} files, 100 MB each` })}</p>
+              <p className="text-xs text-white/50 mt-1">{t("mixMaster.dropStemsTypes", { max: MASTER_MAX_STEMS, defaultValue: `Vocals, drums, bass, keys… up to ${MASTER_MAX_STEMS} files, 100 MB each` })}</p>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -2952,20 +2952,20 @@ function MixPanel() {
                   const meta = MASTER_STEM_TYPE_META[stemType];
                   return (
                     <div key={`${s.name}-${i}`} className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3.5 py-2.5">
-                      <FileAudio className="h-4 w-4 text-white/35 shrink-0" />
+                      <FileAudio className="h-4 w-4 text-white/50 shrink-0" />
                       <span className="text-sm text-white/75 truncate flex-1">{s.name}</span>
-                      <span className="text-[11px] text-white/30 font-mono shrink-0 hidden sm:block">
+                      <span className="text-[11px] text-white/50 font-mono shrink-0 hidden sm:block">
                         {(s.size / 1024 / 1024).toFixed(1)} {t("audioStudio.mb")}</span>
                       <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold shrink-0 ${meta.chip}`}>
                         {t(`mixMaster.stemTypes.${stemType}`)}
                       </span>
-                      <button type="button" aria-label={t("audioStudio.removeStem")} onClick={() => removeStem(i)} className="text-white/35 hover:text-white/80 transition shrink-0">
+                      <button type="button" aria-label={t("audioStudio.removeStem")} onClick={() => removeStem(i)} className="text-white/50 hover:text-white/80 transition shrink-0">
                         <X className="h-4 w-4" />
                       </button>
                     </div>
                   );
                 })}
-                <p className="text-[11px] text-white/30">
+                <p className="text-[11px] text-white/50">
                   {t("mixMaster.stemAutoDetectNote", { defaultValue: "Stem types are auto-detected from filenames — the engine applies the right chain to each one." })}
                 </p>
               </div>
@@ -3001,7 +3001,7 @@ function MixPanel() {
               onChange={(e) => setVocalDb(Number(e.target.value))}
               className="w-full accent-[#C9A84C]"
             />
-            <div className="flex justify-between text-[10px] text-white/30 mt-1">
+            <div className="flex justify-between text-[10px] text-white/50 mt-1">
               <span>{t("mixMaster.vocalBuried")}</span>
               <span>{t("mixMaster.vocalUpfront")}</span>
             </div>
@@ -3025,7 +3025,7 @@ function MixPanel() {
                 })}
           </button>
           {typeof creditsRemaining === "number" && (
-            <p className="text-center text-xs text-white/35">{t("mixMaster.creditsRemaining", { n: creditsRemaining, defaultValue: `${creditsRemaining} Visual Bucs remaining` })}</p>
+            <p className="text-center text-xs text-white/50">{t("mixMaster.creditsRemaining", { n: creditsRemaining, defaultValue: `${creditsRemaining} Visual Bucs remaining` })}</p>
           )}
         </div>
       )}
@@ -3272,7 +3272,7 @@ function QuickMasterPanel() {
               dragOver ? "border-[#C9A84C]/60 bg-[#C9A84C]/5" : "border-white/10 hover:border-white/25"
             }`}
           >
-            <Upload className="h-8 w-8 text-white/30 mx-auto mb-3" />
+            <Upload className="h-8 w-8 text-white/50 mx-auto mb-3" />
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
@@ -3281,7 +3281,7 @@ function QuickMasterPanel() {
             ) : (
               <div>
                 <p className="font-semibold text-white/70">{t("mastering.dropHint")}</p>
-                <p className="text-xs text-white/35 mt-1">{t("mastering.fileTypes")}</p>
+                <p className="text-xs text-white/50 mt-1">{t("mastering.fileTypes")}</p>
               </div>
             )}
             <input
@@ -3317,7 +3317,7 @@ function QuickMasterPanel() {
                 >
                   <p className={`font-bold text-sm ${preset === p.key ? "text-amber-300" : "text-white/80"}`}>{t(`mastering.presets.${p.key}.label`)}</p>
                   <p className="text-xs text-white/45 mt-1 leading-relaxed">{t(`mastering.presets.${p.key}.blurb`)}</p>
-                  <p className="text-[11px] text-white/30 mt-1.5 font-mono">{p.spec}</p>
+                  <p className="text-[11px] text-white/50 mt-1.5 font-mono">{p.spec}</p>
                 </button>
               ))}
             </div>
@@ -3332,7 +3332,7 @@ function QuickMasterPanel() {
             {!user ? t("mastering.signInToMaster") : t("mastering.masterButton", { cost: QUICK_MASTER_CREDIT_COST * 100 })}
           </button>
           {typeof creditsRemaining === "number" && (
-            <p className="text-center text-xs text-white/35">{t("mastering.creditsRemaining", { count: creditsRemaining })}</p>
+            <p className="text-center text-xs text-white/50">{t("mastering.creditsRemaining", { count: creditsRemaining })}</p>
           )}
         </div>
       )}
@@ -3406,7 +3406,7 @@ function QuickMasterPanel() {
                 onPause={() => setPlaying(false)}
               />
             </div>
-            <p className="text-[11px] text-white/30 mt-2">
+            <p className="text-[11px] text-white/50 mt-2">
               {t("mastering.listeningTo")}{" "}
               <span className="text-white/60 font-semibold">{abSide === "before" ? t("mastering.originalMix") : t("mastering.masteredVersion")}</span>
               {" "}{t("mastering.positionPreserved")}
@@ -3425,13 +3425,13 @@ function QuickMasterPanel() {
                   { label: t("mastering.targetCeiling"), value: typeof stats.targetTruePeak === "number" ? `${stats.targetTruePeak.toFixed(1)} dBTP` : "—" },
                 ].map((s) => (
                   <div key={s.label} className={`rounded-xl border px-3 py-2.5 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "bg-black/40 border-white/[0.06]"}`}>
-                    <p className="text-[10px] text-white/35 uppercase tracking-wider">{s.label}</p>
+                    <p className="text-[10px] text-white/50 uppercase tracking-wider">{s.label}</p>
                     <p className="text-sm font-black text-amber-300 mt-1 font-mono">{s.value}</p>
                   </div>
                 ))}
               </div>
               {typeof stats.inputLra === "number" && (
-                <p className="text-[11px] text-white/30 mt-3">
+                <p className="text-[11px] text-white/50 mt-3">
                   {t("mastering.dynamicRange", { value: stats.inputLra.toFixed(1) })}
                 </p>
               )}
@@ -3538,7 +3538,7 @@ function MixMasterPanel() {
           })}
         </div>
 
-        <p className="text-xs text-white/35 mt-3 leading-relaxed">
+        <p className="text-xs text-white/50 mt-3 leading-relaxed">
           {tab === "master"
             ? t("mixMaster.tabMasterDesc", { defaultValue: "Upload one finished stereo mix — choose a genre sound, intensity and loudness target, get back a release-ready master." })
             : tab === "quick"
@@ -3669,7 +3669,7 @@ export default function AudioStudio() {
           })}
         </div>
 
-        <p className="text-xs text-white/35 mt-3 leading-relaxed">
+        <p className="text-xs text-white/50 mt-3 leading-relaxed">
           {t(activeDesc, { defaultValue: "" })}
         </p>
 

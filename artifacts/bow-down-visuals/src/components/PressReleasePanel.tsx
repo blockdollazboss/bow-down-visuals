@@ -52,7 +52,7 @@ interface GeneratedRelease {
 const ANNOUNCEMENT_TYPES = ["single", "album", "tour", "launch", "milestone"] as const;
 
 const inputCls =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-[#d4af37]/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-[#d4af37]/60 focus:outline-none";
 
 function formatReleaseText(r: GeneratedRelease, artistName: string, attribution = false): string {
   const lines = [
@@ -356,7 +356,7 @@ export default function PressReleasePanel({
       </div>
 
       <div>
-        <label htmlFor="press-release-quote" className="text-xs font-medium text-white/60 mb-1 block">{p("form.quote")} <span className="text-white/30">({p("optional")})</span></label>
+        <label htmlFor="press-release-quote" className="text-xs font-medium text-white/60 mb-1 block">{p("form.quote")} <span className="text-white/50">({p("optional")})</span></label>
         <Textarea id="press-release-quote" value={quote} onChange={(e) => setQuote(e.target.value)} rows={2}
                   placeholder={p("placeholders.quote")} className={inputCls} />
       </div>
@@ -373,14 +373,14 @@ export default function PressReleasePanel({
                  placeholder={p("placeholders.contactEmail")} className={inputCls} />
         </div>
         <div>
-          <label htmlFor="press-release-contact-phone" className="text-xs font-medium text-white/60 mb-1 block">{p("form.contactPhone")} <span className="text-white/30">({p("optional")})</span></label>
+          <label htmlFor="press-release-contact-phone" className="text-xs font-medium text-white/60 mb-1 block">{p("form.contactPhone")} <span className="text-white/50">({p("optional")})</span></label>
           <Input id="press-release-contact-phone" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)}
                  placeholder={p("placeholders.contactPhone")} className={inputCls} />
         </div>
       </div>
 
       <div>
-        <label htmlFor="press-release-dateline-city" className="text-xs font-medium text-white/60 mb-1 block">{p("form.datelineCity")} <span className="text-white/30">({p("optional")})</span></label>
+        <label htmlFor="press-release-dateline-city" className="text-xs font-medium text-white/60 mb-1 block">{p("form.datelineCity")} <span className="text-white/50">({p("optional")})</span></label>
         <Input id="press-release-dateline-city" value={datelineCity} onChange={(e) => setDatelineCity(e.target.value)}
                placeholder={p("placeholders.datelineCity")} className={`${inputCls} max-w-sm`} />
       </div>
@@ -391,7 +391,7 @@ export default function PressReleasePanel({
           {generating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Sparkles className="h-4 w-4 mr-2" />}
           {p("generateRelease", { count: RELEASE_COST })}
         </Button>
-        <p className="text-xs text-white/30 mt-2">{p("costNote")}</p>
+        <p className="text-xs text-white/50 mt-2">{p("costNote")}</p>
       </div>
 
       {/* ── saved releases ── */}

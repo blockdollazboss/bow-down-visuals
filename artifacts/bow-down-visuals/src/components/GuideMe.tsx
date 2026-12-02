@@ -337,7 +337,7 @@ export function GuideMe() {
  </div>
  {!isLast && (
  <button onClick={endTour}
- className="w-full pb-3 text-center text-[11px] font-semibold text-white/30 transition hover:text-white/60">
+ className="w-full pb-3 text-center text-[11px] font-semibold text-white/50 transition hover:text-white/60">
  Skip tour
  </button>
  )}

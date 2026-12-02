@@ -322,7 +322,7 @@ export function DropDayPanel() {
                           ) : s.state === "action" ? (
                             <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                           ) : (
-                            <Circle className={`mt-0.5 h-4 w-4 shrink-0 ${isLight ? "text-[#5c5138]/50" : "text-white/30"}`} />
+                            <Circle className={`mt-0.5 h-4 w-4 shrink-0 ${isLight ? "text-[#5c5138]/50" : "text-white/50"}`} />
                           )}
                           <p className={`flex-1 ${bodyClass}`}>
                             <span className={strongClass}>{s.label}</span> — {s.detail}{" "}

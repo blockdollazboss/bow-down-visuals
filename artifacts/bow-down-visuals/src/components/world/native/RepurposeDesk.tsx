@@ -182,7 +182,7 @@ export function RepurposeDesk({ isLight }: { isLight: boolean }) {
   const cardCls = isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5";
   const inputCls = isLight
     ? "rounded-xl border border-[#7A5A12]/30 bg-white/70 px-3 py-2 text-sm text-[#2a1e07] placeholder:text-[#6B5B36]/60 outline-none"
-    : "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none";
+    : "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none";
   const errCls = "text-sm text-red-500";
   const goldBtn =
     "bdv-touch-target inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] px-4 py-2.5 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60";
@@ -868,7 +868,7 @@ function StreamVodMode({ isLight }: { isLight: boolean }) {
   const cardCls = isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5";
   const inputCls = isLight
     ? "rounded-xl border border-[#7A5A12]/30 bg-white/70 px-3 py-2 text-sm text-[#2a1e07] placeholder:text-[#6B5B36]/60 outline-none"
-    : "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none";
+    : "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none";
   const errCls = "text-sm text-red-500";
   const goldBtn =
     "bdv-touch-target inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] px-4 py-2.5 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60";
@@ -1301,7 +1301,7 @@ function SmartClipsMode({ isLight }: { isLight: boolean }) {
   const cardCls = isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5";
   const inputCls = isLight
     ? "rounded-xl border border-[#7A5A12]/30 bg-white/70 px-3 py-2 text-sm text-[#2a1e07] placeholder:text-[#6B5B36]/60 outline-none"
-    : "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none";
+    : "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none";
   const errCls = "text-sm text-red-500";
   const goldBtn =
     "bdv-touch-target inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] px-4 py-2.5 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60";

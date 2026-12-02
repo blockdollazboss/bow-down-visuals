@@ -112,7 +112,7 @@ function StockCard({
       </div>
       <div className="p-2.5 space-y-2">
         <p className="flex items-center gap-1 min-w-0 text-[10px] text-white/40 truncate">
-          <Camera className="h-3 w-3 shrink-0 text-white/30" />
+          <Camera className="h-3 w-3 shrink-0 text-white/50" />
           <span className="truncate">
             {tr(item.type === "video" ? "videoBy" : "photoBy", { name: item.photographer })}
           </span>
@@ -311,14 +311,14 @@ export function StockLibraryPanel({
         {/* search controls */}
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30 pointer-events-none" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 pointer-events-none" />
             <input aria-label={tr("searchPlaceholder")}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") void runSearch(1); }}
               placeholder={tr("searchPlaceholder")}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.03] pl-9 pr-3 py-2.5 text-sm text-white placeholder:text-white/25 outline-none focus:border-primary/50 transition-colors"
+              className="w-full rounded-xl border border-white/10 bg-white/[0.03] pl-9 pr-3 py-2.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-primary/50 transition-colors"
               data-testid="stock-search-input"
             />
           </div>
@@ -366,7 +366,7 @@ export function StockLibraryPanel({
             {type === "video"
               ? <Film className="h-8 w-8 text-white/10" />
               : <ImageIcon className="h-8 w-8 text-white/10" />}
-            <p className="text-[11px] text-white/35 max-w-[260px] leading-relaxed">{tr("idleHint")}</p>
+            <p className="text-[11px] text-white/50 max-w-[260px] leading-relaxed">{tr("idleHint")}</p>
           </div>
         )}
 
@@ -383,7 +383,7 @@ export function StockLibraryPanel({
           <div className="flex flex-col items-center gap-2 py-8 text-center">
             <Search className="h-8 w-8 text-white/10" />
             <p className="text-xs font-bold text-white/50">{tr("emptyTitle")}</p>
-            <p className="text-[11px] text-white/35 max-w-[260px] leading-relaxed">{tr("emptyDesc")}</p>
+            <p className="text-[11px] text-white/50 max-w-[260px] leading-relaxed">{tr("emptyDesc")}</p>
           </div>
         )}
 
@@ -410,7 +410,7 @@ export function StockLibraryPanel({
               >
                 <ChevronLeft className="h-3.5 w-3.5" /> {tr("prevPage")}
               </button>
-              <p className="text-[11px] text-white/35 font-bold">
+              <p className="text-[11px] text-white/50 font-bold">
                 {tr("pageOf", { page, total: totalPages })}
               </p>
               <button

@@ -77,7 +77,7 @@ const ghostBtn =
   "text-xs font-semibold text-white/80 transition-colors hover:border-primary/50 hover:text-white";
 const fieldClass =
   "w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2.5 text-sm text-white " +
-  "placeholder:text-white/25 outline-none focus:border-primary/50 transition-colors";
+  "placeholder:text-white/50 outline-none focus:border-primary/50 transition-colors";
 
 export function SongReworkPanel({ source, compact = false }: SongReworkPanelProps) {
   const { t } = useTranslation();
@@ -325,7 +325,7 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
                     <option key={`${s.name}-${i}`} value={i}>[{s.name}]</option>
                   ))}
                 </select>
-                <p className="text-[11px] text-white/30 mt-1.5">{t("songRework.estimatedNote")}</p>
+                <p className="text-[11px] text-white/50 mt-1.5">{t("songRework.estimatedNote")}</p>
               </div>
               {activeSection?.lyrics && (
                 <div>

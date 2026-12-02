@@ -234,7 +234,7 @@ export default function PublicAlbumPage() {
                   {copied === "album" ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
                   {copied === "album" ? t("tips.linkCopied") : t("albumsPublic.share_album")}
                 </button>
-                <span className="flex items-center gap-1.5 text-xs text-white/35">
+                <span className="flex items-center gap-1.5 text-xs text-white/50">
                   <Eye className="h-3.5 w-3.5" /> {album.views} {t("albumsPublic.plays_page_views")}
                 </span>
               </div>
@@ -258,7 +258,7 @@ export default function PublicAlbumPage() {
                       : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] hover:border-primary/40"
                   }`}
                 >
-                  <span className="text-xs text-white/30 font-mono w-6 text-center shrink-0">
+                  <span className="text-xs text-white/50 font-mono w-6 text-center shrink-0">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <button

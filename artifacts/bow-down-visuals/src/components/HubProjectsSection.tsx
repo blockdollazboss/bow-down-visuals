@@ -134,7 +134,7 @@ export default function HubProjectsSection() {
             className="border-white/10 bg-white/5 text-white hover:bg-white/10">{t("myProjects.tryAgain")}</Button>
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-white/35 py-2">{t("myProjects.noHubProjects")}</p>
+        <p className="text-sm text-white/50 py-2">{t("myProjects.noHubProjects")}</p>
       ) : (
         <>
           {deleteError && (
@@ -166,7 +166,7 @@ export default function HubProjectsSection() {
                         </Badge>
                       )}
                     </div>
-                    <p className="text-xs text-white/35 mt-0.5">
+                    <p className="text-xs text-white/50 mt-0.5">
                       {hubProjectTypeLabel(row.type)}
                       {date ? ` · ${date}` : ""}
                     </p>
@@ -194,7 +194,7 @@ export default function HubProjectsSection() {
                     aria-label={t("myProjects.deleteHubProject")}
                     disabled={deletingId === row.id}
                     onClick={() => void handleDelete(row)}
-                    className="shrink-0 text-white/35 hover:text-red-400 transition-colors disabled:opacity-40"
+                    className="shrink-0 text-white/50 hover:text-red-400 transition-colors disabled:opacity-40"
                   >
                     {deletingId === row.id
                       ? <Loader2 className="h-4 w-4 animate-spin" />
@@ -205,7 +205,7 @@ export default function HubProjectsSection() {
             })}
           </div>
           {hubProjectsListCapped(rows) && (
-            <p className="text-xs text-white/30 mt-3">{t("myProjects.hubProjectsCapNote")}</p>
+            <p className="text-xs text-white/50 mt-3">{t("myProjects.hubProjectsCapNote")}</p>
           )}
         </>
       )}

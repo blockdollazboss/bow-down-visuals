@@ -289,7 +289,7 @@ export default function ShareMenu({
                 {t("share.to_sms", { defaultValue: "Share to SMS" })}
               </button>
               {code && (
-                <p className="px-3 pb-1 pt-2 text-[11px] text-white/35">
+                <p className="px-3 pb-1 pt-2 text-[11px] text-white/50">
                   {t("share.referral_note", { defaultValue: "Links carry your referral code. Made with Bow Down Visuals." })}
                 </p>
               )}

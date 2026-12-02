@@ -288,11 +288,11 @@ export default function ReviewPage() {
                 placeholder={t("review.enterPassword")}
                 maxLength={64}
                 autoFocus
-                className="w-full rounded-xl bg-white/[0.05] border border-white/10 pl-4 pr-11 py-3 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/60 focus:outline-none"
+                className="w-full rounded-xl bg-white/[0.05] border border-white/10 pl-4 pr-11 py-3 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none"
               />
               <button
                 onClick={() => setShowPassword((s) => !s)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/70"
                 aria-label={showPassword ? t("review.hidePassword") : t("review.showPassword")}
                 aria-pressed={showPassword}
               >
@@ -387,7 +387,7 @@ export default function ReviewPage() {
                     className="w-full aspect-video object-contain bg-black"
                   />
                 </div>
-                <p className="mt-3 text-xs text-white/35 leading-relaxed">{t("review.watchHint")}</p>
+                <p className="mt-3 text-xs text-white/50 leading-relaxed">{t("review.watchHint")}</p>
               </div>
               </SectionBoundary>
 
@@ -403,7 +403,7 @@ export default function ReviewPage() {
 
                 <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 lg:min-h-[200px]">
                   {(state.payload.comments ?? []).length === 0 && (
-                    <p className="text-center text-sm text-white/30 py-8">{t("review.beFirst")}</p>
+                    <p className="text-center text-sm text-white/50 py-8">{t("review.beFirst")}</p>
                   )}
                   {(state.payload.comments ?? []).map((c) => (
                     <SectionBoundary key={c.id} name="review-comment" variant="compact">
@@ -415,7 +415,7 @@ export default function ReviewPage() {
                           </span>
                           <div className="min-w-0">
                             <p className="text-xs font-bold text-white truncate">{c.name}</p>
-                            <p className="text-[10px] text-white/30">{timeAgo(c.createdAt)}</p>
+                            <p className="text-[10px] text-white/50">{timeAgo(c.createdAt)}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
@@ -464,7 +464,7 @@ export default function ReviewPage() {
                       onChange={(e) => setName(e.target.value)}
                       placeholder={t("review.yourName")}
                       maxLength={80}
-                      className="w-1/2 rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none"
+                      className="w-1/2 rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/50 focus:outline-none"
                     />
                     <span className="flex items-center gap-1 rounded-full border border-[#e8c86a]/40 bg-[#e8c86a]/10 px-2.5 py-1 text-[11px] font-bold text-[#e8c86a] whitespace-nowrap">
                       <Clock className="h-3 w-3" /> {formatReviewTime(currentTime)}
@@ -476,7 +476,7 @@ export default function ReviewPage() {
                     placeholder={t("review.commentPlaceholder", { time: formatReviewTime(currentTime) })}
                     maxLength={1000}
                     rows={3}
-                    className="w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none resize-none"
+                    className="w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/50 focus:outline-none resize-none"
                   />
                   <button
                     onClick={handlePost}
@@ -506,7 +506,7 @@ export default function ReviewPage() {
                   {t("review.madeWith")} <span className="bg-gradient-to-b from-[#f4dd9a] via-[#e8c86a] to-[#b08d3e] bg-clip-text text-transparent font-black">BOW DOWN VISUALS</span>
                 </span>
               </a>
-              <p className="text-[11px] text-white/30 text-center max-w-sm leading-relaxed">{t("review.madeWithHint")}</p>
+              <p className="text-[11px] text-white/50 text-center max-w-sm leading-relaxed">{t("review.madeWithHint")}</p>
               <p className="flex items-center gap-1 text-[10px] text-white/20">
                 <Lock className="h-3 w-3" /> {t("review.privateNote")}
               </p>

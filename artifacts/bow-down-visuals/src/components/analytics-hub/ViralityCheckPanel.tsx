@@ -66,7 +66,7 @@ function scoreBar(score: number): string {
 }
 
 const inputClass =
- "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+ "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 /* Animated SVG arc gauge: 0-100 score as a gold gradient semicircle. */
 function GaugeArc({ score }: { score: number }) {
@@ -124,7 +124,7 @@ function GaugeArc({ score }: { score: number }) {
  <div className="absolute inset-x-0 bottom-0 text-center">
  <p className="font-display text-5xl font-black" style={{ color }}>
  {display}
- <span className="text-xl text-white/30">/100</span>
+ <span className="text-xl text-white/50">/100</span>
  </p>
  <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-white/40">
  {t("viralityCheck.gaugeCaption")}
@@ -381,7 +381,7 @@ export default function ViralityCheckPanel() {
  <ArrowRight className="h-5 w-5" aria-hidden="true" />
  </Link>
  )}
- <p className="mt-2.5 text-xs text-white/35">
+ <p className="mt-2.5 text-xs text-white/50">
  {t("viralityCheck.costNote", { cost: CREDIT_COST })}
  </p>
  {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -398,7 +398,7 @@ export default function ViralityCheckPanel() {
  {/* gauge */}
  <div className="rounded-2xl border border-white/10 bg-black/60 p-6 md:p-8">
  <GaugeArc score={result.overallScore} />
- <p className="mx-auto mt-6 max-w-md text-center text-xs italic text-white/30">
+ <p className="mx-auto mt-6 max-w-md text-center text-xs italic text-white/50">
  {t("viralityCheck.guaranteeDisclaimer")}
  </p>
  </div>

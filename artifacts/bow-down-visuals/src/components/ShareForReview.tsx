@@ -104,7 +104,7 @@ export function ShareForReviewButton({ videoUrl, title, sourceType = "other", so
                   onChange={(e) => setLinkTitle(e.target.value)}
                   placeholder={t("review.linkTitlePlaceholder")}
                   maxLength={120}
-                  className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none"
+                  className="mt-1 w-full rounded-lg bg-white/[0.05] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/50 focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -133,11 +133,11 @@ export function ShareForReviewButton({ videoUrl, title, sourceType = "other", so
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={t("review.passwordPlaceholder")}
                       maxLength={64}
-                      className="w-full rounded-lg bg-white/[0.05] border border-white/10 pl-3 pr-9 py-2 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/50 focus:outline-none"
+                      className="w-full rounded-lg bg-white/[0.05] border border-white/10 pl-3 pr-9 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/50 focus:outline-none"
                     />
                     <button
                       onClick={() => setShowPassword((s) => !s)}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/70"
                       aria-label={showPassword ? t("review.hidePassword") : t("review.showPassword")}
                       aria-pressed={showPassword}
                     >
@@ -154,7 +154,7 @@ export function ShareForReviewButton({ videoUrl, title, sourceType = "other", so
               >
                 {creating ? <><Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" /> {t("review.creating")}</> : t("review.createLinkFree")}
               </Button>
-              <p className="text-[11px] text-white/30 text-center">{t("review.freeHint")}</p>
+              <p className="text-[11px] text-white/50 text-center">{t("review.freeHint")}</p>
             </>
           ) : (
             <div className="space-y-3">
@@ -170,7 +170,7 @@ export function ShareForReviewButton({ videoUrl, title, sourceType = "other", so
                   {copied ? <><Check className="h-3.5 w-3.5 text-green-400" /> {t("review.copied")}</> : <><Copy className="h-3.5 w-3.5" /> {t("review.copy")}</>}
                 </button>
               </div>
-              <p className="text-[11px] text-white/35 leading-relaxed">{t("review.shareHint")}</p>
+              <p className="text-[11px] text-white/50 leading-relaxed">{t("review.shareHint")}</p>
               <button
                 onClick={() => { setCreatedUrl(null); setPassword(""); }}
                 className="text-[11px] text-white/40 hover:text-white/70 underline underline-offset-2"
@@ -221,7 +221,7 @@ const STATUS_STYLE: Record<string, string> = {
   open: "text-white/50 border-white/15 bg-white/[0.04]",
   changes_requested: "text-red-400 border-red-500/30 bg-red-500/10",
   approved: "text-green-400 border-green-500/30 bg-green-500/10",
-  closed: "text-white/30 border-white/10 bg-white/[0.02]",
+  closed: "text-white/50 border-white/10 bg-white/[0.02]",
 };
 
 export function ReviewFeedbackBadge({ videoUrl, sourceType, sourceId, projectId }: ReviewFeedbackBadgeProps) {
@@ -353,11 +353,11 @@ export function ReviewFeedbackBadge({ videoUrl, sourceType, sourceId, projectId 
                 {notifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 {t("review.notifyReviewer")}
               </button>
-              <p className="text-[11px] text-white/30 text-center -mt-3">{t("review.notifyHint")}</p>
+              <p className="text-[11px] text-white/50 text-center -mt-3">{t("review.notifyHint")}</p>
 
               {/* Comments */}
               {modalLink.latestComments.length === 0 ? (
-                <p className="text-center text-sm text-white/35 py-6">{t("review.noCommentsYet")}</p>
+                <p className="text-center text-sm text-white/50 py-6">{t("review.noCommentsYet")}</p>
               ) : (
                 <div className="space-y-3">
                   {modalLink.latestComments.map((c) => (
@@ -394,7 +394,7 @@ export function ReviewFeedbackBadge({ videoUrl, sourceType, sourceId, projectId 
                 </div>
               )}
 
-              <p className="flex items-center gap-1.5 text-[11px] text-white/30">
+              <p className="flex items-center gap-1.5 text-[11px] text-white/50">
                 <BadgeCheck className="h-3.5 w-3.5 text-[#e8c86a]/60" />
                 {t("review.manageHint")}
               </p>

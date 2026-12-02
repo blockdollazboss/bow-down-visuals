@@ -78,7 +78,7 @@ import {
 const moneyCents = (cents: number, locale?: string): string => centsToDisplay(cents, locale);
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 const labelClass = "text-xs font-bold uppercase tracking-widest text-white/45";
 const pill = (active: boolean) =>
   "rounded-xl px-4 py-2.5 text-sm font-semibold transition border text-left " +
@@ -622,7 +622,7 @@ export function UgcAdsPanel() {
                     {p.imageUrl ? (
                       <img src={p.imageUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
                     ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5"><ImageOff className="h-4 w-4 text-white/30" /></span>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5"><ImageOff className="h-4 w-4 text-white/50" /></span>
                     )}
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{p.name}</span>

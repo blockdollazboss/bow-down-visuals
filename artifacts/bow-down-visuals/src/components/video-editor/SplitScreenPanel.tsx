@@ -672,7 +672,7 @@ export default function SplitScreenPanel({
                             <img src={scene.thumbnailUrl} alt="" className="h-12 w-full object-cover" />
                           ) : (
                             <div className="h-12 w-full bg-white/5 flex items-center justify-center">
-                              <Film className="h-5 w-5 text-white/30" />
+                              <Film className="h-5 w-5 text-white/50" />
                             </div>
                           )}
                           <p className="text-[10px] text-white/60 py-1 bg-black/40">
@@ -689,7 +689,7 @@ export default function SplitScreenPanel({
                         value={urlDrafts[i] ?? ""}
                         onChange={(e) => setUrlDrafts((p) => ({ ...p, [i]: e.target.value }))}
                         placeholder="https://…"
-                        className="flex-1 min-w-0 rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-white/25 focus:border-[#e8c86a]/60 focus:outline-none"
+                        className="flex-1 min-w-0 rounded-lg bg-black/40 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none"
                       />
                       <Button size="sm" onClick={() => commitUrlDraft(i)} className="bg-[#e8c86a] text-black hover:brightness-110">
                         <Check className="h-4 w-4" />
@@ -826,7 +826,7 @@ export default function SplitScreenPanel({
             <Sparkles className="h-4 w-4 mr-2" />
             {t("splitScreen.renderCta", { price })}
           </Button>
-          <p className="text-[11px] text-white/35 text-center -mt-3">{t("splitScreen.refundedNote")}</p>
+          <p className="text-[11px] text-white/50 text-center -mt-3">{t("splitScreen.refundedNote")}</p>
         </div>
       )}
 
@@ -844,7 +844,7 @@ export default function SplitScreenPanel({
               style={{ width: `${Math.min(100, Math.max(4, jobProgress))}%` }}
             />
           </div>
-          <p className="text-[11px] text-white/35">{t("splitScreen.renderingHint")}</p>
+          <p className="text-[11px] text-white/50">{t("splitScreen.renderingHint")}</p>
         </div>
       )}
 

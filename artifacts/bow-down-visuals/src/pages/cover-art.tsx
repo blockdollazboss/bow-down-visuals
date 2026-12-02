@@ -255,7 +255,7 @@ export default function CoverArt() {
                 onChange={(e) => setSongTitle(e.target.value)}
                 placeholder={t("cover-art.midnight_crown")}
                 maxLength={120}
-                className="mt-1.5 w-full rounded-xl border border-white/[0.1] bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.1] bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
               />
             </div>
             <div>
@@ -265,7 +265,7 @@ export default function CoverArt() {
                 onChange={(e) => setArtistName(e.target.value)}
                 placeholder={t("cover-art.thy_cheat_code")}
                 maxLength={120}
-                className="mt-1.5 w-full rounded-xl border border-white/[0.1] bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.1] bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
               />
             </div>
             <CreatorFontPicker
@@ -282,7 +282,7 @@ export default function CoverArt() {
                 onChange={(e) => setMood(e.target.value)}
                 placeholder={t("cover-art.dark_hip_hop_triumphant_late_nig")}
                 maxLength={COVER_ART_PROMPT_MAX}
-                className="mt-1.5 w-full rounded-xl border border-white/[0.1] bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.1] bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"
               />
             </div>
 
@@ -435,7 +435,7 @@ export default function CoverArt() {
               )}
             </button>
             {!user && (
-              <p className="text-xs text-white/35 text-center">{t("cover-art.sign_in_to_generate_your_covers")}</p>
+              <p className="text-xs text-white/50 text-center">{t("cover-art.sign_in_to_generate_your_covers")}</p>
             )}
             </>
             )}
@@ -453,7 +453,7 @@ export default function CoverArt() {
               <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center">
                 <Loader2 className="h-8 w-8 text-primary animate-spin mb-3" />
                 <p className="text-sm text-white/50">{t("cover-art.ai_is_art_directing_your_cover")}</p>
-                <p className="text-xs text-white/30 mt-1">{t("cover-art.concept_typography_then_the_artw")}</p>
+                <p className="text-xs text-white/50 mt-1">{t("cover-art.concept_typography_then_the_artw")}</p>
               </div>
             )}
             {result && (
@@ -470,7 +470,7 @@ export default function CoverArt() {
                   )}
                 </div>
                 {songTitle && (
-                  <p className="mt-1.5 text-[11px] text-white/35">{t("cover-art.titleFontPreviewNote", { defaultValue: "Title preview in {{font}} — the download is the clean artwork.", font: titleFont })}</p>
+                  <p className="mt-1.5 text-[11px] text-white/50">{t("cover-art.titleFontPreviewNote", { defaultValue: "Title preview in {{font}} — the download is the clean artwork.", font: titleFont })}</p>
                 )}
                 <div className="mt-3 flex gap-2">
                   <a
@@ -532,7 +532,7 @@ export default function CoverArt() {
                 )}
                 {result.artDirection?.palette && result.artDirection.palette.length > 0 && (
                   <div className="mt-2 flex items-center gap-2">
-                    <Palette className="h-3.5 w-3.5 text-white/30" />
+                    <Palette className="h-3.5 w-3.5 text-white/50" />
                     {result.artDirection.palette.map((c) => (
                       <span
                         key={c}

@@ -284,7 +284,7 @@ export function CaptionTemplatesSection({
     >
       <div className="space-y-5">
         {/* Timing source note */}
-        <p className="text-[11px] text-white/35 flex items-center gap-1.5">
+        <p className="text-[11px] text-white/50 flex items-center gap-1.5">
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#e8c86a]" />
           {demo.live ? t("captionTemplates.demoTimingLive") : t("captionTemplates.demoTimingSynth")}
         </p>
@@ -329,7 +329,7 @@ export function CaptionTemplatesSection({
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
-                  <p className="text-[10px] text-white/35 font-semibold">
+                  <p className="text-[10px] text-white/50 font-semibold">
                     <span className="uppercase tracking-widest text-white/25">{t("captionTemplates.appliesAs")} </span>
                     {appliesAsLabel(tpl)}
                   </p>

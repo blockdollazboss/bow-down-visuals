@@ -30,7 +30,7 @@ import i18n from "@/lib/i18n";
    (lib/plain-deals plainDealViewerActions). */
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/85 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50";
+  "w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/85 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50";
 const labelClass = "block text-xs font-bold uppercase tracking-widest text-white/40 mb-2";
 const goldBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 px-5 py-2.5 text-sm font-black text-black transition hover:from-amber-200 hover:to-yellow-400 disabled:opacity-40 disabled:cursor-not-allowed";
@@ -353,7 +353,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
         <h2 className="text-2xl font-black">{PLAIN_DEAL_COPY.heading}</h2>
       </div>
       <p className="text-sm text-white/55 max-w-3xl mb-1">{PLAIN_DEAL_COPY.intro}</p>
-      <p className="text-xs text-white/35 max-w-3xl mb-6">{PLAIN_DEAL_COPY.consent}</p>
+      <p className="text-xs text-white/50 max-w-3xl mb-6">{PLAIN_DEAL_COPY.consent}</p>
 
       {!user ? (
         <p className="text-sm text-white/40">{t("plainWordsDeals.signInToWriteAnd")}</p>
@@ -393,7 +393,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                       {p.displayName}
                     </button>
                   ))}
-                  {partners.length === 0 && <span className="text-xs text-white/30">{t("plainWordsDeals.creatorDirectoryUnavailableRightNow")}</span>}
+                  {partners.length === 0 && <span className="text-xs text-white/50">{t("plainWordsDeals.creatorDirectoryUnavailableRightNow")}</span>}
                 </div>
               </div>
             </div>
@@ -513,10 +513,10 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                         <div key={s.id} className="rounded-lg border border-white/[0.07] bg-black/20 p-3">
                           <div className="text-sm font-bold text-white/85">
                             {s.name ?? t("plainWordsDeals.creator")} <span className="text-amber-300">{s.share_pct}%</span>
-                            {s.is_viewer && <span className="text-white/35 text-xs"> {t("plainWordsDeals.you2")}</span>}
+                            {s.is_viewer && <span className="text-white/50 text-xs"> {t("plainWordsDeals.you2")}</span>}
                           </div>
-                          <p className="text-xs text-white/55 mt-1"><span className="text-white/35">{t("plainWordsDeals.does")}</span> {s.does_text}</p>
-                          <p className="text-xs text-white/55"><span className="text-white/35">{t("plainWordsDeals.gets")}</span> {s.gets_text}</p>
+                          <p className="text-xs text-white/55 mt-1"><span className="text-white/50">{t("plainWordsDeals.does")}</span> {s.does_text}</p>
+                          <p className="text-xs text-white/55"><span className="text-white/50">{t("plainWordsDeals.gets")}</span> {s.gets_text}</p>
                           <p className="text-xs mt-1.5 flex items-center gap-1.5">
                             {s.status === "signed" ? (
                               <span className="text-emerald-300 flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> {t("plainWordsDeals.signed")}{s.signed_name ? ` as ${s.signed_name}` : ""}</span>
@@ -554,7 +554,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                               value={signNames[deal.id] ?? deal.viewer_side?.name ?? ""}
                               onChange={(e) => setSignNames((m) => ({ ...m, [deal.id]: e.target.value }))}
                               placeholder={t("plainWordsDeals.yourNameWayYouSign")}
-                              className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white/85 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50 w-56"
+                              className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white/85 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50 w-56"
                             />
                             <button type="button" disabled={busy} onClick={() => act(deal, "sign")} className={goldBtn}>
                               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSignature className="h-4 w-4" />} {t("plainWordsDeals.signTheseWords")} </button>

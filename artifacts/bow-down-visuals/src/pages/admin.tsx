@@ -255,7 +255,7 @@ function JackpotAdmin({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
           <div className="flex-1 min-w-[140px]">
             <div className="flex flex-wrap gap-1 mb-2 min-h-[28px]">
               {sequence.length === 0 && (
-                <span className="text-xs text-white/30">{t("admin.jackpot.noMoves")}</span>
+                <span className="text-xs text-white/50">{t("admin.jackpot.noMoves")}</span>
               )}
               {sequence.map((d, i) => {
                 const Icon = DIR_ICON[d];
@@ -350,7 +350,7 @@ function JackpotAdmin({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
           })}
         </div>
       )}
-      <p className="mt-3 text-[11px] text-white/30">
+      <p className="mt-3 text-[11px] text-white/50">
         {t("admin.jackpot.footerNote")}
       </p>
     </div>
@@ -481,7 +481,7 @@ function SpotlightInbox({ authHeaders }: { authHeaders: () => Promise<HeadersIni
                     {t("admin.spotlight.targetLink")}
                   </a>
                 )}
-                <span className="text-white/30">
+                <span className="text-white/50">
                   {q.createdAt ? new Date(q.createdAt).toLocaleString() : "—"}
                 </span>
               </div>
@@ -608,7 +608,7 @@ function ContactInbox({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
                     {m.name} <span className="font-normal text-white/50">· {m.email}</span>
                   </p>
                 </div>
-                <span className="text-[11px] text-white/30">
+                <span className="text-[11px] text-white/50">
                   {m.createdAt ? new Date(m.createdAt).toLocaleString() : "—"}
                 </span>
               </div>
@@ -782,7 +782,7 @@ function DmcaReportsInbox({ authHeaders }: { authHeaders: () => Promise<HeadersI
                   </div>
                 </div>
               )}
-              <div className="mt-2 text-xs text-white/30">
+              <div className="mt-2 text-xs text-white/50">
                 {r.createdAt ? new Date(r.createdAt).toLocaleString() : "—"}
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -1408,7 +1408,7 @@ function ContentRemovalPanel({ authHeaders }: { authHeaders: () => Promise<Heade
             {statePill(current)}
           </div>
           <p className="mt-2 text-sm text-white/80 whitespace-pre-wrap break-words">{current.body || "—"}</p>
-          <p className="mt-2 text-xs text-white/30">
+          <p className="mt-2 text-xs text-white/50">
             {current.createdAt ? new Date(current.createdAt).toLocaleString() : "—"}
           </p>
 
@@ -1487,7 +1487,7 @@ function ContentRemovalPanel({ authHeaders }: { authHeaders: () => Promise<Heade
                     <span className="font-normal text-white/50"> · {t(`admin.removal.reasons.${c.removalReason ?? "other"}`, { defaultValue: c.removalReason ?? "" })}</span>
                   </p>
                   <p className="mt-0.5 text-xs text-white/60 truncate">{c.body || "—"}</p>
-                  <p className="text-[11px] text-white/30">{c.removedAt ? new Date(c.removedAt).toLocaleString() : ""}</p>
+                  <p className="text-[11px] text-white/50">{c.removedAt ? new Date(c.removedAt).toLocaleString() : ""}</p>
                 </div>
                 <Button
                   size="sm"
@@ -1615,10 +1615,10 @@ function UserManagement({ authHeaders, adminEmail }: { authHeaders: () => Promis
             </span>
           </div>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
-            <div><dt className="text-white/35">{t("admin.users.plan")}</dt><dd className="text-white/80">{found.plan ?? "—"}</dd></div>
-            <div><dt className="text-white/35">{t("admin.users.credits")}</dt><dd className="text-white/80">{Number(found.credits).toLocaleString("en-US")}</dd></div>
-            <div><dt className="text-white/35">{t("admin.users.since")}</dt><dd className="text-white/80">{found.createdAt ? new Date(found.createdAt).toLocaleDateString() : "—"}</dd></div>
-            <div><dt className="text-white/35">{t("admin.users.userId")}</dt><dd className="text-white/80 truncate" title={found.id}>{found.id.slice(0, 8)}…</dd></div>
+            <div><dt className="text-white/50">{t("admin.users.plan")}</dt><dd className="text-white/80">{found.plan ?? "—"}</dd></div>
+            <div><dt className="text-white/50">{t("admin.users.credits")}</dt><dd className="text-white/80">{Number(found.credits).toLocaleString("en-US")}</dd></div>
+            <div><dt className="text-white/50">{t("admin.users.since")}</dt><dd className="text-white/80">{found.createdAt ? new Date(found.createdAt).toLocaleDateString() : "—"}</dd></div>
+            <div><dt className="text-white/50">{t("admin.users.userId")}</dt><dd className="text-white/80 truncate" title={found.id}>{found.id.slice(0, 8)}…</dd></div>
           </dl>
           {!isSelf && (
             <div className="mt-3">
@@ -1910,7 +1910,7 @@ export default function AdminPage() {
             </div>
             {message && <p className="mt-3 text-sm text-green-400">{message}</p>}
             {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
-            <p className="mt-4 text-[11px] text-white/30">
+            <p className="mt-4 text-[11px] text-white/50">
               {t("admin.grantLogNote")}
             </p>
           </div>
@@ -2100,7 +2100,7 @@ export default function AdminPage() {
               </Button>
             </div>
             {bowMsg && <p className="mt-3 text-sm text-green-400">{bowMsg}</p>}
-            <p className="mt-4 text-[11px] text-white/30">
+            <p className="mt-4 text-[11px] text-white/50">
               {t("admin.bowRaceFooterNote")}
             </p>
             {!bowLoadError && bowHistory.length > 0 && (

@@ -426,7 +426,7 @@ export function MotionTrackCard({
               </div>
             </div>
           </div>
-          <p className="text-[11px] text-white/35 mt-1.5">{t("videoEditor.motionTrack.pickHint")}</p>
+          <p className="text-[11px] text-white/50 mt-1.5">{t("videoEditor.motionTrack.pickHint")}</p>
           <div className="grid grid-cols-2 gap-3 mt-3">
             <label className="text-xs text-white/60">
               {t("videoEditor.motionTrack.boxWidth")}
@@ -527,13 +527,13 @@ export function MotionTrackCard({
                 {anchors.map((a, i) => (
                   <span key={i} className="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full bg-white/5 border border-white/10 text-white/60">
                     {a.t.toFixed(1)}s
-                    <button type="button" aria-label={`Remove anchor at ${a.t.toFixed(1)}s`} onClick={() => setAnchors((p) => p.filter((_, k) => k !== i))} className="text-white/30 hover:text-red-400">
+                    <button type="button" aria-label={`Remove anchor at ${a.t.toFixed(1)}s`} onClick={() => setAnchors((p) => p.filter((_, k) => k !== i))} className="text-white/50 hover:text-red-400">
                       <Trash2 className="h-3 w-3" />
                     </button>
                   </span>
                 ))}
               </div>
-              <p className="text-[11px] text-white/35 mt-2">{t("videoEditor.motionTrack.anchorNote")}</p>
+              <p className="text-[11px] text-white/50 mt-2">{t("videoEditor.motionTrack.anchorNote")}</p>
             </div>
           )}
         </div>
@@ -576,7 +576,7 @@ export function MotionTrackCard({
                   onChange={(e) => setLabelText(e.target.value)}
                   maxLength={80}
                   placeholder={t("videoEditor.motionTrack.textPlaceholder")}
-                  className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-[#C9A84C]/60"
+                  className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#C9A84C]/60"
                 />
                 <div className="flex flex-wrap gap-2">
                   {(["clean", "glow"] as const).map((s) => (
@@ -612,7 +612,7 @@ export function MotionTrackCard({
                 value={stickerUrl}
                 onChange={(e) => setStickerUrl(e.target.value)}
                 placeholder={t("videoEditor.motionTrack.stickerPlaceholder")}
-                className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-[#C9A84C]/60"
+                className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#C9A84C]/60"
               />
             )}
             {(mode === "blur" || mode === "pixelate") && (
@@ -644,7 +644,7 @@ export function MotionTrackCard({
             {applying ? t("videoEditor.motionTrack.applying") : t("videoEditor.motionTrack.applyButton")}
           </button>
           {!activePoints && (
-            <p className="text-[11px] text-white/35 mt-1.5 text-center">{t("videoEditor.motionTrack.applyHint")}</p>
+            <p className="text-[11px] text-white/50 mt-1.5 text-center">{t("videoEditor.motionTrack.applyHint")}</p>
           )}
         </div>
 
@@ -679,7 +679,7 @@ export function MotionTrackCard({
                 <Share2 className="h-3.5 w-3.5" /> {t("videoEditor.motionTrack.shareTitle")}
               </p>
               {shareTargets.length === 0 ? (
-                <p className="text-[11px] text-white/35">{t("videoEditor.motionTrack.shareNoAccounts")}</p>
+                <p className="text-[11px] text-white/50">{t("videoEditor.motionTrack.shareNoAccounts")}</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {shareTargets.map(({ platform, account }) => (

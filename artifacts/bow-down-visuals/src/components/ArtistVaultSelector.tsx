@@ -352,7 +352,7 @@ export function ArtistVaultSelector({ onLoad, loadedVaultId, loadedVault: loaded
                   >
                     <span className="min-w-0 truncate text-sm text-white font-medium tracking-wide">{v.artist_name}</span>
                     <SubjectBadge type={normalizeSubjectType(v.artist_type)} />
-                    {v.genre && <span className="ml-auto min-w-0 text-xs text-white/35 truncate pl-2 font-medium">{v.genre}</span>}
+                    {v.genre && <span className="ml-auto min-w-0 text-xs text-white/50 truncate pl-2 font-medium">{v.genre}</span>}
                   </button>
                 ))}
               </div>

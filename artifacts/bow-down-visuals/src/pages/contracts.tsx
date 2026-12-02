@@ -391,7 +391,7 @@ export default function Contracts() {
                     value={genFields.creatorName}
                     onChange={(e) => setGenField("creatorName", e.target.value)}
                     placeholder={t("contracts.gen_creator_placeholder")}
-                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50"
+                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50"
                   />
                 </div>
                 <div>
@@ -400,7 +400,7 @@ export default function Contracts() {
                     value={genFields.counterpartyName}
                     onChange={(e) => setGenField("counterpartyName", e.target.value)}
                     placeholder={t("contracts.gen_counterparty_placeholder")}
-                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50"
+                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50"
                   />
                 </div>
               </div>
@@ -423,7 +423,7 @@ export default function Contracts() {
                     onChange={(e) => setGenField(field, e.target.value)}
                     placeholder={t(placeholderKey)}
                     rows={2}
-                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50"
+                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50"
                   />
                 </div>
               ))}
@@ -452,10 +452,10 @@ export default function Contracts() {
                 )}
               </button>
               {!user && (
-                <p className="text-center text-xs text-white/30 mt-3">{t("contracts.gen_sign_in")}</p>
+                <p className="text-center text-xs text-white/50 mt-3">{t("contracts.gen_sign_in")}</p>
               )}
               {genDisclaimer && (
-                <p className="text-center text-xs text-white/30 mt-4">{genDisclaimer}</p>
+                <p className="text-center text-xs text-white/50 mt-4">{genDisclaimer}</p>
               )}
             </div>
           ) : (
@@ -506,7 +506,7 @@ export default function Contracts() {
 
               {/* Disclaimer — the rail's own line, verbatim */}
               <div className={`rounded-2xl border p-5 flex gap-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <Gavel className="h-5 w-5 text-white/30 shrink-0 mt-0.5" />
+                <Gavel className="h-5 w-5 text-white/50 shrink-0 mt-0.5" />
                 <p className="text-xs text-white/40 leading-relaxed">{genResult.disclaimer || genDisclaimer}</p>
               </div>
 
@@ -550,13 +550,13 @@ export default function Contracts() {
               onChange={(e) => { setContractText(e.target.value); setDraftNotice(false); }}
               placeholder={t("contracts.paste_the_full_contract_here_cop")}
               rows={12}
-              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50 font-mono"
+              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50 font-mono"
             />
             <div className="flex justify-between items-center mt-2 mb-6">
-              <span className={`text-xs ${charCount < 200 ? "text-white/30" : "text-emerald-400/70"}`}>
+              <span className={`text-xs ${charCount < 200 ? "text-white/50" : "text-emerald-400/70"}`}>
                 {charCount.toLocaleString()} characters {charCount < 200 ? "(need 200+)" : "✓"}
               </span>
-              <span className="text-xs text-white/30">{t("contracts.pdf_upload_coming_soon")}</span>
+              <span className="text-xs text-white/50">{t("contracts.pdf_upload_coming_soon")}</span>
             </div>
 
             {/* Context */}
@@ -566,7 +566,7 @@ export default function Contracts() {
               value={context}
               onChange={(e) => setContext(e.target.value)}
               placeholder={t("contracts.e_g_they_re_offering_5k_advance")}
-              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50 mb-6"
+              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50 mb-6"
             />
 
             {error && (
@@ -588,7 +588,7 @@ export default function Contracts() {
               )}
             </button>
             {!user && (
-              <p className="text-center text-xs text-white/30 mt-3">{t("contracts.sign_in_to_analyze_contracts")}</p>
+              <p className="text-center text-xs text-white/50 mt-3">{t("contracts.sign_in_to_analyze_contracts")}</p>
             )}
           </div>
         ) : (
@@ -673,7 +673,7 @@ export default function Contracts() {
                       </div>
                       <p className="text-sm text-white/60 mb-2">{f.explanation}</p>
                       {f.clause && (
-                        <p className="text-xs text-white/35 italic border-l-2 border-red-500/30 pl-3">"{f.clause}"</p>
+                        <p className="text-xs text-white/50 italic border-l-2 border-red-500/30 pl-3">"{f.clause}"</p>
                       )}
                     </div>
                   ))}
@@ -748,7 +748,7 @@ export default function Contracts() {
 
             {/* Disclaimer */}
             <div className={`rounded-2xl border p-5 flex gap-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-              <Gavel className="h-5 w-5 text-white/30 shrink-0 mt-0.5" />
+              <Gavel className="h-5 w-5 text-white/50 shrink-0 mt-0.5" />
               <p className="text-xs text-white/40 leading-relaxed">{disclaimer}</p>
             </div>
 

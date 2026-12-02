@@ -337,13 +337,13 @@ export default function MediaDetector() {
         {/* URL paste */}
         <div className="flex gap-2 mb-8">
           <div className="relative flex-1">
-            <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
+            <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
             <input aria-label={t("mediaDetector.urlPlaceholder")}
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") addUrl(); }}
               placeholder={t("mediaDetector.urlPlaceholder")}
-              className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/[0.03] border border-white/10 text-sm placeholder:text-white/25 focus:outline-none focus:border-amber-400/50"
+              className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/[0.03] border border-white/10 text-sm placeholder:text-white/50 focus:outline-none focus:border-amber-400/50"
             />
           </div>
           <button
@@ -405,7 +405,7 @@ export default function MediaDetector() {
                       <button
                         type="button"
                         onClick={() => removeItem(item.id)}
-                        className="ml-auto text-white/30 hover:text-white transition-colors"
+                        className="ml-auto text-white/50 hover:text-white transition-colors"
                         aria-label={t("mediaDetector.remove")}
                       >
                         <X className="h-4 w-4" />
@@ -445,7 +445,7 @@ export default function MediaDetector() {
                   </div>
                 </div>
                 {item.status === "done" && item.disclaimer && (
-                  <p className="mt-4 pt-3 border-t border-white/5 text-xs text-white/30 flex gap-1.5">
+                  <p className="mt-4 pt-3 border-t border-white/5 text-xs text-white/50 flex gap-1.5">
                     <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-0.5" /> {item.disclaimer}
                   </p>
                 )}

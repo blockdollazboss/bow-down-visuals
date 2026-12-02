@@ -179,7 +179,7 @@ export function MonthWrappedCard() {
           {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
           {t("monthWrapped.share", { defaultValue: "Share my Wrapped" })}
         </button>
-        <p className="text-[11px] leading-relaxed text-white/35">
+        <p className="text-[11px] leading-relaxed text-white/50">
           {t("monthWrapped.shareNote", { defaultValue: "Shares only when you tap — nothing posts itself." })}
         </p>
       </div>

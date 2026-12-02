@@ -145,7 +145,7 @@ function ProvenanceCard({
           )}
           {record.editHistory.length > 0 && (
             <div>
-              <p className="text-[9px] font-black uppercase tracking-widest text-white/35">
+              <p className="text-[9px] font-black uppercase tracking-widest text-white/50">
                 {tr("history", { defaultValue: "History" })}
               </p>
               <ul className="mt-0.5 space-y-0.5">
@@ -156,7 +156,7 @@ function ProvenanceCard({
             </div>
           )}
           <div>
-            <label className="text-[9px] font-black uppercase tracking-widest text-white/35" htmlFor={`licence-${asset.id}`}>
+            <label className="text-[9px] font-black uppercase tracking-widest text-white/50" htmlFor={`licence-${asset.id}`}>
               {tr("licence", { defaultValue: "Licence" })}
             </label>
             <div className="mt-1 flex gap-1.5">
@@ -205,7 +205,7 @@ function ProvenanceCard({
               {tr("certificateFailed", { defaultValue: "Couldn't build the certificate — try again." })}
             </p>
           )}
-          <p className="text-[9px] leading-snug text-white/30">
+          <p className="text-[9px] leading-snug text-white/50">
             {tr("disclosureNote", { defaultValue: "Exports carry an AI disclosure in their file details by default — you can turn it off per export." })}
           </p>
         </div>
@@ -382,7 +382,7 @@ export function AssetLibraryPanel({
           })}
         </div>
 
-        <p className="flex items-center gap-1.5 text-[10px] text-white/30">
+        <p className="flex items-center gap-1.5 text-[10px] text-white/50">
           <Library className="h-3 w-3" />
           {tr("foot", { defaultValue: "The same library your other desks read — one library, everywhere." })}
         </p>

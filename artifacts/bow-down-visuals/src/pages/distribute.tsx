@@ -206,7 +206,7 @@ interface StrategyResult {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 const labelClass = "mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40";
 const goldBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
@@ -634,7 +634,7 @@ function NewReleaseWizard(props: {
               className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
                 i === step ? "border-primary/60 bg-primary/10 text-primary"
                 : i < step ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                : "border-white/10 text-white/35"
+                : "border-white/10 text-white/50"
               }`}
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-[10px]">
@@ -660,7 +660,7 @@ function NewReleaseWizard(props: {
               if (tracks.length === 1 && !tracks[0]!.title.trim()) setTracks([{ title: asset.label }]);
             }}
           />
-          <p className={labelClass}>{t("distribute.from_your_song_library")}<span className="font-normal normal-case text-white/30">{t("distribute.free_selecting_one_prefills_titl")}</span></p>
+          <p className={labelClass}>{t("distribute.from_your_song_library")}<span className="font-normal normal-case text-white/50">{t("distribute.free_selecting_one_prefills_titl")}</span></p>
           {songsLoading ? (
             <p className="py-6 text-center text-sm text-white/40"><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /></p>
           ) : songsError ? (
@@ -696,10 +696,10 @@ function NewReleaseWizard(props: {
                       songId === s.id ? (isLight ? "border-[#C9A84C] bg-[#F7ECD2] shadow-[0_0_0_1px_#C9A84C,0_10px_28px_rgba(201,168,76,0.22)]" : "border-primary bg-primary/[0.16] shadow-[0_0_0_1px_rgba(212,175,55,0.55)]") : isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 hover:border-[#C9A84C]/50" : "border-white/10 bg-black/40 hover:border-white/25"
                     }`}
                   >
-                    <Disc3 className={`h-7 w-7 shrink-0 ${songId === s.id ? "text-primary" : "text-white/30"}`} />
+                    <Disc3 className={`h-7 w-7 shrink-0 ${songId === s.id ? "text-primary" : "text-white/50"}`} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-bold">{s.title}</span>
-                      <span className="block text-xs text-white/35">
+                      <span className="block text-xs text-white/50">
                         {s.source ?? "upload"}{s.duration_sec ? ` · ${s.duration_sec}` : ""}
                       </span>
                     </span>
@@ -772,11 +772,11 @@ function NewReleaseWizard(props: {
               <input aria-label={t("distribute.release_date")} type="date" value={releaseDate} onChange={(e) => setReleaseDate(e.target.value)} className={inputClass} />
             </div>
             <div data-min-stars="3">
-              <label className={labelClass}>{t("distribute.isrc")}<span className="font-normal normal-case text-white/30">{t("distribute.optional")}</span></label>
+              <label className={labelClass}>{t("distribute.isrc")}<span className="font-normal normal-case text-white/50">{t("distribute.optional")}</span></label>
               <input aria-label={t("distribute.isrc")} value={isrc} onChange={(e) => setIsrc(e.target.value)} placeholder={t("distribute.us_xxx_26_00001")} className={inputClass} maxLength={20} />
             </div>
             <div data-min-stars="3">
-              <label className={labelClass}>{t("distribute.record_label")}<span className="font-normal normal-case text-white/30">{t("distribute.optional")}</span></label>
+              <label className={labelClass}>{t("distribute.record_label")}<span className="font-normal normal-case text-white/50">{t("distribute.optional")}</span></label>
               <input aria-label={t("distribute.record_label")} value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("distribute.bow_down_records")} className={inputClass} maxLength={120} />
             </div>
           </div>
@@ -810,7 +810,7 @@ function NewReleaseWizard(props: {
 
           {/* tracks */}
           <div className="mt-5">
-            <p className={labelClass}>{t("distribute.tracks")}<span className="font-normal normal-case text-white/30">{t("distribute.ep_2_5_tracks_album_6_tracks")}</span>
+            <p className={labelClass}>{t("distribute.tracks")}<span className="font-normal normal-case text-white/50">{t("distribute.ep_2_5_tracks_album_6_tracks")}</span>
             </p>
             <div className="space-y-2">
               {tracks.map((tr, i) => (
@@ -1210,14 +1210,14 @@ function ReleaseMetadataManager(props: {
           <ol className="mt-4 space-y-1">
             {(release.tracks ?? []).map((t, i) => (
               <li key={i} className="flex items-center gap-2 text-sm text-white/70">
-                <span className="w-6 text-xs font-bold text-white/30">{i + 1}.</span>
+                <span className="w-6 text-xs font-bold text-white/50">{i + 1}.</span>
                 <span className="flex-1 truncate">{t.title}</span>
-                {t.isrc && <span className="text-xs text-white/30">{t.isrc}</span>}
+                {t.isrc && <span className="text-xs text-white/50">{t.isrc}</span>}
               </li>
             ))}
           </ol>
         )}
-        <p className="mt-4 text-xs text-white/35">{t("distribute.submittedReleasesAreLockedCreate")}</p>
+        <p className="mt-4 text-xs text-white/50">{t("distribute.submittedReleasesAreLockedCreate")}</p>
       </Section>
     );
   }
@@ -1333,14 +1333,14 @@ function ReleaseMetadataManager(props: {
         <div>
           <label className={labelClass}>{t("distribute.releaseDate")}</label>
           <input aria-label={t("distribute.releaseDate")} type="date" value={releaseDate} onChange={(e) => setReleaseDate(e.target.value)} className={inputClass} />
-          <p className="mt-1 text-[11px] text-white/35">{t("distribute.customReleaseDatesAreHonored")}</p>
+          <p className="mt-1 text-[11px] text-white/50">{t("distribute.customReleaseDatesAreHonored")}</p>
         </div>
         <div>
-          <label className={labelClass}>{t("distribute.originalReleaseDate")} <span className="font-normal normal-case text-white/30">{t("distribute.firstReleaseIfReissue")}</span></label>
+          <label className={labelClass}>{t("distribute.originalReleaseDate")} <span className="font-normal normal-case text-white/50">{t("distribute.firstReleaseIfReissue")}</span></label>
           <input aria-label={t("distribute.originalReleaseDateFirstRelease")} type="date" value={origDate} onChange={(e) => setOrigDate(e.target.value)} className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>{t("distribute.preorderDate")} <span className="font-normal normal-case text-white/30">{t("distribute.onSale")}</span></label>
+          <label className={labelClass}>{t("distribute.preorderDate")} <span className="font-normal normal-case text-white/50">{t("distribute.onSale")}</span></label>
           <input aria-label={t("distribute.preorderDateOnSale")} type="date" value={preorderDate} onChange={(e) => setPreorderDate(e.target.value)} className={inputClass} />
         </div>
       </div>
@@ -1455,7 +1455,7 @@ function ReleaseMetadataManager(props: {
           {copied ? t("distribute.linkCopied") : t("distribute.addToReleaseChecklist")}
         </button>
       </div>
-      <p className="mt-3 text-xs text-white/35"> {t("distribute.sendToPresaveSavesYour")} </p>
+      <p className="mt-3 text-xs text-white/50"> {t("distribute.sendToPresaveSavesYour")} </p>
 
       {/* Drop Day Kit (#169): one-tap assembly of teaser + banners +
           countdown + land-time heads-up for THIS release. */}
@@ -1672,7 +1672,7 @@ function PresaveManager(props: {
                 <div className="mt-4 grid gap-4 sm:grid-cols-3">
                   {stats.linkAnalytics.perLink.length > 0 && (
                     <div>
-                      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-widest text-white/35">{t("distribute.byLink")}</p>
+                      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("distribute.byLink")}</p>
                       <ul className="space-y-1">
                         {stats.linkAnalytics.perLink.map((r) => (
                           <li key={r.linkKey} className="flex items-center justify-between gap-2 text-xs text-white/60">
@@ -1685,7 +1685,7 @@ function PresaveManager(props: {
                   )}
                   {stats.linkAnalytics.perChannel.length > 0 && (
                     <div>
-                      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-widest text-white/35">{t("distribute.byChannel")}</p>
+                      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("distribute.byChannel")}</p>
                       <ul className="space-y-1">
                         {stats.linkAnalytics.perChannel.map((r) => (
                           <li key={r.channel} className="flex items-center justify-between gap-2 text-xs text-white/60">
@@ -1698,7 +1698,7 @@ function PresaveManager(props: {
                   )}
                   {stats.linkAnalytics.perCountry.length > 0 && (
                     <div>
-                      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-widest text-white/35">{t("distribute.byCountry")}</p>
+                      <p className="mb-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("distribute.byCountry")}</p>
                       <ul className="space-y-1">
                         {stats.linkAnalytics.perCountry.map((r) => (
                           <li key={r.country} className="flex items-center justify-between gap-2 text-xs text-white/60">
@@ -1722,7 +1722,7 @@ function PresaveManager(props: {
                 {stats.recentFollows.slice(0, 5).map((f) => (
                   <li key={f.email} className="flex items-center justify-between gap-2 text-xs text-white/60">
                     <span className="min-w-0 truncate">{f.name ? `${f.name} <${f.email}>` : f.email}</span>
-                    <span className="shrink-0 text-white/30">
+                    <span className="shrink-0 text-white/50">
                       {new Date(f.created_at).toLocaleDateString()}
                     </span>
                   </li>
@@ -1773,7 +1773,7 @@ function PresaveManager(props: {
                 </div>
               </div>
               <div>
-                <label className={labelClass}>{t("distribute.bonusContentURL")} <span className="font-normal normal-case text-white/30">{t("distribute.unlockedWhenFanShares")}</span></label>
+                <label className={labelClass}>{t("distribute.bonusContentURL")} <span className="font-normal normal-case text-white/50">{t("distribute.unlockedWhenFanShares")}</span></label>
                 <input aria-label={t("distribute.bonusContentURLUnlockedWhen")}
                   value={bonusUrl}
                   onChange={(e) => setBonusUrl(e.target.value)}
@@ -1783,7 +1783,7 @@ function PresaveManager(props: {
                 />
               </div>
               <div>
-                <label className={labelClass}>{t("distribute.retargetingPixels")} <span className="font-normal normal-case text-white/30">{t("distribute.optionalYourOwnAdAccounts")}</span></label>
+                <label className={labelClass}>{t("distribute.retargetingPixels")} <span className="font-normal normal-case text-white/50">{t("distribute.optionalYourOwnAdAccounts")}</span></label>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <span className="w-32 shrink-0 text-xs font-bold text-white/60">{t("distribute.metaPixelID")}</span>
@@ -1817,11 +1817,11 @@ function PresaveManager(props: {
                 <p className="mt-2 text-xs text-white/40"> {t("distribute.whenFanOpensYourRelease")} </p>
               </div>
               <div>
-                <label className={labelClass}>{t("distribute.territoryLanguageRouting")} <span className="font-normal normal-case text-white/30">{t("distribute.optionalSendFansToDestination")}</span></label>
+                <label className={labelClass}>{t("distribute.territoryLanguageRouting")} <span className="font-normal normal-case text-white/50">{t("distribute.optionalSendFansToDestination")}</span></label>
                 {!routingReady && (
                   <p className="mb-2 text-xs text-amber-300/80"> {t("distribute.routingIsnTSwitchedOn")} </p>
                 )}
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/35">{t("distribute.byCountry")}</p>
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("distribute.byCountry")}</p>
                 <div className="space-y-2">
                   {territoryRows.map((row, i) => (
                     <div key={i} className="flex items-center gap-2">
@@ -1856,7 +1856,7 @@ function PresaveManager(props: {
                   >
                     <Plus className="h-3.5 w-3.5" /> {t("distribute.addCountry")} </button>
                 </div>
-                <p className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-widest text-white/35">{t("distribute.byLanguage")}</p>
+                <p className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("distribute.byLanguage")}</p>
                 <div className="space-y-2">
                   {languageRows.map((row, i) => (
                     <div key={i} className="flex items-center gap-2">
@@ -2330,10 +2330,10 @@ function ReleaseDetail(props: {
         </div>
 
         <div className="mt-4 grid gap-1.5 text-xs text-white/45 sm:grid-cols-2">
-          {release.genre && <p><span className="text-white/30">{t("distribute.genre_2")}</span> {release.genre}{release.subgenre ? ` / ${release.subgenre}` : ""}</p>}
-          {release.isrc && <p><span className="text-white/30">{t("distribute.isrc_2")}</span> {release.isrc}</p>}
+          {release.genre && <p><span className="text-white/50">{t("distribute.genre_2")}</span> {release.genre}{release.subgenre ? ` / ${release.subgenre}` : ""}</p>}
+          {release.isrc && <p><span className="text-white/50">{t("distribute.isrc_2")}</span> {release.isrc}</p>}
           {release.upc && (
-            <p><span className="text-white/30">{t("distribute.upc")}</span> {release.upc}{" "}
+            <p><span className="text-white/50">{t("distribute.upc")}</span> {release.upc}{" "}
               <span className={`rounded-full border px-1.5 py-0.5 text-[10px] font-bold uppercase ${
                 release.upcKind === "official"
                   ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
@@ -2341,8 +2341,8 @@ function ReleaseDetail(props: {
               }`}>{release.upcKind === "official" ? t("distribute.official") : t("distribute.internal")}</span>
             </p>
           )}
-          {release.label && <p><span className="text-white/30">{t("distribute.label")}</span> {release.labelImprint ?? release.label}</p>}
-          {release.creditsCharged > 0 && <p><span className="text-white/30">{t("distribute.submission_fee_paid")}</span> {release.creditsCharged} {t("distribute.visual_bucs")}</p>}
+          {release.label && <p><span className="text-white/50">{t("distribute.label")}</span> {release.labelImprint ?? release.label}</p>}
+          {release.creditsCharged > 0 && <p><span className="text-white/50">{t("distribute.submission_fee_paid")}</span> {release.creditsCharged} {t("distribute.visual_bucs")}</p>}
         </div>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
@@ -2374,9 +2374,9 @@ function ReleaseDetail(props: {
             <ol className="space-y-1">
               {release.tracks.map((tr, i) => (
                 <li key={i} className="flex items-center gap-2 text-sm text-white/70">
-                  <span className="w-6 text-xs font-bold text-white/30">{i + 1}.</span>
+                  <span className="w-6 text-xs font-bold text-white/50">{i + 1}.</span>
                   <span className="flex-1 truncate">{tr.title}</span>
-                  {tr.isrc && <span className="text-xs text-white/30">{tr.isrc}</span>}
+                  {tr.isrc && <span className="text-xs text-white/50">{tr.isrc}</span>}
                 </li>
               ))}
             </ol>
@@ -2444,7 +2444,7 @@ function ReleaseDetail(props: {
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-xs text-white/35"> {t("distribute.statusesRefreshAutomaticallyWhileDelivery")} {release.aggregator === "mock" && t("distribute.sandboxModeTheseStatusesSimulate")}
+            <p className="mt-3 text-xs text-white/50"> {t("distribute.statusesRefreshAutomaticallyWhileDelivery")} {release.aggregator === "mock" && t("distribute.sandboxModeTheseStatusesSimulate")}
             </p>
           </>
         )}
@@ -2498,7 +2498,7 @@ function ReleaseDetail(props: {
                     placeholder="%"
                     className={`${inputClass} pr-8`}
                   />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/35">%</span>
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/50">%</span>
                 </div>
                 <button
                   onClick={() => setSplits((prev) => prev.filter((_, j) => j !== i))}
@@ -2525,7 +2525,7 @@ function ReleaseDetail(props: {
                     >
                       {invitingId === s.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Mail className="h-3 w-3" />} {t("distribute.invite")} </button>
                   )}
-                  <span className="text-[11px] text-white/35">
+                  <span className="text-[11px] text-white/50">
                     {s.agreementVersion ? t("distribute.agreementVAgreementVersion", { agreementVersion: s.agreementVersion }) : ""}
                     {s.effectiveFrom ? t("distribute.effectiveSlice", { slice: s.effectiveFrom.slice(0, 10) }) : ""}
                   </span>
@@ -2660,7 +2660,7 @@ function ReleaseDetail(props: {
                 <input aria-label={t("distribute.song_vibe")} value={vibe} onChange={(e) => setVibe(e.target.value)} placeholder={t("distribute.dark_luxury_trap_anthem_heavy_80")} className={inputClass} maxLength={500} />
               </div>
               <div>
-                <label className={labelClass}>{t("distribute.lyrics")}<span className="font-normal normal-case text-white/30">{t("distribute.optional_sharpens_the_titles")}</span></label>
+                <label className={labelClass}>{t("distribute.lyrics")}<span className="font-normal normal-case text-white/50">{t("distribute.optional_sharpens_the_titles")}</span></label>
                 <textarea aria-label={t("distribute.lyrics")} value={lyrics} onChange={(e) => setLyrics(e.target.value)} placeholder={t("distribute.paste_a_verse_or_hook")} rows={3} className={inputClass} maxLength={4000} />
               </div>
               <button onClick={generateMetadata} disabled={metaLoading} className={goldBtn}>
@@ -3034,7 +3034,7 @@ function ReleasePlanTab() {
                 <span className={`mt-2 block text-sm font-bold ${selected ? "text-white" : "text-white/70"}`}>
                   {t(`release.types.${opt.key}.label`)}
                 </span>
-                <span className="block text-[11px] text-white/35">{t(`release.types.${opt.key}.blurb`)}</span>
+                <span className="block text-[11px] text-white/50">{t(`release.types.${opt.key}.blurb`)}</span>
               </button>
             );
           })}
@@ -3056,7 +3056,7 @@ function ReleasePlanTab() {
           </div>
           <div>
             <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
-              {t("release.genreVibe")} <span className="font-normal normal-case text-white/30">{t("release.optional")}</span>
+              {t("release.genreVibe")} <span className="font-normal normal-case text-white/50">{t("release.optional")}</span>
             </p>
             <input aria-label={t("release.genrePlaceholder")}
               value={genre}
@@ -3105,7 +3105,7 @@ function ReleasePlanTab() {
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </a>
           )}
-          <p className="mt-2.5 text-xs text-white/35">
+          <p className="mt-2.5 text-xs text-white/50">
             {t("release.costNote", { cost: RELEASE_PLAN_CREDIT_COST })}
           </p>
           {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -3152,7 +3152,7 @@ function ReleasePlanTab() {
                     <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                     {week.label}
                   </span>
-                  <span className="text-white/35">
+                  <span className="text-white/50">
                     {weekDone}/{week.tasks.length}
                   </span>
                 </p>
@@ -3188,7 +3188,7 @@ function ReleasePlanTab() {
                                 {task.category}
                               </span>
                             </span>
-                            <span className={`mt-1 block text-sm leading-relaxed ${done ? "text-white/30" : "text-white/60"}`}>
+                            <span className={`mt-1 block text-sm leading-relaxed ${done ? "text-white/50" : "text-white/60"}`}>
                               {task.detail}
                             </span>
                           </span>
@@ -3537,7 +3537,7 @@ export default function Distribute({ initialTab }: { initialTab?: "releases" | "
                                   selectedId === r.id ? (isLight ? "border-[#C9A84C] bg-[#F7ECD2] shadow-[0_0_0_1px_#C9A84C,0_10px_28px_rgba(201,168,76,0.22)]" : "border-primary bg-primary/[0.16] shadow-[0_0_0_1px_rgba(212,175,55,0.55)]") : isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 hover:border-[#C9A84C]/50" : "border-white/10 bg-black/40 hover:border-white/25"
                                 }`}
                               >
-                                <Disc3 className={`h-8 w-8 shrink-0 ${selectedId === r.id ? "text-primary" : "text-white/30"}`} />
+                                <Disc3 className={`h-8 w-8 shrink-0 ${selectedId === r.id ? "text-primary" : "text-white/50"}`} />
                                 <span className="min-w-0 flex-1">
                                   <span className="block truncate text-sm font-bold">{r.title}</span>
                                   <span className="block truncate text-xs text-white/40">
@@ -3550,7 +3550,7 @@ export default function Distribute({ initialTab }: { initialTab?: "releases" | "
                                 )}
                                 {r.status === "packaged"
                                   ? <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-400" aria-label={t("distribute.submitted")} />
-                                  : <ChevronRight className="h-4 w-4 shrink-0 text-white/30" />}
+                                  : <ChevronRight className="h-4 w-4 shrink-0 text-white/50" />}
                               </button>
                             </li>
                           );

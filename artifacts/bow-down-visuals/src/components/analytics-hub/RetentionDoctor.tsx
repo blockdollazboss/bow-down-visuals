@@ -286,7 +286,7 @@ export default function RetentionDoctor() {
                           aria-label={t("retentionDoctor.dropLabel", { n: i + 1 })}
                           className={`${inputClass} pr-9`}
                         />
-                        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-white/35">%</span>
+                        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-white/50">%</span>
                       </div>
                       {rows.length > 1 && (
                         <button
@@ -309,7 +309,7 @@ export default function RetentionDoctor() {
                     {t("retentionDoctor.addDropOff")}
                   </button>
                 )}
-                <p className="mt-2 text-xs text-white/35">{t("retentionDoctor.dropOffsHint")}</p>
+                <p className="mt-2 text-xs text-white/50">{t("retentionDoctor.dropOffsHint")}</p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -470,7 +470,7 @@ export default function RetentionDoctor() {
                     : t("retentionDoctor.shareReport")}
               </button>
             </div>
-            <p className="mt-3 text-center text-xs text-white/30">
+            <p className="mt-3 text-center text-xs text-white/50">
               {t("retentionDoctor.shareHint")}
             </p>
           </div>

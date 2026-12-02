@@ -289,7 +289,7 @@ export function VisualVibesSection({ settings, setSettings, bare }: VisualVibesS
       </div>
 
       {/* Free note */}
-      <p className="text-[10px] text-white/35 flex items-center gap-1.5">
+      <p className="text-[10px] text-white/50 flex items-center gap-1.5">
         <Sparkles className="h-3 w-3 text-primary/70" />
         {t("videoEditor.vibesFree", {
           defaultValue: "Vibes are pure settings — no AI, no Visual Bucs charged. Undo works as normal.",

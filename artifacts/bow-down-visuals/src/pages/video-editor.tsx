@@ -6192,7 +6192,7 @@ function MasterPreviewPlayer({
       {/* Auto PiP sub-settings — hidden in fullscreen / while minimized */}
       {!isFullscreen && !isMinimized && (
         <div className="px-3 py-1.5 border-t border-white/[0.06] bg-white/[0.02] flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-[11px] font-bold text-white/30 shrink-0">{t("videoEditor.autoPipLabel")}</span>
+          <span className="text-[11px] font-bold text-white/50 shrink-0">{t("videoEditor.autoPipLabel")}</span>
           <label className="flex items-center gap-1.5 cursor-pointer select-none">
             <input
               type="checkbox"

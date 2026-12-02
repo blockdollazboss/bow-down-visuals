@@ -150,7 +150,7 @@ export default function FreeTools() {
     : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]";
   const inputCls = isLight
     ? "border-[#C9A84C]/40 bg-white/80 text-zinc-900 placeholder:text-zinc-400"
-    : "border-primary/25 bg-black/40 text-white placeholder:text-white/30";
+    : "border-primary/25 bg-black/40 text-white placeholder:text-white/50";
 
   return (
     <SeoPageShell

@@ -47,7 +47,7 @@ interface HitPackage {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none";
 
 export default function LinkToHitPanel() {
   const isLight = useIsLightTheme();
@@ -178,7 +178,7 @@ export default function LinkToHitPanel() {
               {t("linkToHit.urlLabel", { defaultValue: "Social link (TikTok / IG / YouTube)" })}
             </label>
             <input aria-label={t("linkToHit.urlLabel", { defaultValue: "Social link (TikTok / IG / YouTube)" })} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className={`${inputClass} mt-1.5`} maxLength={500} />
-            <p className="text-[11px] text-white/35 mt-1">
+            <p className="text-[11px] text-white/50 mt-1">
               {t("linkToHit.urlNote", { defaultValue: "We use whatever the link publicly exposes — never faked." })}
             </p>
           </div>

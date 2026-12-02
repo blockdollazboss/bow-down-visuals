@@ -34,7 +34,7 @@ interface RateResult {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/25 focus:border-primary/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none";
 
 export function RateMyMix() {
   const isLight = useIsLightTheme();
@@ -154,7 +154,7 @@ export function RateMyMix() {
                 [t("rateMyMix.stereo", { defaultValue: "Stereo Ø" }), m?.stereoCorrelation != null ? m.stereoCorrelation.toFixed(2) : "—"],
               ] as [string, string][]).map(([label, val], i) => (
                 <div key={i} className="rounded-xl border border-white/10 bg-black/40 p-3">
-                  <p className="text-[10px] uppercase tracking-widest text-white/35">{label}</p>
+                  <p className="text-[10px] uppercase tracking-widest text-white/50">{label}</p>
                   <p className="text-base font-black text-white mt-0.5">{val}</p>
                 </div>
               ))}

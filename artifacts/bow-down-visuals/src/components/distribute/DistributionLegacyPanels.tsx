@@ -23,7 +23,7 @@ async function api(token: string | null, method: string, path: string, body?: un
 const card = "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-8 text-white";
 const btn = "inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60";
 const ghost = "inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 transition hover:border-primary/50 hover:text-primary disabled:opacity-60";
-const input = "w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-primary focus:outline-none";
+const input = "w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-primary focus:outline-none";
 const label = "text-[11px] font-bold uppercase tracking-widest text-white/40";
 const money = (v: string) => `$${v}`;
 
@@ -235,7 +235,7 @@ export function ReleasePermanencePanel({ releaseId }: { releaseId: string }) {
         {t("distributionLegacyPanels.permanenceDesc")}
       </p>
       {covers.length > 0 && <ul className="mt-2 list-disc pl-5 text-xs text-white/45">{covers.map((c) => <li key={c}>{c}</li>)}</ul>}
-      {excludes.length > 0 && <p className="mt-1 text-xs text-white/35">{t("distributionLegacyPanels.notCoveredLabel")}{excludes.join(" ")}</p>}
+      {excludes.length > 0 && <p className="mt-1 text-xs text-white/50">{t("distributionLegacyPanels.notCoveredLabel")}{excludes.join(" ")}</p>}
       {msg && <p className="mt-2 text-sm text-emerald-300">{msg}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="text-sm text-white/60">{t("distributionLegacyPanels.currentLabel")}<strong className="text-white">{election === "permanent" ? t("distributionLegacyPanels.electionValuePermanent") : election === "standard" ? t("distributionLegacyPanels.electionValueStandard") : election ?? t("distributionLegacyPanels.noElectionLabel")}</strong></span>

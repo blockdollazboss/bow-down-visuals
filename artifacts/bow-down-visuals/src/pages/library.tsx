@@ -215,15 +215,15 @@ export default function Library() {
 
         {/* ── Search ── */}
         <div className="relative max-w-xl mx-auto mb-6">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
           <input aria-label={t("library.searchPlaceholder", { defaultValue: "Search templates, presets, fonts…" })}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("library.searchPlaceholder", { defaultValue: "Search templates, presets, fonts…" })}
-            className="w-full rounded-full border border-white/10 bg-white/[0.04] pl-11 pr-10 py-3 text-sm text-white placeholder:text-white/30 focus:border-[#c9a84c]/50 focus:outline-none"
+            className="w-full rounded-full border border-white/10 bg-white/[0.04] pl-11 pr-10 py-3 text-sm text-white placeholder:text-white/50 focus:border-[#c9a84c]/50 focus:outline-none"
           />
           {query && (
-            <button onClick={() => setQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white" aria-label="Clear search">
+            <button onClick={() => setQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white" aria-label="Clear search">
               <X className="h-4 w-4" />
             </button>
           )}
@@ -243,7 +243,7 @@ export default function Library() {
             >
               <Icon className="h-4 w-4" />
               {label}
-              <span className={`text-xs ${tab === key ? "text-black/60" : "text-white/30"}`}>{count}</span>
+              <span className={`text-xs ${tab === key ? "text-black/60" : "text-white/50"}`}>{count}</span>
             </button>
           ))}
         </div>

@@ -293,10 +293,10 @@ export function XPostModal({ open, onClose, videoUrl, accounts }: Props) {
                 onChange={(e) => setText(e.target.value)}
                 disabled={publishing}
                 rows={5}
-                className="mt-1.5 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 resize-none"
+                className="mt-1.5 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none"
                 placeholder="Write your post…"
               />
-              <p className={`text-[11px] mt-1 text-right ${overLimit ? "text-red-400 font-bold" : "text-white/30"}`}>
+              <p className={`text-[11px] mt-1 text-right ${overLimit ? "text-red-400 font-bold" : "text-white/50"}`}>
                 {charCount}/{TEXT_LIMIT}{overLimit ? " — too long for X, shorten it" : ""}
               </p>
             </div>
@@ -324,7 +324,7 @@ export function XPostModal({ open, onClose, videoUrl, accounts }: Props) {
               )}
             </Button>
             {publishing && (
-              <p className="text-[11px] text-white/30 text-center -mt-2">
+              <p className="text-[11px] text-white/50 text-center -mt-2">
                 This can take a few minutes while X processes the media. Don't close this window.
               </p>
             )}

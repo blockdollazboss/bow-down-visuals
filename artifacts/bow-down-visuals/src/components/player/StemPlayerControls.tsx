@@ -29,7 +29,7 @@ export function StemPlayerControls({ compact = false }: { compact?: boolean }) {
       <div className="flex items-center gap-2 mb-2">
         <Layers className="h-3.5 w-3.5 text-[#e8c86a]" />
         <span className="text-[11px] font-bold uppercase tracking-wider text-[#e8c86a]">{t("stemPlayerControls.stemsPlayWithMix")}</span>
-        <span className="text-[10px] text-white/35">{t("stemPlayerControls.playbackOnly")}</span>
+        <span className="text-[10px] text-white/50">{t("stemPlayerControls.playbackOnly")}</span>
       </div>
       <div className={`flex flex-wrap ${compact ? "gap-1.5" : "gap-2"}`}>
         {stems.map((stem) => {

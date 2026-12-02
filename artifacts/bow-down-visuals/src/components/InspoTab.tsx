@@ -72,7 +72,7 @@ function DnaField({
   placeholder?: string; multiline?: boolean;
 }) {
   const cls =
-    "w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 " +
+    "w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 " +
     "focus:outline-none focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15)] transition-all";
   return (
     <div className="space-y-1.5">
@@ -260,19 +260,19 @@ export default function InspoTab({
           onChange={(e) => setPlaylistInput(e.target.value)}
           placeholder={"Paste playlist links, e.g. open.spotify.com/playlist/…\n…or type names: \"Drake, PartyNextDoor, late-night Toronto R&B\"\n…or describe it: \"late-night drive R&B, smooth, 90s slow jam energy\""}
           rows={4}
-          className="mt-4 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 resize-none text-sm leading-relaxed"
+          className="mt-4 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none text-sm leading-relaxed"
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div>
             <Label htmlFor="inspo-artist-name" className="text-xs font-medium text-white/60 mb-1.5 block">Artist name (optional)</Label>
             <Input id="inspo-artist-name" value={artistName} onChange={(e) => setArtistName(e.target.value)} placeholder="e.g. Lil Nova"
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/25" />
+              className="bg-white/5 border-white/10 text-white placeholder:text-white/50" />
           </div>
           <div>
             <Label htmlFor="inspo-song-title" className="text-xs font-medium text-white/60 mb-1.5 block">Song title (optional)</Label>
             <Input id="inspo-song-title" value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder="e.g. Midnight Runway"
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/25" />
+              className="bg-white/5 border-white/10 text-white placeholder:text-white/50" />
           </div>
         </div>
 
@@ -281,7 +281,7 @@ export default function InspoTab({
           <Textarea id="inspo-notes" value={notes} onChange={(e) => setNotes(e.target.value)}
             placeholder="Anything the vibe description misses — a story, a person, what to avoid…"
             rows={2}
-            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/25 focus:outline-none focus:border-primary/50 resize-none text-sm" />
+            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none text-sm" />
         </div>
 
         <Button
@@ -307,9 +307,9 @@ export default function InspoTab({
           </div>
         </div>
         {presetsLoading ? (
-          <p className="text-xs text-white/30 flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading your vibes…</p>
+          <p className="text-xs text-white/50 flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading your vibes…</p>
         ) : presets.length === 0 ? (
-          <p className="text-xs text-white/30">No saved vibes yet — analyze a vibe above, then save its style DNA here.</p>
+          <p className="text-xs text-white/50">No saved vibes yet — analyze a vibe above, then save its style DNA here.</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {presets.map((p) => (
@@ -325,7 +325,7 @@ export default function InspoTab({
                 <button
                   type="button"
                   onClick={() => deletePreset(p.id)}
-                  className="h-6 w-6 rounded-full flex items-center justify-center text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100"
+                  className="h-6 w-6 rounded-full flex items-center justify-center text-white/50 hover:text-red-400 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100"
                   title={`Delete "${p.name}"`}
                   aria-label={`Delete ${p.name}`}
                 >
@@ -402,7 +402,7 @@ export default function InspoTab({
                   value={presetName}
                   onChange={(e) => setPresetName(e.target.value)}
                   placeholder="Name this vibe, e.g. Midnight Drive"
-                  className="bg-white/5 border-white/10 text-white placeholder:text-white/25 flex-1"
+                  className="bg-white/5 border-white/10 text-white placeholder:text-white/50 flex-1"
                 />
                 <Button type="button" onClick={savePreset} disabled={!presetName.trim() || savingPreset} variant="outline"
                   className="border-primary/40 text-primary hover:bg-primary/10 gap-2 whitespace-nowrap">

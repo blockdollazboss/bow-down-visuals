@@ -105,7 +105,7 @@ export function ContentWarningSettings() {
             <div key={label} className="flex items-center gap-4 py-3.5">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-white">{CONTENT_WARNING_DISPLAY_NAMES[label]}</p>
-                <p className={`mt-0.5 text-[11px] leading-relaxed ${isLight ? "text-[#6B5B36]" : "text-white/35"}`}>
+                <p className={`mt-0.5 text-[11px] leading-relaxed ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                   {t("settings.contentWarnings.hideDesc", {
                     defaultValue: "Always hide posts with this label from my feeds — no cover, no reveal.",
                   })}

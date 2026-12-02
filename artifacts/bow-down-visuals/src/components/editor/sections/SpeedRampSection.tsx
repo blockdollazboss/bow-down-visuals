@@ -333,7 +333,7 @@ export function SpeedRampSection({
             {t("speedRamp.presets.desc")}
           </p>
           {constantPresets.length === 0 ? (
-            <p className="text-[11px] text-white/30 italic">{t("speedRamp.errors.loadingPresets")}</p>
+            <p className="text-[11px] text-white/50 italic">{t("speedRamp.errors.loadingPresets")}</p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {constantPresets.map((p) => {
@@ -371,7 +371,7 @@ export function SpeedRampSection({
             {t("speedRamp.ramps.desc")}
           </p>
           {rampPresets.length === 0 ? (
-            <p className="text-[11px] text-white/30 italic">Loading ramps…</p>
+            <p className="text-[11px] text-white/50 italic">Loading ramps…</p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {rampPresets.map((p) => {
@@ -396,7 +396,7 @@ export function SpeedRampSection({
               })}
             </div>
           )}
-          <p className="text-[10px] text-white/30 mt-2 italic">
+          <p className="text-[10px] text-white/50 mt-2 italic">
             {t("speedRamp.ramps.presetOnlyNote")}
           </p>
         </div>

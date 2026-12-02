@@ -547,7 +547,7 @@ export default function CarouselMaker() {
                   <CalendarClock className="h-4 w-4" /> {t("carouselMaker.scheduleBtn")}
                 </Button>
                 {filledCount === 0 && (
-                  <p className="text-xs text-white/35 text-center">{t("carouselMaker.fillHint")}</p>
+                  <p className="text-xs text-white/50 text-center">{t("carouselMaker.fillHint")}</p>
                 )}
               </div>
             </div>

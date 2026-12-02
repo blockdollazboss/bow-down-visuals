@@ -39,7 +39,7 @@ interface LyricsToTimelineProps {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 function fmt(sec: number): string {
   if (!isFinite(sec) || sec < 0) sec = 0;
@@ -176,7 +176,7 @@ export function LyricsToTimeline({ lyrics, songTitle, durationSec }: LyricsToTim
           <p className="text-sm font-black text-white">{t("wave9.timeline.title")}</p>
           <p className="text-[11px] text-white/40">{t("wave9.timeline.subtitle")}</p>
         </div>
-        {open ? <ChevronUp className="h-4 w-4 text-white/30 shrink-0" /> : <ChevronDown className="h-4 w-4 text-white/30 shrink-0" />}
+        {open ? <ChevronUp className="h-4 w-4 text-white/50 shrink-0" /> : <ChevronDown className="h-4 w-4 text-white/50 shrink-0" />}
       </button>
 
       {open && (
@@ -236,7 +236,7 @@ export function LyricsToTimeline({ lyrics, songTitle, durationSec }: LyricsToTim
               <div className="max-h-72 overflow-y-auto space-y-1.5 pr-0.5">
                 {lines.map((l, i) => (
                   <div key={i} className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-2.5 py-2">
-                    <span className="text-[10px] font-black text-white/30 w-6 shrink-0">{i + 1}</span>
+                    <span className="text-[10px] font-black text-white/50 w-6 shrink-0">{i + 1}</span>
                     <p className="flex-1 text-xs text-white/80 truncate">{l.text}</p>
                     <input
                       type="number"
@@ -257,7 +257,7 @@ export function LyricsToTimeline({ lyrics, songTitle, durationSec }: LyricsToTim
                       className="w-16 rounded-lg border border-white/10 bg-black/60 px-1.5 py-1 text-[11px] text-center text-white outline-none focus:border-primary/50 tabular-nums"
                       aria-label={t("wave9.timeline.endLabel")}
                     />
-                    <span className="hidden sm:inline text-[10px] font-mono text-white/30 tabular-nums w-16 shrink-0">
+                    <span className="hidden sm:inline text-[10px] font-mono text-white/50 tabular-nums w-16 shrink-0">
                       {fmt(l.start)}
                     </span>
                     <button

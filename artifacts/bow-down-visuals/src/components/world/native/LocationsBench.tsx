@@ -171,7 +171,7 @@ export function LocationsBench({ isLight, onOpenStation }: LocationsBenchProps) 
   const cardCls = isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5";
   const inputCls = isLight
     ? "rounded-xl border border-[#7A5A12]/30 bg-white/70 px-3 py-2 text-sm text-[#2a1e07] placeholder:text-[#6B5B36]/60 outline-none"
-    : "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none";
+    : "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none";
 
   return (
     <div className="space-y-4" data-testid="world-locations-bench">

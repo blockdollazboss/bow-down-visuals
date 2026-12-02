@@ -173,7 +173,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 }
 
 export const goldInput =
-  "w-full rounded-lg border border-white/15 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-[#e8c86a]/60 focus:outline-none";
+  "w-full rounded-lg border border-white/15 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none";
 
 export const goldButton =
   "rounded-full bg-[#e8c86a] px-5 py-2 text-sm font-bold text-black hover:bg-[#f5d67e] transition disabled:opacity-50";

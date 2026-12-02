@@ -169,7 +169,7 @@ function CreditPackCard({ pack }: { pack: CreditPack }) {
         <div className="w-full max-w-md">
           <div className="flex items-center gap-3 my-1">
             <div className="flex-1 h-px bg-white/10" />
-            <span className="text-[10px] uppercase tracking-widest text-white/30">{t("pricing.or")}</span>
+            <span className="text-[10px] uppercase tracking-widest text-white/50">{t("pricing.or")}</span>
             <div className="flex-1 h-px bg-white/10" />
           </div>
           <ExpressPayButton
@@ -344,7 +344,7 @@ export default function Pricing() {
               <button
                 aria-label={t("pricing.dismiss")}
                 onClick={() => setShowCancelled(false)}
-                className="text-white/30 hover:text-white/60 transition-colors text-lg leading-none ml-2"
+                className="text-white/50 hover:text-white/60 transition-colors text-lg leading-none ml-2"
               >
                 ×
               </button>
@@ -393,7 +393,7 @@ export default function Pricing() {
           <p className="text-white/50 text-xl max-w-2xl mx-auto leading-relaxed">
             {t("pricing.hero.subtitle")}
           </p>
-          <p className="text-white/35 text-sm max-w-xl mx-auto mt-3">
+          <p className="text-white/50 text-sm max-w-xl mx-auto mt-3">
             {t("pricing.hero.disclaimer")}
           </p>
         </section>
@@ -434,11 +434,11 @@ export default function Pricing() {
                       <h2 className={`text-lg font-bold mb-0.5 ${isLight ? "text-[#7A5A12]" : "text-primary"}`}>
                         {plan.name}
                       </h2>
-                      <p className={`text-xs font-medium mb-4 ${isLight ? "text-[#8A7A56]" : "text-white/35"}`}>{plan.tagline}</p>
+                      <p className={`text-xs font-medium mb-4 ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>{plan.tagline}</p>
 
                       <div className="flex items-baseline gap-1 mb-2">
                         <span className={`text-4xl font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>${plan.priceUsdPerMonth}</span>
-                        <span className={isLight ? "text-[#8A7A56]" : "text-white/35"}>{t("pricing.planCard.perMonth")}</span>
+                        <span className={isLight ? "text-[#8A7A56]" : "text-white/50"}>{t("pricing.planCard.perMonth")}</span>
                       </div>
                       {/* Wave-4 #46: display-only local-currency rendering —
                           charged amount stays the USD figure above. */}

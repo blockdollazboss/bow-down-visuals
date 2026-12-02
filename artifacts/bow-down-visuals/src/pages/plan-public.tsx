@@ -153,7 +153,7 @@ export default function PlanPublic() {
             {plan.niche ? ` · ${plan.niche}` : ""}
             {plan.platform ? ` · ${plan.platform}` : ""}
           </p>
-          <p className="mt-1 flex items-center justify-center gap-1 text-xs text-white/30">
+          <p className="mt-1 flex items-center justify-center gap-1 text-xs text-white/50">
             <Eye className="h-3.5 w-3.5" aria-hidden="true" /> {payload.views}
           </p>
         </div>

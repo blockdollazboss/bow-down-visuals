@@ -114,7 +114,7 @@ export function LibrarySongPicker({ getAccessToken, onPick, buttonLabel, testId 
                       : <Music2 className="h-4 w-4 shrink-0 text-primary/70" />}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-white">{song.title}</span>
-                      <span className="block text-[11px] text-white/35">
+                      <span className="block text-[11px] text-white/50">
                         {[song.source, duration].filter(Boolean).join(" · ") || " "}
                       </span>
                     </span>

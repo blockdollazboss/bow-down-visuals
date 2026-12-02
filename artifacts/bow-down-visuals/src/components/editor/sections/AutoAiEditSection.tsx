@@ -59,7 +59,7 @@ function PlanCard({
       >
         <span className="text-primary/70">{icon}</span>
         <span className="text-[11px] font-black text-white/60 uppercase tracking-wider flex-1">{title}</span>
-        {open ? <ChevronUp className="h-3 w-3 text-white/30" /> : <ChevronDown className="h-3 w-3 text-white/30" />}
+        {open ? <ChevronUp className="h-3 w-3 text-white/50" /> : <ChevronDown className="h-3 w-3 text-white/50" />}
       </button>
       {open && <div className="px-3 pb-3 space-y-1 border-t border-white/[0.05]">{children}</div>}
     </div>
@@ -287,7 +287,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
         <div className="p-5 space-y-4">
           {/* ── Style preset grid ── */}
           <div>
-            <p className="text-[10px] font-black text-white/30 uppercase tracking-widest mb-2">{t("autoAiEditSection.styleGridLabel")}</p>
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-2">{t("autoAiEditSection.styleGridLabel")}</p>
             <div className="grid grid-cols-2 gap-2">
               {AI_EDIT_STYLE_DEFS.map((def) => (
                 <button
@@ -338,15 +338,15 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
             </span>
             <span className="flex-1 min-w-0">
               <span className="block text-[11px] font-black text-white/70 uppercase tracking-wider">{t("autoAiEditSection.autoApplyLabel")}</span>
-              <span className="block text-[10px] text-white/35 mt-0.5">{t("autoAiEditSection.autoApplyHint")}</span>
+              <span className="block text-[10px] text-white/50 mt-0.5">{t("autoAiEditSection.autoApplyHint")}</span>
             </span>
           </button>
 
           {/* ── Test Master Player Effects Render ── */}
           {onTestEffect && (
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-2">
-              <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">{t("autoAiEditSection.testCardTitle")}</p>
-              <p className="text-[10px] text-white/35 leading-relaxed">
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("autoAiEditSection.testCardTitle")}</p>
+              <p className="text-[10px] text-white/50 leading-relaxed">
                 {t("autoAiEditSection.testCardBody")}
               </p>
               <button
@@ -364,7 +364,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
       {/* ── Edit Plan display ── */}
       {plan && (
         <div className="space-y-3">
-          <p className="text-[10px] font-black text-white/30 uppercase tracking-widest px-1">{t("autoAiEditSection.planHeading")}</p>
+          <p className="text-[10px] font-black text-white/50 uppercase tracking-widest px-1">{t("autoAiEditSection.planHeading")}</p>
 
           <PlanCard icon={<ArrowLeftRight className="h-3.5 w-3.5" />} title={t("autoAiEditSection.cardTransitions")}>
             {plan.transitionPlan?.length > 0 ? (
@@ -377,7 +377,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
                   return (
                     <div key={tp.sceneIndex} className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-2 space-y-1.5">
                       <div className="flex items-center gap-2">
-                        <span className="shrink-0 text-[9px] font-black text-white/30 w-12">{t("autoAiEditSection.sceneLabel", { n: tp.sceneIndex + 1 })}</span>
+                        <span className="shrink-0 text-[9px] font-black text-white/50 w-12">{t("autoAiEditSection.sceneLabel", { n: tp.sceneIndex + 1 })}</span>
                         <select aria-label={t("autoAiEditSection.transitionForSceneAria", { n: tp.sceneIndex + 1 })}
                           value={normalized}
                           onChange={(e) => setRowTransition(tp.sceneIndex, e.target.value)}
@@ -394,10 +394,10 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
                             <CheckCircle2 className="h-2.5 w-2.5" /> {t("autoAiEditSection.appliedBadge")}
                           </span>
                         ) : (
-                          <span className="shrink-0 text-[9px] font-black text-white/30 border border-white/10 px-1.5 py-0.5 rounded-full uppercase">{t("autoAiEditSection.pendingBadge")}</span>
+                          <span className="shrink-0 text-[9px] font-black text-white/50 border border-white/10 px-1.5 py-0.5 rounded-full uppercase">{t("autoAiEditSection.pendingBadge")}</span>
                         )}
                       </div>
-                      {tp.note && <p className="text-[10px] text-white/35 pl-12 leading-relaxed">{tp.note}</p>}
+                      {tp.note && <p className="text-[10px] text-white/50 pl-12 leading-relaxed">{tp.note}</p>}
                       <div className="flex items-center gap-1.5 pl-12">
                         {onPreviewTransition && tp.sceneIndex > 0 && (
                           <button
@@ -431,12 +431,12 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
                 >
                   <ArrowLeftRight className="h-3.5 w-3.5" /> {t("autoAiEditSection.applyTransitionsBtn")}
                 </button>
-                <p className="text-[9px] text-white/30 leading-relaxed">
+                <p className="text-[9px] text-white/50 leading-relaxed">
                   {t("autoAiEditSection.transitionsNote")}
                 </p>
                 {transitionError && <p className="text-[10px] text-red-400 leading-relaxed">{transitionError}</p>}
               </div>
-            ) : <p className="text-[10px] text-white/30 pt-2">{t("autoAiEditSection.noTransitionPlan")}</p>}
+            ) : <p className="text-[10px] text-white/50 pt-2">{t("autoAiEditSection.noTransitionPlan")}</p>}
           </PlanCard>
 
           <PlanCard icon={<Wand2 className="h-3.5 w-3.5" />} title={t("autoAiEditSection.cardEffects")}>
@@ -455,7 +455,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
           <PlanCard icon={<Type className="h-3.5 w-3.5" />} title={t("autoAiEditSection.cardCaptions")}>
             <div className="pt-2">
               <span className="text-[11px] font-bold text-primary/70">{plan.captionStylePreset}</span>
-              <p className="text-[10px] text-white/35 mt-1">{t("autoAiEditSection.captionsNote")}</p>
+              <p className="text-[10px] text-white/50 mt-1">{t("autoAiEditSection.captionsNote")}</p>
             </div>
           </PlanCard>
 
@@ -475,7 +475,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
               <div className="pt-2 space-y-1.5 max-h-48 overflow-y-auto">
                 {plan.sceneEditNotes.map((n) => (
                   <div key={n.sceneIndex} className="flex items-start gap-2">
-                    <span className="shrink-0 text-[9px] font-black text-white/30 w-12">{t("autoAiEditSection.sceneLabel", { n: n.sceneIndex + 1 })}</span>
+                    <span className="shrink-0 text-[9px] font-black text-white/50 w-12">{t("autoAiEditSection.sceneLabel", { n: n.sceneIndex + 1 })}</span>
                     <span className="text-[10px] text-white/45 flex-1 leading-relaxed">{n.note}</span>
                   </div>
                 ))}
@@ -511,7 +511,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
       {/* ── AI Edit Status ── */}
       <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] overflow-hidden">
         <div className="px-3 py-2 border-b border-white/[0.06] bg-white/[0.03]">
-          <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">{t("autoAiEditSection.statusTitle")}</p>
+          <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("autoAiEditSection.statusTitle")}</p>
         </div>
         <div className="divide-y divide-white/5">
           {statusRows.map(([label, ok, val]) => (
@@ -523,7 +523,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
       {/* ── AI Edit Debug ── */}
       <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] overflow-hidden">
         <div className="px-3 py-2 border-b border-white/[0.06] bg-white/[0.03]">
-          <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">{t("autoAiEditSection.debugTitle")}</p>
+          <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("autoAiEditSection.debugTitle")}</p>
         </div>
         <div className="divide-y divide-white/5">
           {debugRows.map(([label, val]) => (
@@ -535,7 +535,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
       {/* ── Transition Render Debug ── */}
       <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] overflow-hidden">
         <div className="px-3 py-2 border-b border-white/[0.06] bg-white/[0.03]">
-          <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">{t("autoAiEditSection.transitionDebugTitle")}</p>
+          <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("autoAiEditSection.transitionDebugTitle")}</p>
         </div>
         <div className="divide-y divide-white/5">
           {transitionDebugRows.map(([label, ok, val]) => (

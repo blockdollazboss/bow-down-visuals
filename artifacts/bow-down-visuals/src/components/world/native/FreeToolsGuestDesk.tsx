@@ -151,7 +151,7 @@ export function FreeToolsGuestDesk({ isLight }: { isLight: boolean }) {
   const muted = isLight ? "text-[#6B5B36]" : "text-white/55";
   const inputCls = isLight
     ? "border-[#C9A84C]/40 bg-white/80 text-zinc-900 placeholder:text-zinc-400"
-    : "border-[#d4af37]/25 bg-black/40 text-white placeholder:text-white/30";
+    : "border-[#d4af37]/25 bg-black/40 text-white placeholder:text-white/50";
 
   return (
     <div className="mx-auto max-w-2xl px-1 py-4" data-testid="world-free-tools-guest-desk">

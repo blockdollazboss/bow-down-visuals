@@ -394,7 +394,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder={`${src.title} (Cover)`}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50"
                     />
                   </div>
                   <div>
@@ -404,7 +404,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                       onChange={(e) => setStylePrompt(e.target.value)}
                       placeholder={t("coverSongModal.e_g_a_smoky_jazz_club_cover_with_upright")}
                       rows={3}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-none"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -426,7 +426,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                           </button>
                         ))}
                       </div>
-                      <p className="text-[11px] text-white/30 mt-1">{t("coverSongModal.auto_keeps_the_original_s_vocal_feel")}</p>
+                      <p className="text-[11px] text-white/50 mt-1">{t("coverSongModal.auto_keeps_the_original_s_vocal_feel")}</p>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-white/70 mb-1.5">
@@ -442,7 +442,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                         onChange={(e) => setTempoShift(Number(e.target.value))}
                         className="w-full accent-[#FFD700]"
                       />
-                      <div className="flex justify-between text-[11px] text-white/30">
+                      <div className="flex justify-between text-[11px] text-white/50">
                         <span>-20% slower</span>
                         <span>{t("shorts.originalFallback")}</span>
                         <span>+20% faster</span>
@@ -451,14 +451,14 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-white/70 mb-1.5">
-                      {t("distribute.lyrics")} <span className="text-white/30 font-normal">(carried into the cover — optional)</span>
+                      {t("distribute.lyrics")} <span className="text-white/50 font-normal">(carried into the cover — optional)</span>
                     </label>
                     <textarea aria-label={t("coverSongModal.lyrics_carried_into_the_cover_optional")}
                       value={lyrics}
                       onChange={(e) => setLyrics(e.target.value)}
                       placeholder={t("coverSongModal.paste_the_lyrics_so_the_cover_keeps_the")}
                       rows={4}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-none"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none"
                     />
                   </div>
                   <Button
@@ -504,7 +504,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
               <div className="rounded-xl border border-primary/30 bg-primary/[0.05] p-4">
                 <p className="text-sm font-bold text-white mb-2">{cover.title}</p>
                 <audio controls src={coverUrl} className="w-full h-9" />
-                <p className="text-[11px] text-white/35 mt-2 leading-relaxed">{coverApproach}</p>
+                <p className="text-[11px] text-white/50 mt-2 leading-relaxed">{coverApproach}</p>
                 <p className="text-[11px] text-primary/80 font-semibold mt-1">{t(MADE_WITH)}</p>
               </div>
 

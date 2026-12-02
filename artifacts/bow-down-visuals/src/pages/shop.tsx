@@ -827,7 +827,7 @@ export default function ShopStorefront() {
                               <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-400">{t("shop.addOn")}</span>
                               <span className="flex items-baseline gap-1.5">
                                 {l.product!.bump!.percentOff > 0 && (
-                                  <span className="text-[11px] text-white/35 line-through">{l.product!.bump!.listPrice}</span>
+                                  <span className="text-[11px] text-white/50 line-through">{l.product!.bump!.listPrice}</span>
                                 )}
                                 <span className="text-sm font-bold text-amber-200">{l.product!.bump!.price}</span>
                               </span>
@@ -858,7 +858,7 @@ export default function ShopStorefront() {
                   {appliedCode || bumpTotalCents > 0 ? (
                     <span className="text-lg font-black">
                       {appliedCode && (
-                        <span className="mr-2 text-sm font-normal text-white/35 line-through">{centsToDisplay(cartTotal, i18n.language)}</span>
+                        <span className="mr-2 text-sm font-normal text-white/50 line-through">{centsToDisplay(cartTotal, i18n.language)}</span>
                       )}
                       {centsToDisplay(displayTotalCents, i18n.language)}
                     </span>
@@ -867,7 +867,7 @@ export default function ShopStorefront() {
                   )}
                 </div>
                 {bumpTotalCents > 0 && appliedCode && (
-                  <p className="mt-1 text-[11px] text-white/35">{t("shop.yourCodeAppliesToItems")}</p>
+                  <p className="mt-1 text-[11px] text-white/50">{t("shop.yourCodeAppliesToItems")}</p>
                 )}
                 <div className="mt-3 flex gap-2">
                   <input
@@ -895,7 +895,7 @@ export default function ShopStorefront() {
                   aria-label={t("shop.giftCardCode")}
                   className="mt-3 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 font-mono text-sm text-white placeholder:text-white/50 outline-none focus:border-amber-400/60"
                 />
-                <p className="mt-1.5 text-[11px] leading-relaxed text-white/35"> {t("shop.payingWithGiftCardFrom")} </p>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-white/50"> {t("shop.payingWithGiftCardFrom")} </p>
                 <input
                   value={buyerEmail}
                   onChange={(e) => setBuyerEmail(e.target.value)}

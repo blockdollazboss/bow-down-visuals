@@ -52,7 +52,7 @@ interface GenerateResponse {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const pillClass = (active: boolean) =>
   `rounded-full px-4 py-2 text-sm font-medium transition border ${
@@ -368,7 +368,7 @@ export default function VoiceoverStudio() {
                       >
                         <div className="truncate text-sm font-medium">{v.name}</div>
                         {v.category && (
-                          <div className="text-xs text-white/35">{v.category}</div>
+                          <div className="text-xs text-white/50">{v.category}</div>
                         )}
                       </button>
                       {v.preview_url && (
@@ -408,7 +408,7 @@ export default function VoiceoverStudio() {
                   </button>
                 ))}
               </div>
-              <p data-min-stars="2" className="mt-2 text-xs text-white/35">
+              <p data-min-stars="2" className="mt-2 text-xs text-white/50">
                 {EMOTIONS.find((e) => e.key === emotion)?.blurb}
               </p>
 
@@ -440,7 +440,7 @@ export default function VoiceoverStudio() {
                     {f.toUpperCase()}
                   </button>
                 ))}
-                <span className="self-center text-xs text-white/35">
+                <span className="self-center text-xs text-white/50">
                   {t("voiceover.wavNote")}
                 </span>
               </div>
@@ -480,7 +480,7 @@ export default function VoiceoverStudio() {
               {!result ? (
                 <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 text-center">
                   <Mic className="h-10 w-10 text-white/15" />
-                  <p className="max-w-[220px] text-sm text-white/35">
+                  <p className="max-w-[220px] text-sm text-white/50">
                     {t("voiceover.resultEmpty")}
                   </p>
                 </div>
@@ -526,7 +526,7 @@ export default function VoiceoverStudio() {
                       {t("voiceover.useInEditor")}
                     </button>
                   </div>
-                  <p className="text-xs text-white/35">
+                  <p className="text-xs text-white/50">
                     {t("voiceover.creditsUsedNote", { used: result.creditsUsed, remaining: result.creditsRemaining })}
                   </p>
                 </div>

@@ -137,7 +137,7 @@ export default function SplitsAgreement() {
             </div>
 
             <p className="mt-6 text-center text-xs leading-relaxed text-white/40">{data.disclaimer}</p>
-            <p className="mt-4 text-center text-xs text-white/30">
+            <p className="mt-4 text-center text-xs text-white/50">
               {t("splitsAgreement.madeWith")} <span className="font-bold text-primary/70">Bow Down Visuals</span> {t("splitsAgreement.madeWithTagline")}
             </p>
           </div>

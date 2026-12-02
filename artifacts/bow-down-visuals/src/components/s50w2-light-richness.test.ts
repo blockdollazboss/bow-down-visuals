@@ -38,10 +38,14 @@ describe("W2-27 — SmsFanDesk (sibling: email-list branched surfaces)", () => {
     expect(sms).toContain('isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-black/40"');
   });
 
+  /* S1000-R2 A22/A23: the dark placeholder step in these pins was lifted
+     /25 → /50 (SmsFanDesk) and /30 → /50 (Orders/Reserve) for WCAG AA;
+     the pins still assert the dark strings are byte-identical to the
+     (new) shipped consts — only the step value changed, nothing else. */
   it("dark card/input strings are byte-identical to the pre-branch consts", () => {
     expect(sms).toContain('"rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur"');
     expect(sms).toContain(
-      '"w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40"',
+      '"w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40"',
     );
   });
 });
@@ -70,7 +74,7 @@ describe("W2-27 — MadeToOrderOrders (sibling: Library Purchases rows)", () => 
   it("dark row/input/button strings are byte-identical", () => {
     expect(orders).toContain('"rounded-xl border border-white/10 bg-white/[0.03] p-4"');
     expect(orders).toContain(
-      '"w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-white/30"',
+      '"w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-white/50"',
     );
     expect(orders).toContain(
       '"rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/5 disabled:opacity-50"',
@@ -87,6 +91,6 @@ describe("W2-27 — MadeToOrderReserve (docked on shop product surfaces)", () =>
 
   it("dark container/field/banner strings are byte-identical", () => {
     expect(reserve).toContain('"border-amber-300/25 bg-amber-400/10 text-amber-100"');
-    expect(reserve).toContain('"border-white/15 bg-black/30 text-white placeholder:text-white/30"');
+    expect(reserve).toContain('"border-white/15 bg-black/30 text-white placeholder:text-white/50"');
   });
 });

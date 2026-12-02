@@ -58,7 +58,7 @@ export function MovieStageTruthCard({
       data-testid="movie-stage-truth"
     >
       <div className="flex items-center justify-between mb-2">
-        <p className="text-[9px] font-black text-white/35 uppercase tracking-widest">
+        <p className="text-[9px] font-black text-white/50 uppercase tracking-widest">
           {t("movieStageTruthCard.movie_stages_the_real_state")}
         </p>
         <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border bg-white/[0.06] text-white/40 border-white/10">
@@ -70,7 +70,7 @@ export function MovieStageTruthCard({
           <div key={stage.key} data-testid={`movie-stage-${stage.key}`} data-state={stage.state}>
             <div className="flex items-center gap-2 text-[10px]">
               <span className="flex-1 font-bold text-white/60">{stage.label}</span>
-              <span className="text-white/30">{t("movieStageTruthCard.manual_step")}</span>
+              <span className="text-white/50">{t("movieStageTruthCard.manual_step")}</span>
               <span className="font-mono text-white/50">{stageCount(stage, t)}</span>
               <span
                 className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold border ${STATE_CHIP[stage.state]}`}
@@ -78,7 +78,7 @@ export function MovieStageTruthCard({
                 {t(STATE_WORD[stage.state])}
               </span>
             </div>
-            <p className="text-[9px] text-white/30 mt-0.5 leading-relaxed">{stage.note}</p>
+            <p className="text-[9px] text-white/50 mt-0.5 leading-relaxed">{stage.note}</p>
           </div>
         ))}
       </div>

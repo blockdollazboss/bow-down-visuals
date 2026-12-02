@@ -33,7 +33,7 @@ interface HighlightResult {
 const TARGET_LENGTHS = [30, 60, 90, 120, 180];
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 function fmt(sec: number): string {
   const s = Math.max(0, Math.round(sec));
@@ -262,7 +262,7 @@ export function HighlightCutter({ vodUrlPrefill }: { vodUrlPrefill?: string | nu
             <h3 className="text-sm font-black uppercase tracking-widest text-white/60">
               {t("wave8.highlights.momentsHeading")}
             </h3>
-            <p className="mt-1 text-xs text-white/35">{t("wave8.highlights.timelineHint")}</p>
+            <p className="mt-1 text-xs text-white/50">{t("wave8.highlights.timelineHint")}</p>
             <div className="mt-3 relative h-16 rounded-xl border border-white/10 bg-black/60 overflow-hidden px-1">
               {result.moments.map((m, i) => {
                 const left = (m.startSec / maxTime) * 100;
@@ -320,7 +320,7 @@ export function HighlightCutter({ vodUrlPrefill }: { vodUrlPrefill?: string | nu
               <h3 className="text-sm font-black uppercase tracking-widest text-white/60">
                 {t("wave8.highlights.planHeading")}
               </h3>
-              <span className="text-xs text-white/35">
+              <span className="text-xs text-white/50">
                 {t("wave8.highlights.segmentsTotal", {
                   total: Math.round(
                     result.reelPlan.segments.reduce((a, s) => a + (s.endSec - s.startSec), 0)
@@ -329,7 +329,7 @@ export function HighlightCutter({ vodUrlPrefill }: { vodUrlPrefill?: string | nu
                 })}
               </span>
             </div>
-            <p className="mt-1 text-xs text-white/35">{t("wave8.highlights.segmentsHint")}</p>
+            <p className="mt-1 text-xs text-white/50">{t("wave8.highlights.segmentsHint")}</p>
             <div className="mt-3 space-y-2">
               {result.reelPlan.segments.map((s, i) => (
                 <div key={i} className="flex items-start gap-3 rounded-xl border border-white/10 bg-black/40 p-3">

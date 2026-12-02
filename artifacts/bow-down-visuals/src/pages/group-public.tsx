@@ -102,7 +102,7 @@ export default function GroupPublic() {
   if (notFound || !dto) {
     return (
       <div className={`flex min-h-[70vh] flex-col items-center justify-center gap-3 px-4 text-center ${shell}`}>
-        <Link2Off className={`h-10 w-10 ${isLight ? "text-[#241C0A]/30" : "text-white/30"}`} />
+        <Link2Off className={`h-10 w-10 ${isLight ? "text-[#241C0A]/30" : "text-white/50"}`} />
         <h1 className="text-xl font-bold">{t("groupPublic.this_group_page_doesn_t_exist_yet")}</h1>
         <p className={`max-w-sm text-sm ${muted}`}>
           {t("groupPublic.the_group_hasn_t_published_their_page_or")}

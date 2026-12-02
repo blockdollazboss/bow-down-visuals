@@ -74,7 +74,7 @@ export default function CrownfallLobby({ light }: { light: boolean }) {
   const inputCls = `w-full rounded-lg border px-3 py-2 text-sm font-semibold outline-none ${
     light
       ? "border-[#C9A84C]/40 bg-white/70 text-[#2A1E07] placeholder:text-[#6B5B36]/60"
-      : "border-white/15 bg-black/40 text-white placeholder:text-white/35"
+      : "border-white/15 bg-black/40 text-white placeholder:text-white/50"
   }`;
 
   const authHeaders = useCallback(async (): Promise<HeadersInit> => {

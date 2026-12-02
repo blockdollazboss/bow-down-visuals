@@ -338,20 +338,20 @@ export default function PublishingSplitsPanel() {
                   value={row.name}
                   onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, name: e.target.value } : r)))}
                   placeholder="Songwriter name"
-                  className="rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-white/30"
+                  className="rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-white/50"
                 />
                 <input aria-label="Creator profile ID (optional — links their account)"
                   value={row.profileId}
                   onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, profileId: e.target.value } : r)))}
                   placeholder="Creator profile ID (optional — links their account)"
-                  className="hidden rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-white/30 sm:block"
+                  className="hidden rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-white/50 sm:block"
                 />
                 <input aria-label="%"
                   value={row.sharePct}
                   onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, sharePct: e.target.value } : r)))}
                   placeholder="%"
                   inputMode="decimal"
-                  className="w-24 rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-white/30"
+                  className="w-24 rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-white/50"
                 />
                 <button
                   onClick={() => setRows(rows.filter((_, j) => j !== i))}
@@ -508,7 +508,7 @@ export default function PublishingSplitsPanel() {
                           value={disputeNote[item.id] ?? ""}
                           onChange={(e) => setDisputeNote({ ...disputeNote, [item.id]: e.target.value })}
                           placeholder="Why is this share wrong? (optional)"
-                          className="min-w-48 flex-1 rounded-xl border border-white/15 bg-black/50 px-3 py-1.5 text-xs text-white placeholder:text-white/30"
+                          className="min-w-48 flex-1 rounded-xl border border-white/15 bg-black/50 px-3 py-1.5 text-xs text-white placeholder:text-white/50"
                         />
                         <button
                           onClick={() => act(item, "dispute")}

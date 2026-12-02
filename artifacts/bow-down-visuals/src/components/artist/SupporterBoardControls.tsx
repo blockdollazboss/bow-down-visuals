@@ -130,10 +130,10 @@ export default function SupporterBoardControls() {
             onChange={(e) => setPerksText(e.target.value.slice(0, PERKS_MAX))}
             rows={3}
             maxLength={PERKS_MAX}
-            placeholder={t("supporterBoardControls.perksPlaceholder")}            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30"
+            placeholder={t("supporterBoardControls.perksPlaceholder")}            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-white/50"
             data-testid="supporter-board-perks"
           />
-          <p className="mb-3 text-right text-[11px] text-white/30">
+          <p className="mb-3 text-right text-[11px] text-white/50">
             {t("supporterBoardControls.counterLine", { count: perksText.length, max: PERKS_MAX })}
           </p>
 

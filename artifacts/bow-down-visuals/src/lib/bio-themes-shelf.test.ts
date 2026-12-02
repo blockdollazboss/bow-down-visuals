@@ -266,8 +266,8 @@ describe("bio themes shelf — the original three are unchanged", () => {
       expect(theme.sectionLabel, key).toBe("text-amber-400/80");
       expect(theme.featuredIcon, key).toBe("text-amber-400");
       expect(theme.featuredLabel, key).toBe("text-white/90");
-      expect(theme.featuredKind, key).toBe("text-white/35");
-      expect(theme.footerText, key).toBe("text-white/35");
+      expect(theme.featuredKind, key).toBe("text-white/50");
+      expect(theme.footerText, key).toBe("text-white/50");
     }
   });
 });

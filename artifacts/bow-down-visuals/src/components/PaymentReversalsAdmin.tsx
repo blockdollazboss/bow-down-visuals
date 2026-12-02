@@ -296,7 +296,7 @@ export function PaymentReversalsAdmin({ authHeaders }: { authHeaders: () => Prom
                     </div>
                   )}
 
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/30">
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/50">
                     {r.userId && (
                       <span title={r.userId}>{t("admin.reversals.member")} {shortId(r.userId)}</span>
                     )}
@@ -355,7 +355,7 @@ export function PaymentReversalsAdmin({ authHeaders }: { authHeaders: () => Prom
                           placeholder={t("admin.reversals.notePlaceholder")}
                           rows={2}
                           maxLength={1000}
-                          className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/30"
+                          className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/50"
                         />
                       </label>
                       {actionError && <p className="mt-2 text-xs font-semibold text-red-300">{actionError}</p>}
@@ -386,7 +386,7 @@ export function PaymentReversalsAdmin({ authHeaders }: { authHeaders: () => Prom
           )}
         </>
       )}
-      <p className="mt-3 text-[11px] text-white/30">{t("admin.reversals.footerNote")}</p>
+      <p className="mt-3 text-[11px] text-white/50">{t("admin.reversals.footerNote")}</p>
     </div>
   );
 }

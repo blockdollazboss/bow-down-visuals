@@ -265,7 +265,7 @@ function loadState(): HubState {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 /* Compact number field for the AI Coach post rows. */
 function CoachNumberField({
@@ -620,7 +620,7 @@ function ConnectedAccountsTab() {
             {t("analytics.refreshStats")}
           </button>
           {overview?.fetchedAt && (
-            <span className="text-xs text-white/35">{t("analytics.updated", { time: connTimeAgo(overview.fetchedAt, t) })}</span>
+            <span className="text-xs text-white/50">{t("analytics.updated", { time: connTimeAgo(overview.fetchedAt, t) })}</span>
           )}
         </div>
       </div>
@@ -792,7 +792,7 @@ function ConnectedAccountsTab() {
                   </ul>
                 </div>
               )}
-              <p className="mt-3 text-[11px] text-white/30">
+              <p className="mt-3 text-[11px] text-white/50">
                 {t("analytics.liveFrom", { platform: meta.label, time: p.fetchedAt ? connTimeAgo(p.fetchedAt, t) : t("analytics.justNow") })}
               </p>
             </div>
@@ -825,7 +825,7 @@ function ConnectedAccountsTab() {
               placeholder={t("analytics.nichePlaceholder")}
               data-min-stars="3"
               maxLength={80}
-              className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40 sm:max-w-xs"
+              className="w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40 sm:max-w-xs"
             />
             <button
               onClick={runInsights}
@@ -1510,7 +1510,7 @@ export default function AnalyticsHub() {
             <p className="mt-2 font-display text-4xl font-black text-white">
               {hasData ? fmt(totalFollowers) : "—"}
             </p>
-            <p className="mt-1 text-xs text-white/35">{t("analyticsHub.acrossPlatforms")}</p>
+            <p className="mt-1 text-xs text-white/50">{t("analyticsHub.acrossPlatforms")}</p>
           </div>
           <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
@@ -1519,7 +1519,7 @@ export default function AnalyticsHub() {
             <p className="mt-2 font-display text-4xl font-black text-white">
               {hasData ? fmt(totalViews30d) : "—"}
             </p>
-            <p className="mt-1 text-xs text-white/35">{t("analyticsHub.last30Days")}</p>
+            <p className="mt-1 text-xs text-white/50">{t("analyticsHub.last30Days")}</p>
           </div>
           <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
@@ -1528,7 +1528,7 @@ export default function AnalyticsHub() {
             <p className="mt-2 font-display text-4xl font-black text-white">
               {bestByEngagement ? PLATFORMS[bestByEngagement].label : "—"}
             </p>
-            <p className="mt-1 text-xs text-white/35">
+            <p className="mt-1 text-xs text-white/50">
               {bestByEngagement
                 ? t("analyticsHub.engagementRateValue", { rate: hub[bestByEngagement].stats.engagementRate })
                 : t("analyticsHub.addNumbersToFind")}
@@ -1636,7 +1636,7 @@ export default function AnalyticsHub() {
                         Connect button yet. */}
                     <span
                       title={t("analyticsHub.connectTitle")}
-                      className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-bold text-white/30"
+                      className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-bold text-white/50"
                     >
                       <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
                       {t("analyticsHub.connectComingSoon")}
@@ -1655,13 +1655,13 @@ export default function AnalyticsHub() {
                       ] as { label: string; value: string }[]
                     ).map((s) => (
                       <div key={s.label} className={`rounded-xl border px-3.5 py-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/50"}`}>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">{s.label}</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">{s.label}</p>
                         <p className="mt-1 font-display text-xl font-black text-white">{s.value}</p>
                       </div>
                     ))}
                     {/* sparkline tile */}
                     <div className={`rounded-xl border px-3.5 py-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/50"}`}>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-white/35">{t("analyticsHub.trendLabel")}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">{t("analyticsHub.trendLabel")}</p>
                       <div className="mt-1 h-[42px]">
                         <ResponsiveContainer width="100%" height="100%">
                           <LineChart data={sparklineData(key)} margin={{ top: 2, right: 2, left: 2, bottom: 2 }}>
@@ -1676,7 +1676,7 @@ export default function AnalyticsHub() {
                           </LineChart>
                         </ResponsiveContainer>
                       </div>
-                      <p className="mt-1 text-[10px] leading-tight text-white/30">
+                      <p className="mt-1 text-[10px] leading-tight text-white/50">
                         {data.history.length <= 1
                           ? t("analyticsHub.addMoreSnapshots")
                           : t("analyticsHub.snapshotCount", { count: data.history.length })}
@@ -1738,7 +1738,7 @@ export default function AnalyticsHub() {
                           {t("analyticsHub.cancel")}
                         </button>
                       </div>
-                      <p className="mt-2.5 text-[11px] text-white/30">
+                      <p className="mt-2.5 text-[11px] text-white/50">
                         {t("analyticsHub.snapshotHint")}
                       </p>
                     </div>
@@ -1789,7 +1789,7 @@ export default function AnalyticsHub() {
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             )}
-            <p className="mt-2.5 text-xs text-white/35">
+            <p className="mt-2.5 text-xs text-white/50">
               {t("analyticsHub.planCostNote", { cost: INSIGHT_COST })}
             </p>
             {!hasData && (
@@ -2069,7 +2069,7 @@ export default function AnalyticsHub() {
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             )}
-            <p className="mt-2.5 text-xs text-white/35">
+            <p className="mt-2.5 text-xs text-white/50">
               {t("analyticsHub.aiCoach.costNote", {
                 defaultValue: "Costs 100 Visual Bucs per run",
               })}
@@ -2280,7 +2280,7 @@ export default function AnalyticsHub() {
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             )}
-            <p className="mt-2.5 text-xs text-white/35">
+            <p className="mt-2.5 text-xs text-white/50">
               {t("analyticsHub.competitor.costNote", { cost: COMPETITOR_COST })}
             </p>
             {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
@@ -2461,7 +2461,7 @@ export default function AnalyticsHub() {
               </div>
 
               {compResult.disclaimer && (
-                <p className="mt-6 text-center text-[11px] leading-relaxed text-white/30">
+                <p className="mt-6 text-center text-[11px] leading-relaxed text-white/50">
                   {compResult.disclaimer}
                 </p>
               )}

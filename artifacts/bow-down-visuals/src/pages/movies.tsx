@@ -275,7 +275,7 @@ export default function Movies() {
                 data-min-stars="3"
                 onChange={(e) => setGenre(e.target.value)}
                 placeholder={t("movies.genrePlaceholder")}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50 mb-6"
+                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50 mb-6"
               />
 
               <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
@@ -286,9 +286,9 @@ export default function Movies() {
                 onChange={(e) => setIdea(e.target.value)}
                 placeholder={t("movies.ideaPlaceholder")}
                 rows={8}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50"
+                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50"
               />
-              <div className="text-xs mt-2 mb-6 text-white/30">
+              <div className="text-xs mt-2 mb-6 text-white/50">
                 {t("movies.charCount", { count: idea.trim().length })} {idea.trim().length < 50 ? t("movies.need50") : "✓"}
               </div>
 
@@ -305,7 +305,7 @@ export default function Movies() {
                 )}
               </button>
               {!user && (
-                <p className="text-center text-xs text-white/30 mt-3">{t("movies.signInConcept")}</p>
+                <p className="text-center text-xs text-white/50 mt-3">{t("movies.signInConcept")}</p>
               )}
             </div>
           ) : (
@@ -428,7 +428,7 @@ export default function Movies() {
                 value={streamUrl}
                 onChange={(e) => setStreamUrl(e.target.value)}
                 placeholder={t("movies.streamUrlPlaceholder")}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50 mb-6"
+                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50 mb-6"
               />
 
               <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
@@ -439,9 +439,9 @@ export default function Movies() {
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={t("movies.streamPlaceholder")}
                 rows={8}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/25 focus:outline-none focus:border-amber-400/50"
+                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50"
               />
-              <div className="text-xs mt-2 mb-6 text-white/30">
+              <div className="text-xs mt-2 mb-6 text-white/50">
                 {t("movies.charCount", { count: description.trim().length })} {description.trim().length < 50 ? t("movies.need50") : "✓"}
               </div>
 
@@ -458,7 +458,7 @@ export default function Movies() {
                 )}
               </button>
               {!user && (
-                <p className="text-center text-xs text-white/30 mt-3">{t("movies.signInClips")}</p>
+                <p className="text-center text-xs text-white/50 mt-3">{t("movies.signInClips")}</p>
               )}
             </div>
           ) : (
@@ -509,7 +509,7 @@ export default function Movies() {
               )}
 
               {detectNote && (
-                <p className="text-xs text-white/30 text-center">{detectNote}</p>
+                <p className="text-xs text-white/50 text-center">{detectNote}</p>
               )}
 
               <button

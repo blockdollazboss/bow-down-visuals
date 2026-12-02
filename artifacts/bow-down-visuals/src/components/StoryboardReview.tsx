@@ -177,7 +177,7 @@ export function StoryboardReview({ scenes, onApprove, creditsPerSecond = 2 }: St
             : `Approve all ${scenes.length} scenes to continue (${approvedIds.size}/${scenes.length})`}
         </button>
         {!allApproved && (
-          <p className="mt-2 text-center text-xs text-white/35">
+          <p className="mt-2 text-center text-xs text-white/50">
             Review each shot above — tap Approve on every scene you're happy with.
           </p>
         )}

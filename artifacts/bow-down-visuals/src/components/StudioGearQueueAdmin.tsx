@@ -261,7 +261,7 @@ export function StudioGearQueueAdmin({ authHeaders }: { authHeaders: () => Promi
                     <div className="flex flex-wrap items-center gap-2 justify-between">
                       <p className="text-sm font-semibold text-white">
                         {shortId(o.id)}
-                        <span className="ml-2 text-xs font-normal text-white/30">
+                        <span className="ml-2 text-xs font-normal text-white/50">
                           {new Date(o.createdAt).toLocaleString()}
                         </span>
                       </p>
@@ -445,7 +445,7 @@ export function StudioGearQueueAdmin({ authHeaders }: { authHeaders: () => Promi
         </>
       )}
       {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
-      <p className="mt-3 text-[11px] text-white/30">{t("admin.gearQueue.footerNote")}</p>
+      <p className="mt-3 text-[11px] text-white/50">{t("admin.gearQueue.footerNote")}</p>
     </div>
   );
 }

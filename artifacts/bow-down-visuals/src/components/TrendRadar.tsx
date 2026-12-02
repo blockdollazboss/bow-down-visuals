@@ -154,7 +154,7 @@ export function TrendRadar() {
                   <div key={s.mediaId} className="flex items-center gap-4 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-white">{s.title}</p>
-                      <p className="mt-0.5 text-[11px] text-white/35">
+                      <p className="mt-0.5 text-[11px] text-white/50">
                         @{s.slug}
                         {s.genre ? ` · ${s.genre}` : ""} · {paceText(s.trend)}
                       </p>
@@ -187,7 +187,7 @@ export function TrendRadar() {
                     className="group rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 transition hover:border-primary/40"
                   >
                     <span className="text-sm font-bold text-white">{topic.genre}</span>
-                    <span className="mt-0.5 block text-[11px] text-white/35">{paceText(topic.trend)}</span>
+                    <span className="mt-0.5 block text-[11px] text-white/50">{paceText(topic.trend)}</span>
                     <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-primary">
                       {t("trends.radar.makeInLane")} <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
                     </span>
@@ -213,7 +213,7 @@ export function TrendRadar() {
                     className="group rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 transition hover:border-primary/40"
                   >
                     <span className="text-sm font-bold text-white">{t(`trends.radar.format.${f.format}`)}</span>
-                    <span className="mt-0.5 block text-[11px] text-white/35">{paceText(f.trend)}</span>
+                    <span className="mt-0.5 block text-[11px] text-white/50">{paceText(f.trend)}</span>
                     <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-primary">
                       {t("trends.radar.scaffold")} <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
                     </span>
@@ -223,7 +223,7 @@ export function TrendRadar() {
             )}
           </div>
 
-          <p className="text-[11px] leading-relaxed text-white/35">{t("trends.radar.honestNote")}</p>
+          <p className="text-[11px] leading-relaxed text-white/50">{t("trends.radar.honestNote")}</p>
 
           {/* ── C-30: Heating up outside (YouTube) ───────────────────
               Visually its own lane: a red-accented panel under the
@@ -290,7 +290,7 @@ export function TrendRadar() {
                   </a>
                 ))}
               </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-white/35">
+              <p className="mt-3 text-[11px] leading-relaxed text-white/50">
                 {t("trends.radar.outsideNote")}
               </p>
             </div>

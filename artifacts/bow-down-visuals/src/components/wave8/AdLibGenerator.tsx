@@ -44,7 +44,7 @@ type Energy = "chill" | "hype" | "dark";
 const ENERGIES: Energy[] = ["chill", "hype", "dark"];
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 export function AdLibGenerator({ lyrics, songTitle, artistName, vaultVoice }: AdLibGeneratorProps) {
   const { t } = useTranslation();
@@ -151,9 +151,9 @@ export function AdLibGenerator({ lyrics, songTitle, artistName, vaultVoice }: Ad
           <p className="text-[11px] text-white/40">{t("wave8.adlib.subtitle")}</p>
         </div>
         {open ? (
-          <ChevronUp className="h-4 w-4 text-white/30 shrink-0" />
+          <ChevronUp className="h-4 w-4 text-white/50 shrink-0" />
         ) : (
-          <ChevronDown className="h-4 w-4 text-white/30 shrink-0" />
+          <ChevronDown className="h-4 w-4 text-white/50 shrink-0" />
         )}
       </button>
 
@@ -290,7 +290,7 @@ export function AdLibGenerator({ lyrics, songTitle, artistName, vaultVoice }: Ad
                     <div key={i} className="rounded-xl border border-white/10 bg-black/40 p-3">
                       <div className="flex items-baseline gap-2 flex-wrap">
                         <span className="text-sm font-black text-primary">“{a.line}”</span>
-                        <span className="text-[10px] font-bold uppercase tracking-wide text-white/35">
+                        <span className="text-[10px] font-bold uppercase tracking-wide text-white/50">
                           {t("wave8.adlib.placement")}: {a.placement}
                         </span>
                       </div>

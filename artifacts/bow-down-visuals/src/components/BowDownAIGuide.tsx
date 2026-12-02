@@ -380,7 +380,7 @@ function PlaylistTracks() {
       </p>
 
       {!loaded ? (
-        <div className="flex items-center justify-center py-6 text-white/30">
+        <div className="flex items-center justify-center py-6 text-white/50">
           <Loader2 className="h-4 w-4 animate-spin" />
         </div>
       ) : tracks.length === 0 && loadError ? (

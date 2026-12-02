@@ -513,7 +513,7 @@ export function TranscriptCutCard({
                       <span className="flex-1 min-w-0 truncate text-xs font-semibold text-white/80" title={s.label}>
                         “{s.label}”
                       </span>
-                      <span className="hidden md:inline text-[10px] text-white/35 shrink-0">{s.reason}</span>
+                      <span className="hidden md:inline text-[10px] text-white/50 shrink-0">{s.reason}</span>
                       <button
                         type="button"
                         onClick={() => acceptSuggestion(s)}
@@ -582,7 +582,7 @@ export function TranscriptCutCard({
                 );
               })}
             </div>
-            <p className="text-[10px] text-white/30">
+            <p className="text-[10px] text-white/50">
               {t("transcriptCutCard.flowHint")}
             </p>
 

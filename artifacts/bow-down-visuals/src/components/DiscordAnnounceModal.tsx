@@ -134,7 +134,7 @@ export function DiscordAnnounceModal({ open, onClose, videoUrl, videoTitle }: Pr
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={200}
-                className="mt-1.5 w-full rounded-xl bg-black/60 border border-white/10 px-4 py-2.5 text-sm placeholder:text-white/25 focus:outline-none focus:border-amber-400/60"
+                className="mt-1.5 w-full rounded-xl bg-black/60 border border-white/10 px-4 py-2.5 text-sm placeholder:text-white/50 focus:outline-none focus:border-amber-400/60"
                 data-testid="input-announce-title"
               />
             </label>
@@ -151,7 +151,7 @@ export function DiscordAnnounceModal({ open, onClose, videoUrl, videoTitle }: Pr
               >
                 <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-black transition-all ${mentionEveryone ? "left-[18px]" : "left-0.5"}`} />
               </button>
-              {mentionEveryone ? <Bell className="h-4 w-4 text-amber-300" /> : <BellOff className="h-4 w-4 text-white/30" />}
+              {mentionEveryone ? <Bell className="h-4 w-4 text-amber-300" /> : <BellOff className="h-4 w-4 text-white/50" />}
               Ping <span className="font-mono font-bold text-amber-200">@everyone</span>
             </label>
 
@@ -169,7 +169,7 @@ export function DiscordAnnounceModal({ open, onClose, videoUrl, videoTitle }: Pr
               </Button>
               <Button onClick={onClose} variant="outline" className="border-white/15">Close</Button>
             </div>
-            <p className="text-[11px] text-white/30 text-center">Posting to Discord is always free — no Visual Bucs.</p>
+            <p className="text-[11px] text-white/50 text-center">Posting to Discord is always free — no Visual Bucs.</p>
           </>
         )}
       </div>

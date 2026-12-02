@@ -249,7 +249,7 @@ function Toggle({
     >
       <div className="flex-1 min-w-0 text-left">
         <span className="text-xs font-semibold text-white/80">{label}</span>
-        {sub && <p className="text-[10px] text-white/35 mt-0.5 leading-snug">{sub}</p>}
+        {sub && <p className="text-[10px] text-white/50 mt-0.5 leading-snug">{sub}</p>}
       </div>
       <div className={`relative shrink-0 h-5 w-9 rounded-full transition-colors duration-150 ${
         value ? "bg-primary" : "bg-white/10"
@@ -272,7 +272,7 @@ function StatusRow({
   const color =
     ok === true  ? "text-green-400" :
     ok === false ? "text-red-400/80" :
-    "text-white/35";
+    "text-white/50";
   return (
     <div className="flex items-center justify-between gap-2 text-[11px]">
       <span className="font-mono text-white/40">{label}</span>
@@ -1664,7 +1664,7 @@ export function LipSyncSection({
               );
             })}
           </div>
-          <p className="text-[10px] text-white/35 leading-relaxed">
+          <p className="text-[10px] text-white/50 leading-relaxed">
             {t("lipSyncSection.startersNote")}
           </p>
         </div>
@@ -1862,7 +1862,7 @@ export function LipSyncSection({
               </button>
 
               {!routeTest && !routeTestLoading && (
-                <p className="text-[10px] text-white/35 text-center">
+                <p className="text-[10px] text-white/50 text-center">
                   Click to verify the submit route works before applying lip sync
                 </p>
               )}
@@ -1911,7 +1911,7 @@ export function LipSyncSection({
               </button>
 
               {!accountCheck && !accountCheckLoading && (
-                <p className="text-[10px] text-white/35 text-center">
+                <p className="text-[10px] text-white/50 text-center">
                   Click to verify which API key is active and check billing status
                 </p>
               )}
@@ -2236,7 +2236,7 @@ export function LipSyncSection({
                     { value: "high"   as const, label: t("lipSyncSection.strengthHigh") },
                   ]}
                 />
-                <p className="mt-2 text-[10px] leading-relaxed text-white/35">
+                <p className="mt-2 text-[10px] leading-relaxed text-white/50">
                   {t("lipSyncSection.strengthNote")}
                 </p>
               </div>
@@ -2737,7 +2737,7 @@ export function LipSyncSection({
                     {/* ── Job details — single scene only ── */}
                     {confirmOpen === "single" && selectedScene && !demoMode && (
                       <div className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 space-y-1.5">
-                        <p className="text-[10px] font-bold text-white/35 uppercase tracking-widest pb-0.5">
+                        <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest pb-0.5">
                           {t("lipSyncSection.job_details")}
                         </p>
                         <StatusRow label="scene"               value={`Scene ${selectedScene.sceneNumber} — ${selectedSceneTitle}`} ok={null} />
@@ -2966,7 +2966,7 @@ export function LipSyncSection({
                   {selectedTiming && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <p className="text-[10px] font-bold text-white/35 uppercase tracking-widest">{t("lipSyncSection.audioSegmentOffsetHeading")}</p>
+                        <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest">{t("lipSyncSection.audioSegmentOffsetHeading")}</p>
                         <p className="text-[10px] font-bold text-white/50">{audioOffset >= 0 ? "+" : ""}{audioOffset.toFixed(1)}s</p>
                       </div>
                       <div className="flex gap-1">
@@ -3230,7 +3230,7 @@ export function LipSyncSection({
                   <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02]">
                     <div className="space-y-0.5">
                       <p className="text-[11px] font-semibold text-white/70">{t("lipSyncSection.useResultLabel")}</p>
-                      <p className="text-[10px] text-white/35">
+                      <p className="text-[10px] text-white/50">
                         {selectedClipEdit.useLipSync
                           ? t("lipSyncSection.useResultOnNote")
                           : t("lipSyncSection.useResultOffNote")}
@@ -3255,7 +3255,7 @@ export function LipSyncSection({
                     <div className="flex items-center justify-between gap-2">
                       <div className="space-y-0.5">
                         <p className="text-[11px] font-semibold text-white/70">{t("lipSyncSection.playbackOffsetTitle")}</p>
-                        <p className="text-[10px] text-white/35">
+                        <p className="text-[10px] text-white/50">
                           {t("lipSyncSection.playbackOffsetSub")}
                         </p>
                       </div>
@@ -3290,7 +3290,7 @@ export function LipSyncSection({
                       type="button"
                       onClick={() => updateClipEdit(selectedScene.id, { lipSyncOffsetSeconds: 0 })}
                       disabled={(selectedClipEdit.lipSyncOffsetSeconds ?? 0) === 0}
-                      className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-xl border border-white/10 bg-white/[0.02] text-white/35 text-[10px] font-semibold hover:bg-white/5 hover:text-white/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-xl border border-white/10 bg-white/[0.02] text-white/50 text-[10px] font-semibold hover:bg-white/5 hover:text-white/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       {t("lipSyncSection.resetZeroBtn")}
                     </button>

@@ -425,7 +425,7 @@ export default function CreatorDomainsPage() {
                 placeholder="yourname.com"
                 autoComplete="off"
                 spellCheck={false}
-                className="flex-1 rounded-full border border-white/15 bg-black/50 px-5 py-3 font-mono text-sm text-white placeholder:text-white/30 focus:border-amber-400/60 focus:outline-none"
+                className="flex-1 rounded-full border border-white/15 bg-black/50 px-5 py-3 font-mono text-sm text-white placeholder:text-white/50 focus:border-amber-400/60 focus:outline-none"
               />
               <button
                 type="button"

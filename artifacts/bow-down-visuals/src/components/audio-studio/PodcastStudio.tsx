@@ -74,7 +74,7 @@ interface GenerateResponse {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const pillClass = (active: boolean) =>
   `rounded-full px-4 py-2 text-sm font-medium transition border ${
@@ -149,7 +149,7 @@ function VoicePicker({
             >
               <button onClick={() => onChange(v.voice_id)} className="min-w-0 flex-1 text-left">
                 <div className="truncate text-sm font-medium">{v.name}</div>
-                {v.category && <div className="text-xs text-white/35">{v.category}</div>}
+                {v.category && <div className="text-xs text-white/50">{v.category}</div>}
               </button>
               {v.preview_url && (
                 <button
@@ -544,7 +544,7 @@ export default function PodcastStudio() {
                 <LayoutTemplate className="h-4 w-4 text-primary" />
                 {t("podcast.templates.title")}
               </h2>
-              <p className="mb-4 text-xs leading-relaxed text-white/35">
+              <p className="mb-4 text-xs leading-relaxed text-white/50">
                 {t("podcast.templates.note")}
               </p>
               <div className="grid gap-3 sm:grid-cols-2" data-testid="podcast-template-shelf">
@@ -575,7 +575,7 @@ export default function PodcastStudio() {
                           </li>
                         ))}
                       </ul>
-                      <p className="mt-2.5 text-[11px] leading-snug text-white/35">
+                      <p className="mt-2.5 text-[11px] leading-snug text-white/50">
                         {template.description}
                       </p>
                       <button
@@ -636,7 +636,7 @@ export default function PodcastStudio() {
                   </button>
                 ))}
               </div>
-              <p className="mb-3 text-xs text-white/35">
+              <p className="mb-3 text-xs text-white/50">
                 {t(MODES.find((m) => m.key === mode)?.blurbKey ?? "")}
               </p>
 
@@ -676,7 +676,7 @@ export default function PodcastStudio() {
                     placeholder={t("podcast.topic.placeholder")}
                     className={inputClass}
                   />
-                  <p className="mt-2 text-xs text-white/35">
+                  <p className="mt-2 text-xs text-white/50">
                     {t("podcast.topic.note", { credits: estimateTopicModeCost().credits * 100 })}
                   </p>
                 </>
@@ -690,7 +690,7 @@ export default function PodcastStudio() {
                     placeholder={t("podcast.video.placeholder")}
                     className={inputClass}
                   />
-                  <p className="mt-2 text-xs text-white/35">
+                  <p className="mt-2 text-xs text-white/50">
                     {t("podcast.video.note")}
                   </p>
                 </>
@@ -737,7 +737,7 @@ export default function PodcastStudio() {
                       className={`${inputClass} resize-y leading-relaxed`}
                     />
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs text-white/35">
+                      <p className="text-xs text-white/50">
                         {t("podcast.dialogue.scriptHint")}
                       </p>
                       <button
@@ -797,7 +797,7 @@ export default function PodcastStudio() {
                           onChange={setCoHostVoiceId}
                           label={t("podcast.hosts.coHostVoiceLabel")}
                         />
-                        <p className="text-xs text-white/35">
+                        <p className="text-xs text-white/50">
                           {t("podcast.hosts.prefixHintBefore")} <span className="text-white/60">HOST:</span> {t("podcast.hosts.prefixHintAnd")}{" "}
                           <span className="text-white/60">COHOST:</span> {t("podcast.hosts.prefixHintAfter")}
                         </p>
@@ -860,7 +860,7 @@ export default function PodcastStudio() {
                 />
                 <span>
                   <span className="text-sm font-medium">{t("podcast.finishing.musicBedLabel")}</span>
-                  <span className="block text-xs text-white/35">
+                  <span className="block text-xs text-white/50">
                     {t("podcast.finishing.musicBedNote")}
                   </span>
                 </span>
@@ -901,7 +901,7 @@ export default function PodcastStudio() {
               {!result ? (
                 <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 text-center">
                   <PodcastIcon className="h-10 w-10 text-white/15" />
-                  <p className="max-w-[220px] text-sm text-white/35">
+                  <p className="max-w-[220px] text-sm text-white/50">
                     {t("podcast.result.empty")}
                   </p>
                 </div>
@@ -1010,7 +1010,7 @@ export default function PodcastStudio() {
                     />
                   )}
 
-                  <p className="text-xs text-white/35">
+                  <p className="text-xs text-white/50">
                     {t("podcast.result.creditsNote", { used: result.mode === "dialogue" ? (result.creditsUsed ?? 0) : (result.creditsUsed ?? 0) * 100, remaining: result.creditsRemaining ?? 0 })}
                   </p>
                 </div>

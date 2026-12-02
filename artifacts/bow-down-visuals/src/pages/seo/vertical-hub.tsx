@@ -104,7 +104,7 @@ export function VerticalHubSeo({ vertical }: { vertical: VerticalSeo }) {
                 <h3 className="font-bold group-hover:text-[#e8c86a] transition-colors">
                   {t.label}
                 </h3>
-                <ArrowRight className="h-4 w-4 shrink-0 text-white/30 group-hover:text-[#e8c86a] transition-colors" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-white/50 group-hover:text-[#e8c86a] transition-colors" />
               </div>
               <p className="text-sm text-white/50">{t.blurb}</p>
             </Link>

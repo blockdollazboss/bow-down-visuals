@@ -75,7 +75,7 @@ const TONES = [
 type ToneKey = (typeof TONES)[number]["key"];
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const sectionLabel =
   "mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40";
@@ -347,11 +347,11 @@ export default function SponsorDealDetail() {
                       <div key={s} className="flex flex-1 items-center">
                         <div className="flex flex-col items-center gap-1">
                           <span className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-black ${
-                            done ? "border-primary bg-primary text-black" : "border-white/15 text-white/30"
+                            done ? "border-primary bg-primary text-black" : "border-white/15 text-white/50"
                           }`}>
                             {i + 1}
                           </span>
-                          <span className={`text-[10px] font-bold ${done ? "text-primary" : "text-white/30"}`}>
+                          <span className={`text-[10px] font-bold ${done ? "text-primary" : "text-white/50"}`}>
                             {t(`sponsorDealDetail.${STEP_LABEL_KEYS[s]}`)}
                           </span>
                         </div>
@@ -550,7 +550,7 @@ export default function SponsorDealDetail() {
                           }`}>
                             {a.status}
                           </span>
-                          <span className="text-xs text-white/30">{new Date(a.created_at).toLocaleDateString()}</span>
+                          <span className="text-xs text-white/50">{new Date(a.created_at).toLocaleDateString()}</span>
                         </div>
                         <p className="mt-3 text-sm leading-relaxed text-white/80">{a.pitch}</p>
                         {a.portfolio_url && (
@@ -564,7 +564,7 @@ export default function SponsorDealDetail() {
                             <input aria-label={t("sponsorDealDetail.agreedPlaceholder", { min: deal.budgetMin, max: deal.budgetMax })} value={agreedDollars}
                               onChange={(e) => setAgreedDollars(e.target.value.replace(/[^0-9.]/g, "").slice(0, 10))}
                               inputMode="decimal" placeholder={t("sponsorDealDetail.agreedPlaceholder", { min: deal.budgetMin, max: deal.budgetMax })}
-                              className="w-48 rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/25 outline-none focus:border-primary/60" />
+                              className="w-48 rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/50 outline-none focus:border-primary/60" />
                             <button onClick={() => reviewApplication(a.id, "accept")}
                               disabled={reviewingId === a.id}
                               className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-50">

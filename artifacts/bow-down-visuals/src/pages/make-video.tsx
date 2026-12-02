@@ -143,17 +143,17 @@ function FieldWrapper({ label, hint, children }: { label: string; hint?: string;
   return (
     <div className="space-y-2">
       <Label className="text-sm font-semibold text-white/70 uppercase tracking-wider">{label}</Label>
-      {hint && <p className="text-xs text-white/35 -mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-white/50 -mt-1">{hint}</p>}
       {children}
     </div>
   );
 }
 
 const inputClass =
-  "h-11 bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 placeholder:text-white/25 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl hover:border-white/[0.18]";
+  "h-11 bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 placeholder:text-white/50 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl hover:border-white/[0.18]";
 
 const textareaClass =
-  "bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 py-3 placeholder:text-white/25 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl resize-none hover:border-white/[0.18]";
+  "bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 py-3 placeholder:text-white/50 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl resize-none hover:border-white/[0.18]";
 
 const selectClass =
   "h-11 w-full rounded-xl bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 text-sm focus:outline-none focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 appearance-none cursor-pointer hover:border-white/[0.18]";
@@ -182,7 +182,7 @@ function StyledSelect({
           <option key={o.value} value={o.value} style={{ background: isLight ? "#FAF6ED" : "#111" }}>{t(o.labelKey)}</option>
         ))}
       </select>
-      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30 rotate-90 pointer-events-none" />
+      <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 rotate-90 pointer-events-none" />
     </div>
   );
 }
@@ -206,7 +206,7 @@ function OutputCard({ label, content, icon: Icon, defaultOpen = false }: OutputS
           </span>
           <span className="font-bold text-sm text-white">{label}</span>
         </div>
-        {open ? <ChevronUp className="h-4 w-4 text-white/30 shrink-0" /> : <ChevronDown className="h-4 w-4 text-white/30 shrink-0" />}
+        {open ? <ChevronUp className="h-4 w-4 text-white/50 shrink-0" /> : <ChevronDown className="h-4 w-4 text-white/50 shrink-0" />}
       </button>
       {open && (
         <div className="px-5 pb-5 border-t border-white/[0.06]">
@@ -945,7 +945,7 @@ export function MakeVideoModule() {
                   <div>
                     <p className="text-[10px] font-bold text-[#c9a84c] uppercase tracking-widest mb-2">{t("makeVideo.draftFoundTitle")}</p>
                     <p className="text-lg font-black text-white leading-tight">{draftInfo?.title ?? t("makeVideo.previousSession")}</p>
-                    {draftInfo?.updated && <p className="text-xs text-white/35 mt-1">{t("makeVideo.lastSaved")} {draftInfo.updated}</p>}
+                    {draftInfo?.updated && <p className="text-xs text-white/50 mt-1">{t("makeVideo.lastSaved")} {draftInfo.updated}</p>}
                   </div>
                   <p className="text-sm text-white/50">{t("makeVideo.draftFoundHint")}</p>
                   <div className="space-y-2.5">
@@ -1052,7 +1052,7 @@ export function MakeVideoModule() {
                       : <span className="text-xs font-black">{s.n}</span>}
                   </span>
                   <span className={`text-[10px] font-bold hidden sm:block whitespace-nowrap ${
-                    isActive ? "text-primary" : isDone ? "text-white/50" : "text-white/30"
+                    isActive ? "text-primary" : isDone ? "text-white/50" : "text-white/50"
                   }`}>
                     {t(s.shortKey)}
                   </span>
@@ -1356,7 +1356,7 @@ export function MakeVideoModule() {
                       { label: t("makeVideo.summaryPlatform"), value: watched.platform || "—" },
                     ].map(({ label, value }) => (
                       <div key={label} className="lux-card-static px-4 py-3">
-                        <p className="text-[10px] font-bold text-white/35 uppercase tracking-wider mb-1">{label}</p>
+                        <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-1">{label}</p>
                         <p className="text-sm font-semibold text-white truncate">{value}</p>
                       </div>
                     ))}
@@ -1408,7 +1408,7 @@ export function MakeVideoModule() {
                     <button
                       type="button"
                       onClick={() => { setRawResult(null); setScenes([]); }}
-                      className="ml-auto text-xs text-white/30 hover:text-white/60 transition-colors"
+                      className="ml-auto text-xs text-white/50 hover:text-white/60 transition-colors"
                     >
                       {t("makeVideo.regenerate")}
                     </button>
@@ -1697,7 +1697,7 @@ export function MakeVideoModule() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="text-xs text-white/30 hover:text-white/60 transition-colors"
+                  className="text-xs text-white/50 hover:text-white/60 transition-colors"
                 >
                   {t("makeVideo.startNewPlan")}
                 </button>
@@ -1734,7 +1734,7 @@ export function MakeVideoModule() {
 
       {/* ── Dev debug overlay ── */}
       {import.meta.env.DEV && (
-        <div className="fixed bottom-4 left-4 z-40 text-[10px] font-mono text-white/30 bg-black/70 rounded-lg px-3 py-2 space-y-0.5 border border-white/5 pointer-events-none">
+        <div className="fixed bottom-4 left-4 z-40 text-[10px] font-mono text-white/50 bg-black/70 rounded-lg px-3 py-2 space-y-0.5 border border-white/5 pointer-events-none">
           <p>Step {step}: {t(STEPS.find(s => s.n === step)?.labelKey ?? "makeVideo.unknownStep")}</p>
           <p>Draft: {draftState}{draftId ? " (server)" : draftState !== "idle" ? " (local)" : ""}</p>
           <p>Plan: {rawResult ? `${rawResult.length} chars` : "none"} · Scenes: {scenes.length}</p>

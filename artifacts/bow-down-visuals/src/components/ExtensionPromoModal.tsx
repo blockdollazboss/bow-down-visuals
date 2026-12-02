@@ -170,7 +170,7 @@ export default function ExtensionPromoModal() {
  <button
  type="button"
  onClick={stopAll}
- className={`mt-5 text-xs underline transition ${isLight ? "text-[#8A7A56] hover:text-[#2A1E07]" : "text-white/30 hover:text-white/60"}`}
+ className={`mt-5 text-xs underline transition ${isLight ? "text-[#8A7A56] hover:text-[#2A1E07]" : "text-white/50 hover:text-white/60"}`}
  >
  Don't show me this again
  </button>

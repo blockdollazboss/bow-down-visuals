@@ -331,7 +331,7 @@ export default function StreamPlaylistPage() {
     const seriesLabel = formatSeriesLabel(item.season, item.episode);
     const inner = (
       <div className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors hover:bg-white/5 ${isCurrentAudio ? "bg-[#e8c86a]/10" : ""}`}>
-        <span className="w-6 text-center text-xs text-white/30 tabular-nums shrink-0">{position + 1}</span>
+        <span className="w-6 text-center text-xs text-white/50 tabular-nums shrink-0">{position + 1}</span>
         {item.thumb ? (
           <img src={item.thumb} alt="" loading="lazy" className="h-11 w-11 rounded-lg object-cover shrink-0" />
         ) : (
@@ -356,7 +356,7 @@ export default function StreamPlaylistPage() {
             )}
           </p>
         </div>
-        <span className="text-xs text-white/30 tabular-nums shrink-0">{formatDuration(item.duration)}</span>
+        <span className="text-xs text-white/50 tabular-nums shrink-0">{formatDuration(item.duration)}</span>
       </div>
     );
 
@@ -471,7 +471,7 @@ export default function StreamPlaylistPage() {
               <span className="mx-2 text-white/20">•</span>
               {t("playlist.itemsCount", { count: items.length })}
               {audioItems.length > 0 && videoCount > 0 && (
-                <span className="text-white/35"> {t("playlist.mixBreakdown", { audio: audioItems.length, video: videoCount })}</span>
+                <span className="text-white/50"> {t("playlist.mixBreakdown", { audio: audioItems.length, video: videoCount })}</span>
               )}
               {totalSecs > 0 && <><span className="mx-2 text-white/20">•</span>{formatDuration(totalSecs)}</>}
             </p>
@@ -563,10 +563,10 @@ export default function StreamPlaylistPage() {
                     onChange={(e) => setPriceDollars(e.target.value)}
                     inputMode="decimal"
                     placeholder={t("paidSeries.pricePlaceholder")}
-                    className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-[#e8c86a]/60 focus:outline-none"
+                    className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none"
                   />
                 </div>
-                <span className="mt-1 block text-xs text-white/35">
+                <span className="mt-1 block text-xs text-white/50">
                   {seriesPrice ? t("paidSeries.onSaleNote", { price: seriesPrice, keep: `$${(((playlist.price_cents ?? 0) * 0.95) / 100).toFixed(2)}` }) : t("paidSeries.freeNowNote")}
                 </span>
               </label>
@@ -584,7 +584,7 @@ export default function StreamPlaylistPage() {
                     </option>
                   ))}
                 </select>
-                <span className="mt-1 block text-xs text-white/35">{t("paidSeries.previewNote")}</span>
+                <span className="mt-1 block text-xs text-white/50">{t("paidSeries.previewNote")}</span>
               </label>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -619,7 +619,7 @@ export default function StreamPlaylistPage() {
                   <ol className="mt-2 space-y-1 text-sm text-white/75">
                     {assistDraft.suggested_order.map((k, i) => (
                       <li key={k} className="flex gap-2">
-                        <span className="text-white/30 tabular-nums">{i + 1}.</span> {titleByKey.get(k) ?? t("paidSeries.episodeFallback")}
+                        <span className="text-white/50 tabular-nums">{i + 1}.</span> {titleByKey.get(k) ?? t("paidSeries.episodeFallback")}
                       </li>
                     ))}
                   </ol>
@@ -700,7 +700,7 @@ export default function StreamPlaylistPage() {
                         <span className="rounded-full border border-red-400/40 px-2 py-0.5 text-[11px] font-semibold text-red-300">{b.status}</span>
                       )}
                       <span className="text-white/50 tabular-nums">${(b.amount_cents / 100).toFixed(2)}</span>
-                      <span className="text-xs text-white/30">{new Date(b.purchased_at).toLocaleDateString()}</span>
+                      <span className="text-xs text-white/50">{new Date(b.purchased_at).toLocaleDateString()}</span>
                     </li>
                   ))}
                 </ul>
@@ -716,7 +716,7 @@ export default function StreamPlaylistPage() {
               <ListMusic className="h-10 w-10 text-[#e8c86a]/40 mx-auto mb-3" />
               <p className="text-white/70 font-semibold">{t("playlist.emptyTitle")}</p>
               <p className="text-sm text-white/40 mt-1">{t("playlist.emptyBody")}</p>
-              <p className="text-xs text-white/35 mt-3">{t("playlist.emptyYours")} <Link href="/publish"><span className="text-[#e8c86a] hover:underline">{t("playlist.uploadFirstDrop")}</span></Link></p>
+              <p className="text-xs text-white/50 mt-3">{t("playlist.emptyYours")} <Link href="/publish"><span className="text-[#e8c86a] hover:underline">{t("playlist.uploadFirstDrop")}</span></Link></p>
             </div>
           ) : seasons ? (
             seasons.map(([season, group]) => (
@@ -724,7 +724,7 @@ export default function StreamPlaylistPage() {
                 <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#e8c86a] mb-3">
                   <Layers className="h-4 w-4" />
                   {season === "other" ? t("paidSeries.moreEpisodes") : t("paidSeries.seasonHeading", { season })}
-                  <span className="text-white/30 font-normal">({group.length})</span>
+                  <span className="text-white/50 font-normal">({group.length})</span>
                 </h2>
                 <div className="space-y-1">
                   {group.map((item, i) => <ItemRow key={`${item.kind}:${item.id}`} item={item} position={i} />)}
@@ -739,7 +739,7 @@ export default function StreamPlaylistPage() {
         </section>
 
         {firstVideo && (
-          <p className="mt-6 text-xs text-white/35 text-center">
+          <p className="mt-6 text-xs text-white/50 text-center">
             {t("playlist.footerNote")}
           </p>
         )}

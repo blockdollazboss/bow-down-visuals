@@ -382,7 +382,7 @@ export function TimelineTemplatesSection({
                     </p>
                   </div>
                   {op.reversible && (
-                    <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider shrink-0 pt-1">
+                    <span className="text-[10px] font-bold text-white/50 uppercase tracking-wider shrink-0 pt-1">
                       {t(`${ns}.undoable`)}
                     </span>
                   )}

@@ -173,7 +173,7 @@ export function SecondLifeSettings() {
           <div className="flex items-center gap-4 py-3.5 border-b border-white/[0.08]">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-white">{t("settings.secondLife.watch.title")}</p>
-              <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{t("settings.secondLife.watch.desc")}</p>
+              <p className="text-[11px] text-white/50 mt-0.5 leading-relaxed">{t("settings.secondLife.watch.desc")}</p>
             </div>
             <Switch
               checked={watchOn}
@@ -186,9 +186,9 @@ export function SecondLifeSettings() {
           <div className={watchOn ? "" : "opacity-50"}>
             <p className="text-sm font-bold text-white mt-4">{t("settings.secondLife.queueTitle")}</p>
             {revivals === null ? (
-              <p className="text-[11px] text-white/35 mt-1.5">{t("settings.secondLife.queueLoading")}</p>
+              <p className="text-[11px] text-white/50 mt-1.5">{t("settings.secondLife.queueLoading")}</p>
             ) : revivals.length === 0 ? (
-              <p className="text-[11px] text-white/35 mt-1.5 leading-relaxed">{t("settings.secondLife.queueEmpty")}</p>
+              <p className="text-[11px] text-white/50 mt-1.5 leading-relaxed">{t("settings.secondLife.queueEmpty")}</p>
             ) : (
               <div className="divide-y divide-white/[0.05]">
                 {revivals.map((r) => {
@@ -198,7 +198,7 @@ export function SecondLifeSettings() {
                       <p className="text-sm font-bold text-white">
                         {t(r.kind === "video" ? "settings.secondLife.spikingVideo" : "settings.secondLife.spikingTrack")}
                       </p>
-                      <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">
+                      <p className="text-[11px] text-white/50 mt-0.5 leading-relaxed">
                         {t("settings.secondLife.spikeNumbers", {
                           current: r.currentPlays,
                           baseline: r.baselineDaily,
@@ -246,7 +246,7 @@ export function SecondLifeSettings() {
                 })}
               </div>
             )}
-            <p className="mt-3 text-[11px] text-white/35 leading-relaxed">{t("settings.secondLife.neverAutoPost")}</p>
+            <p className="mt-3 text-[11px] text-white/50 leading-relaxed">{t("settings.secondLife.neverAutoPost")}</p>
           </div>
         </div>
       )}

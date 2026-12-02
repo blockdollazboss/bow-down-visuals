@@ -92,7 +92,7 @@ const DISCLAIMER =
   i18n.t("copyright.bowDownVisualsIsNot");
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
+  "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const labelClass = "mb-1.5 block text-xs font-bold uppercase tracking-widest text-white/50";
 
@@ -224,7 +224,7 @@ function TakedownReportSection({ isLight }: { isLight: boolean }) {
               {status === "submitting" ? <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" /> : <Flag className="h-6 w-6" aria-hidden="true" />}
               {status === "submitting" ? t("copyright.filingYourReport") : t("copyright.fileTakedownReport")}
             </button>
-            <p className="mt-2.5 text-xs text-white/35"> {t("copyright.reportsAreReviewedByPerson")} </p>
+            <p className="mt-2.5 text-xs text-white/50"> {t("copyright.reportsAreReviewedByPerson")} </p>
           </div>
         </div>
       )}
@@ -555,7 +555,7 @@ export default function CopyrightAssistant() {
                 <Sparkles className="h-6 w-6" aria-hidden="true" />{t("copyright.sign_in_to_generate_your_draft")}<ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             )}
-            <p className="mt-2.5 text-xs text-white/35">{DRAFT_CREDIT_COST} {t("copyright.visualBucPerDraftPowered")}</p>
+            <p className="mt-2.5 text-xs text-white/50">{DRAFT_CREDIT_COST} {t("copyright.visualBucPerDraftPowered")}</p>
             {draftOutOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
             {draftError && !draftOutOfCredits && (
               <p className={`mx-auto mt-4 max-w-md rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm ${isLight ? "text-red-700" : "text-red-300"}`}>{draftError}</p>
@@ -651,7 +651,7 @@ export default function CopyrightAssistant() {
                     <button aria-label={t("copyright.remove")}
                       onClick={() => setRegs((prev) => prev.filter((x) => x.id !== r.id))}
                       title={t("copyright.remove")}
-                      className="rounded-lg p-1.5 text-white/30 transition hover:bg-white/10 hover:text-red-300"
+                      className="rounded-lg p-1.5 text-white/50 transition hover:bg-white/10 hover:text-red-300"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -676,7 +676,7 @@ export default function CopyrightAssistant() {
 
           <div className={`mt-5 max-h-96 space-y-3 overflow-y-auto rounded-2xl border p-4 ${darkPanelCls}`}>
             {qaMessages.length === 0 && (
-              <p className="text-center text-sm text-white/35">{t("copyright.try_should_i_register_my_song_be")}</p>
+              <p className="text-center text-sm text-white/50">{t("copyright.try_should_i_register_my_song_be")}</p>
             )}
             {qaMessages.map((m, i) => (
               <div key={i} className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.role === "user" ? "ml-auto bg-primary/20 text-white" : isLight ? "bg-[#C9A84C]/10 text-white/80" : "bg-white/[0.05] text-white/80"}`}>
@@ -705,7 +705,7 @@ export default function CopyrightAssistant() {
               className="shrink-0 rounded-xl bg-gradient-to-br from-[#f5d67b] via-primary to-[#8a6d1f] px-5 py-3 text-sm font-black text-black transition hover:scale-[1.03] active:scale-95 disabled:opacity-50"
             >{t("copyright.ask")}</button>
           </div>
-          <p className="mt-2 text-xs text-white/35">{ASK_CREDIT_COST} {t("copyright.visualBucPerAnswerPowered")}</p>
+          <p className="mt-2 text-xs text-white/50">{ASK_CREDIT_COST} {t("copyright.visualBucPerAnswerPowered")}</p>
           {qaOutOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
           {qaError && !qaOutOfCredits && (
             <p className="mx-auto mt-4 max-w-md rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{qaError}</p>

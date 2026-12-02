@@ -152,7 +152,7 @@ export function RetentionPrefsSettings() {
           <div key={key} className="flex items-center gap-4 py-3.5">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-white">{t(`retention.prefs.${PREF_I18N[key]}.title`)}</p>
-              <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{t(`retention.prefs.${PREF_I18N[key]}.desc`)}</p>
+              <p className="text-[11px] text-white/50 mt-0.5 leading-relaxed">{t(`retention.prefs.${PREF_I18N[key]}.desc`)}</p>
             </div>
             <Switch
               checked={prefs ? prefs[key] : true}
