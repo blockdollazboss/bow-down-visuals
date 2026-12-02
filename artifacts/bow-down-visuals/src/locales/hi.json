@@ -11190,7 +11190,9 @@
       "generationFailed": "जनरेशन विफल रहा",
       "zipFailed": "ZIP विफल रहा",
       "zipDownloadFailed": "ZIP डाउनलोड विफल रहा"
-    }
+    },
+    "playSample": "Play {{name}}",
+    "pauseSample": "Pause {{name}}"
   },
   "myProjects": {
     "buildWebsite": "वेबसाइट बनाएँ",

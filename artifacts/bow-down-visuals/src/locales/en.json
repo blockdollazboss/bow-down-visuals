@@ -11813,7 +11813,9 @@
       "generationFailed": "Generation failed",
       "zipFailed": "ZIP failed",
       "zipDownloadFailed": "ZIP download failed"
-    }
+    },
+    "playSample": "Play {{name}}",
+    "pauseSample": "Pause {{name}}"
   },
   "memberships": {
     "badge": "Fan Clubs",

@@ -11298,7 +11298,9 @@
       "generationFailed": "La generación falló",
       "zipFailed": "El ZIP falló",
       "zipDownloadFailed": "La descarga del ZIP falló"
-    }
+    },
+    "playSample": "Play {{name}}",
+    "pauseSample": "Pause {{name}}"
   },
   "memberships": {
     "badge": "Clubes de fans",

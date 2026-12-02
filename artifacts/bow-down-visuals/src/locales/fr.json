@@ -11590,7 +11590,9 @@
       "generationFailed": "La génération a échoué",
       "zipFailed": "Le ZIP a échoué",
       "zipDownloadFailed": "Le téléchargement du ZIP a échoué"
-    }
+    },
+    "playSample": "Play {{name}}",
+    "pauseSample": "Pause {{name}}"
   },
   "memberships": {
     "badge": "Fan Clubs",

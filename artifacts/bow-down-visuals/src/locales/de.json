@@ -11284,7 +11284,9 @@
       "generationFailed": "Generierung fehlgeschlagen",
       "zipFailed": "ZIP-Erstellung fehlgeschlagen",
       "zipDownloadFailed": "ZIP-Download fehlgeschlagen"
-    }
+    },
+    "playSample": "Play {{name}}",
+    "pauseSample": "Pause {{name}}"
   },
   "memberships": {
     "badge": "Fan Clubs",

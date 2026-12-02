@@ -11190,7 +11190,9 @@
       "generationFailed": "생성 실패",
       "zipFailed": "ZIP 실패",
       "zipDownloadFailed": "ZIP 다운로드 실패"
-    }
+    },
+    "playSample": "Play {{name}}",
+    "pauseSample": "Pause {{name}}"
   },
   "myProjects": {
     "buildWebsite": "웹사이트 만들기",

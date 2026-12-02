@@ -11189,7 +11189,9 @@
       "generationFailed": "生成に失敗しました",
       "zipFailed": "ZIPに失敗しました",
       "zipDownloadFailed": "ZIPダウンロードに失敗しました"
-    }
+    },
+    "playSample": "Play {{name}}",
+    "pauseSample": "Pause {{name}}"
   },
   "myProjects": {
     "buildWebsite": "ウェブサイトを作成",

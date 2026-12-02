@@ -11340,7 +11340,9 @@
       "generationFailed": "فشل التوليد",
       "zipFailed": "فشل ZIP",
       "zipDownloadFailed": "فشل تنزيل ZIP"
-    }
+    },
+    "playSample": "Play {{name}}",
+    "pauseSample": "Pause {{name}}"
   },
   "memberships": {
     "badge": "نوادي المعجبين",
