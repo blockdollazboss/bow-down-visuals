@@ -139,7 +139,7 @@ router.post("/analyze", requireAuth, async (req, res) => {
     await chargeCredits(req.userId!, COPILOT_COST, { action: "AI Copilot analysis" }, { idempotencyKey });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs." });
+      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
       return;
     }
     throw err;

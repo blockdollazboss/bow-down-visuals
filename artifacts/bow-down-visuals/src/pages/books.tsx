@@ -449,6 +449,10 @@ function BookEditor({
   const [saving, setSaving] = useState(false);
   const [newChapterTitle, setNewChapterTitle] = useState("");
   const [addingChapter, setAddingChapter] = useState(false);
+  /* Two-tap chapter-delete arm — same in-page Remove/Keep pattern as
+     book delete above (R2-E13): the first tap on the trash icon arms
+     Remove/Keep inline; the browser's grey window.confirm never appears. */
+  const [confirmDeleteChapterId, setConfirmDeleteChapterId] = useState<string | null>(null);
   const [exporting, setExporting] = useState<"epub" | "pdf" | null>(null);
   const [generatingCover, setGeneratingCover] = useState(false);
   const [showPrint, setShowPrint] = useState(false);
@@ -523,9 +527,9 @@ function BookEditor({
   };
 
   const deleteChapter = async (id: string) => {
-    if (!window.confirm(i18n.t("books.deleteThisChapter"))) return;
     const res = await confirmedFetch(`/api/books/${book.id}/chapters/${id}`, { method: "DELETE", skipConfirm: true });
     if (!res) return;
+    setConfirmDeleteChapterId(null);
     setChapters((cs) => {
       const rest = cs.filter((c) => c.id !== id);
       if (activeChapterId === id) {
@@ -658,13 +662,32 @@ function BookEditor({
               >
                 <FileText className="h-4 w-4 shrink-0" />
                 <span className="truncate flex-1">{i + 1}. {c.title}</span>
-                <button
-                  aria-label={t("books.deleteChapter")}
-                  onClick={(e) => { e.stopPropagation(); deleteChapter(c.id); }}
-                  className="opacity-0 group-hover:opacity-100 text-white/30 hover:text-red-400"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                {confirmDeleteChapterId === c.id ? (
+                  <span className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      onClick={() => deleteChapter(c.id)}
+                      aria-label={t("books.deleteChapter")}
+                      title={i18n.t("books.deleteThisChapter")}
+                      className="rounded-md bg-red-500 px-2 py-1 text-[11px] font-bold text-black transition hover:brightness-110"
+                    >
+                      {t("coachTracker.confirmDelete", { defaultValue: "Remove" })}
+                    </button>
+                    <button
+                      onClick={() => setConfirmDeleteChapterId(null)}
+                      className="rounded-md border border-white/15 px-2 py-1 text-[11px] font-bold text-white/60 transition hover:text-white"
+                    >
+                      {t("coachTracker.cancelDelete", { defaultValue: "Keep" })}
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    aria-label={t("books.deleteChapter")}
+                    onClick={(e) => { e.stopPropagation(); setConfirmDeleteChapterId(c.id); }}
+                    className="opacity-0 group-hover:opacity-100 text-white/30 hover:text-red-400"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
             ))}
           </div>
