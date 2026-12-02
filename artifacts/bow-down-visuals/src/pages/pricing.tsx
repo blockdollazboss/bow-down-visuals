@@ -374,9 +374,14 @@ export default function Pricing() {
             {t("pricing.hero.kicker")}
           </MarketingBadge>
           <div className="mx-auto mb-6 h-28 w-28 overflow-hidden rounded-full border-2 border-[#C9A84C] bg-black shadow-[0_0_32px_rgba(201,168,76,0.3)]">
+            {/* S1000-R2-B01: hero circle shows a 5 KB poster still, never the
+                12.2–12.9 MB levelup video on load. preload="none" + no
+                autoPlay means the video does not download until the user
+                plays it — same shape as the round-1 B01 chip fix. */}
             <video
               src={mediaUrl(isLight ? "thy-cheat-code-levelup-8bit-light.mp4" : "thy-cheat-code-levelup-8bit.mp4")}
-              autoPlay
+              preload="none"
+              poster={mediaUrl(isLight ? "images/thy-cheat-code-idle-poster-light.webp" : "images/thy-cheat-code-idle-poster-dark.webp")}
               muted
               loop
               playsInline

@@ -1313,6 +1313,7 @@ export default function MyProjects() {
                         <img
                           src={row.thumbnail_url}
                           alt={typeLabel}
+                          loading="lazy"
                           onError={(e) => { e.currentTarget.style.display = "none"; }}
                           className="w-full max-h-56 object-contain"
                         />
