@@ -242,7 +242,7 @@ function ShareRow({ label }: { label?: string }) {
 
   return (
     <div data-dark-lock className="flex items-center gap-3">
-      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-white/50">{label ?? t("home.shareLabel")}</span>
+      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-white/35">{label ?? t("home.shareLabel")}</span>
       <a href={xHref} target="_blank" rel="noopener noreferrer" aria-label={t("home.shareX")} className={btn}>
         <XIcon className="h-3.5 w-3.5" />
       </a>
@@ -567,7 +567,7 @@ function HeroSection({ isLight }: { isLight: boolean }) {
         </p>
 
         {/* Social proof — true claims only */}
-        <div data-dark-lock className="flex flex-wrap items-center justify-center lg:justify-start gap-x-8 gap-y-3 pt-4 text-sm text-white/50 font-medium">
+        <div data-dark-lock className="flex flex-wrap items-center justify-center lg:justify-start gap-x-8 gap-y-3 pt-4 text-sm text-white/35 font-medium">
           <span className="flex items-center gap-1.5">
             <CheckCircle2 className="h-4 w-4 text-primary/60" /> {t("home.proofPayOnly")}
           </span>
@@ -712,7 +712,7 @@ function CheatCodeDemo() {
           <div className="min-h-[280px]">
             {!vibe && (
               <div className="flex h-[280px] items-center justify-center text-center">
-                <p className="text-white/50 text-sm max-w-xs">
+                <p className="text-white/30 text-sm max-w-xs">
                   {t("home.demoEmpty")}
                 </p>
               </div>
@@ -777,7 +777,7 @@ function CheatCodeDemo() {
 
                 {stage >= 4 && (
                   <div className="demo-anim pt-2 text-center" style={{ animation: "demo-stage-in 0.5s ease-out" }}>
-                    <p className="mb-4 text-xs uppercase tracking-[0.2em] text-white/50">
+                    <p className="mb-4 text-xs uppercase tracking-[0.2em] text-white/35">
                       {t("home.demoSimulatedNote")}
                     </p>
                     <Link href="/signup">
@@ -982,7 +982,7 @@ function StudioShowcase() {
                 <div>
                   <h3 className="text-xl font-bold text-white leading-tight">
                     {t(`home.studio.${ci}.category`)}
-                    <span className="ml-3 text-sm font-medium text-white/50">
+                    <span className="ml-3 text-sm font-medium text-white/35">
                       {t(`home.studio.${ci}.tagline`)}
                     </span>
                   </h3>
@@ -1371,7 +1371,7 @@ const WaitlistSection = forwardRef<HTMLElement>((_, ref) => {
               value={email}
               onChange={(e) => { setEmail(e.target.value); if (error) setError(""); }}
               required
-              className="h-12 flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/50 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25"
+              className="h-12 flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25"
             />
             <Button
               type="submit"
