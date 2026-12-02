@@ -4231,6 +4231,11 @@ function SamplesPanel() {
                     >
                       <button
                         onClick={() => togglePlay(s)}
+                        aria-label={
+                          playingId === s.id
+                            ? t("samples.pauseSample", { defaultValue: "Pause {{name}}", name: s.name })
+                            : t("samples.playSample", { defaultValue: "Play {{name}}", name: s.name })
+                        }
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary hover:bg-primary/25"
                       >
                         {playingId === s.id ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}

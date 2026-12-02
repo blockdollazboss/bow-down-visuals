@@ -24,18 +24,17 @@ export function PricingSwitcher({ active }: { active: "credits" | "plans" }) {
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <div
+      <nav
         className={`inline-flex gap-1 rounded-full border p-1 ${isLight ? "border-[#C9A84C]/40 bg-[#F7ECD2]/80" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}
-        role="tablist"
         aria-label="Pricing"
       >
-        <Link href="/pricing" role="tab" aria-selected={active === "credits"} className={pill(active === "credits")}>
+        <Link href="/pricing" aria-current={active === "credits" ? "page" : undefined} className={pill(active === "credits")}>
           {t("pricingSwitcher.credits", { defaultValue: "Credit Packs" })}
         </Link>
-        <Link href="/creator-pricing" role="tab" aria-selected={active === "plans"} className={pill(active === "plans")}>
+        <Link href="/creator-pricing" aria-current={active === "plans" ? "page" : undefined} className={pill(active === "plans")}>
           {t("pricingSwitcher.plans", { defaultValue: "Creator Plans" })}
         </Link>
-      </div>
+      </nav>
       <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
         {active === "credits"
           ? t("pricingSwitcher.creditsCaption", { defaultValue: "Creator Plans add pro analytics and AI boosts — that's the subscription side." })

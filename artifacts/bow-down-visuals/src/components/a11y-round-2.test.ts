@@ -508,6 +508,36 @@ describe("round 2 — class 4: keyboard focus can never be suppressed", () => {
   });
 });
 
+describe("round 2 — Stack 1000 R2-A01/A02/A03: the three census items, pinned", () => {
+  it("R2-A01: the AI-audio sample play/pause button names its sample", () => {
+    const src = read("components/audio-studio/AiAudio.tsx");
+    expect(src).toContain(`onClick={() => togglePlay(s)}
+                        aria-label={`);
+    expect(src).toContain('t("samples.playSample", { defaultValue: "Play {{name}}", name: s.name })');
+    expect(src).toContain('t("samples.pauseSample", { defaultValue: "Pause {{name}}", name: s.name })');
+  });
+
+  it("R2-A02: the pricing switcher is navigation, not tabs", () => {
+    const src = read("components/PricingSwitcher.tsx");
+    expect(src).not.toContain('role="tablist"');
+    expect(src).not.toContain('role="tab"');
+    expect(src).not.toContain("aria-selected");
+    expect(src).toContain("<nav");
+    expect(src).toContain('aria-label="Pricing"');
+    expect(src).toContain('aria-current={active === "credits" ? "page" : undefined}');
+    expect(src).toContain('aria-current={active === "plans" ? "page" : undefined}');
+  });
+
+  it("R2-A03: both authed-download failure banners are live regions", () => {
+    expect(read("pages/email-list.tsx")).toContain(
+      '<div role="alert" className="mx-auto mt-6 flex max-w-2xl items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">',
+    );
+    expect(read("components/analytics-hub/MilestoneTracker.tsx")).toContain(
+      '<div role="alert" className="mt-4 flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">',
+    );
+  });
+});
+
 describe("round 2 — class 1: the dialog focus contract", () => {
   const hook = read("hooks/use-modal-a11y.ts");
   it("useModalA11y is stack-aware (one Escape closes one dialog)", () => {

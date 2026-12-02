@@ -929,7 +929,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </div>
 
  {error && (
- <div className="mx-auto mt-6 flex max-w-2xl items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
+ <div role="alert" className="mx-auto mt-6 flex max-w-2xl items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200">
  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
  <span>{error}</span>
  </div>
