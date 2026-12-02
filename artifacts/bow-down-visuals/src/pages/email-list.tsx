@@ -1,4 +1,5 @@
 import { apiErrorMessage, plainErrorText } from "../lib/api-error";
+import { downloadAuthedFile } from "../lib/authed-download";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -335,6 +336,9 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  const [error, setError] = useState<string | null>(null);
  const [outOfCredits, setOutOfCredits] = useState(false);
  const [copied, setCopied] = useState<string | null>(null);
+ /* CSV export in flight — the button disables while the authed
+  download runs so a double-click can't fire two exports. */
+ const [exporting, setExporting] = useState(false);
 
  async function authedFetch(path: string, opts: RequestInit = {}) {
  const token = await getAccessToken();
@@ -346,6 +350,32 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  ...(opts.headers ?? {}),
  },
  });
+ }
+
+ /* CSV export (Stack 1700): the old plain `<a href={.../export}>`
+  was a browser navigation — it sent cookies only, never the
+  localStorage Bearer token requireAuth demands, so the export
+  answered 401 for every signed-in user, every time. The export
+  now rides this page's own authedFetch (Bearer attached) and the
+  response Blob is downloaded from an object URL. A non-OK answer
+  throws inside downloadAuthedFile and lands on the shared error
+  banner — never as a downloaded error JSON dressed as a CSV. */
+ async function downloadCsv() {
+ if (!activeListId || !activeList || exporting) return;
+ setExporting(true);
+ setError(null);
+ try {
+ await downloadAuthedFile(
+ authedFetch,
+ `/api/email-list/lists/${activeListId}/export`,
+ `${activeList.handle}-subscribers.csv`,
+ t("email-list.couldn_t_download_the_csv"),
+ );
+ } catch (e) {
+ setError(plainErrorText(e, t("email-list.couldn_t_download_the_csv")));
+ } finally {
+ setExporting(false);
+ }
  }
 
  const loadLists = useCallback(async () => {
@@ -987,11 +1017,13 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </div>
  <div className={cardClass}>
  <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40"><Download className="h-3.5 w-3.5" />{t("email-list.export")}</p>
- <a
- href={`/api/email-list/lists/${activeListId}/export`}
- className="mt-3 inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/20"
+ <button
+ type="button"
+ onClick={downloadCsv}
+ disabled={exporting}
+ className="mt-3 inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
  >
- <Download className="h-4 w-4" />{t("email-list.csv_free")}</a>
+ {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}{t("email-list.csv_free")}</button>
  <p className="mt-1 text-xs text-white/40">{t("email-list.your_data_yours_to_keep")}</p>
  </div>
  </div>

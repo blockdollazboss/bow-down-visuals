@@ -1,4 +1,5 @@
 import { apiErrorMessage, plainErrorText } from "../../lib/api-error";
+import { downloadAuthedFile } from "../../lib/authed-download";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
@@ -104,6 +105,9 @@ export default function MilestoneTracker() {
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [tracks, setTracks] = useState<TrackProgress[]>([]);
   const [brag, setBrag] = useState<MilestoneAchievement | null>(null);
+  /* Milestone-card SVG download in flight (per milestone id) — the
+     button disables while its card downloads. */
+  const [downloadingCardId, setDownloadingCardId] = useState<string | null>(null);
 
   const creatorName =
     profile?.display_name?.trim() || user?.email?.split("@")[0] || "Creator";
@@ -179,6 +183,36 @@ export default function MilestoneTracker() {
       cancelled = true;
     };
   }, [user, authFetch]);
+
+  /* Milestone-card download (Stack 1700 — the same defect as the
+     email-list CSV export): the old plain `<a href={.../card}>` was
+     a browser navigation — cookies only, never the localStorage
+     Bearer token requireAuth demands — so the card answered 401 for
+     every signed-in user. The card now rides this component's own
+     authFetch (Bearer attached) and the SVG Blob is downloaded from
+     an object URL. The server sends no Content-Disposition for the
+     card, so the filename is the slugged track title. A non-OK
+     answer throws inside downloadAuthedFile and lands on the error
+     banner — never as a downloaded error JSON dressed as an SVG. */
+  async function downloadCard(m: Milestone) {
+    if (downloadingCardId) return;
+    setDownloadingCardId(m.id);
+    setError(null);
+    try {
+      const slug =
+        m.trackTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "milestone";
+      await downloadAuthedFile(
+        authFetch,
+        `/api/milestones/${m.id}/card`,
+        `${slug}-milestone-card.svg`,
+        t("milestones.cardDownloadFailed"),
+      );
+    } catch (e) {
+      setError(plainErrorText(e, t("milestones.cardDownloadFailed")));
+    } finally {
+      setDownloadingCardId(null);
+    }
+  }
 
   async function logMilestone() {
     if (!trackTitle.trim() || !streamCount.trim() || saving) return;
@@ -472,16 +506,20 @@ export default function MilestoneTracker() {
                           {t("milestones.bragButton")}
                         </button>
                       )}
-                      <a
-                        href={`/api/milestones/${m.id}/card`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70 transition hover:border-primary/50 hover:text-white"
+                      <button
+                        type="button"
+                        onClick={() => downloadCard(m)}
+                        disabled={downloadingCardId === m.id}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70 transition hover:border-primary/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                         title={t("milestones.cardTitle")}
                       >
-                        <Download className="h-3.5 w-3.5" />
+                        {downloadingCardId === m.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Download className="h-3.5 w-3.5" />
+                        )}
                         {t("milestones.card")}
-                      </a>
+                      </button>
                       <Link
                         href={`/promote?focus=${encodeURIComponent(t("milestones.celebrateCaption", { title: m.trackTitle, streams: formatCount(m.streamCount) }))}`}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-black transition hover:brightness-110"

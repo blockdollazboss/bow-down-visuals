@@ -1,7 +1,7 @@
 /**
  * email-list i18n keying (Stack-50 Wave 9, W9-C09).
  *
- * Keyed into `email-list.*` (237 keys) across all 10 catalogs (en
+ * Keyed into `email-list.*` (238 keys) across all 10 catalogs (en
  * source; the 9 non-en catalogs carry the English text verbatim,
  * UNREVIEWED, per the house pattern — no agent translation;
  * no agent translation).
@@ -45,8 +45,8 @@ describe("email-list is wired to the email-list namespace", () => {
 });
 
 describe("email-list catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (237 keys, flattened)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(237);
+  it("en carries the full namespace (238 keys, flattened)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(238);
   });
 
   it("every catalog carries the same key set", () => {
@@ -63,7 +63,7 @@ describe("email-list catalog parity across all 10 catalogs", () => {
   });
 
   it("this wave's new keys are English-verbatim UNREVIEWED in the 9 non-en catalogs", () => {
-    const newKeys = ["bowdownvisuals_com_join", "keyword_signup_list", "automations_couldn_t_load", "campaign_history_couldn_t_load", "write_my_newsletter_100_visual_bucs", "save_welcome_emails", "step", "choose_a_list", "welcome_emails", "save_list_details", "up_to_2_000_characters_leave_empty_to_show", "what_do_subscribers_get", "join_page_bowdownvisuals_com_join", "the_name_and_offer_copy_for_this_list_the", "list_details", "delete_this_list_and_all_its_subscribers", "create_list_free", "this_is_the_offer_copy_on_your_join_page_up", "something_went_wrong_on_our_end_your", "couldn_t_load_your_subscribers", "something_went_wrong_on_our_end_your_lists", "couldn_t_load_your_lists", "couldn_t_write_the_newsletter", "couldn_t_save_the_welcome_emails", "couldn_t_save_the_list_details", "give_your_list_a_name_first", "couldn_t_delete_the_list", "couldn_t_create_the_list", "couldn_t_send_the_campaign", "couldn_t_delete_the_segment", "couldn_t_create_the_segment", "couldn_t_save_tags", "couldn_t_delete_the_tag", "couldn_t_create_the_tag", "couldn_t_delete_that_rule", "couldn_t_save_that_rule", "couldn_t_save_that_automation", "couldn_t_load_subscribers", "own_your_audience_hosted_signup_pages", "facts_up_front", "personal", "letter_to_a_friend", "studio_diary_voice", "big_news_energy"];
+    const newKeys = ["couldn_t_download_the_csv", "bowdownvisuals_com_join", "keyword_signup_list", "automations_couldn_t_load", "campaign_history_couldn_t_load", "write_my_newsletter_100_visual_bucs", "save_welcome_emails", "step", "choose_a_list", "welcome_emails", "save_list_details", "up_to_2_000_characters_leave_empty_to_show", "what_do_subscribers_get", "join_page_bowdownvisuals_com_join", "the_name_and_offer_copy_for_this_list_the", "list_details", "delete_this_list_and_all_its_subscribers", "create_list_free", "this_is_the_offer_copy_on_your_join_page_up", "something_went_wrong_on_our_end_your", "couldn_t_load_your_subscribers", "something_went_wrong_on_our_end_your_lists", "couldn_t_load_your_lists", "couldn_t_write_the_newsletter", "couldn_t_save_the_welcome_emails", "couldn_t_save_the_list_details", "give_your_list_a_name_first", "couldn_t_delete_the_list", "couldn_t_create_the_list", "couldn_t_send_the_campaign", "couldn_t_delete_the_segment", "couldn_t_create_the_segment", "couldn_t_save_tags", "couldn_t_delete_the_tag", "couldn_t_create_the_tag", "couldn_t_delete_that_rule", "couldn_t_save_that_rule", "couldn_t_save_that_automation", "couldn_t_load_subscribers", "own_your_audience_hosted_signup_pages", "facts_up_front", "personal", "letter_to_a_friend", "studio_diary_voice", "big_news_energy"];
     for (const loc of LOCALES) {
       if (loc === "en") continue;
       for (const k of newKeys) expect(CATS[loc]![k], `${loc}: ${k}`).toBe(CATS.en![k]);
@@ -95,7 +95,7 @@ describe("email-list catalog parity across all 10 catalogs", () => {
   });
 
   it("no plural-suffixed (_one/_other) families were introduced", () => {
-    const newKeys = ["bowdownvisuals_com_join", "keyword_signup_list", "automations_couldn_t_load", "campaign_history_couldn_t_load", "write_my_newsletter_100_visual_bucs", "save_welcome_emails", "step", "choose_a_list", "welcome_emails", "save_list_details", "up_to_2_000_characters_leave_empty_to_show", "what_do_subscribers_get", "join_page_bowdownvisuals_com_join", "the_name_and_offer_copy_for_this_list_the", "list_details", "delete_this_list_and_all_its_subscribers", "create_list_free", "this_is_the_offer_copy_on_your_join_page_up", "something_went_wrong_on_our_end_your", "couldn_t_load_your_subscribers", "something_went_wrong_on_our_end_your_lists", "couldn_t_load_your_lists", "couldn_t_write_the_newsletter", "couldn_t_save_the_welcome_emails", "couldn_t_save_the_list_details", "give_your_list_a_name_first", "couldn_t_delete_the_list", "couldn_t_create_the_list", "couldn_t_send_the_campaign", "couldn_t_delete_the_segment", "couldn_t_create_the_segment", "couldn_t_save_tags", "couldn_t_delete_the_tag", "couldn_t_create_the_tag", "couldn_t_delete_that_rule", "couldn_t_save_that_rule", "couldn_t_save_that_automation", "couldn_t_load_subscribers", "own_your_audience_hosted_signup_pages", "facts_up_front", "personal", "letter_to_a_friend", "studio_diary_voice", "big_news_energy"];
+    const newKeys = ["couldn_t_download_the_csv", "bowdownvisuals_com_join", "keyword_signup_list", "automations_couldn_t_load", "campaign_history_couldn_t_load", "write_my_newsletter_100_visual_bucs", "save_welcome_emails", "step", "choose_a_list", "welcome_emails", "save_list_details", "up_to_2_000_characters_leave_empty_to_show", "what_do_subscribers_get", "join_page_bowdownvisuals_com_join", "the_name_and_offer_copy_for_this_list_the", "list_details", "delete_this_list_and_all_its_subscribers", "create_list_free", "this_is_the_offer_copy_on_your_join_page_up", "something_went_wrong_on_our_end_your", "couldn_t_load_your_subscribers", "something_went_wrong_on_our_end_your_lists", "couldn_t_load_your_lists", "couldn_t_write_the_newsletter", "couldn_t_save_the_welcome_emails", "couldn_t_save_the_list_details", "give_your_list_a_name_first", "couldn_t_delete_the_list", "couldn_t_create_the_list", "couldn_t_send_the_campaign", "couldn_t_delete_the_segment", "couldn_t_create_the_segment", "couldn_t_save_tags", "couldn_t_delete_the_tag", "couldn_t_create_the_tag", "couldn_t_delete_that_rule", "couldn_t_save_that_rule", "couldn_t_save_that_automation", "couldn_t_load_subscribers", "own_your_audience_hosted_signup_pages", "facts_up_front", "personal", "letter_to_a_friend", "studio_diary_voice", "big_news_energy"];
     for (const k of newKeys) {
       expect(k.endsWith("_one") || k.endsWith("_other"), k).toBe(false);
     }
