@@ -92,4 +92,16 @@ describe("contests catalog parity across all 10 catalogs", () => {
       expect(k.endsWith("_one") || k.endsWith("_other"), k).toBe(false);
     }
   });
+
+  it("R2-D01: the winner-announcement button quotes the real price (100 Visual Bucs)", () => {
+    /* The graphic costs 100 (CONTEST_ANNOUNCE_CREDIT_COST default 100,
+       registry row "/api/contests/:id/announce" cost 100) — the old copy
+       promised 1. The key name keeps its historical "1_visual_buc"
+       suffix (renaming would churn 10 catalogs + source + this test);
+       the VALUE is what the user reads. */
+    expect(CATS.en!["generate_graphic_1_visual_buc"]).toBe("Generate graphic — 100 Visual Bucs");
+    for (const loc of LOCALES) {
+      expect(CATS[loc]!["generate_graphic_1_visual_buc"], loc).toBe("Generate graphic — 100 Visual Bucs");
+    }
+  });
 });

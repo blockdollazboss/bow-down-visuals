@@ -742,13 +742,17 @@ export default function MyShop() {
     setError(null);
     setOutOfCredits(false);
     try {
-      /* A4-13: paid call (100 VB, flat registry rail) — rides the
-         CreditConfirm dialog via confirmedFetch (the local authed
-         helper stays plain fetch for this page's free calls). */
+      /* R2-D02: tier-aware quote — the flat registry rail for
+         /api/shops/ai/product-image is 100, but the server charges
+         200 for the premium tier (shops.ts: premium ? 200 : 100), so
+         the caller passes overrideCost and the confirm dialog + spent
+         toast quote the tier the user actually pays for (standard 100,
+         premium 200). Registry row untouched. */
       const res = await confirmedFetch("/api/shops/ai/product-image", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productName: pName.trim(), styleHint: imageStyleHint.trim(), tier }),
+        overrideCost: tier === "premium" ? 200 : 100,
       });
       if (!res) return; // user cancelled the credit confirmation
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; message?: string };

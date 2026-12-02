@@ -31,7 +31,7 @@ const router = Router();
    Money model: contests are FREE to run — building a contest, tracking
    entries, verifying entries, and drawing the winner are pure interface
    (no compute, no API cost), so they charge nothing. Only the AI
-   announcement graphic burns GPU, so only it charges (1 credit). */
+   announcement graphic burns GPU, so only it charges (100 Visual Bucs). */
 
 /** Site credits per AI winner-announcement graphic. Env-overridable. */
 export const CONTEST_ANNOUNCE_CREDIT_COST =
