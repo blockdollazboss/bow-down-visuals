@@ -114,6 +114,11 @@ describe("matchShareableRoute", () => {
     ["/scenes/atlanta", { kind: "scene", param: "atlanta" }],
     /* Stack 1000 C02: /free-tools is a shareable public page. */
     ["/free-tools", { kind: "free-tools", param: "" }],
+    /* Stack 1000 Round 2 C01–C04: the legal pages are shareable public pages. */
+    ["/terms", { kind: "terms", param: "" }],
+    ["/privacy", { kind: "privacy", param: "" }],
+    ["/refund-policy", { kind: "refund-policy", param: "" }],
+    ["/moderation", { kind: "moderation", param: "" }],
     ["/shoutouts", { kind: "shoutouts", param: "" }],
     ["/memberships", { kind: "memberships", param: "" }],
     ["/contests", { kind: "contests", param: "" }],
@@ -583,6 +588,23 @@ describe("Stack 1000 lane C — SEO & structured data (bot rail)", () => {
       `${ORIGIN}/tools`,
       `${ORIGIN}/free-tools`,
     ]);
+  });
+
+  /* Stack 1000 Round 2 C01–C04: the four legal pages resolve to their own
+     cards in each page's own words (its usePageTitle call, en.json
+     verbatim), on their own URLs, indexable — not the homepage card. */
+  it.each([
+    ["C01", "terms", "/terms", "Terms of Service | Bow Down Visuals", "The terms governing your use of Bow Down Visuals."],
+    ["C02", "privacy", "/privacy", "Privacy Policy | Bow Down Visuals", "How Bow Down Visuals handles your data."],
+    ["C03", "refund-policy", "/refund-policy", "Refund Policy | Bow Down Visuals", "Our refund policy for Visual Bucs and purchases."],
+    ["C04", "moderation", "/moderation", "Moderation and Takedown Rules | Bow Down Visuals", "What is not allowed on Bow Down Visuals, how reporting and review work, the repeat-offender ladder, copyright takedowns, and appeals."],
+  ])("R2-%s: %s resolves to its own card in the page's own words", async (id, kind, path, title, description) => {
+    const card = await resolveShareCard({ kind: kind as "terms" | "privacy" | "refund-policy" | "moderation", param: "" }, ORIGIN);
+    expect(card?.title).toBe(title);
+    expect(card?.description).toBe(description);
+    expect(card?.url).toBe(`${ORIGIN}${path}`);
+    expect(card?.image).toBe(`${ORIGIN}/og-fallback.png`);
+    expect(card?.robots).toBe("index, follow");
   });
 
   it("C01: buildSceneCard names the city in the title; null city keeps the directory title", () => {

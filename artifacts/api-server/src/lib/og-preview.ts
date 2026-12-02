@@ -127,6 +127,10 @@ type ShareKind =
   | "scenes"
   | "scene"
   | "free-tools"
+  | "terms"
+  | "privacy"
+  | "refund-policy"
+  | "moderation"
   | "shoutouts"
   | "memberships"
   | "contests"
@@ -202,6 +206,13 @@ const ROUTE_PATTERNS: Array<{ kind: ShareKind; re: RegExp }> = [
   /* Stack 1000 C02: /free-tools is public and sitemap-listed but had
      no bot card — shares fell through to the generic homepage card. */
   { kind: "free-tools", re: /^\/free-tools\/?$/ },
+  /* Stack 1000 Round 2 C01–C04: the four legal pages are public,
+     indexed and sitemap-listed but had no bot card — shares fell
+     through to the generic homepage card. Same class as C02. */
+  { kind: "terms", re: /^\/terms\/?$/ },
+  { kind: "privacy", re: /^\/privacy\/?$/ },
+  { kind: "refund-policy", re: /^\/refund-policy\/?$/ },
+  { kind: "moderation", re: /^\/moderation\/?$/ },
   { kind: "shoutouts", re: /^\/shoutouts\/?$/ },
   { kind: "memberships", re: /^\/memberships\/?$/ },
   { kind: "contests", re: /^\/contests\/?$/ },
@@ -324,6 +335,10 @@ export function genericCard(match: ShareMatch, origin: string): ShareCard {
     scenes: "/scenes",
     scene: `/scenes/${match.param}`,
     "free-tools": "/free-tools",
+    terms: "/terms",
+    privacy: "/privacy",
+    "refund-policy": "/refund-policy",
+    moderation: "/moderation",
     shoutouts: "/shoutouts",
     memberships: "/memberships",
     contests: "/contests",
@@ -378,6 +393,12 @@ export function genericCard(match: ShareMatch, origin: string): ShareCard {
     /* Stack 1000 C02: copy is the page's own words (its usePageTitle
        call in free-tools.tsx, en.json verbatim). */
     "free-tools": { title: "Free Hook & Title Check — Score Your Video Opening Instantly | Bow Down Visuals", description: "Score your video's opening hook or title free — 3 instant checks a day, no account needed. See what's leaking views, then sign up for the full AI analysis and rewrites." },
+    /* Stack 1000 Round 2 C01–C04: copy is each page's own words (its
+       usePageTitle call, en.json verbatim). */
+    terms: { title: "Terms of Service | Bow Down Visuals", description: "The terms governing your use of Bow Down Visuals." },
+    privacy: { title: "Privacy Policy | Bow Down Visuals", description: "How Bow Down Visuals handles your data." },
+    "refund-policy": { title: "Refund Policy | Bow Down Visuals", description: "Our refund policy for Visual Bucs and purchases." },
+    moderation: { title: "Moderation and Takedown Rules | Bow Down Visuals", description: "What is not allowed on Bow Down Visuals, how reporting and review work, the repeat-offender ladder, copyright takedowns, and appeals." },
     shoutouts: { title: "Shoutouts | Bow Down Visuals", description: "Sell personalized video shoutouts to fans — set your price and manage requests in one place." },
     memberships: { title: "Memberships | Bow Down Visuals", description: "Launch your fan club with paid membership tiers, member perks, and tracking." },
     contests: { title: "Contests | Bow Down Visuals", description: "Run fan contests and giveaways with entry tracking and a provably fair winner draw." },
@@ -1781,6 +1802,24 @@ function staticCard(match: ShareMatch, origin: string): ShareCard | null {
           },
         ],
       },
+    },
+    /* Stack 1000 Round 2 C01–C04: the legal-page cards in each page's
+       own words (its usePageTitle call, en.json verbatim). */
+    terms: {
+      title: "Terms of Service | Bow Down Visuals",
+      description: "The terms governing your use of Bow Down Visuals.",
+    },
+    privacy: {
+      title: "Privacy Policy | Bow Down Visuals",
+      description: "How Bow Down Visuals handles your data.",
+    },
+    "refund-policy": {
+      title: "Refund Policy | Bow Down Visuals",
+      description: "Our refund policy for Visual Bucs and purchases.",
+    },
+    moderation: {
+      title: "Moderation and Takedown Rules | Bow Down Visuals",
+      description: "What is not allowed on Bow Down Visuals, how reporting and review work, the repeat-offender ladder, copyright takedowns, and appeals.",
     },
     shoutouts: {
       title: "Shoutouts | Bow Down Visuals",
