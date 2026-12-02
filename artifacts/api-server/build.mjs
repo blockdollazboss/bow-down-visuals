@@ -29,6 +29,11 @@ async function buildAll() {
     // - use path traversal to read files (e.g. @google-cloud/secret-manager loads sibling .proto files)
     external: [
       "*.node",
+      // Native binding reached via a bare package specifier, not a ".node"
+      // specifier: js-bindings.js:339 requires '@neplex/vectorizer-linux-x64-gnu',
+      // whose "main" is the .node file — so "*.node" above can never match it.
+      // Externalize the package itself (house pattern, same as sharp/canvas).
+      "@neplex/vectorizer",
       "sharp",
       "archiver",
       "pdfkit",
