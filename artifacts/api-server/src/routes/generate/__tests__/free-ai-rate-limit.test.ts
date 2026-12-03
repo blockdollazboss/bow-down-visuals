@@ -602,7 +602,6 @@ describe("the other capped free endpoints stay wired", () => {
   const cases: Array<[string, string]> = [
     ["routes/analyze-sections.ts", "freeAiLimiter"],
     ["routes/generate/ai-edit-plan.ts", "freeAiLimiter"],
-    ["routes/generate/auto-edit.ts", "freeAiLimiter"],
     ["routes/transcribe.ts", "freeAiLimiter"],
     ["routes/lip-sync.ts", "freeExpensiveAiLimiter"],
     ["routes/artist-voices.ts", "freeExpensiveAiLimiter"],
@@ -616,6 +615,16 @@ describe("the other capped free endpoints stay wired", () => {
       expect(src).toMatch(new RegExp(`requireAuth,[^)]*${limiter}`));
     });
   }
+
+  it("routes/generate/auto-edit.ts stays deleted (S1000-R4-C06 dead surface)", () => {
+    // POST /api/auto-edit had no frontend caller anywhere; the router
+    // was retired with the other dead families in S1000-R4-C06. This
+    // asserts its absence, like demo-clip above, so it can't quietly
+    // come back. (freeAiLimiter itself stays: the cases above use it.)
+    expect(existsSync(path.join(srcRoot, "routes/generate/auto-edit.ts"))).toBe(false);
+    const index = readFileSync(path.join(srcRoot, "routes/index.ts"), "utf8");
+    expect(index).not.toContain("auto-edit");
+  });
 
   it("routes/generate/demo-clip.ts stays deleted (orphaned endpoint, owner-ruled)", () => {
     // POST /api/generate-demo-clip was a live, FREE Runway video endpoint

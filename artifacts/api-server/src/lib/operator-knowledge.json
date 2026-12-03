@@ -21,10 +21,10 @@
     "takeoverOffers": 2,
     "withDescriptions": 258,
     "withoutDescriptions": 0,
-    "serverRouteFiles": 443,
-    "serverEndpoints": 1818,
+    "serverRouteFiles": 438,
+    "serverEndpoints": 1809,
     "serverEndpointsVisible": 1144,
-    "serverFilesClassified": 95
+    "serverFilesClassified": 90
   },
   "packs": [
     {
@@ -19869,18 +19869,6 @@
         ]
       },
       {
-        "file": "artifacts/api-server/src/routes/generate/auto-edit.ts",
-        "endpoints": 1,
-        "visible": 0,
-        "unseen": [
-          "/api/auto-edit"
-        ],
-        "classification": {
-          "surface": "creator-tools",
-          "reason": "AI auto-edit rail — called by the World Create Desk and template surfaces through shared helpers; no page of its own."
-        }
-      },
-      {
         "file": "artifacts/api-server/src/routes/generate/auto-reframe.ts",
         "endpoints": 1,
         "visible": 1,
@@ -21626,19 +21614,6 @@
         "unseen": []
       },
       {
-        "file": "artifacts/api-server/src/routes/generations.ts",
-        "endpoints": 2,
-        "visible": 0,
-        "unseen": [
-          "/api/generations",
-          "/api/generations/:id"
-        ],
-        "classification": {
-          "surface": "creator-tools",
-          "reason": "Generation-history rail (list + read) — the member's own generations behind the Library/studio surfaces, reached past the scan's one hop; no page of its own."
-        }
-      },
-      {
         "file": "artifacts/api-server/src/routes/gift-cards.ts",
         "endpoints": 6,
         "visible": 2,
@@ -22032,18 +22007,6 @@
         "unseen": []
       },
       {
-        "file": "artifacts/api-server/src/routes/operator-actions.ts",
-        "endpoints": 1,
-        "visible": 0,
-        "unseen": [
-          "/api/operator/actions"
-        ],
-        "classification": {
-          "surface": "operator",
-          "reason": "The member's own operator action trail ('what did you do for me') read by the account surfaces; no standalone page."
-        }
-      },
-      {
         "file": "artifacts/api-server/src/routes/party.ts",
         "endpoints": 4,
         "visible": 3,
@@ -22386,19 +22349,6 @@
         ]
       },
       {
-        "file": "artifacts/api-server/src/routes/sale-splits.ts",
-        "endpoints": 2,
-        "visible": 0,
-        "unseen": [
-          "/api/sale-splits/mine",
-          "/api/sale-splits/owed"
-        ],
-        "classification": {
-          "surface": "money",
-          "reason": "Sale-split read rails (mine / owed) — the seller's split ledger behind the Earnings surfaces; no page of its own."
-        }
-      },
-      {
         "file": "artifacts/api-server/src/routes/sample-clearance.ts",
         "endpoints": 6,
         "visible": 5,
@@ -22503,20 +22453,6 @@
           "/api/stories/highlights/:id",
           "/api/stories/highlights/:id/stories"
         ]
-      },
-      {
-        "file": "artifacts/api-server/src/routes/song-credits.ts",
-        "endpoints": 3,
-        "visible": 0,
-        "unseen": [
-          "/api/song-credits/:kind/:id",
-          "/api/song-credits/:kind/:id/history",
-          "/api/song-credits/:kind/:id/sheet"
-        ],
-        "classification": {
-          "surface": "money",
-          "reason": "Song-credits rails (credits / history / sheet) — the credit-sheet record behind song surfaces; no page of its own."
-        }
       },
       {
         "file": "artifacts/api-server/src/routes/song-remix.ts",

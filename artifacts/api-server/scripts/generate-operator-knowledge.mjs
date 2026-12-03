@@ -1681,10 +1681,6 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
     surface: "operator",
     reason: "The signed-out free-chat rail — the operator's public front door; the conversation surface itself, not a page feature.",
   },
-  "artifacts/api-server/src/routes/operator-actions.ts": {
-    surface: "operator",
-    reason: "The member's own operator action trail ('what did you do for me') read by the account surfaces; no standalone page.",
-  },
   /* Plumbing: probes, sinks, beacons, and delivery rails. */
   "artifacts/api-server/src/routes/health.ts": {
     surface: "plumbing",
@@ -1746,10 +1742,6 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
   "artifacts/api-server/src/routes/generate/audio-ducking.ts": {
     surface: "creator-tools",
     reason: "Audio ducking rail — an editor/audio tool called through shared helpers; no page of its own.",
-  },
-  "artifacts/api-server/src/routes/generate/auto-edit.ts": {
-    surface: "creator-tools",
-    reason: "AI auto-edit rail — called by the World Create Desk and template surfaces through shared helpers; no page of its own.",
   },
   "artifacts/api-server/src/routes/generate/beat-sync.ts": {
     surface: "creator-tools",
@@ -1959,10 +1951,6 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
     surface: "creator-tools",
     reason: "Content-plan share rail (publish + token read) — Content Intelligence's public share link is the surface; no page feature of its own.",
   },
-  "artifacts/api-server/src/routes/generations.ts": {
-    surface: "creator-tools",
-    reason: "Generation-history rail (list + read) — the member's own generations behind the Library/studio surfaces, reached past the scan's one hop; no page of its own.",
-  },
   /* Live rails: the Go Live machinery — streams are run from the World
      and the /go-live surface through shared helpers past the scan's
      one hop, so no feature entry carries these families. */
@@ -2067,14 +2055,6 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
   "artifacts/api-server/src/routes/publishing-splits.ts": {
     surface: "money",
     reason: "Publishing-split rails (create / confirm / dispute / sheet) — songwriter split agreements behind the money surfaces; no page of its own.",
-  },
-  "artifacts/api-server/src/routes/sale-splits.ts": {
-    surface: "money",
-    reason: "Sale-split read rails (mine / owed) — the seller's split ledger behind the Earnings surfaces; no page of its own.",
-  },
-  "artifacts/api-server/src/routes/song-credits.ts": {
-    surface: "money",
-    reason: "Song-credits rails (credits / history / sheet) — the credit-sheet record behind song surfaces; no page of its own.",
   },
   /* Profile-hosting's classification stood here until Stack-200
      M4 built the hosting door (census item A5): the family is now

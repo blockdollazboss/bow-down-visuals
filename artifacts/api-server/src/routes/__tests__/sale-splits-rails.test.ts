@@ -1,7 +1,10 @@
 /**
  * Co-seller revenue splits (Wave 4 #36) — BOTH rails end to end over
- * pg-mem with the real routers (storefront, shops, earnings,
- * sale-splits read views), Stripe faked at both seams.
+ * pg-mem with the real routers (storefront, shops, earnings), Stripe
+ * faked at both seams. (The /sale-splits/mine|owed read views were
+ * retired in S1000-R4-C06 — no frontend caller — so this suite no
+ * longer reads them; the rails are asserted on the ledger rows and
+ * the earnings views instead.)
  *
  * Pins:
  *  - splits set on product create/PATCH on both rails; bad lists
@@ -145,7 +148,6 @@ process.env["STORE_DOWNLOAD_SECRET"] = "test-download-secret-for-splits";
 import storefrontRouter from "../storefront";
 import shopsRouter from "../generate/shops";
 import earningsRouter from "../earnings";
-import saleSplitsRouter from "../sale-splits";
 import { pendingPayoutCents } from "../stripe-connect";
 import { processChargeReversal } from "../../lib/payment-reversals";
 import { __resetSaleSplitProbes } from "../../lib/sale-splits";
@@ -385,7 +387,6 @@ beforeAll(async () => {
   app.use("/api", storefrontRouter);
   app.use("/api", shopsRouter);
   app.use("/api", earningsRouter);
-  app.use("/api", saleSplitsRouter);
   app.use((err: any, _req: any, res: any, _next: any) => {
     console.error("[sale-splits-rails] unhandled route error:", err?.message ?? err);
     res.status(500).json({ error: "unhandled" });
@@ -569,15 +570,6 @@ describe("store rail — sale, earnings symmetry, refund unwinding", () => {
     /* Payout totals agree. */
     expect(await pendingPayoutCents(PROFILE_ID)).toBe(5700);
     expect(await pendingPayoutCents(CO_PROFILE_ID)).toBe(3800);
-
-    /* Read views agree. */
-    h.userId = CO;
-    const mine = await req("GET", "/sale-splits/mine");
-    expect(mine.status).toBe(200);
-    expect(mine.json.totals.coSellerEarnedCents).toBe(3800);
-    h.userId = OWNER;
-    const owed = await req("GET", "/sale-splits/owed");
-    expect(owed.json.totals.owedCents).toBe(3800);
 
     /* Full refund through the engine: parent flips, BOTH sides reverse. */
     const fakeStripe = {

@@ -64,7 +64,6 @@ export const TRIVIAL_TEXT_CALL_FILES: readonly string[] = [
   "routes/wave8-hook-rewriter.ts",
   "routes/generate/alt-text.ts",
   "routes/generate/auto-chapters.ts",
-  "routes/generate/auto-edit.ts",
   "routes/generate/beats.ts",
   "routes/generate/chapters.ts",
   "routes/generate/comment-replies.ts",

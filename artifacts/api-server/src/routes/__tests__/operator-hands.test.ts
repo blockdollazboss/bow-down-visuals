@@ -15,8 +15,10 @@
  *  - a marker for a tool that does not exist → "I can't do that yet",
  *    never a fake execution
  *  - no marker → the plain Phase 1 path, untouched
- *  - the audit row is readable back through the member readback,
- *    scoped to the caller's own rows
+ *  - the audit row lands in the operator-actions ledger (asserted on
+ *    the store directly; the GET /api/operator/actions member
+ *    readback that used to read it back here was retired in
+ *    S1000-R4-C06 — no frontend caller)
  */
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import express from "express";
@@ -98,7 +100,6 @@ vi.mock("@workspace/db", async (importOriginal) => {
 });
 
 import chatRouter from "../chat";
-import operatorActionsRouter from "../operator-actions";
 
 let server: any;
 let baseUrl: string;
@@ -107,7 +108,6 @@ beforeAll(async () => {
   const app = express();
   app.use(express.json());
   app.use("/api", chatRouter);
-  app.use("/api", operatorActionsRouter);
   await new Promise<void>((resolve) => {
     server = app.listen(0, () => resolve());
   });
@@ -185,26 +185,5 @@ describe("POST /api/chat — the balance proof tool, end to end", () => {
     const rows = h.fake.store("operatorActions").rows;
     expect(rows).toHaveLength(1);
     expect(rows[0].resultReason).toBe("hands_disabled");
-  });
-});
-
-describe("GET /api/operator/actions — the member readback", () => {
-  it("returns the caller's own rows only", async () => {
-    state.reply = "Let me pull that up.\n[[DO:credits.balance]]";
-    await postChat("How many Visual Bucs do I have?", MEMBER);
-    await postChat("How many Visual Bucs do I have?", OTHER);
-
-    const res = await fetch(`${baseUrl}/api/operator/actions`, {
-      headers: { "x-test-user": MEMBER },
-    });
-    expect(res.status).toBe(200);
-    const json = (await res.json()) as any;
-    expect(json.actions).toHaveLength(1);
-    expect(json.actions[0]).toMatchObject({ toolId: "credits.balance", result: "done" });
-  });
-
-  it("guests get 401", async () => {
-    const res = await fetch(`${baseUrl}/api/operator/actions`);
-    expect(res.status).toBe(401);
   });
 });
