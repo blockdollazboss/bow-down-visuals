@@ -5,6 +5,7 @@ import { freeAiLimiter } from "../lib/rate-limit";
 import {
   chargeCredits,
   refundCredits,
+  voidChargeIdempotencyKey,
   OutOfCreditsError,
   LedgerWriteError,
   buildChargeIdempotencyKey,
@@ -123,10 +124,23 @@ Return ONLY valid JSON. No markdown, no code blocks, no explanation.`;
   } catch (err) {
     req.log.error({ err }, "Section analysis failed");
     /* The provider call failed after the charge — refund with a ledger
-       trace (the standard charge-first/refund-on-failure pattern). */
-    await refundCredits(req.userId!, ANALYZE_SECTIONS_CREDIT_COST, {
-      action: "Analyze Song Sections — Refund (analysis failed)",
-    }).catch(() => {});
+       trace (the standard charge-first/refund-on-failure pattern),
+       then void the charge's idempotency key (the avatar-presenter /
+       mastering pattern): refundCredits alone leaves the key standing
+       over refunded money, so a retry of the same lyrics would be
+       suppressed as a replay and delivered FREE. Voiding only once
+       the refund has landed keeps an unrefunded charge's key standing,
+       so a retry after a FAILED refund is still funded by the charge
+       that stands instead of running free or double-charging. */
+    try {
+      await refundCredits(req.userId!, ANALYZE_SECTIONS_CREDIT_COST, {
+        action: "Analyze Song Sections — Refund (analysis failed)",
+      });
+      await voidChargeIdempotencyKey(idempotencyKey);
+    } catch {
+      /* The refund itself failed — the charge stands, its key stays
+         landed, and the 500 below stays the honest answer. */
+    }
     res.status(500).json({ error: "Analysis failed" });
   }
 });
