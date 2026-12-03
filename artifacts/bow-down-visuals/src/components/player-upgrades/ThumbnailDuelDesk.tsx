@@ -407,13 +407,13 @@ export function ThumbnailDuelDesk({ candidateCovers }: { candidateCovers: Candid
           </button>
         </div>
       ) : videos === null ? (
-        <p className={`text-sm ${isLight ? "text-black/40" : "text-white/50"}`}>{t("wave9.thumbnailDuelDesk.loadingVideos")}</p>
+        <p className={`text-sm ${isLight ? "text-black/60" : "text-white/50"}`}>{t("wave9.thumbnailDuelDesk.loadingVideos")}</p>
       ) : videos.length === 0 ? (
         <div className={`rounded-xl border p-6 text-center ${isLight ? "border-black/10" : "border-white/10"}`}>
           <p className={isLight ? "text-black/60" : "text-white/60"}>
             {t("wave9.thumbnailDuelDesk.noVideos")}
           </p>
-          <p className={`mt-1 text-sm ${isLight ? "text-black/40" : "text-white/50"}`}>
+          <p className={`mt-1 text-sm ${isLight ? "text-black/60" : "text-white/50"}`}>
             {t("wave9.thumbnailDuelDesk.publishHint")}
           </p>
           <Link href="/showcase">

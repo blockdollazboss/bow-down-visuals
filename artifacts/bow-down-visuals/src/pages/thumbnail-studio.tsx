@@ -784,7 +784,7 @@ export function ThumbnailMakerModule() {
                     <p className={isLight ? "text-sm font-bold text-black/80" : "text-sm font-bold text-white"}>{t(s.nameKey)}</p>
                     {stylePreset === s.id && <Check className="h-4 w-4 text-primary" />}
                   </div>
-                  <p className={isLight ? "text-xs text-black/40 mt-1" : "text-xs text-white/50 mt-1"}>{t(s.descriptionKey)}</p>
+                  <p className={isLight ? "text-xs text-black/60 mt-1" : "text-xs text-white/50 mt-1"}>{t(s.descriptionKey)}</p>
                 </button>
               ))}
             </div>
@@ -806,7 +806,7 @@ export function ThumbnailMakerModule() {
                 <MonitorPlay className="h-6 w-6 text-primary shrink-0" />
                 <div className="text-left">
                   <p className={isLight ? "text-sm font-bold text-black/80" : "text-sm font-bold text-white"}>{t("thumbnailMaker.landscapeLabel")}</p>
-                  <p className={isLight ? "text-xs text-black/40" : "text-xs text-white/50"}>{t("thumbnailMaker.landscapeBlurb")}</p>
+                  <p className={isLight ? "text-xs text-black/60" : "text-xs text-white/50"}>{t("thumbnailMaker.landscapeBlurb")}</p>
                 </div>
               </button>
               <button
@@ -821,7 +821,7 @@ export function ThumbnailMakerModule() {
                 <Smartphone className="h-6 w-6 text-primary shrink-0" />
                 <div className="text-left">
                   <p className={isLight ? "text-sm font-bold text-black/80" : "text-sm font-bold text-white"}>{t("thumbnailMaker.portraitLabel")}</p>
-                  <p className={isLight ? "text-xs text-black/40" : "text-xs text-white/50"}>{t("thumbnailMaker.portraitBlurb")}</p>
+                  <p className={isLight ? "text-xs text-black/60" : "text-xs text-white/50"}>{t("thumbnailMaker.portraitBlurb")}</p>
                 </div>
               </button>
             </div>
@@ -873,7 +873,7 @@ export function ThumbnailMakerModule() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className={isLight ? "w-full h-[68px] rounded-xl border border-dashed border-black/15 bg-black/[0.02] flex items-center justify-center gap-2 text-sm text-black/40 hover:border-primary/40 hover:text-black/70 transition-colors" : "w-full h-[68px] rounded-xl border border-dashed border-white/15 bg-white/[0.02] flex items-center justify-center gap-2 text-sm text-white/50 hover:border-primary/40 hover:text-white/70 transition-colors"}
+                  className={isLight ? "w-full h-[68px] rounded-xl border border-dashed border-black/15 bg-black/[0.02] flex items-center justify-center gap-2 text-sm text-black/60 hover:border-primary/40 hover:text-black/70 transition-colors" : "w-full h-[68px] rounded-xl border border-dashed border-white/15 bg-white/[0.02] flex items-center justify-center gap-2 text-sm text-white/50 hover:border-primary/40 hover:text-white/70 transition-colors"}
                 >
                   <Upload className="h-4 w-4" />{t("thumbnailMaker.uploadFace")}</button>
               )}
@@ -1069,7 +1069,7 @@ export function ThumbnailMakerModule() {
                 </div>
               ) : (
                 <>
-                  <p className={isLight ? "text-sm text-black/40 mt-4" : "text-sm text-white/50 mt-4"}>{t("wave8.thumbnailAb.compareNote")}</p>
+                  <p className={isLight ? "text-sm text-black/60 mt-4" : "text-sm text-white/50 mt-4"}>{t("wave8.thumbnailAb.compareNote")}</p>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                     <div className={isLight ? "rounded-2xl overflow-hidden border-2 border-black/[0.08] bg-black/[0.02]" : "rounded-2xl overflow-hidden border-2 border-white/[0.08] bg-white/[0.02]"}>
                       <img
@@ -1403,7 +1403,7 @@ function ThumbnailAbTester() {
           <Trophy className="w-7 h-7 text-amber-400" />
           <h2 className={`text-2xl font-black ${isLight ? "gold-foil" : "bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-transparent"}`}>{t("thumbnailTest.pageTitle")}</h2>
         </div>
-        <p className={isLight ? "text-black/55 max-w-2xl mb-8" : "text-white/55 max-w-2xl mb-8"}>{t("thumbnailTest.pageSubtitle")}<span className={isLight ? "text-black/40" : "text-white/50"}>{t("thumbnailTest.subtitleNote")}</span>
+        <p className={isLight ? "text-black/55 max-w-2xl mb-8" : "text-white/55 max-w-2xl mb-8"}>{t("thumbnailTest.pageSubtitle")}<span className={isLight ? "text-black/60" : "text-white/50"}>{t("thumbnailTest.subtitleNote")}</span>
         </p>
 
         {outOfCredits && <OutOfCredits />}
@@ -1598,7 +1598,7 @@ function ThumbnailAbTester() {
 
             <button
               onClick={() => { setResult(null); setImprovedUrls({}); }}
-              className={isLight ? "mt-8 inline-flex items-center gap-2 text-sm text-black/40 hover:text-black/80" : "mt-8 inline-flex items-center gap-2 text-sm text-white/50 hover:text-white"}
+              className={isLight ? "mt-8 inline-flex items-center gap-2 text-sm text-black/60 hover:text-black/80" : "mt-8 inline-flex items-center gap-2 text-sm text-white/50 hover:text-white"}
             >
               <RefreshCw className="w-4 h-4" />{t("thumbnailTest.testDifferent")}</button>
           </section>
@@ -1772,7 +1772,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
                   <p className={isLight ? "text-black/80 font-semibold text-sm truncate" : "text-white font-semibold text-sm truncate"}>
                     {thumb.song_title ?? thumb.action_label ?? t("thumbnails.untitled")}
                   </p>
-                  <p className={isLight ? "text-black/40 text-xs mt-1 flex items-center gap-1.5" : "text-white/50 text-xs mt-1 flex items-center gap-1.5"}>
+                  <p className={isLight ? "text-black/60 text-xs mt-1 flex items-center gap-1.5" : "text-white/50 text-xs mt-1 flex items-center gap-1.5"}>
                     <Calendar className="h-3 w-3" /> {formatDate(thumb.created_at)}
                     {thumb.artist_name && <span className={isLight ? "text-black/50" : "text-white/50"}>· {thumb.artist_name}</span>}
                   </p>
@@ -1809,7 +1809,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
                         </button>
                         <button
                           onClick={() => setConfirmDeleteId(null)}
-                          className={isLight ? "text-xs text-black/40 hover:text-black/80 px-2 py-1" : "text-xs text-white/50 hover:text-white px-2 py-1"}
+                          className={isLight ? "text-xs text-black/60 hover:text-black/80 px-2 py-1" : "text-xs text-white/50 hover:text-white px-2 py-1"}
                         >{t("thumbnails.keep")}</button>
                       </span>
                     ) : (
@@ -1856,7 +1856,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
                 <p className={isLight ? "text-black/80 font-semibold text-sm truncate" : "text-white font-semibold text-sm truncate"}>
                   {lightbox.song_title ?? lightbox.action_label ?? t("thumbnails.untitled")}
                 </p>
-                <p className={isLight ? "text-black/40 text-xs mt-0.5" : "text-white/50 text-xs mt-0.5"}>
+                <p className={isLight ? "text-black/60 text-xs mt-0.5" : "text-white/50 text-xs mt-0.5"}>
                   {formatDate(lightbox.created_at)}
                   {lightbox.artist_name && ` · ${lightbox.artist_name}`}
                 </p>
@@ -1969,7 +1969,7 @@ export default function ThumbnailStudio({ defaultTab, embedded }: { defaultTab?:
         <>
         <Link
           href="/dashboard"
-          className={isLight ? "inline-flex items-center gap-2 text-sm text-black/40 hover:text-black/80 transition-colors mb-8 group" : "inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group"}
+          className={isLight ? "inline-flex items-center gap-2 text-sm text-black/60 hover:text-black/80 transition-colors mb-8 group" : "inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group"}
         >
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />{t("thumbnailMaker.backToDashboard")}</Link>
 
