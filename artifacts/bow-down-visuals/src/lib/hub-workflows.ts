@@ -568,7 +568,7 @@ export const PROJECT_WORKFLOWS: ProjectWorkflow[] = [
         creditNote: "200 Visual Bucs" },
       { key: "shows", label: "Shows", icon: Ticket, assetKind: null, href: "/go-live?tab=shows",
         blurb: "Book shows — get paid to perform.",
-        creditNote: "100 Visual Bucs" },
+        creditNote: "200 Visual Bucs" },
       { key: "royalties", label: "Royalties", icon: Banknote, assetKind: null, href: "/coach?tab=money&view=royalties",
         blurb: "Track every dollar your music earns.",
         creditNote: "100 Visual Bucs" },
