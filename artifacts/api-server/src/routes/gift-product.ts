@@ -39,6 +39,7 @@ import { sendEmail, emailShellForRecipient, emailButton, money as emailMoney, es
 import {
   chargeCredits,
   refundCredits,
+  voidChargeIdempotencyKey,
   buildChargeIdempotencyKey,
   OutOfCreditsError,
   CreditsDisabledError,
@@ -296,8 +297,22 @@ router.post("/product-gifts/purchase", requireAuth, publicApiLimiter, async (req
       });
     } catch (err) {
       /* The charge landed but the gift row didn't: refund in full so
-         no one pays for a gift that doesn't exist. */
-      await refundCredits(req.userId!, grossCents, { action: `Gift product — refund (gift record failed) — ${String(p.title)}` }).catch(() => undefined);
+         no one pays for a gift that doesn't exist — then void the
+         charge's idempotency key (the theme-packs D5 pattern, same
+         charge-then-record shape): with no gift row written, the
+         replay guard above can't short-circuit a retry, so a key left
+         standing over the refunded charge would suppress the retry's
+         charge and deliver the gift FREE. Voiding only once the
+         refund has landed keeps an unrefunded charge's key standing. */
+      let refunded = false;
+      try {
+        await refundCredits(req.userId!, grossCents, { action: `Gift product — refund (gift record failed) — ${String(p.title)}` });
+        refunded = true;
+      } catch {
+        /* The refund failed too — the charge stands unreversed and
+           its key stays landed; the error below still surfaces. */
+      }
+      if (refunded) await voidChargeIdempotencyKey(giftKey);
       throw err;
     }
     if (created.duplicate) {
