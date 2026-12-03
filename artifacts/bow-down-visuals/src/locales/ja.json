@@ -3257,7 +3257,7 @@
     "giveaways_with_provably_fair_win": "公正性が証明可能な当選抽選のプレゼント — 開催は無料",
     "run_giveaways_with_entry_trackin": "応募の追跡と",
     "verifiable_random_draw": "検証可能なランダム抽選",
-    "the_seed_entry_list_and_algorith": "—\n            シード、応募者リスト、アルゴリズムは監査ログに公開されるため、誰でも抽選を再現できます。\n            Visual BucがかかるのはAIによる当選発表グラフィック（1）のみで、それ以外はすべて無料です。",
+    "the_seed_entry_list_and_algorith": "—\n            シード、応募者リスト、アルゴリズムは監査ログに公開されるため、誰でも抽選を再現できます。\n            100 Visual BucがかかるのはAIによる当選発表グラフィック（100）のみで、それ以外はすべて無料です。",
     "sign_in_to_run_contests_for_your": "ファン向けコンテストを開催するにはサインインしてください。",
     "sign_in": "サインイン",
     "your_contests": "あなたのコンテスト",

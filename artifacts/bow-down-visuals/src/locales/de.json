@@ -3277,7 +3277,7 @@
     "sign_in": "Anmelden",
     "sign_in_to_run_contests_for_your": "Melde dich an, um Contests für deine Fans zu veranstalten.",
     "starts_optional": "Beginnt (optional)",
-    "the_seed_entry_list_and_algorith": "—\n            Seed, Entry-Liste und Algorithmus werden in einem Audit-Log veröffentlicht, damit jeder die Ziehung erneut ausführen kann.\n            Nur die KI-Gewinner-Ankündigungsgrafik kostet einen Visual Buc (1). Alles andere ist kostenlos.",
+    "the_seed_entry_list_and_algorith": "—\n            Seed, Entry-Liste und Algorithmus werden in einem Audit-Log veröffentlicht, damit jeder die Ziehung erneut ausführen kann.\n            Nur die KI-Gewinner-Ankündigungsgrafik kostet 100 Visual Bucs (100). Alles andere ist kostenlos.",
     "total_entries": "Entries gesamt",
     "track_entries": "Entries tracken",
     "verifiable_random_draw": "verifizierbare Zufallsziehung",

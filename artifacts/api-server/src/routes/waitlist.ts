@@ -15,6 +15,8 @@ const router = Router();
    Every waitlisted user gets a personal invite code. Each successful invite
    (a friend who joins via their link) moves them up JUMP_PER_INVITE spots
    in the queue and counts toward milestones:
+     signup    → 100 bonus Visual Bucs on launch day (the public
+                 beta-access promise; milestones raise it from there)
      1 invite  → Jumpstarter (+100 spots)
      3 invites → Early access unlocked
     10 invites → 1,500 bonus Visual Bucs on launch day
@@ -22,6 +24,16 @@ const router = Router();
    Attribution is idempotent: waitlist_invites.invitee_email is UNIQUE, so a
    retry or a later signup for the same email can never double-credit. */
 const JUMP_PER_INVITE = 100;
+
+/* Every signup earns the base launch bonus the beta-access page publicly
+   promises ("100 bonus Visual Bucs on launch day"); the invite milestones
+   below raise it from there (1,500 at 10 invites, 5,000 at 25). The fresh-
+   signup insert and refreshInviterStats both go through this one ladder so
+   a plain signup can never drift back to 0. */
+export const BASE_LAUNCH_BONUS_BUCS = 100;
+export function launchBonusBucsForInvites(invites: number): number {
+  return invites >= 25 ? 5000 : invites >= 10 ? 1500 : BASE_LAUNCH_BONUS_BUCS;
+}
 
 interface Milestone {
   invites: number;
@@ -121,7 +133,7 @@ async function refreshInviterStats(admin: SupabaseClient, inviterEmail: string):
       invites_count: invites,
       jump_spots: invites * JUMP_PER_INVITE,
       early_access_unlocked: invites >= 3,
-      launch_bonus_bucs: invites >= 25 ? 5000 : invites >= 10 ? 1500 : 0,
+      launch_bonus_bucs: launchBonusBucsForInvites(invites),
     })
     .eq("email", inviterEmail);
 }
@@ -209,6 +221,7 @@ router.post("/waitlist", publicApiLimiter, async (req, res) => {
         message: fullMessage,
         invite_code: myCode,
         invited_by_email: inviterEmail,
+        launch_bonus_bucs: BASE_LAUNCH_BONUS_BUCS,
       })
       .select("created_at, invite_code, invites_count, jump_spots, early_access_unlocked, launch_bonus_bucs")
       .single();
@@ -244,7 +257,7 @@ router.post("/waitlist", publicApiLimiter, async (req, res) => {
       invites_count: 0,
       jump_spots: 0,
       early_access_unlocked: false,
-      launch_bonus_bucs: 0,
+      launch_bonus_bucs: inserted.launch_bonus_bucs ?? BASE_LAUNCH_BONUS_BUCS,
     };
     const { position, total } = await computePosition(supabase, row);
 

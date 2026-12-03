@@ -28,6 +28,16 @@ const STEPS = [
   { key: "nfc", labelKey: "jewelry.stepNfc", icon: Nfc },
 ] as const;
 
+/* Price fallbacks used only until the live catalog (GET /api/jewelry/status)
+   loads. Each mirrors the real server charge constant in
+   artifacts/api-server/src/routes/generate/jewelry-pricing.ts —
+   JEWELRY_PREVIEW_CREDIT_COST = 200, JEWELRY_STL_CREDIT_COST = 400,
+   JEWELRY_CONSULT_CREDIT_COST = 100 (the World bench uses the same 400 STL
+   fallback: src/lib/world/jewelry-bench.ts). Never put an invented price here. */
+const PREVIEW_COST_FALLBACK = 200;
+const STL_COST_FALLBACK = 400;
+const CONSULT_COST_FALLBACK = 100;
+
 interface Catalog {
   previewCreditCost: number;
   stlCreditCost: number;
@@ -624,7 +634,7 @@ export default function JewelryStudio() {
           <div className={`${card} mx-auto max-w-2xl text-center`}>
             <h2 className={`${isLight ? "text-xl font-bold text-[#7A5A12]" : "text-xl font-bold text-[#E3C566]"}`}>{t("jewelry.aiPreview")}</h2>
             <p className={`${isLight ? "mt-1 text-sm text-[#6B5B36]" : "mt-1 text-sm text-zinc-400"}`}>
-              {t("jewelry.previewDesc", { cost: catalog?.previewCreditCost ?? 2 })}
+              {t("jewelry.previewDesc", { cost: catalog?.previewCreditCost ?? PREVIEW_COST_FALLBACK })}
             </p>
             <div className="mx-auto mt-6 flex h-80 max-w-md items-center justify-center overflow-hidden rounded-2xl border border-[#C9A84C]/25 bg-black/80">
               {previewBusy ? (
@@ -643,7 +653,7 @@ export default function JewelryStudio() {
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button onClick={generatePreview} disabled={previewBusy || !logoFile} className={goldBtn}>
                 {previewBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                {previewUrl ? t("jewelry.regenerate") : t("jewelry.generatePreview")} ({catalog?.previewCreditCost ?? 2} VB)
+                {previewUrl ? t("jewelry.regenerate") : t("jewelry.generatePreview")} ({catalog?.previewCreditCost ?? PREVIEW_COST_FALLBACK} VB)
               </button>
               {previewUrl && (
                 <button onClick={generatePreview} disabled={previewBusy} className={ghostBtn}>
@@ -676,12 +686,12 @@ export default function JewelryStudio() {
             ) : (
               <div className="mt-4 text-center">
                 <p className={`${isLight ? "text-sm text-[#6B5B36]" : "text-sm text-zinc-400"}`}>
-                  {t("jewelry.stlDescription", { nfc: jOpts.nfc ? t("jewelry.stlNfcCavity") : "", cost: catalog?.stlCreditCost ?? 4 })}
+                  {t("jewelry.stlDescription", { nfc: jOpts.nfc ? t("jewelry.stlNfcCavity") : "", cost: catalog?.stlCreditCost ?? STL_COST_FALLBACK })}
                 </p>
                 {!stlInfo ? (
                   <button onClick={exportSTL} disabled={stlBusy || !logoFile} className={`${goldBtn} mt-5`}>
                     {stlBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileBox className="h-4 w-4" />}
-                    {stlBusy ? t("jewelry.buildingStl") : t("jewelry.exportStl", { cost: catalog?.stlCreditCost ?? 4 })}
+                    {stlBusy ? t("jewelry.buildingStl") : t("jewelry.exportStl", { cost: catalog?.stlCreditCost ?? STL_COST_FALLBACK })}
                   </button>
                 ) : (
                   <div className="mt-5 rounded-xl border border-[#C9A84C]/25 bg-[#C9A84C]/5 p-5 text-left">
@@ -892,7 +902,7 @@ export default function JewelryStudio() {
           <div className="flex items-center justify-between border-b border-[#C9A84C]/20 bg-[#C9A84C]/10 px-4 py-3">
             <div>
               <div className={`${isLight ? "text-sm font-bold text-[#7A5A12]" : "text-sm font-bold text-[#E3C566]"}`}> {t("jewelry.consultName")}</div>
-              <div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.consultCost", { cost: catalog?.consultCreditCost ?? 1 })}</div>
+              <div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.consultCost", { cost: catalog?.consultCreditCost ?? CONSULT_COST_FALLBACK })}</div>
             </div>
             <button aria-label="Close" onClick={() => setConsultOpen(false)} className={`${isLight ? "text-[#6B5B36] hover:text-[#2A1E07]" : "text-zinc-400 hover:text-white"}`}>
               <X className="h-5 w-5" />
