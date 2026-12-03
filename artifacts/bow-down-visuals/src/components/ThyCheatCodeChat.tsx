@@ -473,9 +473,14 @@ export function ThyCheatCodeChat() {
                   className="h-12 w-12 shrink-0 overflow-hidden border-2 border-[#C9A84C] bg-black"
                   style={{ boxShadow: "3px 3px 0 rgba(0,0,0,0.9)" }}
                 >
+                  {/* S1000-R3-B02: header avatar shows the poster still, never
+                      the 7.7–9.1 MB working video on open. preload="none" +
+                      no autoPlay means the video does not download until
+                      played — same shape as the round-2 pricing-hero fix. */}
                   <video
                     src={mediaUrl(isLight ? "thy-cheat-code-working-8bit-light.mp4" : "thy-cheat-code-working-8bit.mp4")}
-                    autoPlay
+                    preload="none"
+                    poster={mediaUrl(isLight ? "images/thy-cheat-code-idle-poster-light.webp" : "images/thy-cheat-code-idle-poster-dark.webp")}
                     muted
                     loop
                     playsInline
@@ -562,9 +567,15 @@ export function ThyCheatCodeChat() {
                     className="mr-2 h-8 w-8 shrink-0 overflow-hidden border-2 border-[#C9A84C]/70 bg-black"
                     style={{ boxShadow: "2px 2px 0 rgba(0,0,0,0.9)" }}
                   >
+                    {/* S1000-R3-B02: per-message avatar shows the poster
+                        still — one autoplaying copy of the 7.7–9.1 MB
+                        working video per message stacked dozens of decoding
+                        videos in a long conversation. preload="none" + no
+                        autoPlay: nothing downloads until played. */}
                     <video
                       src={mediaUrl(isLight ? "thy-cheat-code-working-8bit-light.mp4" : "thy-cheat-code-working-8bit.mp4")}
-                      autoPlay
+                      preload="none"
+                      poster={mediaUrl(isLight ? "images/thy-cheat-code-idle-poster-light.webp" : "images/thy-cheat-code-idle-poster-dark.webp")}
                       muted
                       loop
                       playsInline

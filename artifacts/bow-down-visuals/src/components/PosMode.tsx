@@ -369,7 +369,7 @@ export default function PosMode({ shop, products, authed }: PosModeProps) {
                         aria-label={`Add ${p.name}`}
                       >
                         {p.image_url ? (
-                          <img src={p.image_url} alt="" className="h-20 w-full rounded-xl object-cover" />
+                          <img src={p.image_url} alt="" loading="lazy" className="h-20 w-full rounded-xl object-cover" />
                         ) : (
                           <div className="flex h-20 w-full items-center justify-center rounded-xl bg-black/40">
                             <ShoppingBag className="w-6 h-6 text-white/50" />

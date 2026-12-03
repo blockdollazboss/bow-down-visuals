@@ -176,7 +176,7 @@ export default function PublicPressKit() {
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {kit.photo_urls.slice(1).map((u, i) => (
-            <img key={i} src={u} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={t("press-public.photoAlt", { name: kit.artist_name, index: i + 1 })}
+            <img key={i} src={u} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={t("press-public.photoAlt", { name: kit.artist_name, index: i + 1 })} loading="lazy"
                  className="aspect-square object-cover rounded-xl border border-white/10" />
           ))}
         </div>
