@@ -27,7 +27,6 @@ export function AttachmentView({ attachments }: { attachments: LooseAttachment[]
               key={i}
               src={a.url} onError={(e) => { e.currentTarget.style.display = "none"; }}
               alt={a.alt ?? ""}
-              loading="lazy"
               className="max-h-[420px] w-full rounded-xl border border-[#2a2a2a] object-cover"
             />
           );
@@ -55,7 +54,7 @@ export function AttachmentView({ attachments }: { attachments: LooseAttachment[]
               className="flex items-center gap-3 rounded-xl border border-[#d4af37]/40 bg-gradient-to-r from-[#1a1408] to-[#0d0d0d] p-3 transition hover:border-[#d4af37]"
             >
               {a.image ? (
-                <img loading="lazy" src={a.image} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={a.alt ?? a.title ?? ""} className="h-14 w-14 rounded-lg object-cover" loading="lazy" />
+                <img loading="lazy" src={a.image} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={a.alt ?? a.title ?? ""} className="h-14 w-14 rounded-lg object-cover" />
               ) : (
                 <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-[#d4af37]/15">
                   <ShoppingBag className="h-6 w-6 text-[#d4af37]" />
@@ -79,7 +78,7 @@ export function AttachmentView({ attachments }: { attachments: LooseAttachment[]
               className="flex items-center gap-3 rounded-xl border border-[#2a2a2a] bg-[#111] p-3 transition hover:border-[#d4af37]/60"
             >
               {thumb ? (
-                <img loading="lazy" src={thumb} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={a.alt ?? a.title ?? ""} className="h-12 w-12 rounded-lg object-cover" loading="lazy" />
+                <img loading="lazy" src={thumb} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={a.alt ?? a.title ?? ""} className="h-12 w-12 rounded-lg object-cover" />
               ) : (
                 <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#d4af37]/15">
                   {isAudio ? <Music2 className="h-6 w-6 text-[#d4af37]" /> : <Play className="h-6 w-6 text-[#d4af37]" />}

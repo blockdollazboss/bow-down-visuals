@@ -128,7 +128,7 @@ export function CreatorCard({
               src={resolveMedia(creator.avatar_url)} onError={(e) => { e.currentTarget.style.display = "none"; }}
               alt={creator.display_name}
               className="h-20 w-20 rounded-full border-2 border-[#c9a84c]/40 object-cover"
-              loading="lazy"
+             
             />
           ) : (
             <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#c9a84c]/40 bg-gradient-to-b from-[#2a2118] to-[#0b0603] text-2xl font-black text-[#e8c86a]">
@@ -272,7 +272,7 @@ export function TrackRow({ track, rank, linkPath, kind }: { track: TrackLite; ra
             src={resolveMedia(track.artwork_url)} onError={(e) => { e.currentTarget.style.display = "none"; }}
             alt=""
             className="h-12 w-12 rounded-lg object-cover"
-            loading="lazy"
+           
           />
         ) : (
           <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-b from-[#2a2118] to-[#0b0603]">
@@ -335,7 +335,7 @@ export function VideoCard({ video, rank }: { video: VideoLite; rank?: number }) 
             src={resolveMedia(video.thumbnail_url)} onError={(e) => { e.currentTarget.style.display = "none"; }}
             alt={video.thumbnail_alt_text ?? video.title}
             className="h-full w-full object-cover"
-            loading="lazy"
+           
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#2a2118] to-[#0b0603]">
