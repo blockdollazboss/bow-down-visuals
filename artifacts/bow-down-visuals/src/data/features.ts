@@ -884,7 +884,7 @@ export const SITE_FEATURES: SiteFeature[] = [
     keywords: "brand calculator pricing deals sponsorship rate",
     route: "/brand-calculator",
     category: "business",
-    creditCost: "Free",
+    creditCost: "200 Visual Bucs",
     icon: BarChart3,
   },
 
