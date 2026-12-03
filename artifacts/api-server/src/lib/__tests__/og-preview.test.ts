@@ -81,6 +81,8 @@ describe("matchShareableRoute", () => {
     ["/bio/djshark", { kind: "bio", param: "djshark" }],
     ["/plan/q4-push", { kind: "plan", param: "q4-push" }],
     ["/review/AbC123_-xYz8901234567890", { kind: "review", param: "AbC123_-xYz8901234567890" }],
+    /* S1000-R5-C02: the live guest invite token link (base64url mint). */
+    ["/live/guest/AbC123_-xYz8901234567890abcDEF123", { kind: "live-guest", param: "AbC123_-xYz8901234567890abcDEF123" }],
     ["/sound/original-sound-1", { kind: "sound", param: "original-sound-1" }],
     ["/shop/shark-merch", { kind: "shop", param: "shark-merch" }],
     ["/templates", { kind: "templates", param: "" }],
@@ -198,6 +200,13 @@ describe("genericCard", () => {
     const card = genericCard({ kind: "splits", param: "0123abcdef" }, ORIGIN);
     expect(card.robots).toBe("noindex, nofollow");
     expect(card.url).toBe(`${ORIGIN}/splits/0123abcdef`);
+  });
+
+  it("noindexes live guest invites (unguessable share tokens, S1000-R5-C02)", () => {
+    const card = genericCard({ kind: "live-guest", param: "AbC123_-xYz8901234567890abcDEF123" }, ORIGIN);
+    expect(card.robots).toBe("noindex, nofollow");
+    expect(card.url).toBe(`${ORIGIN}/live/guest/AbC123_-xYz8901234567890abcDEF123`);
+    expect(card.title).toBe("Private live guest invite");
   });
 
   it("builds canonical-shaped URLs for the W3 lane 16 kinds", () => {
