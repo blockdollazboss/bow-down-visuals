@@ -482,14 +482,14 @@ export default function ChooseArtist() {
                         }}
                       >
                         <div className="flex items-center gap-2.5">
+                          {/* S1000-R2-B03: 40 px roster cards show the
+                              reference still, never an autoplaying video
+                              per card. preload="metadata" + no autoPlay
+                              means the video downloads nothing up front;
+                              the poster (or first frame) is the still.
+                              The large spotlight portrait above keeps
+                              playing — it is the intended living portrait. */}
                           {vault.reference_video_url ? (
-                            {/* S1000-R2-B03: 40 px roster cards show the
-                                reference still, never an autoplaying video
-                                per card. preload="metadata" + no autoPlay
-                                means the video downloads nothing up front;
-                                the poster (or first frame) is the still.
-                                The large spotlight portrait above keeps
-                                playing — it is the intended living portrait. */}
                             <video
                               src={vault.reference_video_url}
                               poster={vault.reference_image_url ?? undefined}
