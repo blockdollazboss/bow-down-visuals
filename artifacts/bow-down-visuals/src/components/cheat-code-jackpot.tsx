@@ -447,10 +447,11 @@ export function CheatCodeJackpot() {
  />
  <div className="relative mx-auto flex max-w-7xl items-center gap-3 px-4 py-2">
  <span aria-hidden="true" className="shrink-0 leading-none">
- {/* Light theme: transparent sprite — the webp has a baked black
-     background that reads as a black stamp on the cream banner. */}
+ {/* S1000-R4-B10: both themes use WebP — the transparent WebP sibling
+     (96 KB, verified RGBA with transparent corners) replaces the
+     2.03 MB light PNG for the same art. */}
  <img
- src={mediaUrl(isLight ? "images/thy-cheat-code-8bit-transparent.png" : "thy-cheat-code-8bit.webp")}
+ src={mediaUrl(isLight ? "images/thy-cheat-code-8bit-transparent.webp" : "thy-cheat-code-8bit.webp")}
  alt=""
  width={40}
  height={40}

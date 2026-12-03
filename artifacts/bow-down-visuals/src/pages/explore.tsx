@@ -113,7 +113,7 @@ export default function Explore() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {shorts.slice(0, 6).map((s) => (
               <div key={s.id} className={card}>
-                {s.thumbnail_url && <img src={s.thumbnail_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={s.thumbnail_alt_text ?? s.title} className="mb-3 h-36 w-full rounded-lg object-cover" />}
+                {s.thumbnail_url && <img loading="lazy" src={s.thumbnail_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={s.thumbnail_alt_text ?? s.title} className="mb-3 h-36 w-full rounded-lg object-cover" />}
                 <Link href={profileLink(s.creator.slug)} className="font-bold hover:text-[#e8c86a]">{s.title}</Link>
                 <p className="mt-1 text-xs text-white/50">
                   {s.view_count.toLocaleString()} views · {s.duration_sec}s · by{" "}
@@ -131,7 +131,7 @@ export default function Explore() {
             {creators.slice(0, 8).map((c) => (
               <div key={c.id} className={`${card} text-center`}>
                 {c.avatar_url
-                  ? <img src={c.avatar_url} alt="" className="mx-auto h-16 w-16 rounded-full object-cover" />
+                  ? <img loading="lazy" src={c.avatar_url} alt="" className="mx-auto h-16 w-16 rounded-full object-cover" />
                   : <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e8c86a]/20 text-2xl font-bold text-[#e8c86a]">{c.display_name[0]}</div>}
                 <Link href={profileLink(c.slug)} className="mt-2 block font-bold hover:text-[#e8c86a]">{c.display_name}</Link>
                 <p className="text-xs text-white/50">{c.vertical} · {c.follower_count.toLocaleString()} {t("artistSetup.statFollowers")}</p>
@@ -165,7 +165,7 @@ export default function Explore() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {events.slice(0, 6).map((e) => (
               <div key={e.id} className={card}>
-                {e.cover_url && <img src={e.cover_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="mb-3 h-28 w-full rounded-lg object-cover" />}
+                {e.cover_url && <img loading="lazy" src={e.cover_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="mb-3 h-28 w-full rounded-lg object-cover" />}
                 <span className="inline-block rounded-full bg-[#e8c86a]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#e8c86a]">{e.kind}</span>
                 <Link href={`/events/${e.id}`} className="mt-1 block font-bold hover:text-[#e8c86a]">{e.title}</Link>
                 <p className="mt-1 text-xs text-white/50">
@@ -186,7 +186,7 @@ export default function Explore() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {groups.slice(0, 6).map((g) => (
               <div key={g.id} className={card}>
-                {g.cover_url && <img src={g.cover_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="mb-3 h-28 w-full rounded-lg object-cover" />}
+                {g.cover_url && <img loading="lazy" src={g.cover_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="mb-3 h-28 w-full rounded-lg object-cover" />}
                 <Link href={`/groups/${g.slug}`} className="font-bold hover:text-[#e8c86a]">{g.name}</Link>
                 <p className="mt-1 line-clamp-2 text-xs text-white/50">{g.description}</p>
                 <p className="mt-1 text-xs text-white/50">{g.member_count.toLocaleString()} {t("broadcast.memberOther")}</p>

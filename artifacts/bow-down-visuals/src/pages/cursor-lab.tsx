@@ -71,7 +71,7 @@ function CursorPreview({ id }: { id: CursorId }) {
       return (
         <div className={base} style={{ overflow: "visible" }}>
           <img
-            src={mediaUrl("images/thy-cheat-code-8bit-transparent.png")}
+            src={mediaUrl("images/thy-cheat-code-8bit-transparent.webp")}
             alt=""
             className="w-12 h-12 object-contain"
             style={{ imageRendering: "pixelated", animation: "shark-swim 2s ease-in-out infinite", filter: imgFilter }}

@@ -263,7 +263,7 @@ export function MemeMachineSection({ settings, setSettings, bare }: MemeMachineS
             >
               <span className="flex items-center gap-2">
                 {f.id === "custom" && templateUrl && (
-                  <img src={templateUrl} alt="" className="h-8 w-8 rounded-md object-cover border border-primary/30 shrink-0" />
+                  <img loading="lazy" src={templateUrl} alt="" className="h-8 w-8 rounded-md object-cover border border-primary/30 shrink-0" />
                 )}
                 <p className={`text-xs font-black ${formatId === f.id ? "text-primary" : "text-white"}`}>
                   {f.id === "custom"

@@ -11,7 +11,7 @@ export function getDefaultWatermarkUrl(isLight: boolean): string {
   // Display consumers are plain <img> overlays/previews; the export
   // burn-in itself is server-side ffmpeg reading the local files
   // (WATERMARK_FILE_* below), so this URL only feeds display.
-  return mediaUrl(isLight ? "bdv-watermark-light.png" : "bdv-watermark.webp");
+  return mediaUrl(isLight ? "bdv-watermark-light.webp" : "bdv-watermark.webp");
 }
 
 /** Server-side filenames (relative to artifacts/bow-down-visuals/public/). */

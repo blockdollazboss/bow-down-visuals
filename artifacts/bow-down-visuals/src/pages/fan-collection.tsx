@@ -264,7 +264,7 @@ export default function FanCollectionPage() {
                 >
                   <span className="flex w-full items-center gap-4 rounded-[11px] bg-zinc-950 px-4 py-3">
                     {item.artworkUrl ? (
-                      <img
+                      <img loading="lazy"
                         src={item.artworkUrl}
                         alt=""
                         className="h-14 w-14 shrink-0 rounded object-cover"

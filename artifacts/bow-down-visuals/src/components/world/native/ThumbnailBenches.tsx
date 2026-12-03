@@ -400,7 +400,7 @@ export function ThumbnailBenches({
             {slots.map((slot) =>
               slot.status === "ready" ? (
                 <button key={slot.variation} type="button" onClick={() => setSelected(slot.variation)} className={`overflow-hidden rounded-lg border-2 ${selected === slot.variation ? "border-[#d4af37]" : "border-transparent"}`}>
-                  <img src={slot.url} alt={slot.variation} className="h-14 w-full object-cover" />
+                  <img loading="lazy" src={slot.url} alt={slot.variation} className="h-14 w-full object-cover" />
                 </button>
               ) : (
                 <div
@@ -442,7 +442,7 @@ export function ThumbnailBenches({
             ) : null}
             {variants.map((v) => (
               <div key={v.url} className={`overflow-hidden rounded-lg border-2 ${winner === v.url ? "border-[#d4af37]" : "border-transparent"}`}>
-                <img src={v.url} alt={v.label} className="aspect-video w-full object-cover" />
+                <img loading="lazy" src={v.url} alt={v.label} className="aspect-video w-full object-cover" />
                 <div className="flex items-center justify-between gap-1 px-1.5 py-1">
                   <span className="min-w-0 truncate text-[11px] font-bold">{v.label}</span>
                   {winner === v.url ? (
@@ -516,7 +516,7 @@ export function ThumbnailBenches({
         {testPreviews.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {testPreviews.map((p, i) => (
-              <img key={p} src={p} alt={t("worldCreateMedia.thCandidateAlt", { number: i + 1 })} className="h-14 w-24 rounded-lg object-cover" />
+              <img loading="lazy" key={p} src={p} alt={t("worldCreateMedia.thCandidateAlt", { number: i + 1 })} className="h-14 w-24 rounded-lg object-cover" />
             ))}
           </div>
         ) : null}
@@ -564,7 +564,7 @@ export function ThumbnailBenches({
                     </ul>
                     {improvedUrls[i] ? (
                       <div className="space-y-1.5" data-testid="world-thumbnail-ctr-improved">
-                        <img src={improvedUrls[i]} alt={t("worldCreateMedia.thImprovedAlt", { number: i + 1 })} className="aspect-video w-full max-w-md rounded-xl object-cover" />
+                        <img loading="lazy" src={improvedUrls[i]} alt={t("worldCreateMedia.thImprovedAlt", { number: i + 1 })} className="aspect-video w-full max-w-md rounded-xl object-cover" />
                         <div className="flex flex-wrap gap-2">
                           {winner === improvedUrls[i] ? (
                             <span className="text-xs font-bold text-[#d4af37]">{t("worldCreateMedia.thSavedAsWinner")}</span>

@@ -60,7 +60,7 @@ function StoriesSection({ profileId }: { profileId: string }) {
           {stories.map((s, i) => (
             <button key={s.id} onClick={() => setViewerIdx(i)} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
               <span className="rounded-full bg-gradient-to-tr from-[#d4af37] via-[#f5e08c] to-[#b8860b] p-[3px]">
-                <img src={s.media_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-[62px] w-[62px] rounded-full object-cover" />
+                <img loading="lazy" src={s.media_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-[62px] w-[62px] rounded-full object-cover" />
               </span>
               <span className="w-full truncate text-center text-[11px] text-neutral-300">{t("artistProfileSections.storyCaption")}</span>
             </button>
@@ -72,7 +72,7 @@ function StoriesSection({ profileId }: { profileId: string }) {
           {highlights.map((h) => (
             <div key={h.id} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5 opacity-90">
               <span className="flex h-[62px] w-[62px] items-center justify-center overflow-hidden rounded-full border border-[#d4af37]/50 bg-[#141414]">
-                {h.cover_url ? <img src={h.cover_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-full w-full object-cover" /> : <span className="text-[#d4af37] text-lg">✦</span>}
+                {h.cover_url ? <img loading="lazy" src={h.cover_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-full w-full object-cover" /> : <span className="text-[#d4af37] text-lg">✦</span>}
               </span>
               <span className="w-full truncate text-center text-[11px] text-neutral-300">{h.title}</span>
             </div>
@@ -284,7 +284,7 @@ export function MediaRowSection({ title, items, kind }: { title: string; items: 
           >
             <div className="flex items-center gap-3">
               {it.thumbnailUrl ? (
-                <img src={it.thumbnailUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-14 w-14 shrink-0 rounded object-cover" />
+                <img loading="lazy" src={it.thumbnailUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-14 w-14 shrink-0 rounded object-cover" />
               ) : (
                 <span
                   className="flex h-14 w-14 shrink-0 items-center justify-center rounded"
@@ -352,7 +352,7 @@ function SeriesSection({ title, series }: { title: string; series: SeriesEntry[]
               onClick={() => setOpen(open === s.id ? null : s.id)}
               className="flex w-full items-center gap-3 p-3 text-left"
             >
-              {s.thumbnailUrl && <img src={s.thumbnailUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-12 w-20 rounded object-cover" />}
+              {s.thumbnailUrl && <img loading="lazy" src={s.thumbnailUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-12 w-20 rounded object-cover" />}
               <span className="flex-1 font-semibold" style={{ color: "var(--ap-text)" }}>{s.title}</span>
               <ChevronDown
                 className="h-4 w-4 transition-transform"
@@ -368,7 +368,7 @@ function SeriesSection({ title, series }: { title: string; series: SeriesEntry[]
                     </div>
                     {season.episodes.map((ep) => (
                       <div key={ep.id} className="flex items-center gap-3 py-1.5">
-                        {ep.thumbnailUrl && <img src={ep.thumbnailUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-9 w-14 rounded object-cover" />}
+                        {ep.thumbnailUrl && <img loading="lazy" src={ep.thumbnailUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-9 w-14 rounded object-cover" />}
                         <span className="flex-1 truncate text-sm" style={{ color: "var(--ap-text)" }}>{ep.title}</span>
                         {ep.duration && <span className="text-xs" style={{ color: "var(--ap-muted)" }}>{ep.duration}</span>}
                       </div>
@@ -827,7 +827,7 @@ export function ShoutWallSection({ title, slug, preview }: { title: string; slug
               style={{ backgroundColor: "var(--ap-card)", borderColor: "var(--ap-border)" }}
             >
               <div className="mb-1 flex items-center gap-2">
-                {c.author_avatar_url && <img src={c.author_avatar_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-6 w-6 rounded-full object-cover" />}
+                {c.author_avatar_url && <img loading="lazy" src={c.author_avatar_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-6 w-6 rounded-full object-cover" />}
                 {c.author_slug ? (
                   <Link href={`/artist/${encodeURIComponent(c.author_slug)}`} className="text-xs font-bold underline decoration-dotted underline-offset-2" style={{ color: "var(--ap-primary)" }}>
                     {c.author_name}
@@ -928,7 +928,7 @@ function TopCreatorsSection({ title, slugs }: { title: string; slugs: string[] }
           return (
             <Link key={s} href={`/artist/${encodeURIComponent(s)}`} className="group w-20 shrink-0 text-center">
               {peek?.avatar_url ? (
-                <img
+                <img loading="lazy"
                   src={peek.avatar_url} onError={(e) => { e.currentTarget.style.display = "none"; }}
                   alt={peek.display_name}
                   className="mx-auto h-16 w-16 rounded-full border-2 object-cover transition group-hover:scale-105"

@@ -814,9 +814,9 @@ export function StudioBoard({ isLight, onContinueProject }: StudioBoardProps) {
                 }`}
               >
                 {c.portraitUrl ? (
-                  <img src={c.portraitUrl} alt="" className="h-7 w-7 rounded-full border border-[#d4af37] object-cover" />
+                  <img loading="lazy" src={c.portraitUrl} alt="" className="h-7 w-7 rounded-full border border-[#d4af37] object-cover" />
                 ) : c.loopUrl ? (
-                  <video src={c.loopUrl} muted playsInline className="h-7 w-7 rounded-full border border-[#d4af37] object-cover" />
+                  <video src={c.loopUrl} preload="none" muted playsInline className="h-7 w-7 rounded-full border border-[#d4af37] object-cover" />
                 ) : (
                   <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#d4af37] bg-gradient-to-br from-amber-300 to-amber-600 text-[11px] font-black text-black">
                     {characterMonogram(c.name)}

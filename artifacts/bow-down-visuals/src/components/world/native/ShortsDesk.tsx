@@ -573,7 +573,7 @@ export function ShortsDesk({
                           <button key={k.id} type="button" onClick={() => void watchShort(k.id)}
                             className="w-24 shrink-0 text-left bdv-touch-target focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] rounded-lg">
                             <span className={`block aspect-[9/16] overflow-hidden rounded-lg ${isLight ? "bg-[#F3E9CF]" : "bg-zinc-900"}`}>
-                              {k.thumbnail_url ? <img src={k.thumbnail_url} alt={k.title} className="h-full w-full object-cover" /> : null}
+                              {k.thumbnail_url ? <img loading="lazy" src={k.thumbnail_url} alt={k.title} className="h-full w-full object-cover" /> : null}
                             </span>
                             <span className={`mt-1 block truncate text-[11px] ${mutedTx}`}>{k.title}</span>
                             {k.king_featured_at && (
@@ -872,7 +872,7 @@ function KingDuetSection({
                     <div className="flex gap-3">
                       <button type="button" onClick={() => onWatch(c.id)} aria-label={t("worldShorts.kingWatch")}
                         className="h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-zinc-900 bdv-touch-target focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]">
-                        {c.thumbnail_url ? <img src={c.thumbnail_url} alt={c.title} className="h-full w-full object-cover" /> : null}
+                        {c.thumbnail_url ? <img loading="lazy" src={c.thumbnail_url} alt={c.title} className="h-full w-full object-cover" /> : null}
                       </button>
                       <div className="min-w-0 flex-1">
                         <p className={`truncate text-sm font-bold ${strong}`}>{c.title}</p>
@@ -911,7 +911,7 @@ function KingDuetSection({
                           candidates.map((d) => (
                             <div key={d.id} className={`flex items-center gap-2 rounded-lg p-2 ${isLight ? "bg-white/60" : "bg-black/30"}`}>
                               <button type="button" onClick={() => onWatch(d.id)} className="h-14 w-10 shrink-0 overflow-hidden rounded bg-zinc-900 bdv-touch-target focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]">
-                                {d.thumbnail_url ? <img src={d.thumbnail_url} alt={d.title} className="h-full w-full object-cover" /> : null}
+                                {d.thumbnail_url ? <img loading="lazy" src={d.thumbnail_url} alt={d.title} className="h-full w-full object-cover" /> : null}
                               </button>
                               <div className="min-w-0 flex-1">
                                 <p className={`truncate text-xs font-bold ${strong}`}>{d.title}</p>
@@ -957,7 +957,7 @@ function KingDuetSection({
                     <div className="flex gap-3">
                       <button type="button" onClick={() => onWatch(f.id)} aria-label={t("worldShorts.kingWatch")}
                         className="h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-zinc-900 bdv-touch-target focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]">
-                        {f.thumbnail_url ? <img src={f.thumbnail_url} alt={f.title} className="h-full w-full object-cover" /> : null}
+                        {f.thumbnail_url ? <img loading="lazy" src={f.thumbnail_url} alt={f.title} className="h-full w-full object-cover" /> : null}
                       </button>
                       <div className="min-w-0 flex-1">
                         <p className={`truncate text-sm font-bold ${strong}`}>{f.title}</p>

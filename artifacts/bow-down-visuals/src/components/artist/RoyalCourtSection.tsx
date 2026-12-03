@@ -210,7 +210,7 @@ export default function RoyalCourtSection({
                       #{m.position}
                     </span>
                     {m.avatarUrl ? (
-                      <img
+                      <img loading="lazy"
                         src={m.avatarUrl}
                         alt={m.displayName}
                         onError={(e) => {

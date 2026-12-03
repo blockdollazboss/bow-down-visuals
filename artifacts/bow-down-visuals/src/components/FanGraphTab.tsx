@@ -199,7 +199,7 @@ export default function FanGraphTab() {
             {fans.map((f) => (
               <div key={f.id} className="flex flex-wrap items-center gap-3 py-3">
                 {f.avatarUrl ? (
-                  <img src={f.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
+                  <img loading="lazy" src={f.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
                 ) : (
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 font-display text-sm font-black text-primary">
                     {(f.displayName ?? f.email ?? "?").slice(0, 1).toUpperCase()}

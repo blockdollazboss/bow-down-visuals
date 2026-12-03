@@ -247,7 +247,7 @@ export function First100FansCard() {
                 const inner = (
                   <>
                     {fan.avatarUrl ? (
-                      <img src={fan.avatarUrl} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
+                      <img loading="lazy" src={fan.avatarUrl} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
                     ) : (
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-black text-primary">
                         #{fan.fanNumber}

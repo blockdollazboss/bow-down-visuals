@@ -112,7 +112,7 @@ export default function KingDuetPickSection({ isOfficial }: { isOfficial: boolea
                 className="h-20 w-14 shrink-0 overflow-hidden rounded-lg"
                 style={{ backgroundColor: "var(--ap-surface)" }}
               >
-                {f.thumbnail_url ? <img src={f.thumbnail_url} alt={f.title} className="h-full w-full object-cover" /> : null}
+                {f.thumbnail_url ? <img loading="lazy" src={f.thumbnail_url} alt={f.title} className="h-full w-full object-cover" /> : null}
               </Link>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold" style={{ color: "var(--ap-text)" }}>{f.title}</p>

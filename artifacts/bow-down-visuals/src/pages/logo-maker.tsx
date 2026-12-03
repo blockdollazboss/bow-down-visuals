@@ -432,7 +432,7 @@ export function LogoMakerTool() {
               {recent.map((r) => (
                 <div key={r.at}>
                   <a href={r.url} target="_blank" rel="noreferrer" className="group block">
-                    <img src={r.url} alt={r.brandName} className="aspect-square w-full rounded-xl border border-white/[0.08] object-cover group-hover:border-primary/50 transition" />
+                    <img loading="lazy" src={r.url} alt={r.brandName} className="aspect-square w-full rounded-xl border border-white/[0.08] object-cover group-hover:border-primary/50 transition" />
                     <p className="text-xs text-white/50 mt-1 truncate">{r.brandName}</p>
                   </a>
                   <div className="mt-1.5">

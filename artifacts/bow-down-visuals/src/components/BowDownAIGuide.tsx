@@ -606,7 +606,7 @@ function ThemePlayerRow() {
           <button
             onClick={togglePlay}
             aria-label={playing ? t("bowDownAiGuide.pauseThemeAria") : t("bowDownAiGuide.playThemeAria")}
-            className="h-7 w-7 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 active:scale-95"
+            className="h-8 w-8 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 active:scale-95"
             style={{ background: "linear-gradient(135deg,#9B7515,#DAA520)", boxShadow: "0 0 8px rgba(218,165,32,0.50)" }}
           >
             {playing
@@ -639,7 +639,7 @@ function ThemePlayerRow() {
           <button
             onClick={toggleMute}
             aria-label={muted ? t("bowDownAiGuide.unmuteThemeAria") : t("bowDownAiGuide.muteThemeAria")}
-            className="h-6 w-6 flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/50 hover:text-white hover:border-white/20 transition-colors shrink-0"
+            className="h-8 w-8 flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/50 hover:text-white hover:border-white/20 transition-colors shrink-0"
           >
             {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
           </button>
@@ -1010,7 +1010,7 @@ export function BowDownAIGuide() {
                   40×40 via an invisible ::after extension. */}
               <button
                 onClick={toggleOpen}
-                className="relative flex items-center justify-center h-6 w-6 rounded-lg border border-white/10 bg-white/[0.04] text-white/40 hover:text-white hover:border-white/20 transition-colors after:absolute after:-inset-2 after:content-['']"
+                className="relative flex items-center justify-center h-8 w-8 rounded-lg border border-white/10 bg-white/[0.04] text-white/40 hover:text-white hover:border-white/20 transition-colors after:absolute after:-inset-2 after:content-['']"
                 aria-label={t("bowDownAiGuide.minimizePlaylistAria")}
               >
                 <Minimize2 className="h-3 w-3" />

@@ -159,7 +159,7 @@ export default function SpotlightPinSection({
                 className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-[#d4af37]/10 disabled:opacity-50"
               >
                 {item.artworkUrl ? (
-                  <img src={item.artworkUrl} alt="" className="h-9 w-9 shrink-0 rounded object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                  <img loading="lazy" src={item.artworkUrl} alt="" className="h-9 w-9 shrink-0 rounded object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 ) : (
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-[#d4af37]/15 text-[#d4af37]">
                     {item.kind === "track" ? <Music2 className="h-4 w-4" /> : <Clapperboard className="h-4 w-4" />}

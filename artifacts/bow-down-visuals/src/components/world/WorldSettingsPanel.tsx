@@ -178,7 +178,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
           data-testid="world-settings-close"
           onClick={onClose}
           aria-label={t("wave9.worldSettingsPanel.closeAria")}
-          className={`ml-auto flex h-7 w-7 items-center justify-center rounded-full border transition ${
+          className={`ml-auto flex h-8 w-8 items-center justify-center rounded-full border transition ${
             isLight
               ? "border-[#7A5A12]/30 text-[#6B5B36] hover:bg-[#C9A84C]/15"
               : "border-white/15 text-white/70 hover:bg-white/10"

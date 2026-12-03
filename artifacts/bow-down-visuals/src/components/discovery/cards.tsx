@@ -124,7 +124,7 @@ export function CreatorCard({
       <Link href={`/artist/${creator.slug}`}>
         <div className="relative mb-3 cursor-pointer">
           {creator.avatar_url ? (
-            <img
+            <img loading="lazy"
               src={resolveMedia(creator.avatar_url)} onError={(e) => { e.currentTarget.style.display = "none"; }}
               alt={creator.display_name}
               className="h-20 w-20 rounded-full border-2 border-[#c9a84c]/40 object-cover"
@@ -268,7 +268,7 @@ export function TrackRow({ track, rank, linkPath, kind }: { track: TrackLite; ra
       ) : null}
       <Link href={href} className="relative h-12 w-12 shrink-0 cursor-pointer">
         {track.artwork_url ? (
-          <img
+          <img loading="lazy"
             src={resolveMedia(track.artwork_url)} onError={(e) => { e.currentTarget.style.display = "none"; }}
             alt=""
             className="h-12 w-12 rounded-lg object-cover"
@@ -331,7 +331,7 @@ export function VideoCard({ video, rank }: { video: VideoLite; rank?: number }) 
     <article className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition-colors hover:border-[#e8c86a]/40">
       <Link href={`/watch/${video.id}`} className="relative block aspect-video cursor-pointer bg-black/40">
         {video.thumbnail_url ? (
-          <img
+          <img loading="lazy"
             src={resolveMedia(video.thumbnail_url)} onError={(e) => { e.currentTarget.style.display = "none"; }}
             alt={video.thumbnail_alt_text ?? video.title}
             className="h-full w-full object-cover"

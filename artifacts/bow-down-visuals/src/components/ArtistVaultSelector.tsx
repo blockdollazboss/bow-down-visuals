@@ -300,7 +300,7 @@ export function ArtistVaultSelector({ onLoad, loadedVaultId, loadedVault: loaded
           ) : loaded.reference_video_url ? (
             <video
               src={loaded.reference_video_url}
-              autoPlay
+              preload="none"
               muted
               loop
               playsInline

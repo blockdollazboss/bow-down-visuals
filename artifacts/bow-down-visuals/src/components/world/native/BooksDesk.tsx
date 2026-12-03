@@ -837,7 +837,7 @@ export function BooksDesk({ isLight }: { isLight: boolean }) {
                   }`}
                 >
                   {b.coverUrl ? (
-                    <img src={b.coverUrl} alt="" className="h-10 w-7 rounded object-cover" />
+                    <img loading="lazy" src={b.coverUrl} alt="" className="h-10 w-7 rounded object-cover" />
                   ) : (
                     <BookOpen className="h-4 w-4 text-[#d4af37]" />
                   )}

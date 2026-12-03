@@ -61,7 +61,7 @@ export function RichText({ body, className }: { body: string; className?: string
         ) : "king" in p ? (
           <KingSticker key={i} code={p.king} theme={theme} />
         ) : (
-          <img
+          <img loading="lazy"
             key={i}
             src={kingGifUrl(p.kingGif, theme) ?? ""}
             alt={`:${p.kingGif}:`}

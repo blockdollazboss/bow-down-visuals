@@ -936,7 +936,7 @@ export function LiveStudioDesk({ isLight, onStreamChange }: { isLight: boolean; 
                     }`}
                     data-testid={`world-live-bg-backdrop-${b.id}`}
                   >
-                    <img src={b.uri} alt="" className="aspect-video w-full rounded object-cover" />
+                    <img loading="lazy" src={b.uri} alt="" className="aspect-video w-full rounded object-cover" />
                     <span className={`mt-1 block text-[11px] font-bold leading-tight ${active ? "text-black" : muted}`}>{b.label}</span>
                   </button>
                 );

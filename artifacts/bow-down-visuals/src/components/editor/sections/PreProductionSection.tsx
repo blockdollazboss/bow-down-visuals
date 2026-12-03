@@ -379,7 +379,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
                         </div>
                         {f.url ? (
                           <div className="relative group">
-                            <img src={f.url} alt={t("preProductionSection.frameAlt", { label: f.label, n: shot.shotNumber })} className="w-full aspect-video object-cover" />
+                            <img loading="lazy" src={f.url} alt={t("preProductionSection.frameAlt", { label: f.label, n: shot.shotNumber })} className="w-full aspect-video object-cover" />
                             <a
                               href={f.url}
                               download={`shot-${shot.shotNumber}-${f.which}-frame.png`}
@@ -469,7 +469,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
                 <div key={a.id} className="rounded-xl overflow-hidden border border-white/[0.08] bg-white/[0.02]">
                   {a.imageUrl ? (
                     <div className="relative group">
-                      <img src={a.imageUrl} alt={a.prompt} className="w-full aspect-square object-cover" />
+                      <img loading="lazy" src={a.imageUrl} alt={a.prompt} className="w-full aspect-square object-cover" />
                       <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between">
                         <span className="text-[10px] text-white/80 line-clamp-2 flex-1">{a.prompt}</span>
                         <div className="flex gap-1 shrink-0 ml-1">

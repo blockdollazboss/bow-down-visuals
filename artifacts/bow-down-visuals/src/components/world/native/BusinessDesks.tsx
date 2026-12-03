@@ -2846,7 +2846,7 @@ export function PromoteDesk({
             <div className="flex flex-wrap gap-3" data-testid="world-promote-cards-gallery">
               {cards.map((c, i) => (
                 <figure key={`${c.url}-${i}`} className="w-44">
-                  <img src={c.url} alt="" className="w-44 rounded-xl border border-[#d4af37]/40 object-cover" />
+                  <img loading="lazy" src={c.url} alt="" className="w-44 rounded-xl border border-[#d4af37]/40 object-cover" />
                   <figcaption className={`mt-1 text-center text-[11px] font-semibold ${muted}`}>{c.style} · {c.size}</figcaption>
                   <div className="mt-1.5 grid grid-cols-2 gap-1" data-testid="world-promote-card-actions">
                     <button
@@ -2922,7 +2922,7 @@ export function PromoteDesk({
             <div className="mt-2 flex flex-wrap gap-3">
               {history.cards.map((c) => (
                 <figure key={c.id} className="w-44" data-testid="world-promote-history-card">
-                  <img src={c.url} alt="" className="w-44 rounded-xl border border-[#d4af37]/40 object-cover" />
+                  <img loading="lazy" src={c.url} alt="" className="w-44 rounded-xl border border-[#d4af37]/40 object-cover" />
                   <figcaption className={`mt-1 text-center text-[11px] font-semibold ${muted}`}>
                     {c.releaseTitle}
                     {c.artistName ? ` — ${c.artistName}` : ""} · {c.style} · {c.size}

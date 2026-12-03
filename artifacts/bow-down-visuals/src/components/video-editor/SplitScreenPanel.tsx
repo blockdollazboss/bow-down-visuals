@@ -669,7 +669,7 @@ export default function SplitScreenPanel({
                           className="shrink-0 w-20 rounded-lg border border-white/10 overflow-hidden hover:border-[#e8c86a]/60 transition-colors"
                         >
                           {scene.thumbnailUrl ? (
-                            <img src={scene.thumbnailUrl} alt="" className="h-12 w-full object-cover" />
+                            <img loading="lazy" src={scene.thumbnailUrl} alt="" className="h-12 w-full object-cover" />
                           ) : (
                             <div className="h-12 w-full bg-white/5 flex items-center justify-center">
                               <Film className="h-5 w-5 text-white/50" />

@@ -582,7 +582,7 @@ function MarketplaceStand({ isLight, isGuest }: { isLight: boolean; isGuest: boo
               return (
               <NativeCard key={p.id} isLight={isLight}>
                 {p.image_url ? (
-                  <img src={p.image_url} alt={p.name} className="mb-2 h-28 w-full rounded-xl object-cover" />
+                  <img loading="lazy" src={p.image_url} alt={p.name} className="mb-2 h-28 w-full rounded-xl object-cover" />
                 ) : null}
                 <p className={`truncate text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{p.name}</p>
                 {p.description && <p className={`mt-0.5 line-clamp-2 text-xs ${muted(isLight)}`}>{p.description}</p>}
@@ -3610,7 +3610,7 @@ function StandManager({
                             className="flex min-w-0 flex-1 items-center gap-2 text-left"
                           >
                             {p.image_url ? (
-                              <img src={p.image_url} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
+                              <img loading="lazy" src={p.image_url} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
                             ) : (
                               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${isLight ? "bg-[#C9A84C]/15" : "bg-white/5"}`}>
                                 <ShoppingBag className="h-4 w-4 text-[#d4af37]" />
@@ -4389,7 +4389,7 @@ function BrandingShopStand({ isLight, isGuest }: { isLight: boolean; isGuest: bo
                       <div className="mt-2">
                         {rugLogo ? (
                           <p className="flex items-center gap-2 text-xs font-semibold">
-                            <img src={rugLogo.url} alt="" className="h-8 w-8 rounded object-contain" />
+                            <img loading="lazy" src={rugLogo.url} alt="" className="h-8 w-8 rounded object-contain" />
                             <span className="min-w-0 flex-1 truncate">{rugLogo.fileName}{t("worldCommerceStands.brandLogoReadySuffix")}</span>
                             <button type="button" onClick={() => setRugLogo(null)} className={chipBtn(isLight)}>{t("worldCommerceStands.brandChange")}</button>
                           </p>
@@ -4482,7 +4482,7 @@ function BrandingShopStand({ isLight, isGuest }: { isLight: boolean; isGuest: bo
             <div className="flex flex-wrap gap-2">
               {design.mockups.map((m) => (
                 <span key={m.product} className="inline-flex flex-col items-center gap-1">
-                  <img src={m.url} alt={productByKey(m.product).label} className="h-16 w-16 rounded-xl object-cover" />
+                  <img loading="lazy" src={m.url} alt={productByKey(m.product).label} className="h-16 w-16 rounded-xl object-cover" />
                   <span className={`text-[11px] font-semibold ${muted(isLight)}`}>{productByKey(m.product).label}</span>
                 </span>
               ))}
@@ -5650,7 +5650,7 @@ function CrownsStand({ isLight, isGuest }: { isLight: boolean; isGuest: boolean 
                   : isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`}
               >
                 {row.avatarUrl ? (
-                  <img src={row.avatarUrl} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" />
+                  <img loading="lazy" src={row.avatarUrl} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" />
                 ) : (
                   <Crown className="h-4 w-4 shrink-0 text-[#d4af37]" />
                 )}

@@ -104,7 +104,7 @@ export function KingTokenText({
         const url = kingGifUrl(p.code, t);
         if (!url) return <span key={i}>{`:${p.code}:`}</span>;
         return (
-          <img
+          <img loading="lazy"
             key={i}
             src={url}
             alt={`:${p.code}:`}
@@ -226,7 +226,7 @@ export function EmojiTray({
                 }}
                 className="rounded-xl p-1 transition hover:scale-110 hover:bg-[#d4af37]/15"
               >
-                <img
+                <img loading="lazy"
                   src={kingEmojiUrl(e.code, theme) ?? ""}
                   alt={e.label}
                   draggable={false}
@@ -252,6 +252,7 @@ export function EmojiTray({
                 <img
                   src={kingGifUrl(g.code, theme) ?? ""}
                   alt={g.label}
+                  loading="lazy"
                   draggable={false}
                   className="h-16 w-16 object-cover"
                 />

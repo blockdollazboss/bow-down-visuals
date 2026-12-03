@@ -896,7 +896,7 @@ export default function BrandingShop() {
                         <div className="mt-3">
                           {rugLogos["rug"] ? (
                             <div className="flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
-                              <img
+                              <img loading="lazy"
                                 src={rugLogos["rug"].url}
                                 alt={t("brandingShop.uploadedLogo")}
                                 className="h-12 w-12 rounded object-contain bg-white/10"
@@ -1099,7 +1099,7 @@ export default function BrandingShop() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     {design.mockups.map((m) => (
                       <div key={m.product} className="overflow-hidden rounded-2xl border border-white/10">
-                        <img src={m.url} alt={t("brandingShop.mockupAlt", { product: productByKey(m.product).label })} className="aspect-square w-full object-cover" />
+                        <img loading="lazy" src={m.url} alt={t("brandingShop.mockupAlt", { product: productByKey(m.product).label })} className="aspect-square w-full object-cover" />
                         <div className="flex items-center justify-between bg-black/60 px-4 py-2.5">
                           <span className="text-sm font-semibold">{productByKey(m.product).label}</span>
                           <span className="text-sm font-bold text-primary">{money(productByKey(m.product).priceCents)}</span>
@@ -1348,7 +1348,7 @@ export default function BrandingShop() {
                       <div key={idx} className={`flex items-center gap-3 rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/10 overflow-hidden">
                           {item.logoUrl ? (
-                            <img src={item.logoUrl} alt={t("brandingShop.logo")} className="h-full w-full object-contain" />
+                            <img loading="lazy" src={item.logoUrl} alt={t("brandingShop.logo")} className="h-full w-full object-contain" />
                           ) : (
                             <p.icon className="h-6 w-6 text-primary" />
                           )}
@@ -1822,7 +1822,7 @@ function MerchTab() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {mockups.map((m) => (
                   <div key={m.url} className={`rounded-2xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                    <img src={m.url} alt={t("merch.mockupAlt")} className="w-full rounded-xl aspect-square object-cover" />
+                    <img loading="lazy" src={m.url} alt={t("merch.mockupAlt")} className="w-full rounded-xl aspect-square object-cover" />
                     <div className="mt-3 flex gap-2">
                       <a
                         href={m.url}
@@ -1921,7 +1921,7 @@ function MerchTab() {
             const profit = validPrice ? priceCents - d.base_cost_cents - commission : null;
             return (
               <div key={d.id} className={`rounded-2xl border p-4 sm:flex gap-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <img src={d.image_url} alt={d.title} className="w-full sm:w-36 aspect-square rounded-xl object-cover shrink-0" />
+                <img loading="lazy" src={d.image_url} alt={d.title} className="w-full sm:w-36 aspect-square rounded-xl object-cover shrink-0" />
                 <div className="mt-3 sm:mt-0 flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

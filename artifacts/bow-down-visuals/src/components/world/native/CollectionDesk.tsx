@@ -189,7 +189,7 @@ export function CollectionDesk({ isLight }: { isLight: boolean }) {
                     className={`flex items-center gap-3 rounded-xl border p-3 ${cardCls}`}
                   >
                     {item.artworkUrl ? (
-                      <img
+                      <img loading="lazy"
                         src={item.artworkUrl}
                         alt=""
                         className="h-12 w-12 shrink-0 rounded object-cover"

@@ -157,7 +157,7 @@ export default function LyricStoriesSection() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {cards.map((card, i) => (
               <div key={i} className="overflow-hidden rounded-2xl border border-white/10 bg-black/40">
-                {card.imageUrl && <img src={card.imageUrl} alt={card.lyricExcerpt} className="aspect-[9/16] w-full object-cover" />}
+                {card.imageUrl && <img loading="lazy" src={card.imageUrl} alt={card.lyricExcerpt} className="aspect-[9/16] w-full object-cover" />}
                 <div className="p-3">
                   <p className="text-xs font-bold text-white leading-snug">“{card.lyricExcerpt}”</p>
                   <a href={card.imageUrl} download target="_blank" rel="noreferrer"

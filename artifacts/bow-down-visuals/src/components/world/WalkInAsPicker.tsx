@@ -419,7 +419,6 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
                     src={c.loopUrl ?? undefined}
                     muted
                     loop
-                    autoPlay
                     playsInline
                     preload="metadata"
                     className="h-12 w-12 shrink-0 rounded-xl object-cover"

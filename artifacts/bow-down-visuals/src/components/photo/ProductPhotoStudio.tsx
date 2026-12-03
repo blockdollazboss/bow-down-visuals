@@ -264,7 +264,7 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
                     <div className="flex flex-wrap gap-2">
                       {recent.map((r) => (
                         <button key={r.url} onClick={() => setProductUrl(r.url)} className="overflow-hidden rounded-lg border border-white/10 hover:border-primary/50">
-                          <img src={r.url} alt={r.name} className="h-14 w-14 object-cover" />
+                          <img loading="lazy" src={r.url} alt={r.name} className="h-14 w-14 object-cover" />
                         </button>
                       ))}
                     </div>

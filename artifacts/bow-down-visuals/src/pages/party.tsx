@@ -219,7 +219,7 @@ function CoinShower({ burstKey }: { burstKey: number }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
       {coins.map((c, i) => (
-        <img
+        <img loading="lazy"
           key={i}
           src={COIN_IMG}
           alt=""

@@ -8,8 +8,8 @@
  *    a King Shark palace guard (the owner's ruling: a King Shark,
  *    never his main character). TWO approved guards stand in the
  *    hall (owner approval, 2026-10-16): the male guard in the slot
- *    at public/world/default-character.png and the female guard at
- *    public/world/default-character-female.png. A presence with no
+ *    at public/world/default-character.webp and the female guard at
+ *    public/world/default-character-female.webp. A presence with no
  *    explicit pick wears the guard a deterministic hash of its
  *    identity deals it, so the hall reads as a guard corps rather
  *    than clones of one figure, and a person keeps the same guard
@@ -27,10 +27,10 @@
 import { mediaUrl } from "../media-cdn";
 
 /** The asset slot for the approved male palace-guard art (public/). */
-export const DEFAULT_CHARACTER_PATH = "/world/default-character.png";
+export const DEFAULT_CHARACTER_PATH = "/world/default-character.webp";
 
 /** The asset slot for the approved female palace-guard art (public/). */
-export const DEFAULT_CHARACTER_FEMALE_PATH = "/world/default-character-female.png";
+export const DEFAULT_CHARACTER_FEMALE_PATH = "/world/default-character-female.webp";
 
 /** The King's own portrait art (public/): the cleaned King portrait —
  *  his official profile art (migration 0125). When the King stands
@@ -38,7 +38,7 @@ export const DEFAULT_CHARACTER_FEMALE_PATH = "/world/default-character-female.pn
  *  character on the gold-framed easel panel); this is the art that
  *  portrait carries, and it is what his fixture post falls back to
  *  when the 3D body cannot load (guard-fixtures' fallback law). */
-export const KING_PORTRAIT_PATH = "/images/shark-king-clean-authority.png";
+export const KING_PORTRAIT_PATH = "/images/shark-king-clean-authority.webp";
 
 /** Which of the two house guards a default presence stands as. */
 export type GuardVariant = "male" | "female";

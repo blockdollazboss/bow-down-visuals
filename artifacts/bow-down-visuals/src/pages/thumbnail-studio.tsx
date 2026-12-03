@@ -863,7 +863,7 @@ export function ThumbnailMakerModule() {
                   <button
                     type="button"
                     onClick={clearFacePhoto}
-                    className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600"
+                    className="absolute -top-2 -right-2 h-8 w-8 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600"
                     aria-label={t("thumbnailMaker.removeFaceAria")}
                   >
                     <X className="h-3.5 w-3.5" />
@@ -1440,7 +1440,7 @@ function ThumbnailAbTester() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             {previews.map((src, i) => (
               <div key={i} className={isLight ? "relative rounded-xl overflow-hidden border border-black/10 bg-[#F7F1E3]" : "relative rounded-xl overflow-hidden border border-white/10 bg-[#0a0a0a]"}>
-                <img src={src} alt={t("thumbnailTest.thumbnailAlt", { n: i + 1 })} className="w-full aspect-video object-cover" />
+                <img loading="lazy" src={src} alt={t("thumbnailTest.thumbnailAlt", { n: i + 1 })} className="w-full aspect-video object-cover" />
                 <span className="absolute top-2 left-2 text-xs font-bold bg-black/70 text-amber-300 px-2 py-0.5 rounded">
                   {i + 1}
                 </span>
@@ -1528,7 +1528,7 @@ function ThumbnailAbTester() {
                       <span className="text-2xl font-black text-amber-300 tabular-nums">{a.scores.overall}</span>
                     </div>
                     {previews[a.index] && (
-                      <img
+                      <img loading="lazy"
                         src={previews[a.index]}
                         alt={t("thumbnailTest.thumbnailAlt", { n: a.index + 1 })}
                         className={isLight ? "w-full aspect-video object-cover rounded-lg border border-black/10 mb-4" : "w-full aspect-video object-cover rounded-lg border border-white/10 mb-4"}
@@ -1566,7 +1566,7 @@ function ThumbnailAbTester() {
                     {improvedUrls[a.index] ? (
                       <div>
                         <p className="text-xs font-semibold text-green-400 mb-2">{t("thumbnailTest.improvedHeading")}</p>
-                        <img
+                        <img loading="lazy"
                           src={improvedUrls[a.index]}
                           alt={t("thumbnailTest.improvedAlt")}
                           className="w-full aspect-video object-cover rounded-lg border border-emerald-500/30 mb-2"

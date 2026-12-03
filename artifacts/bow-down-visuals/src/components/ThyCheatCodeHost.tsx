@@ -126,9 +126,13 @@ export function ThyCheatCodeHost() {
         {/* Coach header — him, in first person */}
         <div className="flex items-start gap-4 p-5 sm:p-6">
           <div className="h-20 w-20 shrink-0 overflow-hidden border-4 border-[#C9A84C] bg-black shadow-[0_0_24px_rgba(201,168,76,0.25)]">
+            {/* S1000-R4-B01: expanded card shows the poster still in its
+                80x80 box — preload="none" + no autoPlay means the
+                7.2-8.6 MB making video no longer downloads on expand. */}
             <video
               src={mediaUrl(isLight ? "thy-cheat-code-making-8bit-light-v2.mp4" : "thy-cheat-code-making-8bit.mp4")}
-              autoPlay
+              preload="none"
+              poster={mediaUrl(isLight ? "images/thy-cheat-code-idle-poster-light.webp" : "images/thy-cheat-code-idle-poster-dark.webp")}
               muted
               loop
               playsInline

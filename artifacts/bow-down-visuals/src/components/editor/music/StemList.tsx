@@ -408,7 +408,7 @@ function ToggleBtn({
       onClick={onClick}
       title={title}
       data-testid={testId}
-      className={`h-7 w-7 rounded-lg border flex items-center justify-center transition-colors ${
+      className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-colors ${
         active ? activeCls : "border-white/10 bg-white/5 text-white/45 hover:text-white hover:bg-white/10"
       }`}
     >

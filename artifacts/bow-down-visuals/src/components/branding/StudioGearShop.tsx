@@ -599,7 +599,7 @@ export default function StudioGearShop() {
                     />
                     {s.artworkUrl ? (
                       <div className="flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
-                        <img src={s.artworkUrl} alt={t("studioGearShop.yourArtwork")} className="h-10 w-10 rounded object-contain bg-white/10" />
+                        <img loading="lazy" src={s.artworkUrl} alt={t("studioGearShop.yourArtwork")} className="h-10 w-10 rounded object-contain bg-white/10" />
                         <p className="min-w-0 flex-1 truncate text-xs font-bold text-primary">{s.artworkName}</p>
                         <button
                           onClick={() => patchSel(p.id, { artworkUrl: "", artworkName: "" })}
@@ -819,7 +819,7 @@ export default function StudioGearShop() {
                       <p className="text-sm font-bold">{t("studioGearShop.yourDesignProofIsReady")}</p>
                       <p className="mt-1 text-xs text-white/50"> {t("studioGearShop.productionStartsOnlyWhenYou")} </p>
                       {o.proofUrl && (
-                        <img src={o.proofUrl} alt={t("studioGearShop.designProof")} className="mt-3 max-h-64 w-full rounded-xl border border-white/10 object-contain" />
+                        <img loading="lazy" src={o.proofUrl} alt={t("studioGearShop.designProof")} className="mt-3 max-h-64 w-full rounded-xl border border-white/10 object-contain" />
                       )}
                       {o.proofNote && <p className="mt-2 text-xs text-white/50">{o.proofNote}</p>}
                       <div className="mt-3 flex flex-wrap gap-2">

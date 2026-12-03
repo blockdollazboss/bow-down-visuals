@@ -2267,7 +2267,7 @@ export function CoverArtDesk(props: CreateDeskProps) {
           <div className="flex flex-wrap gap-2">
             {coverHistory.map((url) => (
               <button key={url} type="button" onClick={() => restoreCover(url)} className={`overflow-hidden rounded-lg border ${coverUrl === url ? "border-[#d4af37]" : isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}>
-                <img src={url} alt={t("worldCreateDesk.coverFromSessionAlt")} className="h-12 w-12 object-cover" />
+                <img loading="lazy" src={url} alt={t("worldCreateDesk.coverFromSessionAlt")} className="h-12 w-12 object-cover" />
               </button>
             ))}
           </div>
@@ -2484,7 +2484,7 @@ export function ThumbnailDesk(props: CreateDeskProps) {
                 className={`overflow-hidden rounded-lg border ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`}
                 title={a.label}
               >
-                <img src={a.url} alt={a.label} className="h-12 w-20 object-cover" />
+                <img loading="lazy" src={a.url} alt={a.label} className="h-12 w-20 object-cover" />
               </button>
             ))}
           </div>

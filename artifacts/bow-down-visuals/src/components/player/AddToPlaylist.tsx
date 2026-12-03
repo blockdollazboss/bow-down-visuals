@@ -149,7 +149,7 @@ export function AddToPlaylist({
                     className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/5 border border-transparent hover:border-white/10 transition-colors text-left"
                   >
                     {pl.cover_url ? (
-                      <img src={pl.cover_url} alt="" className="h-10 w-10 rounded-lg object-cover" />
+                      <img loading="lazy" src={pl.cover_url} alt="" className="h-10 w-10 rounded-lg object-cover" />
                     ) : (
                       <div className="h-10 w-10 rounded-lg bg-[#e8c86a]/10 flex items-center justify-center">
                         <ListMusic className="h-5 w-5 text-[#e8c86a]/60" />

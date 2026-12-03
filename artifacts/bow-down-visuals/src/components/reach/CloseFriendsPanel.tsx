@@ -60,7 +60,7 @@ export default function CloseFriendsPanel() {
         {friends.map((f) => (
           <li key={f.userId} className="flex items-center justify-between gap-2 text-sm">
             <span className="flex min-w-0 items-center gap-2">
-              {f.profile?.avatarUrl ? <img src={f.profile.avatarUrl} alt="" className="h-7 w-7 rounded-full object-cover" /> : <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e8c86a]/20 text-xs font-bold text-[#e8c86a]">{f.profile?.displayName?.[0] ?? "?"}</span>}
+              {f.profile?.avatarUrl ? <img loading="lazy" src={f.profile.avatarUrl} alt="" className="h-7 w-7 rounded-full object-cover" /> : <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e8c86a]/20 text-xs font-bold text-[#e8c86a]">{f.profile?.displayName?.[0] ?? "?"}</span>}
               <span className="truncate">{f.profile?.displayName ?? "Creator"}</span>
             </span>
             <button aria-label={t("closeFriendsPanel.remove_from_your_circle")}

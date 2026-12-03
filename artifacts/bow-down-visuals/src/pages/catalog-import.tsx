@@ -547,7 +547,7 @@ export default function CatalogImport() {
               return (
                 <div key={item.id} className={`rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/[0.03]"}`}>
                   <div className="flex flex-wrap items-start gap-3">
-                    {item.thumbnailUrl && <img src={item.thumbnailUrl} alt="" className="h-14 w-24 shrink-0 rounded-lg object-cover" />}
+                    {item.thumbnailUrl && <img loading="lazy" src={item.thumbnailUrl} alt="" className="h-14 w-24 shrink-0 rounded-lg object-cover" />}
                     <div className="min-w-0 flex-1">
                       <p className={`truncate text-sm font-black ${head}`}>{item.title}</p>
                       <p className={`mt-0.5 flex flex-wrap items-center gap-2 text-xs ${sub}`}>

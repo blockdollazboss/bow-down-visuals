@@ -361,7 +361,7 @@ export function IntrosOutrosTool() {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {recent.map((r) => (
                 <a key={r.at} href={r.url} target="_blank" rel="noreferrer" className="group">
-                  <video src={r.url} muted playsInline className="aspect-video w-full rounded-xl border border-white/[0.08] object-cover group-hover:border-primary/50 transition" />
+                  <video src={r.url} preload="metadata" muted playsInline className="aspect-video w-full rounded-xl border border-white/[0.08] object-cover group-hover:border-primary/50 transition" />
                   <p className="text-xs text-white/50 mt-1 truncate">{r.channelName} · {t(r.type === "intro" ? "introsOutros.introLabel" : "introsOutros.outroLabel")}</p>
                 </a>
               ))}

@@ -189,7 +189,7 @@ export default function RoyalCourtPicker() {
                   <li key={id} className="flex items-center gap-2 rounded-lg border border-amber-400/25 bg-amber-400/5 px-2.5 py-1.5">
                     <span className="w-7 shrink-0 text-center text-xs font-black text-amber-300">#{i + 1}</span>
                     {m?.avatarUrl ? (
-                      <img src={m.avatarUrl} alt="" className="h-7 w-7 shrink-0 rounded-full border border-amber-400/60 object-cover" />
+                      <img loading="lazy" src={m.avatarUrl} alt="" className="h-7 w-7 shrink-0 rounded-full border border-amber-400/60 object-cover" />
                     ) : (
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-400/60 text-[11px] font-black text-amber-300">
                         {(m?.displayName ?? "?").slice(0, 1).toUpperCase()}
@@ -251,7 +251,7 @@ export default function RoyalCourtPicker() {
                 return (
                   <span key={c.profileId} className="flex items-center gap-2 rounded-full border border-white/12 bg-black/30 py-1 pl-1 pr-2">
                     {c.avatarUrl ? (
-                      <img src={c.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
+                      <img loading="lazy" src={c.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
                     ) : (
                       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] font-black text-white/70">
                         {c.displayName.slice(0, 1).toUpperCase()}

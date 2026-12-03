@@ -216,7 +216,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
           <button
             aria-label={t("myClips.close")}
             onClick={onClose}
-            className="h-7 w-7 flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-white/50 hover:text-white transition-colors"
+            className="h-8 w-8 flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-white/50 hover:text-white transition-colors"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -567,7 +567,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
           <button
             aria-label={t("myClips.close")}
             onClick={onClose}
-            className="h-7 w-7 flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-white/50 hover:text-white transition-colors"
+            className="h-8 w-8 flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-white/50 hover:text-white transition-colors"
           >
             <X className="h-3.5 w-3.5" />
           </button>

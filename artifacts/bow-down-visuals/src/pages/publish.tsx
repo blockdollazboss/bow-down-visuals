@@ -1430,7 +1430,7 @@ export default function Publish() {
                 <SectionBoundary key={`${d.kind}-${d.id}`} name="publish-content-row" variant="compact">
                 <div className={`flex items-center gap-3 rounded-2xl border p-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                   {d.artwork_url
-                    ? <img src={d.artwork_url} alt="" className="h-12 w-12 rounded-xl object-cover border border-white/10 shrink-0" />
+                    ? <img loading="lazy" src={d.artwork_url} alt="" className="h-12 w-12 rounded-xl object-cover border border-white/10 shrink-0" />
                     : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] text-white/50">
                         {d.kind === "audio" ? <AudioLines className="h-5 w-5" /> : <Video className="h-5 w-5" />}
                       </div>}

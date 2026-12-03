@@ -121,7 +121,7 @@ export function ThemePlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const audio = new Audio(AUDIO_SRC);
     audio.loop    = true;
-    audio.preload = "auto";
+    audio.preload = "metadata";
     audio.volume  = 0.65;
     audio.muted   = false;
     audioRef.current = audio;

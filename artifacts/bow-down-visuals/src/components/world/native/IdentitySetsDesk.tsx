@@ -373,7 +373,7 @@ export function IdentitySetsDesk({ isLight, isGuest }: { isLight: boolean; isGue
                 }`}
               >
                 {v.portraitUrl ? (
-                  <img src={v.portraitUrl} alt="" className="h-5 w-5 rounded-full object-cover" />
+                  <img loading="lazy" src={v.portraitUrl} alt="" className="h-5 w-5 rounded-full object-cover" />
                 ) : null}
                 {v.name}
                 {!v.isOwn ? <span className="opacity-70">{t("worldCreatorRooms.identitySharedSuffix")}</span> : null}
@@ -437,7 +437,7 @@ export function IdentitySetsDesk({ isLight, isGuest }: { isLight: boolean; isGue
                   ) : null}
                   {set.photos.map((photo) => (
                     <div key={photo.id} className={`overflow-hidden rounded-2xl border ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5"}`} data-testid={`world-identity-sets-photo-${photo.id}`}>
-                      <img src={photo.imageUrl} alt={t("worldCreatorRooms.identityPhotoAlt", { name: selected.name, angle: angleLabel(photo.angle) })} className="aspect-square w-full object-cover" />
+                      <img loading="lazy" src={photo.imageUrl} alt={t("worldCreatorRooms.identityPhotoAlt", { name: selected.name, angle: angleLabel(photo.angle) })} className="aspect-square w-full object-cover" />
                       <div className="px-2.5 py-2">
                         <div className={strong}>
                           <PhotoLabels angle={photo.angle} expression={photo.expression} wardrobe={photo.wardrobe} source={photo.source} />
@@ -595,7 +595,7 @@ export function IdentitySetsDesk({ isLight, isGuest }: { isLight: boolean; isGue
                               data-testid={`world-identity-sets-override-${c.id}`}
                               title={`${angleLabel(c.angle)} · ${expressionLabel(c.expression)}${c.score !== null ? t("worldCreatorRooms.identityMatchSuffix", { score: c.score }) : ""}`}
                             >
-                              <img src={c.imageUrl} alt="" className="h-5 w-5 rounded-full object-cover" />
+                              <img loading="lazy" src={c.imageUrl} alt="" className="h-5 w-5 rounded-full object-cover" />
                               {c.isMain ? t("worldCreatorRooms.identityMainChip") : angleLabel(c.angle)}
                               {c.score !== null ? ` · ${c.score}` : ""}
                             </button>

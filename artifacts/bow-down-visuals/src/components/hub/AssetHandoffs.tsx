@@ -374,7 +374,7 @@ export function AssetHandoffs({ asset, handoffs, lyricsText, coverUrl, topic, pr
                   <audio src={r.url} controls className="w-full" />
                 )}
                 {r.url && meta.resultMedia === "image" && (
-                  <img src={r.url} alt={r.label} className="max-h-56 rounded-lg border border-white/10" />
+                  <img loading="lazy" src={r.url} alt={r.label} className="max-h-56 rounded-lg border border-white/10" />
                 )}
                 {r.text && (
                   <p className="text-xs text-white/70 whitespace-pre-wrap max-h-40 overflow-y-auto">{r.text}</p>

@@ -1798,7 +1798,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
                   <div key={i} className="overflow-hidden rounded-xl border border-white/10 bg-black/40">
                     <div className="aspect-[9/16] bg-black/60">
                       {thumb.imageUrl ? (
-                        <img src={thumb.imageUrl} alt={t("repurpose.thumbs.alt", { n: i + 1 })} className="h-full w-full object-cover" />
+                        <img loading="lazy" src={thumb.imageUrl} alt={t("repurpose.thumbs.alt", { n: i + 1 })} className="h-full w-full object-cover" />
                       ) : (
                         <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
                           {thumbJob?.status === "failed" ? (

@@ -10,8 +10,8 @@ export function ThemedSharkImage({ className = "" }: { className?: string }) {
     <img
       src={
         isLight
-          ? `${base}images/shark-king-light-bowing.png`
-          : `${base}images/shark-king-clean-authority.png`
+          ? `${base}images/shark-king-light-bowing.webp`
+          : `${base}images/shark-king-clean-authority.webp`
       }
       alt="Thy Cheat Code, the Shark King"
       className={className}

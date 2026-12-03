@@ -347,7 +347,7 @@ export function VideoTemplateBench({
                       </div>
                       {filled ? (
                         slotAcceptsMedia(slot, filled) && !/\.(mp4|mov|m4v|webm|avi|mkv)(\?|#|$)/i.test(filled) ? (
-                          <img src={filled} alt={slot.label} className="mt-2 max-h-28 rounded-lg object-cover" />
+                          <img loading="lazy" src={filled} alt={slot.label} className="mt-2 max-h-28 rounded-lg object-cover" />
                         ) : (
                           <video src={filled} className="mt-2 max-h-28 rounded-lg" muted playsInline preload="metadata" />
                         )

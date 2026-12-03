@@ -200,7 +200,7 @@ export default function SupporterBoardSection({ slug }: { slug: string }) {
                     {e.rank}
                   </span>
                   {e.avatarUrl ? (
-                    <img src={e.avatarUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                    <img loading="lazy" src={e.avatarUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
                   ) : (
                     <span
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold"

@@ -146,7 +146,7 @@ export default function ChannelModerators({ className = "" }: { className?: stri
               {moderators.map((m) => (
                 <li key={m.userId} className="flex items-center gap-2.5" data-testid="moderator-row">
                   {m.avatarUrl ? (
-                    <img src={m.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+                    <img loading="lazy" src={m.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
                   ) : (
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-400/15 text-xs font-bold text-sky-200">
                       {m.displayName[0] ?? "?"}

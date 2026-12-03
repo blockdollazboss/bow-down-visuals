@@ -3456,7 +3456,7 @@ function DigitalSalesTab() {
                     <div key={key} className={`rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-amber-500/10 bg-black/40"}`}>
                       <div className="flex items-center gap-3">
                         {p.artworkUrl ? (
-                          <img src={p.artworkUrl} alt={p.title} className="h-12 w-12 rounded-lg object-cover" />
+                          <img loading="lazy" src={p.artworkUrl} alt={p.title} className="h-12 w-12 rounded-lg object-cover" />
                         ) : (
                           <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-amber-900/30 text-xl">👑</div>
                         )}

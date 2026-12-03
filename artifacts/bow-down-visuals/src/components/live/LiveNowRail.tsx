@@ -109,7 +109,7 @@ export default function LiveNowRail() {
               {s.creator && (
                 <p className="mt-1 flex items-center gap-2 text-xs text-white/50">
                   {s.creator.avatar_url ? (
-                    <img src={s.creator.avatar_url} alt="" className="h-5 w-5 rounded-full object-cover" />
+                    <img loading="lazy" src={s.creator.avatar_url} alt="" className="h-5 w-5 rounded-full object-cover" />
                   ) : (
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#e8c86a]/20 text-[10px] font-bold text-[#e8c86a]">
                       {s.creator.display_name[0] ?? "?"}

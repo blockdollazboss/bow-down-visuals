@@ -353,7 +353,7 @@ export function BeatSyncSection({
                       onClick={() => nudgeMarker(m.id, -0.05)}
                       aria-label={t(`${ns}.nudgeEarlier`)}
                       title={t(`${ns}.nudgeEarlier`)}
-                      className="h-6 w-6 rounded-md border border-white/10 text-white/50 hover:text-white hover:bg-white/10 flex items-center justify-center"
+                      className="h-8 w-8 rounded-md border border-white/10 text-white/50 hover:text-white hover:bg-white/10 flex items-center justify-center"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
                     </button>
@@ -362,7 +362,7 @@ export function BeatSyncSection({
                       onClick={() => nudgeMarker(m.id, 0.05)}
                       aria-label={t(`${ns}.nudgeLater`)}
                       title={t(`${ns}.nudgeLater`)}
-                      className="h-6 w-6 rounded-md border border-white/10 text-white/50 hover:text-white hover:bg-white/10 flex items-center justify-center"
+                      className="h-8 w-8 rounded-md border border-white/10 text-white/50 hover:text-white hover:bg-white/10 flex items-center justify-center"
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
                     </button>
@@ -373,7 +373,7 @@ export function BeatSyncSection({
                     onClick={() => dismissMarker(m.id)}
                     aria-label={t(`${ns}.removeMarker`)}
                     title={t(`${ns}.removeMarker`)}
-                    className="h-6 w-6 rounded-md text-white/50 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors"
+                    className="h-8 w-8 rounded-md text-white/50 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>

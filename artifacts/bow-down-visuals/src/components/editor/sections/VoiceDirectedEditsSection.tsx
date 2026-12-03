@@ -416,7 +416,7 @@ export function VoiceDirectedEditsSection({
                 type="button"
                 onClick={toggleMic}
                 aria-label={t("wave9.directEdit.micTitle")} title={t("wave9.directEdit.micTitle")}
-                className={`absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-lg flex items-center justify-center transition-colors ${
+                className={`absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg flex items-center justify-center transition-colors ${
                   listening
                     ? "bg-red-500/20 text-red-400 animate-pulse"
                     : "text-white/40 hover:text-primary hover:bg-white/5"

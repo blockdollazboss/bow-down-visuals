@@ -202,7 +202,7 @@ export default function ProfileStoreSection({
                 data-testid="store-item"
               >
                 {item.artworkUrl ? (
-                  <img
+                  <img loading="lazy"
                     src={item.artworkUrl}
                     alt={item.artworkAlt ?? item.title}
                     className="aspect-square w-full object-cover"

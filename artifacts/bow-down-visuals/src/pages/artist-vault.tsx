@@ -1777,7 +1777,7 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
           {photos.map((p) => (
             <div key={p.id} className="rounded-xl overflow-hidden border border-white/[0.08] bg-black/40">
               <div className="relative aspect-square bg-white/[0.03]">
-                <img src={p.image_url} alt={t(IDENTITY_ANGLE_OPTIONS.find((o) => o.value === p.angle)?.labelKey ?? "artistVault.identityAngleFront")} className="h-full w-full object-cover object-top" loading="lazy" />
+                <img loading="lazy" src={p.image_url} alt={t(IDENTITY_ANGLE_OPTIONS.find((o) => o.value === p.angle)?.labelKey ?? "artistVault.identityAngleFront")} className="h-full w-full object-cover object-top" loading="lazy" />
                 {p.source === "generated" && (
                   <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide text-black bg-amber-400">
                     {t("artistVault.identityGeneratedBadge")}

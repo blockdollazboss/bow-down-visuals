@@ -181,7 +181,7 @@ export default function MyMusic() {
               >
                <div className="flex items-center gap-4">
                 {p.artworkUrl ? (
-                  <img src={p.artworkUrl} alt={p.title} className="h-16 w-16 rounded-xl object-cover" />
+                  <img loading="lazy" src={p.artworkUrl} alt={p.title} className="h-16 w-16 rounded-xl object-cover" />
                 ) : (
                   <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-amber-900/30 text-2xl">
                     👑

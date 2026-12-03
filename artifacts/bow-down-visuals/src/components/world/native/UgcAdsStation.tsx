@@ -798,7 +798,7 @@ export function UgcAdsStation({ isLight }: { isLight: boolean }) {
                   <div key={brief.id} className={`rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/40" : "border-white/10"}`} data-testid="world-ugc-brief">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="flex min-w-0 items-start gap-2">
-                        {brief.productImageUrl ? <img src={brief.productImageUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" /> : null}
+                        {brief.productImageUrl ? <img loading="lazy" src={brief.productImageUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" /> : null}
                         <div className="min-w-0">
                           <p className={`text-sm font-bold ${strong}`}>{brief.productName}</p>
                           <p className={`text-xs ${muted}`}>{brief.details}</p>

@@ -4553,7 +4553,7 @@ export default function CrownfallRunGame({
                         <UpgradeIcon id={item.id} />
                       </span>
                       <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-black ${item.affordable ? goldInk : "text-[#e5484d]"}`}>
-                        <img src={mediaUrl("images/visual-bucs-icon.webp")} alt="" className="h-3.5 w-3.5 rounded-full" draggable={false} />
+                        <img loading="lazy" src={mediaUrl("images/visual-bucs-icon.webp")} alt="" className="h-3.5 w-3.5 rounded-full" draggable={false} />
                         {item.price}
                       </span>
                     </span>
@@ -4590,7 +4590,7 @@ export default function CrownfallRunGame({
                           : item.owned
                             ? <span className={goldInk}>OWNED — tap to equip</span>
                             : item.affordable
-                              ? <span className={`inline-flex items-center gap-1 ${goldInk}`}><img src={mediaUrl("images/visual-bucs-icon.webp")} alt="" className="h-3.5 w-3.5 rounded-full" draggable={false} />{item.price} coins</span>
+                              ? <span className={`inline-flex items-center gap-1 ${goldInk}`}><img loading="lazy" src={mediaUrl("images/visual-bucs-icon.webp")} alt="" className="h-3.5 w-3.5 rounded-full" draggable={false} />{item.price} coins</span>
                               : <span className="text-[#e5484d]">{item.price} coins — need {item.shortfall} more</span>}
                       </span>
                     </span>

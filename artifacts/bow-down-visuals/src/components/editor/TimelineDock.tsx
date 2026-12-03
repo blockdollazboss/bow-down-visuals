@@ -1374,7 +1374,7 @@ export function TimelineDock({
         <button type="button" onClick={onTogglePlay} data-testid="timeline-dock-play"
           aria-label={isPlaying ? t("timelineDock.pauseLabel") : t("timelineDock.playLabel")}
           title={isPlaying ? t("timelineDock.pauseLabel") : t("timelineDock.playLabel")}
-          className="flex items-center justify-center h-7 w-7 rounded-full bg-primary/20 border border-primary/40 text-primary hover:bg-primary/30 transition-colors">
+          className="flex items-center justify-center h-8 w-8 rounded-full bg-primary/20 border border-primary/40 text-primary hover:bg-primary/30 transition-colors">
           {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
         </button>
         <span className="font-mono text-xs text-muted-foreground shrink-0">

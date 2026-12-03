@@ -610,7 +610,7 @@ function FrontRowGallery({
             }`}
           >
             {m.avatarUrl ? (
-              <img
+              <img loading="lazy"
                 src={m.avatarUrl}
                 alt={m.displayName}
                 className="h-14 w-14 rounded-full border-2 border-[#d4af37] object-cover"

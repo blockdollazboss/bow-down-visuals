@@ -452,7 +452,7 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
                       >
                         <div className="flex aspect-video items-center justify-center overflow-hidden bg-white/[0.03]">
                           {clip.demoClipUrl ? (
-                            <video src={clip.demoClipUrl} className="h-full w-full object-cover" muted playsInline />
+                            <video src={clip.demoClipUrl} preload="metadata" className="h-full w-full object-cover" muted playsInline />
                           ) : (
                             <Film className="h-5 w-5 text-white/15" />
                           )}

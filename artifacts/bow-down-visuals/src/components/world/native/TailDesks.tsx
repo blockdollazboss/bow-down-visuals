@@ -815,7 +815,7 @@ export function GiveawayContestsDesk({ isLight, isGuest }: { isLight: boolean; i
                                 </p>
                               )}
                               {detail.contest.announcementImageUrl ? (
-                                <img src={detail.contest.announcementImageUrl} alt={t("worldRemainder.taiAnnounceImgAlt")} className="mt-2 max-w-xs rounded-xl border border-[#d4af37]/40" data-testid="world-giveaway-announce-img" />
+                                <img loading="lazy" src={detail.contest.announcementImageUrl} alt={t("worldRemainder.taiAnnounceImgAlt")} className="mt-2 max-w-xs rounded-xl border border-[#d4af37]/40" data-testid="world-giveaway-announce-img" />
                               ) : (
                                 <button
                                   type="button"

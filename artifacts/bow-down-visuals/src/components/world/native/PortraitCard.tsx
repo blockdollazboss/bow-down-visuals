@@ -311,7 +311,7 @@ export function PortraitCard({
                     }`}
                   >
                     {tr.artworkUrl ? (
-                      <img src={tr.artworkUrl} alt="" className="h-9 w-9 rounded-lg object-cover" />
+                      <img loading="lazy" src={tr.artworkUrl} alt="" className="h-9 w-9 rounded-lg object-cover" />
                     ) : null}
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{tr.title}</span>

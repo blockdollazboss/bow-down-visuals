@@ -589,7 +589,7 @@ export default function TemplatesTabPanel({
                   {url ? (
                     <div className="flex items-center gap-3">
                       {isImg ? (
-                        <img src={url} alt={slot.label} className="h-14 w-14 rounded-lg object-cover border border-white/10" />
+                        <img loading="lazy" src={url} alt={slot.label} className="h-14 w-14 rounded-lg object-cover border border-white/10" />
                       ) : (
                         <video src={url} className="h-14 w-14 rounded-lg object-cover border border-white/10" muted playsInline preload="metadata" />
                       )}
@@ -660,7 +660,7 @@ export default function TemplatesTabPanel({
                           className="shrink-0 w-20 rounded-lg border border-white/10 overflow-hidden hover:border-[#e8c86a]/60 transition-colors"
                         >
                           {scene.thumbnailUrl ? (
-                            <img src={scene.thumbnailUrl} alt="" className="h-12 w-full object-cover" />
+                            <img loading="lazy" src={scene.thumbnailUrl} alt="" className="h-12 w-full object-cover" />
                           ) : (
                             <div className="h-12 w-full bg-white/5 flex items-center justify-center">
                               <Film className="h-5 w-5 text-white/50" />

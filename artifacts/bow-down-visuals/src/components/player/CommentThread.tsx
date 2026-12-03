@@ -138,7 +138,7 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
             return (
               <article key={c.id} className={`flex gap-3 rounded-xl bg-white/[.03] border px-4 py-3 ${pinned ? "border-[#e8c86a]/50" : "border-white/10"}`}>
                 {c.avatar_url ? (
-                  <img src={c.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover shrink-0" />
+                  <img loading="lazy" src={c.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover shrink-0" />
                 ) : (
                   <div className="h-8 w-8 rounded-full bg-[#e8c86a]/15 text-[#e8c86a] flex items-center justify-center text-xs font-bold shrink-0">
                     {(c.display_name ?? "?").slice(0, 1).toUpperCase()}

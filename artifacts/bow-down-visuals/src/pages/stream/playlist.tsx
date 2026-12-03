@@ -685,7 +685,7 @@ export default function StreamPlaylistPage() {
                   {buyers.map((b) => (
                     <li key={`${b.buyer_user_id}-${b.purchased_at}`} className="flex items-center gap-3 text-sm">
                       {b.avatar_url ? (
-                        <img src={b.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
+                        <img loading="lazy" src={b.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
                       ) : (
                         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e8c86a]/15 text-xs font-bold text-[#e8c86a]">
                           {(b.display_name ?? t("paidSeries.buyerInitial")).slice(0, 1)}

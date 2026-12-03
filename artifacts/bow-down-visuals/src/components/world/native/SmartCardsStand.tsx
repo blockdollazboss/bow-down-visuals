@@ -381,7 +381,7 @@ export function SmartCardsStand({ isLight, isGuest }: { isLight: boolean; isGues
             {profiles.map((p) => (
               <div key={p.slug} className={`rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/30" : "border-white/10"}`} data-testid="world-smart-cards-profile">
                 <div className="flex items-start gap-3">
-                  <img src={smartCardQrPath(p.slug)} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-white p-1" />
+                  <img loading="lazy" src={smartCardQrPath(p.slug)} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-white p-1" />
                   <div className="min-w-0 flex-1">
                     <p className={`truncate text-sm font-bold ${strong}`}>{p.displayName || p.slug}</p>
                     {p.title ? <p className={`truncate text-xs ${muted}`}>{p.title}</p> : null}

@@ -563,7 +563,7 @@ export default function CoverArt() {
                       : "border-white/[0.08] hover:border-white/25"
                   }`}
                 >
-                  <img src={h.url} alt={`Cover variation ${i + 1}`} className="w-full aspect-square object-cover" />
+                  <img loading="lazy" src={h.url} alt={`Cover variation ${i + 1}`} className="w-full aspect-square object-cover" />
                 </button>
               ))}
             </div>

@@ -136,7 +136,7 @@ export function TimelineSection({
                 type="button"
                 onClick={onTogglePlay}
                 disabled={approvedScenes.length === 0}
-                className="flex items-center justify-center h-7 w-7 rounded-lg bg-primary/20 hover:bg-primary/30 border border-primary/30 transition-colors text-primary disabled:opacity-30 shrink-0"
+                className="flex items-center justify-center h-8 w-8 rounded-lg bg-primary/20 hover:bg-primary/30 border border-primary/30 transition-colors text-primary disabled:opacity-30 shrink-0"
                 title={isPlaying ? t("timelineSection.pauseTitle") : t("timelineSection.playTitle")}
               >
                 {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}

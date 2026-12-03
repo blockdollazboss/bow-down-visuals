@@ -43,7 +43,7 @@ export function IconBtn({
       title={title}
       aria-label={title}
       data-testid={testId}
-      className={`h-7 w-7 rounded-lg border flex items-center justify-center transition-colors disabled:opacity-25 disabled:cursor-not-allowed ${
+      className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-colors disabled:opacity-25 disabled:cursor-not-allowed ${
         danger
           ? "border-red-500/20 bg-red-500/5 text-red-400/70 hover:text-red-400 hover:bg-red-500/10"
           : "border-white/10 bg-white/5 text-white/50 hover:text-white hover:bg-white/10"

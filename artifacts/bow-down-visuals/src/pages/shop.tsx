@@ -792,7 +792,7 @@ export default function ShopStorefront() {
                   <SectionBoundary key={l.productId} variant="compact" name="shop-cart-line">
                   <div className="flex gap-3 rounded-xl border border-white/10 bg-black/40 p-3">
                     {l.product!.image_url ? (
-                      <img src={l.product!.image_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={l.product!.image_alt_text ?? l.product!.name} className="h-14 w-14 rounded-lg object-cover shrink-0" />
+                      <img loading="lazy" src={l.product!.image_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={l.product!.image_alt_text ?? l.product!.name} className="h-14 w-14 rounded-lg object-cover shrink-0" />
                     ) : (
                       <div className="h-14 w-14 rounded-lg bg-white/[0.05] flex items-center justify-center shrink-0">
                         <ShoppingBag className="w-5 h-5 text-white/50" />

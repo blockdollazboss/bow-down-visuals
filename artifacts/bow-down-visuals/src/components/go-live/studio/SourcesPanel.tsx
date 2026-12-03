@@ -444,7 +444,7 @@ export default function SourcesPanel({
                           data-testid={`avatar-vault-${c.id}`}
                         >
                           {c.portraitUrl ? (
-                            <img
+                            <img loading="lazy"
                               src={c.portraitUrl}
                               alt=""
                               className="h-5 w-5 shrink-0 rounded-full object-cover"

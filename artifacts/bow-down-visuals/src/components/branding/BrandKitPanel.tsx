@@ -679,7 +679,7 @@ export function BrandKitPanel() {
                     onClick={() => { setLogoUrl(asset.url); setPickerOpen(false); }}
                     className="h-14 w-14 overflow-hidden rounded-lg border border-white/15 transition hover:border-primary"
                   >
-                    <img src={asset.url} alt={asset.label} className="h-full w-full object-cover" />
+                    <img loading="lazy" src={asset.url} alt={asset.label} className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>

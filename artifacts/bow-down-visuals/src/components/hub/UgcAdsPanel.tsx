@@ -620,7 +620,7 @@ export function UgcAdsPanel() {
                     className={pill(shopProductId === p.id) + " flex items-center gap-3"}
                   >
                     {p.imageUrl ? (
-                      <img src={p.imageUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+                      <img loading="lazy" src={p.imageUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
                     ) : (
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5"><ImageOff className="h-4 w-4 text-white/50" /></span>
                     )}
@@ -936,7 +936,7 @@ export function UgcAdsPanel() {
                 <div key={brief.id} className="rounded-xl border border-white/10 bg-black/40 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
-                      {brief.productImageUrl && <img src={brief.productImageUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />}
+                      {brief.productImageUrl && <img loading="lazy" src={brief.productImageUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />}
                       <div className="min-w-0">
                         <p className="text-sm font-bold">{brief.productName}</p>
                         <p className="mt-0.5 text-sm text-white/60">{brief.details}</p>

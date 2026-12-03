@@ -772,7 +772,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               <button aria-label={t("musicVideoTimeline.moveUpLabel")}
                 onClick={onMoveUp}
                 disabled={isFirst}
-                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                 title={t("musicVideoTimeline.moveUpLabel")}
                 data-testid={`timeline-move-up-${index}`}
               >
@@ -782,7 +782,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               <button aria-label={t("musicVideoTimeline.moveDownLabel")}
                 onClick={onMoveDown}
                 disabled={isLast}
-                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                 title={t("musicVideoTimeline.moveDownLabel")}
                 data-testid={`timeline-move-down-${index}`}
               >
@@ -791,7 +791,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
               <button aria-label={t("musicVideoTimeline.removeSceneLabel")}
                 onClick={onRemove}
-                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/50 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                 title={t("musicVideoTimeline.removeSceneLabel")}
                 data-testid={`timeline-remove-${index}`}
               >

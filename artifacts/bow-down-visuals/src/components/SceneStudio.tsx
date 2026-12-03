@@ -1126,7 +1126,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
                   }`}
                 >
                   {v.reference_video_url ? (
-                    <video src={v.reference_video_url} poster={v.reference_image_url ?? undefined} autoPlay muted loop playsInline className="h-full w-full object-cover object-top" />
+                    <video src={v.reference_video_url} poster={v.reference_image_url ?? undefined} preload="none" muted loop playsInline className="h-full w-full object-cover object-top" />
                   ) : v.reference_image_url ? (
                     <img src={v.reference_image_url} alt={v.artist_name} className="h-full w-full object-cover object-top" loading="lazy" />
                   ) : (

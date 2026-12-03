@@ -179,7 +179,7 @@ export default function SplitsEditor({
           {drafts.map((d) => (
             <li key={d.userId} className="flex items-center gap-2">
               {d.avatarUrl ? (
-                <img src={d.avatarUrl} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
+                <img loading="lazy" src={d.avatarUrl} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
               ) : (
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400/20 text-xs font-bold text-amber-300">
                   {(d.name ?? d.slug ?? "?").charAt(0).toUpperCase()}
@@ -252,7 +252,7 @@ export default function SplitsEditor({
           {hits.slice(0, 6).map((h) => (
             <li key={h.profile_id} className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-black/30 px-3 py-2">
               {h.avatar_url ? (
-                <img src={h.avatar_url} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
+                <img loading="lazy" src={h.avatar_url} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" />
               ) : (
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400/20 text-xs font-bold text-amber-300">
                   {h.display_name.charAt(0).toUpperCase()}

@@ -718,7 +718,7 @@ function ClipCard({ clip, onDelete }: { clip: ClipRow; onDelete: (id: string) =>
               </Link>
             )}
             <button aria-label="Delete project" onClick={handleDelete}
-              className="h-7 w-7 rounded-lg flex items-center justify-center text-white/50 hover:text-red-400 hover:bg-red-500/5 transition-colors">
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-red-400 hover:bg-red-500/5 transition-colors">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>

@@ -847,7 +847,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                         >
                           <div className="aspect-video bg-white/[0.03] flex items-center justify-center overflow-hidden">
                             {clip.demoClipUrl ? (
-                              <video src={clip.demoClipUrl} className="w-full h-full object-cover" muted playsInline />
+                              <video src={clip.demoClipUrl} preload="metadata" className="w-full h-full object-cover" muted playsInline />
                             ) : (
                               <Film className="h-5 w-5 text-white/15" />
                             )}

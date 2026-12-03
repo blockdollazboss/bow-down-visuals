@@ -481,7 +481,7 @@ export function StoryboardPlanner(props: {
                     </div>
 
                     {panel.imageUrl ? (
-                      <img src={panel.imageUrl} alt={draft.title || t("worldCreateMedia.plPanelFrameAlt", { number: i + 1 })} className="aspect-video w-full rounded-lg object-cover" />
+                      <img loading="lazy" src={panel.imageUrl} alt={draft.title || t("worldCreateMedia.plPanelFrameAlt", { number: i + 1 })} className="aspect-video w-full rounded-lg object-cover" />
                     ) : frameState === "running" ? (
                       <div className={`flex aspect-video w-full items-center justify-center gap-2 rounded-lg border border-dashed text-xs font-semibold ${isLight ? "border-[#C9A84C]/50 text-[#6B5B36]" : "border-white/20 text-white/60"}`}>
                         <Loader2 className="h-4 w-4 animate-spin" /> {t("worldCreateMedia.plMakingFrame")}

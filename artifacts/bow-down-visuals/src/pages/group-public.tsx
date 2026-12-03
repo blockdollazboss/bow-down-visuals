@@ -183,7 +183,7 @@ export default function GroupPublic() {
                 const inner = (
                   <>
                     {m.avatarUrl ? (
-                      <img src={m.avatarUrl} alt="" className="h-11 w-11 rounded-full object-cover" />
+                      <img loading="lazy" src={m.avatarUrl} alt="" className="h-11 w-11 rounded-full object-cover" />
                     ) : (
                       <span className={`flex h-11 w-11 items-center justify-center rounded-full ${isLight ? "bg-[#EFE3C2]" : "bg-white/10"}`}>
                         <Icon className="h-5 w-5 text-[#C9A84C]" />

@@ -441,7 +441,7 @@ export default function JewelryStudio() {
                       className="h-16 w-16 overflow-hidden rounded-xl border border-[#C9A84C]/30 hover:border-[#DDBB62] transition"
                       title={l.label}
                     >
-                      <img src={l.url} alt={l.label} className="h-full w-full object-cover" />
+                      <img loading="lazy" src={l.url} alt={l.label} className="h-full w-full object-cover" />
                     </button>
                   ))}
                 </div>

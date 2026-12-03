@@ -728,7 +728,7 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
                   }`}
                 >
                   {c.other.profile?.avatarUrl ? (
-                    <img src={c.other.profile.avatarUrl} alt="" className="h-9 w-9 rounded-full object-cover" />
+                    <img loading="lazy" src={c.other.profile.avatarUrl} alt="" className="h-9 w-9 rounded-full object-cover" />
                   ) : (
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#d4af37]/20 text-sm font-black text-[#e8c86a]">
                       {name.slice(0, 1).toUpperCase()}
@@ -2496,7 +2496,7 @@ export function CommunityHallBoard({ isLight, isGuest }: { isLight: boolean; isG
                 <NativeCard key={`${d.kind}-${d.id}`} isLight={isLight}>
                   <div className="flex items-center gap-3" data-testid="world-feed-drop">
                     {d.thumb ? (
-                      <img src={d.thumb} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
+                      <img loading="lazy" src={d.thumb} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
                     ) : (
                       <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${isLight ? "bg-[#C9A84C]/15" : "bg-white/5"}`}>
                         {d.kind === "video" ? <Clapperboard className="h-5 w-5 text-[#d4af37]" /> : <Music2 className="h-5 w-5 text-[#d4af37]" />}

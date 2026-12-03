@@ -390,7 +390,7 @@ export default function MediaDetector() {
               <div key={item.id} className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <div className="flex items-start gap-4">
                   {item.previewUrl ? (
-                    <img src={item.previewUrl} alt="" className="w-20 h-20 rounded-xl object-cover border border-white/10 shrink-0" />
+                    <img loading="lazy" src={item.previewUrl} alt="" className="w-20 h-20 rounded-xl object-cover border border-white/10 shrink-0" />
                   ) : (
                     <div className="w-20 h-20 rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center shrink-0">
                       <KindIcon className="h-8 w-8 text-amber-400/70" />

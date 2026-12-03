@@ -2440,7 +2440,7 @@ export default function BroadcastStudio() {
                 }`}
                 data-testid={`btn-backdrop-${b.id}`}
               >
-                <img src={b.uri} alt="" className="aspect-video w-full rounded object-cover" />
+                <img loading="lazy" src={b.uri} alt="" className="aspect-video w-full rounded object-cover" />
                 <span className={`mt-1 block text-[11px] font-bold leading-tight ${active ? "text-black" : isLight ? "text-[#6B5B36]" : "text-white/60"}`}>{b.label}</span>
               </button>
             );

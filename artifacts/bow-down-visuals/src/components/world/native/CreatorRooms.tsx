@@ -1360,7 +1360,7 @@ export function CreatorRoomStation({
               }`}
             >
               {m.avatarUrl ? (
-                <img
+                <img loading="lazy"
                   src={m.avatarUrl}
                   alt={m.displayName}
                   className="h-14 w-14 rounded-full border-2 border-[#d4af37] object-cover"
@@ -1419,7 +1419,7 @@ export function CreatorRoomStation({
               }`}
             >
               {t.artworkUrl ? (
-                <img src={t.artworkUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+                <img loading="lazy" src={t.artworkUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
               ) : (
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#d4af37]/15">
                   <Music2 className="h-5 w-5 text-[#d4af37]" />
@@ -2013,7 +2013,7 @@ function CreatorStorePanel({ detail, isLight, isGuest }: { detail: CreatorRoomDe
                   className={`flex flex-col gap-1.5 rounded-2xl border px-3 py-3 ${cardCls}`}
                 >
                   {item.artworkUrl ? (
-                    <img src={item.artworkUrl} alt="" className="aspect-square w-full rounded-xl object-cover" />
+                    <img loading="lazy" src={item.artworkUrl} alt="" className="aspect-square w-full rounded-xl object-cover" />
                   ) : (
                     <span className="flex aspect-square w-full items-center justify-center rounded-xl bg-[#d4af37]/10">
                       <ShoppingBag className="h-7 w-7 text-[#d4af37]" />

@@ -22,7 +22,7 @@ export default function ChooseArtist() {
   // theme toggle fires — placeholder + treatments swap with no reload.
   // Owner directive 2026-10-11: character placeholder must follow the theme automatically.
   const isLight = useIsLightTheme();
-  const placeholderShark = `${import.meta.env.BASE_URL}images/${isLight ? "shark-king-light-authority.png" : "shark-king-clean-authority.png"}`;
+  const placeholderShark = `${import.meta.env.BASE_URL}images/${isLight ? "shark-king-light-authority.webp" : "shark-king-clean-authority.webp"}`;
 
   const [vaults, setVaults] = useState<ArtistVault[]>([]);
   const [loading, setLoading] = useState(true);
@@ -503,7 +503,7 @@ export default function ChooseArtist() {
                               style={isSelected ? { border: `2px solid ${themeAlpha(rTheme.primary, 0.6)}` } : undefined}
                             />
                           ) : vault.reference_image_url ? (
-                            <img src={vault.reference_image_url} alt="" className="h-10 w-10 rounded-full object-cover" style={isSelected ? { border: `2px solid ${themeAlpha(rTheme.primary, 0.6)}` } : undefined} />
+                            <img loading="lazy" src={vault.reference_image_url} alt="" className="h-10 w-10 rounded-full object-cover" style={isSelected ? { border: `2px solid ${themeAlpha(rTheme.primary, 0.6)}` } : undefined} />
                           ) : (
                             <div
                               className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold"

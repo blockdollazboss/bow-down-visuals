@@ -865,7 +865,7 @@ export function JewelryBench({ isLight, isGuest }: { isLight: boolean; isGuest: 
                   <div className="flex flex-wrap gap-2">
                     {hubLogos.slice(0, 6).map((l) => (
                       <button key={l.id} type="button" onClick={() => void pickHubLogo(l.url)} className="h-14 w-14 overflow-hidden rounded-xl border border-[#d4af37]/40 transition hover:border-[#d4af37]" title={l.label}>
-                        <img src={l.url} alt={l.label} className="h-full w-full object-cover" />
+                        <img loading="lazy" src={l.url} alt={l.label} className="h-full w-full object-cover" />
                       </button>
                     ))}
                   </div>

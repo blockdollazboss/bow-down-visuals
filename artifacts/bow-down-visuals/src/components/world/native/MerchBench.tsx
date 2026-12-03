@@ -473,7 +473,7 @@ export function MerchBench({ isLight, isGuest }: { isLight: boolean; isGuest: bo
                 <div className="grid gap-3 sm:grid-cols-2">
                   {batch.mockups.map((m, i) => (
                     <div key={i} className={`overflow-hidden rounded-xl border ${isLight ? "border-[#C9A84C]/30" : "border-white/10"}`}>
-                      <img src={m.url} alt={t("worldCommerceStands.merchMockupAlt", { product: productLabel(batch.product), n: i + 1 })} className="aspect-square w-full object-cover" />
+                      <img loading="lazy" src={m.url} alt={t("worldCommerceStands.merchMockupAlt", { product: productLabel(batch.product), n: i + 1 })} className="aspect-square w-full object-cover" />
                       <div className="space-y-2 p-3">
                         <p className={`text-xs ${muted}`}>
                           {productLabel(batch.product)} · {styleLabel(batch.style)}
@@ -623,7 +623,7 @@ export function MerchBench({ isLight, isGuest }: { isLight: boolean; isGuest: bo
                     return (
                       <div key={d.id} className={`flex gap-3 rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/30" : "border-white/10"}`} data-testid="world-merch-design">
                         {d.imageUrl ? (
-                          <img src={d.imageUrl} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
+                          <img loading="lazy" src={d.imageUrl} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
                         ) : (
                           <span className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg ${isLight ? "bg-[#C9A84C]/10" : "bg-white/5"}`}>
                             <Shirt className="h-6 w-6 text-[#d4af37]" />

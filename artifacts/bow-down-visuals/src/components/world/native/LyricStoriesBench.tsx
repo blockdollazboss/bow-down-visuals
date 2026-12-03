@@ -183,7 +183,7 @@ export function LyricStoriesBench({ isLight }: { isLight: boolean }) {
                 key={i}
                 className={`overflow-hidden rounded-2xl border ${isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-black/40"}`}
               >
-                <img src={card.imageUrl} alt={card.lyricExcerpt} className="aspect-[9/16] w-full object-cover" />
+                <img loading="lazy" src={card.imageUrl} alt={card.lyricExcerpt} className="aspect-[9/16] w-full object-cover" />
                 <div className="p-2.5">
                   <p className={`text-xs font-bold leading-snug ${strong}`}>“{card.lyricExcerpt}”</p>
                   <a
