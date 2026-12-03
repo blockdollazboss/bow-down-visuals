@@ -9,6 +9,7 @@ These pages are readable without an account:
 - [Home](/): Overview of Bow Down Visuals — the studios and how it works.
 - [The World](/world): The virtual world — the King's palace and creator districts.
 - [Charts](/charts): The hottest tracks, videos, and creators right now.
+- [Scenes](/scenes): Local creator scenes by city — the creators, shows, and chart for each city.
 - [Shorts](/shorts): A vertical short-form feed of creator clips.
 - [Beat Marketplace](/beats): Producers list beats; artists preview and license them by tier.
 - [Shoutouts](/shoutouts): Personalized video shoutouts from creators.
@@ -19,6 +20,9 @@ These pages are readable without an account:
 - [Terms](/terms): Terms of service.
 - [Privacy](/privacy): Privacy policy.
 - [Refund Policy](/refund-policy): Refund policy.
+- [Moderation](/moderation): Content rules, reporting and review, takedowns, and appeals.
+- [Get the App](/app): Get the app — Android APK, Chrome extension, or install the web app.
+- [Free Tools](/free-tools): Free hook and title check — score your video opening instantly, no account needed.
 
 ## Public Creator Pages (one per creator or item)
 
@@ -32,6 +36,7 @@ These pages are readable without an account:
 - Fan funnels: /presave/{slug}, /unlock/{slug}, /splits/{slug}, /join/{handle}, /plan/{slug}
 - Challenges: /challenge/{slug} and /challenge/{slug}/winners
 - Photo presets: /photo-preset/{slug} · Collections: /collection/{slug}
+- Groups: /group/{slug}
 
 ## Members-Only
 
