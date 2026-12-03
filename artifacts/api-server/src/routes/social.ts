@@ -1534,6 +1534,11 @@ router.post("/social/facebook/publish", requireAuth, async (req: Request, res: R
   const refund = async () => {
     try {
       await addCreditsToProfile(req.userId!, FACEBOOK_POST_CREDITS);
+      /* S1000-R5-E03: void the charge's idempotency key now the refund
+         has landed (CA-5/CA-6 pattern — shops.ts:2017, mastering.ts:292,
+         post-assist in this file) so a retry charges fresh instead of
+         being suppressed as a duplicate and delivering for net 0. */
+      await voidChargeIdempotencyKey(`facebook-post:${attemptId}`).catch(() => false);
       logger.info({ userId: req.userId }, "[social] refunded Facebook post credits after Meta failure");
     } catch (refundErr) {
       logger.error({ userId: req.userId, err: refundErr }, "[social] FAILED to refund Facebook post credits");
