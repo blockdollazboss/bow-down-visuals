@@ -1,6 +1,7 @@
 import { apiErrorMessage, plainErrorText } from "../../../lib/api-error";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { ChevronDown, Download, ListPlus, Loader2, Pause, Play, Scissors, Wand2 } from "lucide-react";
 import { SongReworkPanel } from "@/components/SongReworkPanel";
 import { KaraokePanel } from "@/components/player-upgrades/KaraokePanel";
@@ -479,6 +480,7 @@ export function LibraryTab({
     original: { title: string; audioUrl: string };
     cover: { title: string; audioUrl: string };
   } | null>(null);
+  const compareRef = useModalA11y<HTMLDivElement>(!!comparePair, () => setComparePair(null));
 
   async function loadCovers(songId: string) {
     setCoversLoading(songId);
@@ -730,7 +732,7 @@ export function LibraryTab({
       {/* W9-B16 — the A/B compare overlay, as on /songs: the pair
           picked above, original vs cover, played together. */}
       {comparePair && (
-        <div role="dialog" aria-modal="true"
+        <div ref={compareRef} tabIndex={-1} role="dialog" aria-modal="true"
           className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-4"
           onClick={() => setComparePair(null)}
         >

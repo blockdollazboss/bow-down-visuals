@@ -37,6 +37,7 @@ import { ArtistVaultSelector, type ArtistVault } from "@/components/ArtistVaultS
 import { vaultToPayload } from "@/lib/prompt-improve";
 import { callGenerateApi } from "@/lib/generate-api";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { getThumbnailTemplate } from "@/data/thumbnail-templates";
 import { PublishToShowcase } from "@/components/PublishToShowcase";
 import { RasterVectorExportNote } from "@/components/VectorExport";
@@ -438,6 +439,7 @@ export function ThumbnailMakerModule() {
   const [images, setImages] = useState<GeneratedImage[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
+  const lightboxRef = useModalA11y<HTMLDivElement>(!!lightbox, () => setLightbox(null));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [outOfCredits, setOutOfCredits] = useState(false);
@@ -1160,7 +1162,7 @@ export function ThumbnailMakerModule() {
       </div>
       {/* Lightbox */}
       {lightbox && (
-        <div role="dialog" aria-modal="true"
+        <div ref={lightboxRef} tabIndex={-1} role="dialog" aria-modal="true"
           className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
           onClick={() => setLightbox(null)}
         >
@@ -1667,6 +1669,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
   const allThumbnails = [...hubThumbnails, ...thumbnails];
   const [error, setError] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<LibraryThumbnail | null>(null);
+  const lightboxRef = useModalA11y<HTMLDivElement>(!!lightbox, () => setLightbox(null));
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -1829,7 +1832,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
 
       {/* Lightbox */}
       {lightbox && (
-        <div role="dialog" aria-modal="true"
+        <div ref={lightboxRef} tabIndex={-1} role="dialog" aria-modal="true"
           className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
           onClick={() => setLightbox(null)}
         >

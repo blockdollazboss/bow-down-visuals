@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { NativeBoard, NativeBoardRow } from "./NativeBoard";
 import { GameLinkDesk } from "./GameLinkDesk";
 import { NativeCard } from "./NativeCard";
@@ -170,19 +171,20 @@ function GameStepthrough({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onReturn();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onReturn]);
+  /* S1000-R5-A02: the frame now carries the house dialog contract —
+     useModalA11y replaces the hand-rolled Escape capture above with
+     the same capture-phase Escape (stopPropagation, so the panel
+     host's own Escape-to-close never fires mid-game) PLUS the focus
+     trap, initial focus, and focus return the frame never had. */
+  const dialogRef = useModalA11y<HTMLDivElement>(true, onReturn);
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
       className="fixed inset-0 z-[70] flex flex-col bg-black"
       data-testid="world-games-stepthrough"
     >

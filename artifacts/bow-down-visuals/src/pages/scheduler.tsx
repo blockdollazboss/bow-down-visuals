@@ -14,6 +14,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
@@ -2050,6 +2051,7 @@ function ComposerModal(props: {
   const { project: hubProject, getShareLink } = useHubProject();
 
   const [mediaRef, setMediaRef] = useState(post?.mediaUrl ?? props.mediaPrefill ?? "");
+  const dialogRef = useModalA11y<HTMLDivElement>(true, props.onClose);
   /* The post's real media type — an image handoff (release cover art)
      must be stored AND fired as an image, never stamped "video". */
   const [mediaType, setMediaType] = useState<SchedulerMediaType>(post?.mediaType ?? props.mediaTypePrefill ?? "video");
@@ -2251,7 +2253,7 @@ function ComposerModal(props: {
   const showXLengthNote = platforms.includes("x") && xTextLength > 280;
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm" onClick={props.onClose}>
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm" onClick={props.onClose}>
       <div
         className={`${isLight ? "relative my-8 w-full max-w-2xl overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-8" : "relative my-8 w-full max-w-2xl overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-8"}`}
         onClick={(e) => e.stopPropagation()}

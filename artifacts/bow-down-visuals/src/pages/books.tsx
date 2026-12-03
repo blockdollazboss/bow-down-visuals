@@ -3,6 +3,7 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { CreationFinale } from "@/components/player/CreationFinale";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useConfirmedApi } from "@/hooks/use-confirmed-api";
 import { useToast } from "@/hooks/use-toast";
@@ -242,6 +243,7 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
   const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [title, setTitle] = useState("");
   const [genre, setGenre] = useState("");
   const [description, setDescription] = useState("");
@@ -339,7 +341,7 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-[#111] border border-[#C9A84C]/30 rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-[#C9A84C]" style={{ fontFamily: "Georgia, serif" }}>{t("books.newBook")}</h2>
@@ -808,6 +810,7 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
   const { confirmedFetch } = useConfirmedApi();
   const { toast } = useToast();
   const [step, setStep] = useState<"form" | "quote" | "done">("form");
+  const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [quoting, setQuoting] = useState(false);
   const [ordering, setOrdering] = useState(false);
   const [quote, setQuote] = useState<QuoteResult | null>(null);
@@ -919,7 +922,7 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
   const totalVb = Math.ceil(totalUsd * 100 * 2 * (quote?.markup ?? 1.5));
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
       <div
         className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-[#C9A84C]/30 bg-[#141414] p-6"
         onClick={(e) => e.stopPropagation()}

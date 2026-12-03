@@ -29,6 +29,7 @@ import { HeroSection, ProfileSections } from "@/components/artist/profile-sectio
 import { prefillWithSuggestion, suggestedBioForProfile } from "@/lib/suggest";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import i18n from "@/lib/i18n";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useAuth } from "@/contexts/AuthContext";
@@ -126,6 +127,7 @@ function RevealOverlay({ profile, onClose }: { profile: CreatorProfile; onClose:
   const { t } = useTranslation();
   const isLight = useIsLightTheme();
   const url = profileUrl(profile);
+  const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [copied, setCopied] = useState<"link" | "embed" | null>(null);
   /* Embed snippet — iframe of the public page, attribution riding along.
      (Worker 2's richer embeds can swap this snippet later.) */
@@ -148,7 +150,7 @@ function RevealOverlay({ profile, onClose }: { profile: CreatorProfile; onClose:
     } catch { /* user cancelled */ }
   };
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur">
       <ConfettiBurst />
       <button onClick={onClose} aria-label={t("common.close")} className="absolute right-4 top-4 text-white/50 hover:text-white">
         <X className="h-6 w-6" />

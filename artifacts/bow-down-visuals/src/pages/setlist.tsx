@@ -3,6 +3,7 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import {
   ListMusic, Plus, GripVertical, ChevronUp, ChevronDown, Trash2,
   Sparkles, Loader2, Printer, Clock, Music2, StickyNote, X,
@@ -77,6 +78,7 @@ export default function SetlistBuilder() {
 
   /* library picker */
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const libraryRef = useModalA11y<HTMLDivElement>(libraryOpen, () => setLibraryOpen(false));
   const [librarySongs, setLibrarySongs] = useState<LibrarySong[]>([]);
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [libraryError, setLibraryError] = useState<string | null>(null);
@@ -644,7 +646,7 @@ export default function SetlistBuilder() {
 
       {/* ── library picker modal ── */}
       {libraryOpen && (
-        <div role="dialog" aria-modal="true" className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setLibraryOpen(false)}>
+        <div ref={libraryRef} tabIndex={-1} role="dialog" aria-modal="true" className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setLibraryOpen(false)}>
           <div
             className={`w-full max-w-lg rounded-2xl border p-6 max-h-[80vh] overflow-y-auto ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "border-white/10 bg-[#0c0c0c]"}`}
             onClick={(e) => e.stopPropagation()}

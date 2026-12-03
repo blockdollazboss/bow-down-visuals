@@ -14,6 +14,7 @@ import {
   type NfcLink, type NfcProfile,
 } from "@/lib/nfc-cards";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { useActiveArtist } from "@/contexts/ActiveArtistContext";
 import { useHubProject } from "@/lib/hub-project";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -116,6 +117,7 @@ export default function NfcCards() {
   const profilesLoadedRef = useRef(false);
   const ordersLoadedRef = useRef(false);
   const [editing, setEditing] = useState<NfcProfile | null>(null);
+  const editRef = useModalA11y<HTMLDivElement>(!!editing, () => setEditing(null));
   const [savingEdit, setSavingEdit] = useState(false);
 
   const style = nfcStyleByKey(styleKey)!;
@@ -595,7 +597,7 @@ export default function NfcCards() {
 
       {/* ── Edit drawer ── */}
       {editing && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 p-4" onClick={() => setEditing(null)}>
+        <div ref={editRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 p-4" onClick={() => setEditing(null)}>
           <div className={`${isLight ? "w-full max-w-lg rounded-3xl border p-6 space-y-4 border-[#C9A84C]/30 bg-[#FCF7EA]" : "w-full max-w-lg rounded-3xl border border-zinc-800 bg-zinc-950 p-6 space-y-4"}`} onClick={(e) => e.stopPropagation()}>
             <h3 className="text-xl font-bold">{t("nfcCards.editDigitalCard")}</h3>
             <input aria-label={t("nfcCards.displayName")} className="w-full rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-3" value={editing.display_name}

@@ -4,6 +4,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { JsonLd } from "@/components/seo/json-ld";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { Link } from "wouter";
 import {
   Disc3, Loader2, Play, Pause, Sparkles, Plus, Search, SlidersHorizontal,
@@ -240,6 +241,7 @@ export default function Beats() {
      tier (licenseTier) or one of the producer's custom templates
      (licenseTemplateId). */
   const [licenseBeat, setLicenseBeat] = useState<Beat | null>(null);
+  const licenseRef = useModalA11y<HTMLDivElement>(!!licenseBeat, () => setLicenseBeat(null));
   const [licenseTier, setLicenseTier] = useState<string>("basic");
   const [licenseTemplateId, setLicenseTemplateId] = useState<string | null>(null);
   const [licensing, setLicensing] = useState(false);
@@ -1063,7 +1065,7 @@ export default function Beats() {
 
       {/* License modal */}
       {licenseBeat && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => setLicenseBeat(null)}>
+        <div ref={licenseRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => setLicenseBeat(null)}>
           <div className={`w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "border-[#C9A84C]/40 bg-[#171208]"}`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-4">
               <h3 className="font-bold text-lg">{t("beats.licenseModalTitle", { title: licenseBeat.title })}</h3>

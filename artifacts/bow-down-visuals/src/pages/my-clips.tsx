@@ -2,6 +2,7 @@ import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
@@ -92,6 +93,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
   const isLight = useIsLightTheme();
   const { t } = useTranslation();
   const { toast } = useToast();
+  const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   /* Project-load failures get an in-modal error state with a retry —
@@ -193,7 +195,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
   const scenes = selectedProject?.output_data?.scenes ?? [];
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
@@ -484,6 +486,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
   const { refreshProfile } = useAuth();
   const { confirmedFetch } = useConfirmedApi();
 
+  const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [title, setTitle] = useState(clip.title ?? "");
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
@@ -547,7 +550,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
   const needsDescFix = result !== null && result.dimensions.descriptionQuality < 70;
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
 

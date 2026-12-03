@@ -3,6 +3,7 @@ import { useIsLightTheme } from "@/hooks/use-is-light-theme";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import {
   Shirt, Loader2, Sparkles, ShoppingCart, Trash2, Plus, Minus,
   CheckCircle2, Package, Palette, Tag, Truck, X, ChevronRight,
@@ -201,6 +202,7 @@ export default function BrandingShop() {
   /* cart */
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const cartRef = useModalA11y<HTMLDivElement>(cartOpen, () => setCartOpen(false));
 
   /* rug logo uploads: productKey -> { url, fileName } */
   const [rugLogos, setRugLogos] = useState<Record<string, { url: string; fileName: string }>>({});
@@ -1284,7 +1286,7 @@ export default function BrandingShop() {
 
       {/* ── CART DRAWER ─────────────────────────────────────────── */}
       {cartOpen && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex justify-end">
+        <div ref={cartRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex justify-end">
           <div className="absolute inset-0 bg-black/70" onClick={() => setCartOpen(false)} />
           <div className="relative flex h-full w-full max-w-md flex-col bg-neutral-950 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 p-5">

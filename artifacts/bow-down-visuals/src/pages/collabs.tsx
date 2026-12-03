@@ -17,6 +17,7 @@ import { CollabMatchPanel } from "@/components/collabs/CollabMatchPanel";
 import { CoReleasesPanel } from "@/components/collabs/CoReleasesPanel";
 import { FeatureVersePanel } from "@/components/collabs/FeatureVersePanel";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { getCreditCost } from "@/lib/credit-costs";
 
 /* ─── Collab Finder ─────────────────────────────────────────────────────────
@@ -181,6 +182,7 @@ export default function CollabFinder() {
   const [inboxLoadError, setInboxLoadError] = useState(false);
   const inboxLoadedRef = useRef(false);
   const [proposalTo, setProposalTo] = useState<CreatorProfile | null>(null);
+  const proposalRef = useModalA11y<HTMLDivElement>(!!proposalTo, () => setProposalTo(null));
   const [proposalText, setProposalText] = useState("");
   const [proposalSending, setProposalSending] = useState(false);
   const [proposalMsg, setProposalMsg] = useState<string | null>(null);
@@ -804,7 +806,7 @@ export default function CollabFinder() {
 
         {/* proposal modal */}
         {proposalTo && (
-          <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={() => setProposalTo(null)}>
+          <div ref={proposalRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={() => setProposalTo(null)}>
             <div className={`w-full max-w-lg rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "border-amber-400/30 bg-[#0d0d0d]"}`} onClick={(e) => e.stopPropagation()}>
               <h3 className="mb-1 text-xl font-extrabold">{t("collabs.proposeTitle")} <span className="ml-1 rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">{t("collabs.freeBadge")}</span></h3>
               <p className="mb-4 text-sm text-white/50">{t("collabs.proposalSubtitle", { name: proposalTo.displayName })}</p>

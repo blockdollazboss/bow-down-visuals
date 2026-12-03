@@ -9,6 +9,7 @@ import { getCreditCost } from "@/lib/credit-costs";
 import { Button } from "@/components/ui/button";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { CoverSongModal, type CoverSource } from "@/components/song/CoverSongModal";
 import { CoverComparePlayer } from "@/components/song/CoverComparePlayer";
 import { RemixChain } from "@/components/songs/RemixChain";
@@ -86,6 +87,7 @@ export default function SongsPage() {
   const [coversLoading, setCoversLoading] = useState<string | null>(null);
   const [coversError, setCoversError] = useState<string | null>(null);
   const [comparePair, setComparePair] = useState<{ original: SongRecord; cover: SongRecord } | null>(null);
+  const compareRef = useModalA11y<HTMLDivElement>(!!comparePair, () => setComparePair(null));
 
   async function loadCovers(songId: string) {
     setCoversLoading(songId);
@@ -155,6 +157,7 @@ export default function SongsPage() {
   const [tab, setTab] = useState<LibraryTab>("songs");
   // "Add to album" picker
   const [addToAlbumSong, setAddToAlbumSong] = useState<SongRecord | null>(null);
+  const addToAlbumRef = useModalA11y<HTMLDivElement>(!!addToAlbumSong, () => setAddToAlbumSong(null));
   const [albumsLite, setAlbumsLite] = useState<AlbumLite[]>([]);
   const [albumsLoading, setAlbumsLoading] = useState(false);
   const [addingToAlbum, setAddingToAlbum] = useState<string | null>(null);
@@ -824,7 +827,7 @@ export default function SongsPage() {
 
       {/* "Add to album" picker modal */}
       {addToAlbumSong && (
-        <div role="dialog" aria-modal="true"
+        <div ref={addToAlbumRef} tabIndex={-1} role="dialog" aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           onClick={() => setAddToAlbumSong(null)}
         >
@@ -884,7 +887,7 @@ export default function SongsPage() {
 
       {/* A/B compare overlay */}
       {comparePair && (
-        <div role="dialog" aria-modal="true"
+        <div ref={compareRef} tabIndex={-1} role="dialog" aria-modal="true"
           className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-4"
           onClick={() => setComparePair(null)}
         >

@@ -44,6 +44,7 @@ import {
 } from "@/lib/editor-settings";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { useHubProject } from "@/lib/hub-project";
 import i18n from "@/lib/i18n";
 
@@ -1067,6 +1068,7 @@ export function SongAndVideoModule() {
   const handleDismissDraftPrompt = useCallback(() => {
     setDraftState((s) => (s === "found" || s === "failed" ? "idle" : s));
   }, []);
+  const draftRef = useModalA11y<HTMLDivElement>(draftState !== "idle", handleDismissDraftPrompt);
 
   useEffect(() => {
     if (draftState !== "found" && draftState !== "failed") return;
@@ -1173,7 +1175,7 @@ export function SongAndVideoModule() {
     <>
         {/* ── Draft Recovery Modal ── */}
         {draftState !== "idle" && (
-          <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div ref={draftRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={handleDismissDraftPrompt} />
             <div className="relative z-10 w-full max-w-sm rounded-2xl border border-white/10 bg-zinc-900 shadow-2xl overflow-hidden">
               {draftState === "found" && (

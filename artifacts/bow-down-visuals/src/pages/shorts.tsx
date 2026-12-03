@@ -31,6 +31,7 @@ import {
 } from "@/lib/short-publish";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useTranslation } from "react-i18next";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { SectionBoundary } from "@/components/SectionBoundary";
 import { ReportButton } from "@/components/social/ReportButton";
 
@@ -903,6 +904,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const dialogRef = useModalA11y<HTMLDivElement>(open, () => setOpen(false));
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [clips, setClips] = useState<KingOpenClip[]>([]);
@@ -1004,7 +1006,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
         <Crown className="h-4 w-4" /> {t("shorts.duetTheKing")}
       </button>
       {open && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-40 flex justify-end bg-black/70" onClick={() => setOpen(false)}>
+        <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-40 flex justify-end bg-black/70" onClick={() => setOpen(false)}>
           <div className="flex h-full w-96 max-w-[88vw] flex-col border-l border-primary/30 bg-zinc-950 p-4" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
               <p className="flex items-center gap-2 font-black text-white">
@@ -1162,6 +1164,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
 function ShortsMenu() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const dialogRef = useModalA11y<HTMLDivElement>(open, () => setOpen(false));
   const [tab, setTab] = useState<"challenges" | "sounds">("challenges");
   const [challenges, setChallenges] = useState<{ slug: string; title: string; hashtag: string; entry_count: number; prize_text: string; prize_pool_credits?: number; effective_status?: string }[]>([]);
   const [sounds, setSounds] = useState<{ id: string; title: string | null; use_count: number; is_earning: boolean }[]>([]);
@@ -1194,7 +1197,7 @@ function ShortsMenu() {
         <Trophy className="h-4 w-4" /> {t("shorts.trending")}
       </button>
       {open && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-40 flex justify-end bg-black/70" onClick={() => setOpen(false)}>
+        <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-40 flex justify-end bg-black/70" onClick={() => setOpen(false)}>
           <div className="flex h-full w-80 max-w-[85vw] flex-col border-l border-primary/30 bg-zinc-950 p-4" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <div className="flex gap-2">
