@@ -3353,8 +3353,8 @@ export default function Distribute({ initialTab }: { initialTab?: "releases" | "
           setPricing({
             tiers: data.tiers,
             annualPlan: data.annualPlan ?? null,
-            aiMetadataCost: data.aiMetadataCost ?? 1,
-            aiStrategyCost: data.aiStrategyCost ?? 1,
+            aiMetadataCost: data.aiMetadataCost ?? 100,
+            aiStrategyCost: data.aiStrategyCost ?? 100,
             aggregator: data.aggregator ?? "mock",
           });
         }
