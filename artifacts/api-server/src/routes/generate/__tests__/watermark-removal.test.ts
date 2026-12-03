@@ -169,12 +169,9 @@ describe("runWatermarkJob refunds", () => {
   });
 });
 
-describe("out-of-credits guard", () => {
-  it("the route rejects when balance < cost (documents the 402 contract)", () => {
-    // The POST handler checks req.userCredits < WATERMARK_REMOVAL_CREDIT_COST
-    // → 402 before calling chargeCredits. This pins the cost constant used there.
-    expect(WATERMARK_REMOVAL_CREDIT_COST).toBeGreaterThan(0);
-    const balance = 1;
-    expect(balance < WATERMARK_REMOVAL_CREDIT_COST).toBe(true); // → 402 out_of_credits
-  });
-});
+/* The route-level 402/debit/replay/refund checkout lives in
+   watermark-removal-checkout.test.ts (S1000-R4-E10) — it drives
+   the real POST /api/watermark-removal over HTTP. The fake-402
+   tautology that stood here before (expect(balance < COST) on
+   local constants) was removed with that lane: it never touched
+   the route. */

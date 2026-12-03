@@ -38,13 +38,12 @@ import {
   __clearUpscaleJobs,
   type UpscaleJob,
 } from "../upscale";
-import { chargeCredits, refundCredits } from "../../../lib/credits";
+import { refundCredits } from "../../../lib/credits";
 import {
   uploadMediaToSupabaseStorage,
   refreshSupabaseStorageUrl,
 } from "../../../lib/objectStorage";
 
-const mockCharge = vi.mocked(chargeCredits);
 const mockRefund = vi.mocked(refundCredits);
 const mockExecFile = vi.mocked(execFile);
 const mockUpload = vi.mocked(uploadMediaToSupabaseStorage);
@@ -189,16 +188,8 @@ describe("runUpscaleJob — refund on failure", () => {
   });
 });
 
-describe("out-of-credits guard", () => {
-  it("the route rejects when balance < cost (documents the 402 contract)", () => {
-    // The POST handler checks req.userCredits < UPSCALE_CREDIT_COST → 402
-    // before calling chargeCredits. This pins the cost constant used there.
-    expect(UPSCALE_CREDIT_COST).toBeGreaterThan(0);
-    const balance = 2;
-    expect(balance < UPSCALE_CREDIT_COST).toBe(true); // → 402 out_of_credits
-  });
-
-  it("chargeCredits is the function the route uses (mock is wired)", () => {
-    expect(mockCharge).toBeDefined();
-  });
-});
+/* The route-level 402/debit/replay/refund checkout lives in
+   upscale-checkout.test.ts (S1000-R4-E09) — it drives the real
+   POST /api/upscale over HTTP. The fake-402 tautology that stood
+   here before (expect(balance < COST) on local constants) was
+   removed with that lane: it never touched the route. */
