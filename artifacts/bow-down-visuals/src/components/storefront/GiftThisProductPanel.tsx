@@ -48,7 +48,7 @@ export default function GiftThisProductPanel({ productId, productKind, priceCent
     : "border-amber-500/30 bg-gradient-to-b from-[#171204] to-[#0d0a04] text-amber-50";
   const inputCls = isLight
     ? "w-full rounded-lg border border-[#b98a2f]/40 bg-white/70 px-3 py-2 text-sm text-[#3d2f10] placeholder:text-[#3d2f10]/50 focus:outline-none focus:border-[#b98a2f]"
-    : "w-full rounded-lg border border-amber-500/25 bg-black/40 px-3 py-2 text-sm text-amber-50 placeholder:text-amber-100/30 focus:outline-none focus:border-amber-400/60";
+    : "w-full rounded-lg border border-amber-500/25 bg-black/40 px-3 py-2 text-sm text-amber-50 placeholder:text-amber-100/50 focus:outline-none focus:border-amber-400/60";
   const subtle = isLight ? "text-[#3d2f10]/60" : "text-amber-100/50";
 
   async function sendGift() {

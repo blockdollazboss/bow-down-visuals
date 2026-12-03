@@ -261,14 +261,14 @@ function DropSection({ productId, title, creatorName, drop }: {
               type="email"
               placeholder={t("storefrontProduct.emailForDropAlert")}
               aria-label={t("storefrontProduct.emailForDropAlert")}
-              className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
+              className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/50 focus:border-amber-400"
             />
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t("storefrontProduct.yourNameOptional")}
               aria-label={t("storefrontProduct.yourName")}
-              className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
+              className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/50 focus:border-amber-400"
             />
           </div>
           {joinMsg && <p className="mt-3 text-sm font-bold text-red-300">{joinMsg}</p>}
@@ -1000,7 +1000,7 @@ export default function StorefrontProduct() {
                   <span className="text-sm text-amber-100/60">{t("storefrontProduct.yourPrice")}</span>
                   <span className="flex items-baseline gap-2">
                     {data.product.compareAtCents != null && data.product.compareAtCents > data.product.priceCents && (
-                      <span className="text-lg text-amber-100/40 line-through">
+                      <span className="text-lg text-amber-100/50 line-through">
                         ${(data.product.compareAtCents / 100).toFixed(2)}
                       </span>
                     )}
@@ -1186,21 +1186,21 @@ export default function StorefrontProduct() {
                       type="email"
                       placeholder={t("storefrontProduct.recipientSEmailCardIs")}
                       aria-label={t("storefrontProduct.recipientEmail")}
-                      className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
+                      className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/50 focus:border-amber-400"
                     />
                     <input
                       value={recipientName}
                       onChange={(e) => setRecipientName(e.target.value)}
                       placeholder={t("storefrontProduct.recipientSNameOptional")}
                       aria-label={t("storefrontProduct.recipientName")}
-                      className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
+                      className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/50 focus:border-amber-400"
                     />
                     <input
                       value={giftMessage}
                       onChange={(e) => setGiftMessage(e.target.value)}
                       placeholder={t("storefrontProduct.addNoteOptional")}
                       aria-label={t("storefrontProduct.giftMessage")}
-                      className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
+                      className="rounded-full border border-amber-500/30 bg-black/60 px-4 py-3 text-sm text-amber-100 outline-none placeholder:text-amber-100/50 focus:border-amber-400"
                     />
                   </div>
                   {buyError && <p className="mt-3 text-sm font-bold text-red-300">{buyError}</p>}
@@ -1209,7 +1209,7 @@ export default function StorefrontProduct() {
                       <EmbeddedSessionCheckout clientSecret={giftEmbeddedSecret} />
                       <button
                         onClick={() => setGiftEmbeddedSecret(null)}
-                        className="mt-2 w-full text-center text-xs text-amber-100/40 hover:text-amber-100/70"
+                        className="mt-2 w-full text-center text-xs text-amber-100/50 hover:text-amber-100/70"
                       > {t("storefrontProduct.cancelNoCharge")} </button>
                     </div>
                   ) : (
@@ -1240,7 +1240,7 @@ export default function StorefrontProduct() {
                           </span>
                           <span className="flex items-baseline gap-2">
                             {data.product.bump.percentOff > 0 && (
-                              <span className="text-sm text-amber-100/40 line-through">{data.product.bump.listPrice}</span>
+                              <span className="text-sm text-amber-100/50 line-through">{data.product.bump.listPrice}</span>
                             )}
                             <span className="text-xl font-bold text-amber-200">{data.product.bump.price}</span>
                           </span>
@@ -1303,9 +1303,9 @@ export default function StorefrontProduct() {
                       onChange={(e) => setGiftCardCode(e.target.value)}
                       placeholder={t("storefrontProduct.giftCardCodeOptionalBDV")}
                       aria-label={t("storefrontProduct.giftCardCode")}
-                      className="w-full rounded-full border border-amber-500/30 bg-black/60 px-4 py-2 font-mono text-sm text-amber-100 outline-none placeholder:text-amber-100/35 focus:border-amber-400"
+                      className="w-full rounded-full border border-amber-500/30 bg-black/60 px-4 py-2 font-mono text-sm text-amber-100 outline-none placeholder:text-amber-100/50 focus:border-amber-400"
                     />
-                    <p className="mt-1.5 text-xs text-amber-100/45"> {t("storefrontProduct.payingWithGiftCardIt")} </p>
+                    <p className="mt-1.5 text-xs text-amber-100/50"> {t("storefrontProduct.payingWithGiftCardIt")} </p>
                   </div>
                   {buyError && <p className="mt-3 text-sm font-bold text-red-300">{buyError}</p>}
                   {embeddedSecret ? (
@@ -1313,7 +1313,7 @@ export default function StorefrontProduct() {
                       <EmbeddedSessionCheckout clientSecret={embeddedSecret} />
                       <button
                         onClick={() => setEmbeddedSecret(null)}
-                        className="mt-2 w-full text-center text-xs text-amber-100/40 hover:text-amber-100/70"
+                        className="mt-2 w-full text-center text-xs text-amber-100/50 hover:text-amber-100/70"
                       > {t("storefrontProduct.cancelNoCharge")} </button>
                     </div>
                   ) : (
@@ -1364,7 +1364,7 @@ export default function StorefrontProduct() {
                       ) : (
                         <span className="font-semibold text-amber-200/80">{s.name ?? t("storefrontProduct.coSeller")}</span>
                       )}
-                      <span className="text-amber-100/40"> · {Number.isInteger(s.sharePct) ? s.sharePct : s.sharePct.toFixed(2)}%</span>
+                      <span className="text-amber-100/50"> · {Number.isInteger(s.sharePct) ? s.sharePct : s.sharePct.toFixed(2)}%</span>
                     </span>
                   ))}
                 </div>

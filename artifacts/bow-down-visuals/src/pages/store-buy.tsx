@@ -316,7 +316,7 @@ export default function StoreBuy() {
                       <li key={`${c.kind}:${c.id}`} className="flex items-baseline justify-between gap-3 text-sm">
                         <span className="text-amber-100/80">
                           {c.title}
-                          <span className="ml-2 text-xs uppercase tracking-wider text-amber-100/40">
+                          <span className="ml-2 text-xs uppercase tracking-wider text-amber-100/50">
                             {c.kind === "series" ? t("storeBuy.seriesUnlock") : KIND_LABELS[c.kind] ?? c.kind}
                           </span>
                         </span>
@@ -353,7 +353,7 @@ export default function StoreBuy() {
                       </span>
                       <span className="flex items-baseline gap-2">
                         {data.bump.percentOff > 0 && (
-                          <span className="text-sm text-amber-100/40 line-through">{data.bump.listPrice}</span>
+                          <span className="text-sm text-amber-100/50 line-through">{data.bump.listPrice}</span>
                         )}
                         <span className="text-xl font-bold text-amber-200">{data.bump.price}</span>
                       </span>
@@ -385,7 +385,7 @@ export default function StoreBuy() {
                   <EmbeddedSessionCheckout clientSecret={embeddedSecret} />
                   <button
                     onClick={() => setEmbeddedSecret(null)}
-                    className="mt-2 w-full text-center text-xs text-amber-100/40 hover:text-amber-100/70"
+                    className="mt-2 w-full text-center text-xs text-amber-100/50 hover:text-amber-100/70"
                   > {t("storeBuy.cancelNoCharge")} </button>
                 </div>
               ) : (

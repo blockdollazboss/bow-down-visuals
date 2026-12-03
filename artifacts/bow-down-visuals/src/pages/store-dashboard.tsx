@@ -2942,7 +2942,7 @@ function DigitalBumpEditor({ product, candidates }: { product: DigitalProduct; c
           {saving ? t("storeDashboard.saving") : t("storeDashboard.saveAddOn")}
         </button>
       </div>
-      <p className="mt-1.5 text-[11px] text-amber-100/40"> {t("storeDashboard.buyersCanTickItAt")} </p>
+      <p className="mt-1.5 text-[11px] text-amber-100/50"> {t("storeDashboard.buyersCanTickItAt")} </p>
       {msg && <p className="mt-1 text-[11px] font-semibold text-amber-200/90">{msg}</p>}
     </div>
   );
@@ -3075,14 +3075,14 @@ function DigitalLicenseEditor({ product }: { product: DigitalProduct }) {
           {saving ? t("storeDashboard.saving") : t("storeDashboard.saveLicenseSettings")}
         </button>
       </div>
-      <p className="mt-1.5 text-[11px] text-amber-100/40"> {t("storeDashboard.keyIsBuyerSProof")} </p>
+      <p className="mt-1.5 text-[11px] text-amber-100/50"> {t("storeDashboard.keyIsBuyerSProof")} </p>
       {msg && <p className="mt-1 text-[11px] font-semibold text-amber-200/90">{msg}</p>}
       {enabled && (
         <div className="mt-2">
           {keysBusy && keys === null ? (
-            <p className="text-[11px] text-amber-100/40">{t("storeDashboard.loadingIssuedKeys")}</p>
+            <p className="text-[11px] text-amber-100/50">{t("storeDashboard.loadingIssuedKeys")}</p>
           ) : keys && keys.length === 0 ? (
-            <p className="text-[11px] text-amber-100/40">{t("storeDashboard.noKeysIssuedYetFirst")}</p>
+            <p className="text-[11px] text-amber-100/50">{t("storeDashboard.noKeysIssuedYetFirst")}</p>
           ) : keys ? (
             <ul className="divide-y divide-amber-500/10">
               {keys.map((k) => (
@@ -3514,7 +3514,7 @@ function DigitalSalesTab() {
                           > {t("storeDashboard.setPrice")} </button>
                         </span>
                       </div>
-                      <span data-min-stars="4" className="mt-1 block text-xs text-amber-100/40">
+                      <span data-min-stars="4" className="mt-1 block text-xs text-amber-100/50">
                         {customCents > 0 ? feePreview(customCents) : t("storeDashboard.typeCustomPriceToSee")}
                       </span>
                       <DigitalBumpEditor product={p} candidates={products?.products ?? []} />

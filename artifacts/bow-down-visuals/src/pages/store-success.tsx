@@ -367,7 +367,7 @@ export default function StoreSuccess() {
                   <Share2 className="h-4 w-4" /> {t("storeSuccess.shareThisDrop")} </button>
               </div>
               {shareMsg && <p className="mt-2 text-xs text-amber-300">{shareMsg}</p>}
-              <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-amber-100/40">
+              <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-amber-100/50">
                 <ReceiptText className="h-4 w-4" /> {t("storeSuccess.receiptEmailedByBowDown")} </div>
             </>
           )}
@@ -417,7 +417,7 @@ export default function StoreSuccess() {
                     <User className="h-4 w-4" /> {t("storeSuccess.moreFromThisCreator")} </Link>
                 )}
               </div>
-              <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-amber-100/40">
+              <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-amber-100/50">
                 <ReceiptText className="h-4 w-4" /> {t("storeSuccess.receiptEmailedByBowDown")} </div>
             </>
           )}

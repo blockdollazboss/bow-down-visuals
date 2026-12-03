@@ -97,7 +97,7 @@ export default function ProductOfferPanel({
     void run(async () => actOnOffer(getAccessToken, offer.id, "counter", valid.amountCents));
   };
 
-  const inputCls = "w-28 rounded-lg border border-amber-500/30 bg-black/40 px-3 py-2 text-sm font-bold text-amber-100 outline-none placeholder:font-normal placeholder:text-amber-100/30 focus:border-amber-400/60";
+  const inputCls = "w-28 rounded-lg border border-amber-500/30 bg-black/40 px-3 py-2 text-sm font-bold text-amber-100 outline-none placeholder:font-normal placeholder:text-amber-100/50 focus:border-amber-400/60";
   const goldBtn = "inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-[#e8c86a] to-[#c9a84c] px-4 py-2 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-50";
   const ghostBtn = "inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 px-4 py-2 text-sm font-semibold text-amber-200/80 transition hover:bg-amber-500/10 disabled:opacity-50";
 

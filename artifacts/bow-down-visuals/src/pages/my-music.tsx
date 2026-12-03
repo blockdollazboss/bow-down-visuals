@@ -204,7 +204,7 @@ export default function MyMusic() {
                     )}{" "}
                     · {p.amount} · {new Date(p.purchasedAt).toLocaleDateString()}
                   </div>
-                  <div className="mt-1 flex items-center gap-3 text-xs text-amber-100/40">
+                  <div className="mt-1 flex items-center gap-3 text-xs text-amber-100/50">
                     <span className="inline-flex items-center gap-1">
                       <ReceiptText className="h-3.5 w-3.5" /> {t("myMusic.receipt")} {p.receiptId.slice(0, 18)}…
                     </span>
@@ -272,7 +272,7 @@ export default function MyMusic() {
           </div>
         )}
 
-        <p className="mt-8 text-center text-xs text-amber-100/40">
+        <p className="mt-8 text-center text-xs text-amber-100/50">
           Real-money purchases are separate from Visual Bucs (AI credits).
         </p>
       </div>

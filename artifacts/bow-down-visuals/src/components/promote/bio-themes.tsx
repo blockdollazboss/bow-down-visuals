@@ -347,7 +347,7 @@ export const BIO_THEMES: BioTheme[] = [
     pageText: "text-white",
     name: "text-white",
     headline: "text-amber-200/85",
-    bioText: "text-amber-100/45",
+    bioText: "text-amber-100/50",
     linkButton: "border border-amber-500/30 bg-gradient-to-r from-[#b45309] to-[#78350f] text-amber-50 hover:brightness-125 shadow-[0_4px_24px_rgba(217,119,6,0.35)]",
     linkTitle: "",
     linkIcon: "text-amber-200",
