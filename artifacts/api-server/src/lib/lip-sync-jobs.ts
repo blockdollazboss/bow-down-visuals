@@ -133,6 +133,16 @@ interface LipSyncJobParams {
      (stack1400 duration tier). The failure refund restores exactly
      this amount via lipSyncChargeForJob. Absent on pre-tier jobs. */
   creditsCharged?: number | null;
+  /* The idempotency key the job's up-front charge landed under, when
+     the charging rail's key is stable per intent (the preview rail's
+     `lip-sync-preview` key). The poller's failure refund voids it
+     once the refund lands (lib/job-poller.ts), so a retry of the
+     same scene charges fresh instead of being suppressed as a
+     replay and delivered free — the avatar-presenter discipline of
+     carrying the charge key on the job. Absent on run-all sub-jobs:
+     their keys embed the per-run runId, a re-run builds a fresh key
+     by construction, and the poller leaves them untouched. */
+  chargeIdempotencyKey?: string | null;
 }
 
 interface LipSyncJobError {

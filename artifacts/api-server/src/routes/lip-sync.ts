@@ -33,6 +33,7 @@ import { createLipSyncJob, getLipSyncJob, completeLipSyncJob, lipSyncChargeForDu
 import {
   chargeCredits,
   refundCredits,
+  voidChargeIdempotencyKey,
   OutOfCreditsError,
   LedgerWriteError,
   buildChargeIdempotencyKey,
@@ -565,14 +566,31 @@ router.post("/lip-sync/preview", requireAuth, freeExpensiveAiLimiter, async (req
           preserveFaceIdentity: preserveFaceIdentity ?? null,
           preserveArtistLook: preserveArtistLook ?? null,
           creditsCharged: previewChargeCredits,
+          /* Carry the charge key on the job (the avatar-presenter
+             discipline): the poller's terminal-failure refund voids
+             it once the refund lands, so a retry of this scene
+             charges fresh instead of being suppressed as a replay
+             and delivered free. */
+          chargeIdempotencyKey: idempotencyKey,
         },
       });
     } catch (enqueueErr) {
       /* The job never entered the queue — refund the charge with a
-         ledger trace, then let the outer catch produce its usual 502. */
-      await refundCredits(userId, previewChargeCredits, {
-        action: "Lip Sync — Refund (enqueue failed)",
-      }).catch(() => {});
+         ledger trace, then void its idempotency key so a retry of
+         the same scene charges fresh (refundCredits alone leaves
+         the key standing over refunded money and the retry would be
+         suppressed as a replay — delivered free). Voiding only once
+         the refund has landed keeps an unrefunded charge's key
+         standing. Then let the outer catch produce its usual 502. */
+      try {
+        await refundCredits(userId, previewChargeCredits, {
+          action: "Lip Sync — Refund (enqueue failed)",
+        });
+        await voidChargeIdempotencyKey(idempotencyKey);
+      } catch {
+        /* The refund itself failed — the charge stands, its key
+           stays landed, and the 502 below stays the honest answer. */
+      }
       throw enqueueErr;
     }
     const jobId = job.id;

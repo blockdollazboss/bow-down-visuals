@@ -23,7 +23,7 @@ import {
   requeueSubmitJob,
   type LipSyncJob,
 } from "./lip-sync-jobs";
-import { refundCredits } from "./credits";
+import { refundCredits, voidChargeIdempotencyKey } from "./credits";
 import {
   createJobNotification,
   notifyTerminalExportJobs,
@@ -282,6 +282,18 @@ async function refundFailedLipSyncCharge(job: LipSyncJob): Promise<boolean> {
     await refundCredits(job.userId, lipSyncChargeForJob(job), {
       action: "Lip Sync — Refund (generation failed)",
     });
+    /* The refund landed — void the charge's idempotency key when the
+       job carries one (the preview rail stores its stable
+       `lip-sync-preview` key on the job at enqueue): left standing
+       over refunded money, the key would suppress a retry of the
+       same scene as a replay and the job would be delivered FREE.
+       Run-all sub-jobs carry no key — their charge keys embed the
+       per-run runId, so a re-run charges fresh by construction and
+       nothing here changes for them. voidChargeIdempotencyKey never
+       throws, so a failed void logs CRITICAL inside the helper and
+       the refund verdict above stays true. */
+    const chargeKey = job.params?.chargeIdempotencyKey;
+    if (chargeKey) await voidChargeIdempotencyKey(chargeKey);
     logger.info({ jobId: job.id, userId: job.userId }, "[job-poller] lip-sync failure refunded");
     return true;
   } catch (err) {
