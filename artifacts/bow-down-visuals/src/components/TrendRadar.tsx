@@ -119,7 +119,7 @@ export function TrendRadar() {
         </div>
         <div>
           <h2 className="font-display text-2xl font-black">{t("trends.radar.title")}</h2>
-          <p className="mt-0.5 text-xs text-white/40">{t("trends.radar.subtitle")}</p>
+          <p className="mt-0.5 text-xs text-white/50">{t("trends.radar.subtitle")}</p>
         </div>
       </div>
 
@@ -136,18 +136,18 @@ export function TrendRadar() {
           </button>
         </div>
       ) : feed === null ? (
-        <p className="mt-5 text-sm text-white/40">{t("trends.radar.loading")}</p>
+        <p className="mt-5 text-sm text-white/50">{t("trends.radar.loading")}</p>
       ) : allEmpty && !showOutside ? (
         <p className="mt-5 text-sm leading-relaxed text-white/50">{t("trends.radar.allEmpty")}</p>
       ) : (
         <div className="mt-6 space-y-8">
           {/* Rising sounds */}
           <div>
-            <h3 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <h3 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
               <Music2 className="h-3.5 w-3.5" /> {t("trends.radar.soundsTitle")}
             </h3>
             {feed.sounds.length === 0 ? (
-              <p className="mt-2 text-sm text-white/40">{t("trends.radar.soundsEmpty")}</p>
+              <p className="mt-2 text-sm text-white/50">{t("trends.radar.soundsEmpty")}</p>
             ) : (
               <div className="mt-3 divide-y divide-white/[0.05]">
                 {feed.sounds.map((s) => (
@@ -173,11 +173,11 @@ export function TrendRadar() {
 
           {/* Rising topics */}
           <div>
-            <h3 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <h3 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
               <Hash className="h-3.5 w-3.5" /> {t("trends.radar.topicsTitle")}
             </h3>
             {feed.topics.length === 0 ? (
-              <p className="mt-2 text-sm text-white/40">{t("trends.radar.topicsEmpty")}</p>
+              <p className="mt-2 text-sm text-white/50">{t("trends.radar.topicsEmpty")}</p>
             ) : (
               <div className="mt-3 flex flex-wrap gap-2">
                 {feed.topics.map((topic) => (
@@ -199,11 +199,11 @@ export function TrendRadar() {
 
           {/* Rising formats */}
           <div>
-            <h3 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <h3 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
               <Shapes className="h-3.5 w-3.5" /> {t("trends.radar.formatsTitle")}
             </h3>
             {feed.formats.length === 0 ? (
-              <p className="mt-2 text-sm text-white/40">{t("trends.radar.formatsEmpty")}</p>
+              <p className="mt-2 text-sm text-white/50">{t("trends.radar.formatsEmpty")}</p>
             ) : (
               <div className="mt-3 flex flex-wrap gap-2">
                 {feed.formats.map((f) => (
@@ -248,7 +248,7 @@ export function TrendRadar() {
                   {t("trends.radar.outsideBadge")}
                 </span>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-white/45">
+              <p className="mt-2 text-xs leading-relaxed text-white/50">
                 {t("trends.radar.outsideSubtitle")}
               </p>
               <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -280,7 +280,7 @@ export function TrendRadar() {
                       <span className="block truncate text-sm font-bold text-white group-hover:underline">
                         {v.title}
                       </span>
-                      <span className="mt-0.5 block truncate text-[11px] text-white/40">
+                      <span className="mt-0.5 block truncate text-[11px] text-white/50">
                         {v.channelTitle}
                       </span>
                       <span className="mt-1 block text-[11px] font-semibold text-red-400">

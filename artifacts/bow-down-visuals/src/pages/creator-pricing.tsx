@@ -431,7 +431,7 @@ export default function CreatorPricing() {
                   </div>
                   <div className={`mt-3 text-3xl font-black ${isLight ? "text-emerald-700" : "text-emerald-300"}`}>
                     ${savings(p).toLocaleString()}
-                    <span className="text-sm font-semibold text-white/40"> {t("creatorPricing.extraKeptMo")}</span>
+                    <span className="text-sm font-semibold text-white/50"> {t("creatorPricing.extraKeptMo")}</span>
                   </div>
                   {p.breakEvenSalesUsd != null && (
                     <div className="mt-2 flex items-start gap-1.5 text-xs text-white/50">
@@ -623,7 +623,7 @@ export default function CreatorPricing() {
             />
             <button
               onClick={() => setEmbedded(null)}
-              className="mt-2 w-full text-center text-xs text-white/40 hover:text-white/70"
+              className="mt-2 w-full text-center text-xs text-white/50 hover:text-white/70"
             > {t("creatorPricing.cancelNoCharge")} </button>
           </div>
           </SectionBoundary>
@@ -643,7 +643,7 @@ export default function CreatorPricing() {
                 <div key={rank} className={`rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/35 bg-[#FBF6E9] text-[#2A1E07]" : "border-white/10 bg-black/40"}`}>
                   <div className="flex items-center gap-1" aria-label={`${stars} stars`}>
                     {Array.from({ length: 6 }).map((_, s) => (
-                      <Star key={s} className={`h-4 w-4 ${s < stars ? "fill-amber-400 text-amber-400" : "text-white/15"}`} />
+                      <Star key={s} className={`h-4 w-4 ${s < stars ? "fill-amber-400 text-amber-400" : "text-white/50"}`} />
                     ))}
                   </div>
                   <div className="mt-2 font-black">{stars}★ {rank}</div>

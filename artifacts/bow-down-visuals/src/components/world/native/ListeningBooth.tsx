@@ -687,7 +687,7 @@ export function ListeningBooth({ isLight, shelfPlayer, onJukeboxAdd }: Listening
                           {resolvingId === p.id ? t("worldAudioDesk.openingBtn") : isCurrent ? (shelfPlayer.playing ? t("worldAudioDesk.pauseLabel") : t("worldAudioDesk.resumeLabel")) : t("worldAudioDesk.playItHere")}
                         </button>
                       ) : (
-                        <span className={`inline-flex items-center gap-1.5 px-1 text-[11px] font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                        <span className={`inline-flex items-center gap-1.5 px-1 text-[11px] font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                           <ListMusic className="h-3.5 w-3.5" /> {t("worldAudioDesk.notPlayableHere")}
                         </span>
                       )}
@@ -749,7 +749,7 @@ export function ListeningBooth({ isLight, shelfPlayer, onJukeboxAdd }: Listening
                 />
                 {/* The receipt (2.16): every purchase carries its
                     receipt line right on the shelf. */}
-                <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                   {shelfReceiptLine(p, { lang: i18n.language, receiptTemplate: t("worldAudioDesk.receiptLabel") })}
                 </p>
                 {mint && (
@@ -899,7 +899,7 @@ export function ListeningBooth({ isLight, shelfPlayer, onJukeboxAdd }: Listening
       {note && (
         <p className={`px-1 pt-2 text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{note}</p>
       )}
-      <p className={`px-1 pt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`px-1 pt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t("worldAudioDesk.shelfFooterNote")}
       </p>
     </div>

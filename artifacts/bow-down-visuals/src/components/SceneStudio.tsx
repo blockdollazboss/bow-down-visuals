@@ -976,7 +976,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
           )}
           {showRemoveConfirm ? (
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-white/40">{t("sceneStudio.removeClipQ")}</span>
+              <span className="text-[10px] text-white/50">{t("sceneStudio.removeClipQ")}</span>
               <button
                 onClick={handleRemoveClip}
                 className="text-[10px] font-bold text-red-400 hover:text-red-300 transition-colors"
@@ -1026,7 +1026,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
           the visual reference so the artist wears it in this scene's clip. */}
       {hasArtist && outfits.length > 0 && (
         <div className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.08]" data-testid="outfit-picker">
-          <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mb-1.5">
+          <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-1.5">
             {t("sceneStudio.outfitHeading")}
           </p>
           <div className="flex gap-1.5 flex-wrap">
@@ -1060,7 +1060,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-white/40 mt-1.5">
+          <p className="text-[10px] text-white/50 mt-1.5">
             {pickedOutfit ? <>{t("sceneStudio.wearingLead")} <span className="text-white/70 font-semibold">{pickedOutfit.label}</span></> : t("sceneStudio.baseVaultLook")}
           </p>
         </div>
@@ -1071,7 +1071,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
           Rendered only when the character actually has a set. */}
       {hasArtist && identitySetCount >= 1 && identityPool.length >= 2 && identityPick && (
         <div className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.08]" data-testid="identity-picker">
-          <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mb-1.5">
+          <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-1.5">
             {t("sceneStudio.identityHeading")}
           </p>
           <div className="flex gap-1.5 flex-wrap">
@@ -1092,7 +1092,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-white/40 mt-1.5" data-testid="text-identity-pick-reason">
+          <p className="text-[10px] text-white/50 mt-1.5" data-testid="text-identity-pick-reason">
             <span className="text-white/70 font-semibold">
               {IDENTITY_ANGLE_LABELS[identityPick.angle] ?? identityPick.angle}
               {" · "}
@@ -1109,7 +1109,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
       {/* Characters in this scene — multi-select co-stars */}
       {allVaults.length > 1 && (
         <div className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.08]" data-testid="costar-picker">
-          <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mb-1.5">
+          <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-1.5">
             {t("sceneStudio.costarHeading")}
           </p>
           <div className="flex gap-1.5 flex-wrap">
@@ -1143,7 +1143,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
               );
             })}
           </div>
-          <p className="text-[10px] text-white/40 mt-1.5">
+          <p className="text-[10px] text-white/50 mt-1.5">
             {sceneCoStarsWithLinks.length > 0
               ? <>{t("sceneStudio.inSceneLead")} <span className="text-white/70 font-semibold">{sceneCoStarsWithLinks.map((c) => c.name).join(", ")}</span></>
               : t("sceneStudio.costarHint")}
@@ -1158,7 +1158,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
             <p className="text-[10px] font-bold text-primary uppercase tracking-wider">
               {t("sceneStudio.chainedTitle")}
             </p>
-            <p className="text-[10px] text-white/40 leading-snug">
+            <p className="text-[10px] text-white/50 leading-snug">
               {t("sceneStudio.chainedDesc")}
             </p>
           </div>
@@ -1170,7 +1170,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
             <p className="text-[10px] font-bold text-primary uppercase tracking-wider">
               {t("sceneStudio.consistencyTitle")}
             </p>
-            <p className="text-[10px] text-white/40 leading-snug">
+            <p className="text-[10px] text-white/50 leading-snug">
               {t("sceneStudio.descArtistMain", { name: artistVault!.artist_name })}
               {pickedOutfit
                 ? t("sceneStudio.descOutfit", { label: pickedOutfit.label })
@@ -1202,7 +1202,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
       {/* Model + duration picker */}
       <div className="space-y-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">{t("sceneStudio.modelLabel")}</span>
+          <span className="text-[10px] font-bold text-white/50 uppercase tracking-wider">{t("sceneStudio.modelLabel")}</span>
           {([
             { id: "gen4.5", label: t("sceneStudio.modelStandard") },
             { id: "seedance2_5", label: t("sceneStudio.modelPremium") },
@@ -1216,7 +1216,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
               className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-colors ${
                 clipModel === m.id
                   ? "border-primary/60 bg-primary/15 text-primary"
-                  : "border-white/10 bg-white/5 text-white/40 hover:text-white/70"
+                  : "border-white/10 bg-white/5 text-white/50 hover:text-white/70"
               }`}
             >
               {m.label}
@@ -1231,7 +1231,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
             shape — native, or generated at the nearest ratio and Smart
             Reframed — and the server's own notice replaces it on submit. */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">{t("sceneStudio.shapeLabel")}</span>
+          <span className="text-[10px] font-bold text-white/50 uppercase tracking-wider">{t("sceneStudio.shapeLabel")}</span>
           {CLIP_FORMAT_OPTIONS.map((o) => (
             <button
               key={o.format}
@@ -1242,7 +1242,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
               className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-colors ${
                 clipFormat === o.format
                   ? "border-primary/60 bg-primary/15 text-primary"
-                  : "border-white/10 bg-white/5 text-white/40 hover:text-white/70"
+                  : "border-white/10 bg-white/5 text-white/50 hover:text-white/70"
               }`}
             >
               {o.label}
@@ -1250,14 +1250,14 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
           ))}
         </div>
         {(formatNotice ?? feedFormatHint(clipModel, clipFormat, hasArtist || willChain)) && (
-          <p data-testid="format-hint" className="text-[10px] text-white/40">
+          <p data-testid="format-hint" className="text-[10px] text-white/50">
             {formatNotice ?? feedFormatHint(clipModel, clipFormat, hasArtist || willChain)}
           </p>
         )}
         {clipModel === "seedance2_5" && (
           <>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider">{t("sceneStudio.lengthLabel")}</span>
+            <span className="text-[10px] font-bold text-white/50 uppercase tracking-wider">{t("sceneStudio.lengthLabel")}</span>
             {[5, 10, 15, 30].map((d) => (
               <button
                 key={d}
@@ -1267,12 +1267,12 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
                 className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-colors ${
                   clipDuration === d
                     ? "border-primary/60 bg-primary/15 text-primary"
-                    : "border-white/10 bg-white/5 text-white/40 hover:text-white/70"
+                    : "border-white/10 bg-white/5 text-white/50 hover:text-white/70"
                 }`}
               >
                 {d}{t("sceneStudio.s")} </button>
             ))}
-            <span className="text-[10px] font-bold text-white/40 uppercase tracking-wider ml-2">{t("sceneStudio.qualityLabel")}</span>
+            <span className="text-[10px] font-bold text-white/50 uppercase tracking-wider ml-2">{t("sceneStudio.qualityLabel")}</span>
             {draftMode ? (
               <span className="text-[11px] font-bold px-2.5 py-1 rounded-full border border-primary/60 bg-primary/15 text-primary">
                 {t("sceneStudio.draftPill")}
@@ -1287,7 +1287,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
                   className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-colors ${
                     clipRes === r
                       ? "border-primary/60 bg-primary/15 text-primary"
-                      : "border-white/10 bg-white/5 text-white/40 hover:text-white/70"
+                      : "border-white/10 bg-white/5 text-white/50 hover:text-white/70"
                   }`}
                 >
                   {r}
@@ -1311,7 +1311,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
               <span className="text-[9px] font-black uppercase tracking-wide text-emerald-400/80">{t("sceneStudio.savePct")}</span>
             </button>
             {draftMode && (
-              <span className="text-[10px] text-white/40">
+              <span className="text-[10px] text-white/50">
                 {t("sceneStudio.draftNote")}
               </span>
             )}
@@ -1339,7 +1339,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
           the scene); the picked model's real capacity is stated plainly. */}
       {effectiveReferenceSet.length > 0 && (
         <div className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.08]" data-testid="reference-set-picker">
-          <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mb-1.5">
+          <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-1.5">
             {t("sceneStudio.refSetHeading")}
           </p>
           <div className="flex gap-1.5 flex-wrap">
@@ -1366,7 +1366,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
             ))}
           </div>
           {referencePlan.summary && (
-            <p className="text-[10px] text-white/40 mt-1.5" data-testid="reference-plan-note">
+            <p className="text-[10px] text-white/50 mt-1.5" data-testid="reference-plan-note">
               {referencePlan.summary}
             </p>
           )}
@@ -1478,7 +1478,7 @@ function EndFramePicker({ scene, onPick }: {
             </span>
             <button
               onClick={() => onPick({ endFrameImageUrl: null })}
-              className="text-white/40 hover:text-white/80 transition-colors"
+              className="text-white/50 hover:text-white/80 transition-colors"
               title={t("sceneStudio.clearEndFrame")}
               aria-label={t("sceneStudio.clearEndFrame")}
               data-testid="end-frame-clear"
@@ -1506,7 +1506,7 @@ function EndFramePicker({ scene, onPick }: {
           </p>
           {locations === null ? (
             <div className="flex justify-center py-6">
-              <Loader2 className="h-5 w-5 animate-spin text-white/40" />
+              <Loader2 className="h-5 w-5 animate-spin text-white/50" />
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto">
@@ -1538,7 +1538,7 @@ function EndFramePicker({ scene, onPick }: {
             </div>
           )}
           {locations !== null && locations.length === 0 && (
-            <p className="text-[11px] text-white/40 mt-2">{t("sceneStudio.locationsNote")}</p>
+            <p className="text-[11px] text-white/50 mt-2">{t("sceneStudio.locationsNote")}</p>
           )}
           <input
             ref={fileRef}
@@ -1638,7 +1638,7 @@ function LocationPicker({ scene, onPick }: {
             </span>
             <button
               onClick={() => onPick({ locationImageUrl: null })}
-              className="text-white/40 hover:text-white/80 transition-colors"
+              className="text-white/50 hover:text-white/80 transition-colors"
               title={t("sceneStudio.clearLocationTitle")}
               aria-label={t("sceneStudio.clearLocationAria")}
             >
@@ -1671,7 +1671,7 @@ function LocationPicker({ scene, onPick }: {
             </div>
           ) : locations === null ? (
             <div className="flex justify-center py-6">
-              <Loader2 className="h-5 w-5 animate-spin text-white/40" />
+              <Loader2 className="h-5 w-5 animate-spin text-white/50" />
             </div>
           ) : locations.length === 0 ? (
             <div className="text-center py-4">
@@ -1702,7 +1702,7 @@ function LocationPicker({ scene, onPick }: {
           )}
           <a
             href="/locations"
-            className="block mt-2 text-center text-[11px] font-bold text-white/40 hover:text-primary transition-colors"
+            className="block mt-2 text-center text-[11px] font-bold text-white/50 hover:text-primary transition-colors"
           >
             {t("sceneStudio.manageLocations")}
           </a>
@@ -1810,7 +1810,7 @@ function SceneCard({ scene, index, onUpdate, artistVault, videoStyle, platform, 
 
         {/* Timestamp */}
         {scene.timestamp && (
-          <span className="flex items-center gap-1 text-xs text-white/40 shrink-0">
+          <span className="flex items-center gap-1 text-xs text-white/50 shrink-0">
             <Clock className="h-3 w-3" />
             {scene.timestamp}
           </span>
@@ -2015,7 +2015,7 @@ function SceneCard({ scene, index, onUpdate, artistVault, videoStyle, platform, 
                   onBlur={saveNegPrompt}
                   rows={2}
                   placeholder={t("sceneStudio.negPromptPlaceholder")}
-                  className="w-full bg-white/[0.02] border border-white/[0.06] rounded-xl px-3.5 py-2.5 text-xs text-white/50 leading-relaxed resize-none focus:outline-none focus:border-white/20 transition-colors placeholder:text-white/15"
+                  className="w-full bg-white/[0.02] border border-white/[0.06] rounded-xl px-3.5 py-2.5 text-xs text-white/50 leading-relaxed resize-none focus:outline-none focus:border-white/20 transition-colors placeholder:text-white/50"
                   data-testid={`textarea-neg-prompt-${index}`}
                 />
               </div>
@@ -2314,14 +2314,14 @@ export function SceneStudio({
               <div className="flex items-center justify-end gap-1">
                 <button aria-label={t("sceneStudio.moveUpAria")}
                   type="button" onClick={() => moveScene(i, -1)} disabled={i === 0}
-                  className="h-7 w-7 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+                  className="h-7 w-7 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   title={t("sceneStudio.moveUpAria")} data-testid={`btn-scene-up-${i}`}
                 >
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
                 <button aria-label={t("sceneStudio.moveDownAria")}
                   type="button" onClick={() => moveScene(i, 1)} disabled={i === scenes.length - 1}
-                  className="h-7 w-7 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+                  className="h-7 w-7 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   title={t("sceneStudio.moveDownAria")} data-testid={`btn-scene-down-${i}`}
                 >
                   <ArrowDown className="h-3.5 w-3.5" />

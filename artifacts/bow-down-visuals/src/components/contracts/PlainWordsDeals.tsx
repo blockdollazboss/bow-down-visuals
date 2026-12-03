@@ -31,7 +31,7 @@ import i18n from "@/lib/i18n";
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/85 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50";
-const labelClass = "block text-xs font-bold uppercase tracking-widest text-white/40 mb-2";
+const labelClass = "block text-xs font-bold uppercase tracking-widest text-white/50 mb-2";
 const goldBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 px-5 py-2.5 text-sm font-black text-black transition hover:from-amber-200 hover:to-yellow-400 disabled:opacity-40 disabled:cursor-not-allowed";
 const ghostBtn =
@@ -356,9 +356,9 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
       <p className="text-xs text-white/50 max-w-3xl mb-6">{PLAIN_DEAL_COPY.consent}</p>
 
       {!user ? (
-        <p className="text-sm text-white/40">{t("plainWordsDeals.signInToWriteAnd")}</p>
+        <p className="text-sm text-white/50">{t("plainWordsDeals.signInToWriteAnd")}</p>
       ) : setupPending ? (
-        <p className="text-sm text-white/40"> {t("plainWordsDeals.plainWordsDealsAreRolling")} </p>
+        <p className="text-sm text-white/50"> {t("plainWordsDeals.plainWordsDealsAreRolling")} </p>
       ) : (
         <>
           {/* Builder */}
@@ -475,7 +475,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
           <h3 className="text-sm font-black uppercase tracking-widest text-white/60 mb-4">{t("plainWordsDeals.yourDeals")}</h3>
           {actionMsg && <p className="text-sm text-amber-200 mb-3">{actionMsg}</p>}
           {loading ? (
-            <p className="text-sm text-white/40 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> {t("plainWordsDeals.loadingYourDeals")}</p>
+            <p className="text-sm text-white/50 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> {t("plainWordsDeals.loadingYourDeals")}</p>
           ) : loadError ? (
             <div>
               <p className="text-sm text-red-300">{loadError}</p>
@@ -486,7 +486,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
               > {t("plainWordsDeals.retry")} </button>
             </div>
           ) : deals.length === 0 ? (
-            <p className="text-sm text-white/40">{t("plainWordsDeals.noDealsYetWriteYour")}</p>
+            <p className="text-sm text-white/50">{t("plainWordsDeals.noDealsYetWriteYour")}</p>
           ) : (
             <div className="space-y-4">
               {deals.map((deal) => {
@@ -501,11 +501,11 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                           ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
                           : deal.deal_state === "awaiting_signature"
                             ? "bg-amber-400/10 text-amber-300 border-amber-400/40"
-                            : "bg-white/5 text-white/40 border-white/15"
+                            : "bg-white/5 text-white/50 border-white/15"
                       }`}>
                         {plainDealStateLabel(deal.deal_state)}
                       </span>
-                      {deal.item_title && <span className="text-xs text-white/40">{t("plainWordsDeals.about")} {deal.item_title}</span>}
+                      {deal.item_title && <span className="text-xs text-white/50">{t("plainWordsDeals.about")} {deal.item_title}</span>}
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-3 mb-3">
@@ -523,7 +523,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                             ) : s.status === "pending" ? (
                               <span className="text-amber-300">{t("plainWordsDeals.notSignedYet")}</span>
                             ) : (
-                              <span className="text-white/40 flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> {s.status}</span>
+                              <span className="text-white/50 flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> {s.status}</span>
                             )}
                           </p>
                         </div>
@@ -543,7 +543,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
                         </p>
                       </div>
                     ) : (
-                      <p className="text-xs text-white/45 whitespace-pre-line mb-3">{deal.plain_text}</p>
+                      <p className="text-xs text-white/50 whitespace-pre-line mb-3">{deal.plain_text}</p>
                     )}
 
                     {actions.length > 0 && amendingId !== deal.id && (

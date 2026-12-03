@@ -307,7 +307,7 @@ export default function LightningSetup({
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-8">
       {step < 2 && (
-        <p className="mb-6 text-center text-xs text-white/40">
+        <p className="mb-6 text-center text-xs text-white/50">
           {t("lightningSetup.manualLead")}{" "}
           <button onClick={onManual} className="text-amber-300 underline">
             {t("lightningSetup.openEditorLink")}
@@ -362,7 +362,7 @@ export default function LightningSetup({
                 />
               </div>
               {avatarUrl && (
-                <p className="mt-1 text-xs text-white/40">
+                <p className="mt-1 text-xs text-white/50">
                   {t("lightningSetup.photoNote")}
                 </p>
               )}
@@ -395,7 +395,7 @@ export default function LightningSetup({
                 {t("lightningSetup.linkLabel")}
               </label>
               <div className="flex items-center gap-1">
-                <span className="shrink-0 text-sm text-white/40">/artist/</span>
+                <span className="shrink-0 text-sm text-white/50">/artist/</span>
                 <input aria-label={t("lightningSetup.linkLabel")}
                   value={slug}
                   onChange={(e) => {
@@ -407,7 +407,7 @@ export default function LightningSetup({
                   className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
                 />
                 <span className="w-8 shrink-0 text-center">
-                  {slugState === "checking" && <Loader2 className="mx-auto h-4 w-4 animate-spin text-white/40" />}
+                  {slugState === "checking" && <Loader2 className="mx-auto h-4 w-4 animate-spin text-white/50" />}
                   {slugState === "ok" && <Check className="mx-auto h-4 w-4 text-emerald-400" />}
                 </span>
               </div>
@@ -431,7 +431,7 @@ export default function LightningSetup({
               {t("lightningSetup.continueBtn")} <ArrowRight className="h-4 w-4" />
             </button>
             {slugState === "checking" && (
-              <span className="text-xs text-white/40">{t("lightningSetup.checkingLinkLabel")}</span>
+              <span className="text-xs text-white/50">{t("lightningSetup.checkingLinkLabel")}</span>
             )}
           </div>
         </div>
@@ -503,7 +503,7 @@ export default function LightningSetup({
               <><Zap className="h-4 w-4 text-amber-400" /> {t("lightningSetup.instantBtn", { lane: laneMeta.label })}</>
             )}
           </button>
-          <p className="mt-2 text-center text-xs text-white/40">
+          <p className="mt-2 text-center text-xs text-white/50">
             {t("lightningSetup.step1Note")}
           </p>
         </div>
@@ -571,7 +571,7 @@ export default function LightningSetup({
               patch={patchLive}
               onGoTab={(t) => onOpenEditor(t)}
             />
-            <p className="mt-3 text-center text-xs text-white/40">
+            <p className="mt-3 text-center text-xs text-white/50">
               {t("lightningSetup.checklistNoteLead")}{" "}
               <button onClick={() => onOpenEditor("designer")} className="text-amber-300 underline">
                 {t("lightningSetup.openItLink")}

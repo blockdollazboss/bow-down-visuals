@@ -456,7 +456,7 @@ export default function SplitScreenPanel({
             <Layers className="h-4 w-4 text-[#e8c86a]" />
             {t("splitScreen.title")}
           </h3>
-          <p className="text-xs text-white/45 truncate">{t("splitScreen.sub")}</p>
+          <p className="text-xs text-white/50 truncate">{t("splitScreen.sub")}</p>
         </div>
       </div>
 
@@ -532,7 +532,7 @@ export default function SplitScreenPanel({
                     <p className={`mt-1.5 text-xs font-bold ${layoutKey === l.key ? "text-[#e8c86a]" : "text-white"}`}>
                       {l.name}
                     </p>
-                    <p className="text-[10px] text-white/40 leading-snug line-clamp-2">{l.description}</p>
+                    <p className="text-[10px] text-white/50 leading-snug line-clamp-2">{l.description}</p>
                   </button>
                 ))}
               </div>
@@ -563,7 +563,7 @@ export default function SplitScreenPanel({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <p className="text-xs font-bold text-white">{t("splitScreen.pipSize")}</p>
-                  <span className="text-[11px] text-white/40">{Math.round(pipSize * 100)}%</span>
+                  <span className="text-[11px] text-white/50">{Math.round(pipSize * 100)}%</span>
                 </div>
                 <input aria-label={t("splitScreen.pipSize")}
                   type="range"
@@ -605,7 +605,7 @@ export default function SplitScreenPanel({
                       <span className="text-[#e8c86a]">
                         <BadgeCheck className="h-5 w-5" />
                       </span>
-                      <Button size="sm" variant="ghost" onClick={() => clearCell(i)} className="text-white/40 hover:text-white h-8 w-8 p-0">
+                      <Button size="sm" variant="ghost" onClick={() => clearCell(i)} className="text-white/50 hover:text-white h-8 w-8 p-0">
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
@@ -721,7 +721,7 @@ export default function SplitScreenPanel({
                   <p className={`text-xs font-bold ${audioMix === m ? "text-[#e8c86a]" : "text-white"}`}>
                     {t(`splitScreen.mix.${m}`)}
                   </p>
-                  <p className="text-[10px] text-white/40 mt-0.5 leading-snug">{t(`splitScreen.mix.${m}Desc`)}</p>
+                  <p className="text-[10px] text-white/50 mt-0.5 leading-snug">{t(`splitScreen.mix.${m}Desc`)}</p>
                 </button>
               ))}
             </div>
@@ -733,7 +733,7 @@ export default function SplitScreenPanel({
                       <p className="text-xs font-bold text-white">
                         {t(cellLabelKey(layoutKey, i), { n: i + 1 })}
                       </p>
-                      <span className="text-[11px] text-white/40">{Math.round((levels[i] ?? 1) * 100)}%</span>
+                      <span className="text-[11px] text-white/50">{Math.round((levels[i] ?? 1) * 100)}%</span>
                     </div>
                     <input aria-label={t(cellLabelKey(layoutKey, i), { n: i + 1 })}
                       type="range"
@@ -763,14 +763,14 @@ export default function SplitScreenPanel({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <p className="text-xs font-bold text-white">{t("splitScreen.gap")}</p>
-                  <span className="text-[11px] text-white/40">{gap}px</span>
+                  <span className="text-[11px] text-white/50">{gap}px</span>
                 </div>
                 <input aria-label={t("splitScreen.gap")} type="range" min={0} max={48} step={2} value={gap} onChange={(e) => setGap(Number(e.target.value))} className="w-full accent-[#e8c86a]" />
               </div>
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <p className="text-xs font-bold text-white">{t("splitScreen.borderWidth")}</p>
-                  <span className="text-[11px] text-white/40">{border}px</span>
+                  <span className="text-[11px] text-white/50">{border}px</span>
                 </div>
                 <input aria-label={t("splitScreen.borderWidth")} type="range" min={0} max={16} step={1} value={border} onChange={(e) => setBorder(Number(e.target.value))} className="w-full accent-[#e8c86a]" />
               </div>
@@ -784,7 +784,7 @@ export default function SplitScreenPanel({
                       onChange={(e) => setBorderColor(e.target.value)}
                       className="h-9 w-12 rounded-lg bg-transparent border border-white/15 cursor-pointer"
                     />
-                    <span className="text-[11px] text-white/40 font-mono">{borderColor}</span>
+                    <span className="text-[11px] text-white/50 font-mono">{borderColor}</span>
                   </div>
                 </label>
                 <label className="block">
@@ -796,7 +796,7 @@ export default function SplitScreenPanel({
                       onChange={(e) => setBackgroundColor(e.target.value)}
                       className="h-9 w-12 rounded-lg bg-transparent border border-white/15 cursor-pointer"
                     />
-                    <span className="text-[11px] text-white/40 font-mono">{backgroundColor}</span>
+                    <span className="text-[11px] text-white/50 font-mono">{backgroundColor}</span>
                   </div>
                 </label>
               </div>
@@ -813,7 +813,7 @@ export default function SplitScreenPanel({
             />
             <span>
               <span className="block text-sm font-bold text-white">{t("splitScreen.attributionTitle")}</span>
-              <span className="block text-xs text-white/45 mt-0.5">{t("splitScreen.attributionDesc")}</span>
+              <span className="block text-xs text-white/50 mt-0.5">{t("splitScreen.attributionDesc")}</span>
             </span>
           </label>
 
@@ -836,7 +836,7 @@ export default function SplitScreenPanel({
           <Loader2 className="h-10 w-10 mx-auto text-[#e8c86a] animate-spin" />
           <div>
             <p className="text-sm font-bold text-white">{t("splitScreen.renderingTitle", { name: layout?.name ?? "" })}</p>
-            <p className="text-xs text-white/45 mt-1 capitalize">{jobStage || "queued"}…</p>
+            <p className="text-xs text-white/50 mt-1 capitalize">{jobStage || "queued"}…</p>
           </div>
           <div className="h-2 rounded-full bg-white/10 overflow-hidden">
             <div
@@ -857,7 +857,7 @@ export default function SplitScreenPanel({
             </span>
             <h3 className="text-base font-black text-white">{t("splitScreen.doneTitle")}</h3>
             {resultDuration != null && resultDuration > 0 && (
-              <span className="text-[11px] text-white/40">· {resultDuration.toFixed(1)}s</span>
+              <span className="text-[11px] text-white/50">· {resultDuration.toFixed(1)}s</span>
             )}
           </div>
 
@@ -918,7 +918,7 @@ export default function SplitScreenPanel({
             <p className="text-sm font-bold text-[#e8c86a] flex items-center gap-2">
               <Wand2 className="h-4 w-4" /> {t("splitScreen.reactionCta")}
             </p>
-            <p className="text-xs text-white/45 mt-0.5">{t("splitScreen.reactionCtaDesc")}</p>
+            <p className="text-xs text-white/50 mt-0.5">{t("splitScreen.reactionCtaDesc")}</p>
           </button>
 
           {/* Share (virality) */}

@@ -173,7 +173,7 @@ export function ShareForReviewButton({ videoUrl, title, sourceType = "other", so
               <p className="text-[11px] text-white/50 leading-relaxed">{t("review.shareHint")}</p>
               <button
                 onClick={() => { setCreatedUrl(null); setPassword(""); }}
-                className="text-[11px] text-white/40 hover:text-white/70 underline underline-offset-2"
+                className="text-[11px] text-white/50 hover:text-white/70 underline underline-offset-2"
               >
                 {t("review.createAnother")}
               </button>
@@ -331,7 +331,7 @@ export function ReviewFeedbackBadge({ videoUrl, sourceType, sourceId, projectId 
               </div>
               <button
                 onClick={() => setModalLink(null)}
-                className="h-8 w-8 shrink-0 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/5 transition-colors"
+                className="h-8 w-8 shrink-0 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/5 transition-colors"
                 aria-label={t("review.close")}
               >
                 <X className="h-4 w-4" />

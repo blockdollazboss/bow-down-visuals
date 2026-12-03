@@ -642,7 +642,7 @@ export function WallpapersDesk() {
                       defaultValue: piece.id === "plaza" ? "The King on the Plaza" : piece.id === "throne" ? "The King on His Throne" : "The King on Stage",
                     })}
                   </p>
-                  <p className={`text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+                  <p className={`text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
                     {piece.stillWidth} × {piece.stillHeight}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -744,14 +744,14 @@ export function WallpapersDesk() {
         {sourceTab === "myart" && (
           <div className="mt-5">
             {assetsLoading && (
-              <p className={`flex items-center gap-2 text-sm ${isLight ? "text-stone-500" : "text-white/40"}`}>
+              <p className={`flex items-center gap-2 text-sm ${isLight ? "text-stone-500" : "text-white/50"}`}>
                 <Loader2 className="h-4 w-4 animate-spin" />
                 {t("wallpapers.myArtLoading", { defaultValue: "Loading your art…" })}
               </p>
             )}
             {assetsError && <p className="text-sm text-red-400">{assetsError}</p>}
             {!assetsLoading && !assetsError && imageAssets.length === 0 && (
-              <p className={`text-sm ${isLight ? "text-stone-500" : "text-white/40"}`}>
+              <p className={`text-sm ${isLight ? "text-stone-500" : "text-white/50"}`}>
                 {t("wallpapers.myArtEmpty", { defaultValue: "No art yet — generate your first piece and it will be waiting here." })}
               </p>
             )}
@@ -782,7 +782,7 @@ export function WallpapersDesk() {
               {t("wallpapers.brandSectionTitle", { defaultValue: "Your branding — on every piece by default" })}
             </h4>
             {brandLoading && (
-              <p className={`mt-3 flex items-center gap-2 text-sm ${isLight ? "text-stone-500" : "text-white/40"}`}>
+              <p className={`mt-3 flex items-center gap-2 text-sm ${isLight ? "text-stone-500" : "text-white/50"}`}>
                 <Loader2 className="h-4 w-4 animate-spin" />
                 {t("wallpapers.brandLoading", { defaultValue: "Loading your brand kit…" })}
               </p>
@@ -801,7 +801,7 @@ export function WallpapersDesk() {
               />
             )}
             {brandName && <p className="mt-3 text-sm font-bold">{brandName}</p>}
-            <p className={`mt-2 text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+            <p className={`mt-2 text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
               {t("wallpapers.logoWholeNote", { defaultValue: "Your logo goes on whole — never cropped, never cut apart. We only scale it and place it." })}
             </p>
             {(brandKit?.colors?.length ?? 0) > 0 && (
@@ -837,7 +837,7 @@ export function WallpapersDesk() {
                 {t("wallpapers.brandToggleLabel", { defaultValue: "Brand my wallpapers, screensavers & themes" })}
               </span>
             </div>
-            <p className={`mt-2 text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+            <p className={`mt-2 text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
               {branded
                 ? t("wallpapers.brandOnNote", { defaultValue: "Branding is on — your logo and name go on every render, free." })
                 : t("wallpapers.brandCleanNote", { defaultValue: "Clean (unbranded) renders cost 400 Visual Bucs — branded renders are free." })}
@@ -895,7 +895,7 @@ export function WallpapersDesk() {
                     }`}
                   >
                     <span className="block text-sm font-bold">{p.label}</span>
-                    <span className={`block text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>{p.width} × {p.height}</span>
+                    <span className={`block text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>{p.width} × {p.height}</span>
                   </button>
                 ))}
               </div>
@@ -928,7 +928,7 @@ export function WallpapersDesk() {
               </div>
             )}
           </div>
-          <p className={`mt-2 text-center text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+          <p className={`mt-2 text-center text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
             {preset.label} — {preset.width} × {preset.height}
           </p>
         </div>
@@ -944,12 +944,12 @@ export function WallpapersDesk() {
                 : `${t("wallpapers.renderCleanButton", { defaultValue: "Render clean, exact size" })} — ${WALLPAPER_CLEAN_RENDER_COST} Visual Bucs`}
           </button>
           {!currentArt && (
-            <span className={`text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+            <span className={`text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
               {t("wallpapers.needArt", { defaultValue: "Pick or generate art first." })}
             </span>
           )}
         </div>
-        <p className={`mt-2 text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+        <p className={`mt-2 text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
           {branded
             ? t("wallpapers.brandOnNote", { defaultValue: "Branding is on — your logo and name go on every render, free." })
             : t("wallpapers.brandCleanNote", { defaultValue: "Clean (unbranded) renders cost 400 Visual Bucs — branded renders are free." })}
@@ -993,7 +993,7 @@ export function WallpapersDesk() {
               : `${t("wallpapers.packMakeCleanButton", { defaultValue: "Make the whole set, clean" })} — ${WALLPAPER_CLEAN_PACK_COST} Visual Bucs`}
         </button>
         {!branded && (
-          <p className={`mt-2 text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+          <p className={`mt-2 text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
             {t("wallpapers.packCleanNote", { defaultValue: "Clean pack: the phone and desktop renders are charged once each — the lock screen reuses the phone render and is never charged twice." })}
           </p>
         )}
@@ -1020,7 +1020,7 @@ export function WallpapersDesk() {
                 </figcaption>
               </figure>
             </div>
-            <p className={`text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+            <p className={`text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
               {t("wallpapers.packLockNote", { defaultValue: "The lock screen reuses the phone render — same pixels, framed calm at the top so your clock stays readable." })}
             </p>
             {pack.palette.length > 0 && (
@@ -1084,7 +1084,7 @@ export function WallpapersDesk() {
                     {t("wallpapers.listPriceLabel", { defaultValue: "Price (dollars)" })}
                   </label>
                   <input aria-label={t("wallpapers.listPriceLabel", { defaultValue: "Price (dollars)" })} value={listPrice} onChange={(e) => setListPrice(e.target.value.replace(/[^0-9.]/g, ""))} inputMode="decimal" className={`${inputClass} mt-1.5`} />
-                  <p className={`mt-1 text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+                  <p className={`mt-1 text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
                     {t("wallpapers.listPriceHint", { defaultValue: "Set zero and the pack is free for your fans." })}
                   </p>
                 </div>
@@ -1123,13 +1123,13 @@ export function WallpapersDesk() {
           {t("wallpapers.pack10Blurb", { defaultValue: "Pick ten pieces of your art and get all ten as clean wallpapers — no logo, no name — at the device size picked above, for one flat pack price. A single clean render on its own costs more per piece; branded renders stay free one at a time." })}
         </p>
         {assetsLoading && (
-          <p className={`mt-4 flex items-center gap-2 text-sm ${isLight ? "text-stone-500" : "text-white/40"}`}>
+          <p className={`mt-4 flex items-center gap-2 text-sm ${isLight ? "text-stone-500" : "text-white/50"}`}>
             <Loader2 className="h-4 w-4 animate-spin" />
             {t("wallpapers.myArtLoading", { defaultValue: "Loading your art…" })}
           </p>
         )}
         {!assetsLoading && imageAssets.length === 0 && (
-          <p className={`mt-4 text-sm ${isLight ? "text-stone-500" : "text-white/40"}`}>
+          <p className={`mt-4 text-sm ${isLight ? "text-stone-500" : "text-white/50"}`}>
             {t("wallpapers.pack10Empty", { defaultValue: "No art yet — generate pieces above and they will be waiting here to pick from." })}
           </p>
         )}
@@ -1169,7 +1169,7 @@ export function WallpapersDesk() {
               : `${t("wallpapers.pack10MakeButton", { defaultValue: "Make my pack of 10, clean" })} — ${WALLPAPER_PACK_OF_10_COST} Visual Bucs`}
           </button>
           {pack10Selected.length !== WALLPAPER_PACK_OF_10_COUNT && (
-            <span className={`text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+            <span className={`text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
               {t("wallpapers.pack10Need", { defaultValue: "Pick exactly ten pieces to build the pack." })}
             </span>
           )}
@@ -1216,7 +1216,7 @@ export function WallpapersDesk() {
             ))}
           </select>
         ) : (
-          <p className={`mt-1.5 text-sm ${isLight ? "text-stone-500" : "text-white/40"}`}>
+          <p className={`mt-1.5 text-sm ${isLight ? "text-stone-500" : "text-white/50"}`}>
             {t("wallpapers.screensaverNoVideos", { defaultValue: "No videos in your library yet — generate one below and it lands here." })}
           </p>
         )}
@@ -1259,7 +1259,7 @@ export function WallpapersDesk() {
               }`}
             >
               <span className="block text-sm font-bold">{p.label}</span>
-              <span className={`block text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>{p.width} × {p.height}</span>
+              <span className={`block text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>{p.width} × {p.height}</span>
             </button>
           ))}
         </div>
@@ -1272,11 +1272,11 @@ export function WallpapersDesk() {
             : `${t("wallpapers.screensaverRenderButton", { defaultValue: "Render loop" })} — ${WALLPAPER_SCREENSAVER_RENDER_COST} Visual Bucs`}
         </button>
         {!videoUrl && (
-          <span className={`ml-3 text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+          <span className={`ml-3 text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
             {t("wallpapers.needVideo", { defaultValue: "Pick or generate a video first." })}
           </span>
         )}
-        <p className={`mt-3 text-xs ${isLight ? "text-stone-500" : "text-white/40"}`}>
+        <p className={`mt-3 text-xs ${isLight ? "text-stone-500" : "text-white/50"}`}>
           {t("wallpapers.screensaverCaption", { defaultValue: "The export is a looping video file — set it as a video wallpaper or screensaver in your system settings or a player." })}
         </p>
         {ssResult && (

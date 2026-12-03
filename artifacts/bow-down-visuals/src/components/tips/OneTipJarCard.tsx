@@ -58,27 +58,27 @@ export function OneTipJarCard({ handle, isLight }: { handle: string; isLight: bo
         <Coins className="h-5 w-5 text-amber-400" />
         <h2 className="text-lg font-black">{ONE_TIP_JAR_COPY.heading}</h2>
       </div>
-      <p className="text-xs text-white/45 max-w-2xl mb-5">{ONE_TIP_JAR_COPY.sub}</p>
+      <p className="text-xs text-white/50 max-w-2xl mb-5">{ONE_TIP_JAR_COPY.sub}</p>
 
       {failed ? (
-        <p className="text-sm text-white/40">{t("oneTipJarCard.couldn_t_load_your_jar_right_now_your_tip")}</p>
+        <p className="text-sm text-white/50">{t("oneTipJarCard.couldn_t_load_your_jar_right_now_your_tip")}</p>
       ) : !view ? (
-        <p className="text-sm text-white/40 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> {t("oneTipJarCard.loading_your_jar")}</p>
+        <p className="text-sm text-white/50 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> {t("oneTipJarCard.loading_your_jar")}</p>
       ) : (
         <>
           {/* Totals — separate lanes, never summed */}
           <div className="grid grid-cols-3 gap-3 mb-5">
             <div className="rounded-xl border border-white/10 bg-black/30 p-3 text-center">
               <div className="text-xl font-black text-emerald-300">${(view.totals.usdCentsPaid / 100).toFixed(2)}</div>
-              <div className="text-[10px] uppercase tracking-widest text-white/40 mt-0.5">{t("oneTipJarCard.tip_page")} {view.totals.usdTipsCount} {t("sponsors.pageTitleAccent")}</div>
+              <div className="text-[10px] uppercase tracking-widest text-white/50 mt-0.5">{t("oneTipJarCard.tip_page")} {view.totals.usdTipsCount} {t("sponsors.pageTitleAccent")}</div>
             </div>
             <div className="rounded-xl border border-white/10 bg-black/30 p-3 text-center">
               <div className="text-xl font-black text-amber-300">{view.totals.vbLive.toLocaleString()} {t("logoMaker.vb")}</div>
-              <div className="text-[10px] uppercase tracking-widest text-white/40 mt-0.5">{t("oneTipJarCard.live_streams")}</div>
+              <div className="text-[10px] uppercase tracking-widest text-white/50 mt-0.5">{t("oneTipJarCard.live_streams")}</div>
             </div>
             <div className="rounded-xl border border-white/10 bg-black/30 p-3 text-center">
               <div className="text-xl font-black text-amber-300">{view.totals.vbStage.toLocaleString()} {t("logoMaker.vb")}</div>
-              <div className="text-[10px] uppercase tracking-widest text-white/40 mt-0.5">{t("oneTipJarCard.world_stage")}</div>
+              <div className="text-[10px] uppercase tracking-widest text-white/50 mt-0.5">{t("oneTipJarCard.world_stage")}</div>
             </div>
           </div>
 
@@ -111,14 +111,14 @@ export function OneTipJarCard({ handle, isLight }: { handle: string; isLight: bo
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-white/40 mb-6">{t("oneTipJarCard.no_tips_yet_share_your_jar_link_and_the")}</p>
+            <p className="text-sm text-white/50 mb-6">{t("oneTipJarCard.no_tips_yet_share_your_jar_link_and_the")}</p>
           )}
 
           {/* The printable QR card */}
           <div className="jar-print-area rounded-xl border border-[#C9A84C]/30 bg-black/20 p-5 flex flex-col items-center text-center">
             <QrCode className="h-5 w-5 text-amber-400 mb-1" />
             <div className="font-black text-lg">{ONE_TIP_JAR_COPY.printCardTitle} — {view.jar.displayName}</div>
-            <p className="text-xs text-white/45 mb-3">{ONE_TIP_JAR_COPY.printCardNote}</p>
+            <p className="text-xs text-white/50 mb-3">{ONE_TIP_JAR_COPY.printCardNote}</p>
             <QRCodeImage data={absolute} size={180} />
             <div className="text-sm font-bold text-amber-200 mt-3 break-all">{absolute}</div>
             <div className="flex gap-2 mt-4 print:hidden">

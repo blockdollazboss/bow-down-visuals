@@ -461,7 +461,7 @@ export function ExportSection({
                       : "border-white/10 bg-white/[0.02] opacity-60 hover:border-white/10"
                   }`}
                 >
-                  <span className={`shrink-0 ${active ? "text-primary" : avail ? "text-white/50" : "text-white/45"}`}>
+                  <span className={`shrink-0 ${active ? "text-primary" : avail ? "text-white/50" : "text-white/50"}`}>
                     {opt.icon}
                   </span>
                   <span className="flex-1 min-w-0">
@@ -473,7 +473,7 @@ export function ExportSection({
                   {avail ? (
                     <span className="text-[10px] font-bold text-green-400/70 shrink-0">{t("exportSection.available")}</span>
                   ) : opt.value !== "none" ? (
-                    <span className="text-[10px] font-bold text-white/45 shrink-0">{t("exportSection.notExported")}</span>
+                    <span className="text-[10px] font-bold text-white/50 shrink-0">{t("exportSection.notExported")}</span>
                   ) : null}
                   {active && (
                     <span className="ml-1 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
@@ -581,16 +581,16 @@ export function ExportSection({
               {t("exportSection.loopChip")}
             </Chip>
           </div>
-          <p className="text-[10px] text-white/45 mt-2">
+          <p className="text-[10px] text-white/50 mt-2">
             {t("exportSection.fadeHint")}
           </p>
 
           {/* Song start point — nudges where in the track playback begins */}
           <div className="mt-4 pt-3 border-t border-white/10 space-y-2">
-            <label className="text-[11px] text-white/40 font-semibold uppercase tracking-widest">
+            <label className="text-[11px] text-white/50 font-semibold uppercase tracking-widest">
               {t("exportSection.songStartLabel")}
             </label>
-            <p className="text-[10px] text-white/45">
+            <p className="text-[10px] text-white/50">
               {t("exportSection.songStartHint")}
             </p>
             <div className="flex gap-2 items-center">
@@ -661,7 +661,7 @@ export function ExportSection({
         <div className="space-y-5">
           {/* Active format read-only status */}
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 flex items-center justify-between gap-2">
-            <span className="text-[10px] text-white/40">{t("exportSection.canvasFormat")}</span>
+            <span className="text-[10px] text-white/50">{t("exportSection.canvasFormat")}</span>
             <span className="text-[10px] font-bold text-white/60 font-mono">
               {settings.export.format ?? "9:16"} · {(() => {
                 const [w, h] = (settings.export.format ?? "9:16").split(":").map(Number);
@@ -689,7 +689,7 @@ export function ExportSection({
               >
                 <Lock className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span className="text-xs font-bold text-white/60 capitalize">{settings.export.resolution}</span>
-                <span className="text-[10px] text-white/40">{t("exportSection.resolutionGateNote")}</span>
+                <span className="text-[10px] text-white/50">{t("exportSection.resolutionGateNote")}</span>
               </div>
             </Field>
           )}
@@ -714,7 +714,7 @@ export function ExportSection({
                         : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
                     }`}>
                     <span className={`block text-[11px] font-black ${active ? "text-[#C9A84C]" : "text-white/80"}`}>{p.nameKey ? t(p.nameKey) : p.name}</span>
-                    <span className="block text-[9px] text-white/40 font-mono">{t(p.descKey)}</span>
+                    <span className="block text-[9px] text-white/50 font-mono">{t(p.descKey)}</span>
                   </button>
                 );
               })}
@@ -739,7 +739,7 @@ export function ExportSection({
           >
             {t("exportSection.watermarkChip")}
           </Chip>
-          <p className="text-[11px] text-white/40 leading-relaxed">
+          <p className="text-[11px] text-white/50 leading-relaxed">
             {effectiveWatermark
               ? t("exportSection.wmBrandedNote")
               : t("exportSection.wmCleanNote")}
@@ -765,7 +765,7 @@ export function ExportSection({
                       setExport({ customWatermarkUrl: null });
                       if (wmInputRef.current) wmInputRef.current.value = "";
                     }}
-                    className="shrink-0 p-1 rounded-lg hover:bg-white/10 text-white/40 hover:text-white/70 transition-colors"
+                    className="shrink-0 p-1 rounded-lg hover:bg-white/10 text-white/50 hover:text-white/70 transition-colors"
                     aria-label={t("exportSection.removeWm")}
                     title={t("exportSection.removeWm")}
                   >
@@ -808,7 +808,7 @@ export function ExportSection({
                     ? <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
                     : <Upload className="h-3.5 w-3.5 shrink-0" />}
                   <span>{wmUploading ? t("exportSection.uploading") : settings.export.customWatermarkUrl ? t("exportSection.replaceImage") : t("exportSection.uploadOwnLogo")}</span>
-                  <span className="ml-auto text-[10px] text-white/45">{t("exportSection.wmFormatsNote")}</span>
+                  <span className="ml-auto text-[10px] text-white/50">{t("exportSection.wmFormatsNote")}</span>
                 </button>
                 {wmError && (
                   <p className="text-[11px] text-red-400 mt-1.5">{wmError}</p>
@@ -860,7 +860,7 @@ export function ExportSection({
           ] as [string, boolean, string][]).map(([label, ok, value]) => (
             <div key={label} className="flex items-center justify-between gap-2 text-[11px]">
               <span className="text-white/50 font-mono">{label}:</span>
-              <span className={`font-semibold font-mono ${ok ? "text-green-400/70" : value.startsWith("no") || value.endsWith("✗") ? "text-amber-400" : "text-white/45"}`}>
+              <span className={`font-semibold font-mono ${ok ? "text-green-400/70" : value.startsWith("no") || value.endsWith("✗") ? "text-amber-400" : "text-white/50"}`}>
                 {value}
               </span>
             </div>
@@ -920,7 +920,7 @@ export function ExportSection({
             <div className="space-y-3">
               {/* Start time */}
               <div className="space-y-1">
-                <label className="text-[11px] text-white/40 font-semibold uppercase tracking-widest">{t("exportSection.startTimeLabel")}</label>
+                <label className="text-[11px] text-white/50 font-semibold uppercase tracking-widest">{t("exportSection.startTimeLabel")}</label>
                 <div className="flex gap-2">
                   <input aria-label={t("exportSection.startTimeLabel")}
                     type="text"
@@ -951,7 +951,7 @@ export function ExportSection({
 
               {/* End time */}
               <div className="space-y-1">
-                <label className="text-[11px] text-white/40 font-semibold uppercase tracking-widest">{t("exportSection.endTimeLabel")}</label>
+                <label className="text-[11px] text-white/50 font-semibold uppercase tracking-widest">{t("exportSection.endTimeLabel")}</label>
                 <div className="flex gap-2">
                   <input aria-label={t("exportSection.endTimeLabel")}
                     type="text"
@@ -996,7 +996,7 @@ export function ExportSection({
           {/* Range slider (shows when not full) */}
           {rangeMode !== "full" && projectDur > 0 && (
             <div className="space-y-1">
-              <div className="flex justify-between text-[10px] font-mono text-white/45">
+              <div className="flex justify-between text-[10px] font-mono text-white/50">
                 <span>{fmtTimecode(0)}</span>
                 <span>{fmtTimecode(projectDur)}</span>
               </div>
@@ -1048,7 +1048,7 @@ export function ExportSection({
                 [t("exportSection.rsValidation"),               rangeValid,     rangeValid ? t("exportSection.rsPassed") : t("exportSection.rsFailed")],
               ] as [string, boolean | null, string][]).map(([label, ok, value]) => (
                 <div key={label} className="flex items-center justify-between px-3 py-1.5 gap-2">
-                  <span className="text-[10px] text-white/40">{label}</span>
+                  <span className="text-[10px] text-white/50">{label}</span>
                   <span className={`text-[10px] font-mono font-bold ${
                     ok === true ? "text-green-400" : ok === false ? "text-red-400" : "text-white/50"
                   }`}>{value}</span>
@@ -1221,7 +1221,7 @@ export function ExportSection({
         }}
       />
       {finalVideoUrl && (
-        <p className="text-xs text-white/45">
+        <p className="text-xs text-white/50">
           {t("exportSection.finishedNote")}{" "}
           <Link
             href={`/publish?type=video&videoUrl=${encodeURIComponent(finalVideoUrl)}&from=${encodeURIComponent("/video-editor")}&fromLabel=${encodeURIComponent("Video Editor")}`}
@@ -1281,7 +1281,7 @@ function CaptionExportCard({ mode, hasCaptions, onChange }: CaptionExportCardPro
       <div className="space-y-3">
         {!hasCaptions && (
           <div className="flex items-start gap-2.5 p-3 rounded-xl border border-white/10 bg-white/[0.03] text-xs text-white/50">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-white/45" />
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-white/50" />
             {t("exportSection.noCaptionsNote")}
           </div>
         )}
@@ -1300,7 +1300,7 @@ function CaptionExportCard({ mode, hasCaptions, onChange }: CaptionExportCardPro
                     : "border-white/10 bg-white/[0.03] hover:border-white/20"
                 }`}
               >
-                <span className={`shrink-0 ${active ? "text-primary" : "text-white/40"}`}>
+                <span className={`shrink-0 ${active ? "text-primary" : "text-white/50"}`}>
                   {opt.icon}
                 </span>
                 <span className="flex-1 min-w-0">
@@ -1345,7 +1345,7 @@ function CaptionExportCard({ mode, hasCaptions, onChange }: CaptionExportCardPro
           <Eye className="h-3 w-3 shrink-0 mt-0.5 text-white/50" />
           <span>
             {t("exportSection.previewNotePre")}{" "}
-            <strong className="text-white/45">{t("exportSection.previewBurnedStyleName")}</strong>{t("exportSection.previewNotePost")}
+            <strong className="text-white/50">{t("exportSection.previewBurnedStyleName")}</strong>{t("exportSection.previewNotePost")}
           </span>
         </div>
       </div>

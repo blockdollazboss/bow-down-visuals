@@ -151,13 +151,13 @@ export function StyleStealerSection({ settings, setSettings, bare }: StyleSteale
 
       <div className="space-y-3">
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("videoEditor.styleStealerUrl", { defaultValue: "Viral video URL" })}
           </label>
           <input aria-label={t("videoEditor.styleStealerUrl", { defaultValue: "Viral video URL" })} value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://…" className={`${inputClass} mt-1`} maxLength={500} />
         </div>
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("videoEditor.styleStealerDescLabel", { defaultValue: "Describe what you saw *" })}
           </label>
           <textarea aria-label={t("videoEditor.styleStealerDescLabel", { defaultValue: "Describe what you saw *" })}
@@ -169,7 +169,7 @@ export function StyleStealerSection({ settings, setSettings, bare }: StyleSteale
           />
         </div>
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("videoEditor.styleStealerNiche", { defaultValue: "Your niche (optional)" })}
           </label>
           <input aria-label={t("videoEditor.styleStealerNiche", { defaultValue: "Your niche (optional)" })} value={niche} onChange={(e) => setNiche(e.target.value)} className={`${inputClass} mt-1`} maxLength={120} />

@@ -69,7 +69,7 @@ export function SongSectionAnalysis({ analysis, compact = false }: Props) {
                       )}
                     </div>
                     {sec.lyrics && (
-                      <p className="text-xs text-white/40 italic leading-relaxed line-clamp-2">
+                      <p className="text-xs text-white/50 italic leading-relaxed line-clamp-2">
                         "{sec.lyrics.split("\n").slice(0, 2).join(" / ")}"
                       </p>
                     )}
@@ -108,7 +108,7 @@ export function SongSectionAnalysis({ analysis, compact = false }: Props) {
                 <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4 space-y-2">
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-black bg-white/10 text-white/70 px-2 py-0.5 rounded-full tracking-wide">30s</span>
-                    <Play className="h-3 w-3 text-white/40" />
+                    <Play className="h-3 w-3 text-white/50" />
                     <span className="text-sm font-bold text-white">{analysis.promo30.section}</span>
                   </div>
                   {analysis.promo30.startTime && (

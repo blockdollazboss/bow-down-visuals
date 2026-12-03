@@ -102,7 +102,7 @@ export default function LyricStoriesSection() {
         </p>
 
         <div className="mb-4">
-          <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("lyricStories.lyricsLabel", { defaultValue: "Song lyrics *" })}
           </label>
           <textarea aria-label={t("lyricStories.lyricsLabel", { defaultValue: "Song lyrics *" })} value={lyrics} onChange={(e) => setLyrics(e.target.value)}
@@ -112,7 +112,7 @@ export default function LyricStoriesSection() {
 
         <div className="grid gap-4 md:grid-cols-2 mb-2">
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("lyricStories.countLabel", { defaultValue: "Cards (3–5)" })}
             </label>
             <div className="flex gap-2 mt-1.5">
@@ -125,7 +125,7 @@ export default function LyricStoriesSection() {
             </div>
           </div>
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("lyricStories.styleLabel", { defaultValue: "Visual style (optional)" })}
             </label>
             <input aria-label={t("lyricStories.styleLabel", { defaultValue: "Visual style (optional)" })} value={style} onChange={(e) => setStyle(e.target.value)}
@@ -143,7 +143,7 @@ export default function LyricStoriesSection() {
           {t("lyricStories.generate", { defaultValue: `Generate ${count} Cards (${totalCost} VB)` })}
         </button>
         {loading && (
-          <p className="mt-3 text-xs text-white/40">{t("lyricStories.working", { defaultValue: "Painting your story cards — this takes a minute…" })}</p>
+          <p className="mt-3 text-xs text-white/50">{t("lyricStories.working", { defaultValue: "Painting your story cards — this takes a minute…" })}</p>
         )}
       </div>
 

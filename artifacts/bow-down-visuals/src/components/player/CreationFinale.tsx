@@ -55,7 +55,7 @@ export function CreationFinale({
           <h2 className={`text-lg font-black ${isLight ? "text-[#3d2f05]" : "text-white"}`}>
             {t("wave9.creationFinale.title")}
           </h2>
-          <p className={`text-xs ${isLight ? "text-[#3d2f05]/60" : "text-white/45"}`}>
+          <p className={`text-xs ${isLight ? "text-[#3d2f05]/60" : "text-white/50"}`}>
             {t("wave9.creationFinale.blurb")}
           </p>
         </div>

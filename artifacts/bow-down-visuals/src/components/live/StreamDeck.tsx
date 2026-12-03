@@ -117,9 +117,9 @@ export default function StreamDeck({ state, canControl, unavailableNote, isPendi
           );
         })}
         {state && state.scenes.length === 0 && (
-          <p className="col-span-full text-xs text-white/40">{t("wave9.streamDeck.noScenes")}</p>
+          <p className="col-span-full text-xs text-white/50">{t("wave9.streamDeck.noScenes")}</p>
         )}
-        {!state && <p className="col-span-full text-xs text-white/40">{t("wave9.streamDeck.waitingStudio")}</p>}
+        {!state && <p className="col-span-full text-xs text-white/50">{t("wave9.streamDeck.waitingStudio")}</p>}
       </div>
 
       {/* Transitions */}

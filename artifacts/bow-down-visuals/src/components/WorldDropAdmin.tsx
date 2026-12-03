@@ -38,7 +38,7 @@ import {
 
 const inputCls =
   "rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/30";
-const labelCls = "block text-[11px] font-semibold uppercase tracking-wider text-white/40";
+const labelCls = "block text-[11px] font-semibold uppercase tracking-wider text-white/50";
 
 function fmtWhen(iso: string): string {
   const d = new Date(iso);
@@ -177,12 +177,12 @@ export function WorldDropAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
     >
       <div className="flex items-center gap-2 mb-1">
         <Sparkles className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.worldDrops.title")}
         </p>
       </div>
       <p className="text-sm text-white/60 mb-1">{t("admin.worldDrops.description")}</p>
-      <p className="text-xs text-white/40 mb-4">{t("admin.worldDrops.budgetLine")}</p>
+      <p className="text-xs text-white/50 mb-4">{t("admin.worldDrops.budgetLine")}</p>
 
       {/* ── The booking form ── */}
       <div className="grid gap-3 md:grid-cols-2">
@@ -297,11 +297,11 @@ export function WorldDropAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
       </div>
 
       {/* ── The upcoming slate ── */}
-      <p className="mt-6 mb-2 text-xs text-white/40 uppercase tracking-wider font-semibold">
+      <p className="mt-6 mb-2 text-xs text-white/50 uppercase tracking-wider font-semibold">
         {t("admin.worldDrops.upcomingTitle")}
       </p>
       {loading ? (
-        <p className="text-sm text-white/40">
+        <p className="text-sm text-white/50">
           <Loader2 className="h-4 w-4 animate-spin inline" /> {t("admin.worldDrops.loading")}
         </p>
       ) : loadError ? (

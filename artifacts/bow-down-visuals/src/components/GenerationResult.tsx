@@ -84,7 +84,7 @@ function CollapsibleSection({ index, title, content, defaultOpen }: { index: num
         >
           <span className="text-xs font-bold text-primary/50 tabular-nums">{String(index + 1).padStart(2, "0")}</span>
           <h3 className="font-bold text-white text-sm tracking-wide uppercase flex-1">{title}</h3>
-          {open ? <ChevronUp className="h-4 w-4 text-white/40" /> : <ChevronDown className="h-4 w-4 text-white/40" />}
+          {open ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
         </button>
         <div className="pl-3">
           <CopyButton text={content} />
@@ -354,7 +354,7 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
             <Music className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-white text-sm">{t("generationResult.audioPanelHeading")}</p>
-              <p className="text-xs text-white/40 mt-0.5">
+              <p className="text-xs text-white/50 mt-0.5">
                 {t("generationResult.audioPanelDesc")}
               </p>
             </div>

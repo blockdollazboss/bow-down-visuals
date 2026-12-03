@@ -492,7 +492,7 @@ export default function MoneyTrackerPanel() {
               </div>
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                     {t("moneyTracker.category")}
                   </label>
                   <select aria-label={t("moneyTracker.category")}
@@ -506,7 +506,7 @@ export default function MoneyTrackerPanel() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                     {t("moneyTracker.amount")}
                   </label>
                   <input aria-label={t("moneyTracker.amount")}
@@ -518,7 +518,7 @@ export default function MoneyTrackerPanel() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                     {t("moneyTracker.date")}
                   </label>
                   <input aria-label={t("moneyTracker.date")}
@@ -529,7 +529,7 @@ export default function MoneyTrackerPanel() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                     {t("moneyTracker.source")}
                   </label>
                   <input aria-label={t("moneyTracker.source")}
@@ -543,7 +543,7 @@ export default function MoneyTrackerPanel() {
               </div>
               {fType === "income" && releaseOptions.length > 0 && (
                 <div className="mt-4">
-                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                     Release <span className="font-normal normal-case text-white/50">(optional — applies its splits to this income)</span>
                   </label>
                   <select aria-label="Release (optional — applies its splits to this income)"
@@ -559,7 +559,7 @@ export default function MoneyTrackerPanel() {
                 </div>
               )}
               <div className="mt-4">
-                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {t("moneyTracker.note")}
                 </label>
                 <input aria-label={t("moneyTracker.note")}
@@ -652,7 +652,7 @@ export default function MoneyTrackerPanel() {
                       <p className="truncate text-sm font-semibold text-white">
                         {e.note || catLabel(e.category)}
                       </p>
-                      <p className="text-[11px] text-white/40">
+                      <p className="text-[11px] text-white/50">
                         {catLabel(e.category)}
                         {e.source ? ` · ${e.source}` : ""}
                         {" · "}
@@ -687,7 +687,7 @@ export default function MoneyTrackerPanel() {
                               </span>
                               <button
                                 onClick={() => linkEntry(e.id, null)}
-                                className="text-[10px] font-bold text-white/40 hover:text-white"
+                                className="text-[10px] font-bold text-white/50 hover:text-white"
                               >
                                 Unlink
                               </button>
@@ -726,7 +726,7 @@ export default function MoneyTrackerPanel() {
                       <button
                         onClick={() => setConfirmDeleteId(e.id)}
                         aria-label={t("moneyTracker.deleteEntry")}
-                        className="shrink-0 rounded-lg border border-white/10 p-1.5 text-white/40 transition hover:border-red-500/50 hover:text-red-300"
+                        className="shrink-0 rounded-lg border border-white/10 p-1.5 text-white/50 transition hover:border-red-500/50 hover:text-red-300"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>

@@ -288,7 +288,7 @@ export default function FreeTools() {
                 {error}
               </p>
             ) : null}
-            <p className={`text-xs ${isLight ? "text-zinc-500" : "text-white/40"}`}>
+            <p className={`text-xs ${isLight ? "text-zinc-500" : "text-white/50"}`}>
               {tt("freeNote", "Instant checks are free at this daily limit — they never touch credits.")}
             </p>
           </>
@@ -300,7 +300,7 @@ export default function FreeTools() {
               <h2 className="text-lg font-bold">{tt("resultTitle", "Your instant score")}</h2>
               <span className="text-2xl font-black text-[#e8c86a]">
                 {result.overallScore}/10{" "}
-                <span className={`text-sm font-semibold ${isLight ? "text-zinc-500" : "text-white/45"}`}>
+                <span className={`text-sm font-semibold ${isLight ? "text-zinc-500" : "text-white/50"}`}>
                   {tt("overallLabel", "Overall")}
                 </span>
               </span>

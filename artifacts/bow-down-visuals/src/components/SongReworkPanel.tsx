@@ -243,7 +243,7 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
       {!compact && (
         <div className="mb-5">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">{t("songRework.panelTitle")}</p>
-          <p className="text-sm text-white/45 mt-1">{t("songRework.panelSub")}</p>
+          <p className="text-sm text-white/50 mt-1">{t("songRework.panelSub")}</p>
         </div>
       )}
 
@@ -261,7 +261,7 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
         <div className="space-y-4">
           <p className="text-sm text-white/50">{t("songRework.remixDesc")}</p>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-white/40 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-white/50 mb-1.5">
               {t("songRework.styleTweakLabel")}
             </label>
             <input aria-label={t("songRework.styleTweakLabel")}
@@ -273,7 +273,7 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-white/40 mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-white/50 mb-1.5">
               {t("songRework.lengthLabel")}
             </label>
             <select aria-label={t("songRework.lengthLabel")}
@@ -304,14 +304,14 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
               <AlertCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-bold text-white">{t("songRework.noAudioTitle")}</p>
-                <p className="text-xs text-white/45 mt-1 leading-relaxed">{t("songRework.noAudioDesc")}</p>
+                <p className="text-xs text-white/50 mt-1 leading-relaxed">{t("songRework.noAudioDesc")}</p>
               </div>
             </div>
           ) : (
             <>
               <p className="text-sm text-white/50">{t("songRework.replaceDesc")}</p>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-white/40 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-white/50 mb-1.5">
                   {t("songRework.sectionLabel")}
                 </label>
                 <select aria-label={t("songRework.sectionLabel")}
@@ -329,16 +329,16 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
               </div>
               {activeSection?.lyrics && (
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-white/40 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-white/50 mb-1.5">
                     {t("songRework.sectionLyricsLabel")}
                   </label>
-                  <p className="text-xs text-white/45 leading-relaxed rounded-xl border border-white/[0.07] bg-black/30 p-3 max-h-28 overflow-y-auto whitespace-pre-wrap">
+                  <p className="text-xs text-white/50 leading-relaxed rounded-xl border border-white/[0.07] bg-black/30 p-3 max-h-28 overflow-y-auto whitespace-pre-wrap">
                     {activeSection.lyrics}
                   </p>
                 </div>
               )}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-white/40 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-white/50 mb-1.5">
                   {t("songRework.directionLabel")}
                 </label>
                 <input aria-label={t("songRework.directionLabel")}
@@ -352,7 +352,7 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
               <button aria-expanded={showTiming}
                 type="button"
                 onClick={() => setShowTiming((v) => !v)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/45 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/50 hover:text-white transition-colors"
               >
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showTiming ? "rotate-180" : ""}`} />
                 {t("songRework.fineTune")}
@@ -360,7 +360,7 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
               {showTiming && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-white/40 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-white/50 mb-1.5">
                       {t("songRework.startSec")}
                     </label>
                     <input aria-label={t("songRework.startSec")}
@@ -370,7 +370,7 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-white/40 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-white/50 mb-1.5">
                       {t("songRework.endSec")}
                     </label>
                     <input aria-label={t("songRework.endSec")}
@@ -404,7 +404,7 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
         <div className="mt-5 rounded-xl border border-primary/35 bg-primary/[0.05] p-4">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary mb-1">
             {resultKind === "remix" ? t("songRework.remixDone") : t("songRework.replaceDone")}
-            {estimated && <span className="ml-2 normal-case tracking-normal text-white/40">· {t("songRework.estimatedBadge")}</span>}
+            {estimated && <span className="ml-2 normal-case tracking-normal text-white/50">· {t("songRework.estimatedBadge")}</span>}
           </p>
           <p className="text-sm font-bold text-white mb-3">{result.title}</p>
           <audio controls src={result.audio_url} className="w-full h-9 mb-4" />

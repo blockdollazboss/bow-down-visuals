@@ -270,7 +270,7 @@ export default function NicheAnalyzerPanel() {
   return (
     <div className={`${isLight ? "relative mt-10 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-10" : "relative mt-10 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-10"}`}>
       {/* inputs */}
-      <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+      <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
         {t("nicheAnalyzerPanel.nicheHeading")}
       </p>
       <input aria-label={useMyData ? t("nicheAnalyzerPanel.nicheOptionalPlaceholder") : t("nicheAnalyzerPanel.nichePlaceholder")}
@@ -298,14 +298,14 @@ export default function NicheAnalyzerPanel() {
         </span>
         <span>
           <span className="block text-sm font-bold text-white">{t("nicheAnalyzerPanel.realNicheTitle")}</span>
-          <span className="block text-[11px] text-white/40">
+          <span className="block text-[11px] text-white/50">
             {t("nicheAnalyzerPanel.realNicheDesc")}
           </span>
         </span>
       </button>
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("nicheAnalyzerPanel.targetPlatformLabel")}
           </p>
           <select aria-label={t("nicheAnalyzerPanel.targetPlatformLabel")}
@@ -319,7 +319,7 @@ export default function NicheAnalyzerPanel() {
           </select>
         </div>
         <div>
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("nicheAnalyzerPanel.experienceLevelLabel")}
           </p>
           <select aria-label={t("nicheAnalyzerPanel.experienceLevelLabel")}
@@ -417,7 +417,7 @@ export default function NicheAnalyzerPanel() {
               </div>
               <p className="mt-2 text-sm font-bold text-white/70">
                 {analysis.competitionLevel.label}
-                <span className="ml-2 font-normal text-white/40">{t("nicheAnalyzerPanel.lowerRoomNote")}</span>
+                <span className="ml-2 font-normal text-white/50">{t("nicheAnalyzerPanel.lowerRoomNote")}</span>
               </p>
             </div>
           </div>
@@ -502,7 +502,7 @@ export default function NicheAnalyzerPanel() {
           <div className="grid gap-3 md:grid-cols-2">
             {analysis.roadmap30Day.map((week) => (
               <div key={`week-${week.week}`} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {t("nicheAnalyzerPanel.weekLabel", { week: week.week })}
                 </p>
                 <p className="mt-1 text-[15px] font-black text-white">{week.focus}</p>
@@ -545,7 +545,7 @@ export default function NicheAnalyzerPanel() {
                 <Lightbulb className="h-4 w-4 text-primary" aria-hidden="true" />
                 {t("nicheAnalyzerPanel.validateHeading")}
               </p>
-              <p className="mt-1 text-xs text-white/45">
+              <p className="mt-1 text-xs text-white/50">
                 {t("nicheAnalyzerPanel.validateSub", { niche: analysis.niche })}
               </p>
               <input aria-label={t("nicheAnalyzerPanel.ideaAria")}

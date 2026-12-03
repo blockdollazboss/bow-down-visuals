@@ -117,7 +117,7 @@ export default function SharkDropModal({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss"
-          className={`absolute top-3 right-3 rounded-full p-1.5 transition-colors ${isLight ? "text-[#4A3B22]/50 hover:text-[#2A2118] hover:bg-black/5" : "text-white/40 hover:text-white hover:bg-white/10"}`}
+          className={`absolute top-3 right-3 rounded-full p-1.5 transition-colors ${isLight ? "text-[#4A3B22]/50 hover:text-[#2A2118] hover:bg-black/5" : "text-white/50 hover:text-white hover:bg-white/10"}`}
         >
           <X className="h-5 w-5" />
         </button>
@@ -155,7 +155,7 @@ export default function SharkDropModal({
             <button
               type="button"
               onClick={onDismiss}
-              className={`mt-3 text-sm font-semibold transition-colors ${isLight ? "text-[#4A3B22]/50 hover:text-[#2A2118]" : "text-white/40 hover:text-white/70"}`}
+              className={`mt-3 text-sm font-semibold transition-colors ${isLight ? "text-[#4A3B22]/50 hover:text-[#2A2118]" : "text-white/50 hover:text-white/70"}`}
             >
               {t("retentionDelight.sharkDrop_dismiss")}
             </button>

@@ -204,7 +204,7 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
                     {active && <Check className="h-4 w-4 text-primary shrink-0" />}
                   </div>
                   <p className="text-[10px] font-bold text-primary/70 uppercase tracking-wider mb-1.5">{preset.tagline}</p>
-                  <p className="text-[11px] text-white/45 leading-relaxed">{preset.description}</p>
+                  <p className="text-[11px] text-white/50 leading-relaxed">{preset.description}</p>
                 </div>
               </button>
             );
@@ -268,7 +268,7 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
               <InfoTile label={t("aiAutoMix.loudnessTarget")} value={plan.loudnessTarget} />
               <InfoTile label={t("aiAutoMix.export")} value={plan.exportRecommendation} />
             </div>
-            {plan.notes && <p className="text-[11px] text-white/40 leading-relaxed">{plan.notes}</p>}
+            {plan.notes && <p className="text-[11px] text-white/50 leading-relaxed">{plan.notes}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <Button
                 onClick={handleApplyMix}
@@ -316,7 +316,7 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                   <p className="text-xs font-black text-emerald-300">{t("aiAutoMix.mixRendered")}</p>
-                  <span className="text-[10px] text-white/40 ml-auto">{t("aiAutoMix.fullMP3")} {new Date(renderResult.createdAt).toLocaleTimeString()}</span>
+                  <span className="text-[10px] text-white/50 ml-auto">{t("aiAutoMix.fullMP3")} {new Date(renderResult.createdAt).toLocaleTimeString()}</span>
                 </div>
                 <audio controls src={renderResult.url} className="w-full" />
                 <a
@@ -331,7 +331,7 @@ export function AiAutoMix({ settings, onChange, artistName, songTitle }: AiAutoM
             )}
 
             <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/10">
-              <Info className="h-3.5 w-3.5 text-white/40 shrink-0 mt-0.5" />
+              <Info className="h-3.5 w-3.5 text-white/50 shrink-0 mt-0.5" />
               <p className="text-[11px] text-white/50 leading-relaxed">
                 <span className="font-semibold text-white/70">{t("aiAutoMix.applyToStems")}</span> {t("aiAutoMix.setsPreviewVolumesPanSo")} <span className="font-semibold text-white/70">{t("aiAutoMix.renderMixMP3")}</span> {t("aiAutoMix.runsFullRenderWithYour")}</p>
             </div>
@@ -346,7 +346,7 @@ function ChainBlock({ title, items, ordered }: { title: string; items: string[];
   if (!items || items.length === 0) return null;
   return (
     <div>
-      <p className="text-[10px] font-black text-white/45 uppercase tracking-widest mb-2">{title}</p>
+      <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-2">{title}</p>
       <ul className="space-y-1.5">
         {items.map((item, i) => (
           <li key={i} className="flex items-start gap-2.5 text-xs text-white/65 leading-relaxed">

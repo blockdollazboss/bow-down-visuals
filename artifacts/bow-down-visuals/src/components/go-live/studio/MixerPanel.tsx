@@ -48,7 +48,7 @@ function ChannelRow({
           title={state?.muted ? t("mixerPanel.unmute") : t("mixerPanel.mute")}
           aria-label={state?.muted ? `Unmute ${name}` : `Mute ${name}`}
           aria-pressed={!!state?.muted}
-          className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C] disabled:opacity-30"
+          className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C] disabled:opacity-50"
         >
           {state?.muted ? <VolumeX className="h-4 w-4 text-red-400" /> : <Volume2 className="h-4 w-4" />}
         </button>
@@ -130,7 +130,7 @@ export default function MixerPanel({
               title={master?.muted ? t("mixerPanel.unmuteMaster") : t("mixerPanel.muteEverything")}
               aria-label={master?.muted ? t("mixerPanel.unmuteMaster") : t("mixerPanel.muteEverything")}
               aria-pressed={!!master?.muted}
-              className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C] disabled:opacity-30"
+              className="rounded p-1 text-zinc-400 transition hover:text-[#C9A84C] disabled:opacity-50"
             >
               {master?.muted ? <VolumeX className="h-4 w-4 text-red-400" /> : <Volume2 className="h-4 w-4" />}
             </button>

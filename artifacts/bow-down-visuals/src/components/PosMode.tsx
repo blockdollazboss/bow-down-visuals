@@ -232,7 +232,7 @@ export default function PosMode({ shop, products, authed }: PosModeProps) {
         <h2 className="text-lg font-bold flex items-center gap-2">
           <QrCode className="w-5 h-5 text-amber-300" />
           {t("myShop.pos.title", { defaultValue: "Sell in person" })}
-          <span className="text-white/40 text-sm font-normal">— {shop.name}</span>
+          <span className="text-white/50 text-sm font-normal">— {shop.name}</span>
         </h2>
         <button className={ghostBtn} onClick={() => { resetSale(); setOpen(false); }}>
           <X className="w-4 h-4" /> {t("myShop.pos.close", { defaultValue: "Close" })}
@@ -327,7 +327,7 @@ export default function PosMode({ shop, products, authed }: PosModeProps) {
                   : t("myShop.pos.copy", { defaultValue: "Copy" })}
               </button>
             </div>
-            <p className="mt-3 text-xs text-white/40">
+            <p className="mt-3 text-xs text-white/50">
               {t("myShop.pos.laterNote", {
                 defaultValue:
                   "If the customer pays later using this link, the sale still records automatically. Starting a new sale doesn't cancel their link.",
@@ -415,7 +415,7 @@ export default function PosMode({ shop, products, authed }: PosModeProps) {
                     <ul className="space-y-1.5">
                       {lines.map((l) => (
                         <li key={l.product.id} className="flex items-center justify-between text-sm">
-                          <span className="text-white/75">{l.product.name} <span className="text-white/40">×{l.qty}</span></span>
+                          <span className="text-white/75">{l.product.name} <span className="text-white/50">×{l.qty}</span></span>
                           <span className="font-semibold">{centsToDisplay(l.gross, i18n.language)}</span>
                         </li>
                       ))}
@@ -424,7 +424,7 @@ export default function PosMode({ shop, products, authed }: PosModeProps) {
                       <span className="font-bold">{t("myShop.pos.total", { defaultValue: "Total" })}</span>
                       <span className="text-lg font-bold text-amber-300">{centsToDisplay(totalCents, i18n.language)}</span>
                     </div>
-                    <p className="mt-2 text-xs text-white/40">
+                    <p className="mt-2 text-xs text-white/50">
                       {t("myShop.pos.feeNote", {
                         defaultValue:
                           "The customer pays the total above — your listed prices, nothing added. For card payments the standard 5% platform fee comes out of your cut, exactly like an online sale; the exact split is shown on the payment screen. Cash has no fee.",

@@ -286,7 +286,7 @@ export function MaskCard({
     >
       <div data-testid="pro-card-mask">
         {!scene?.demoClipUrl ? (
-          <p className="text-white/40 text-sm">{t("videoEditor.mask.noClip")}</p>
+          <p className="text-white/50 text-sm">{t("videoEditor.mask.noClip")}</p>
         ) : (
           <div className="space-y-3">
             {/* ── Live preview (mirrors the server render) ── */}
@@ -332,7 +332,7 @@ export function MaskCard({
 
             {/* ── Presets ── */}
             <div>
-              <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-2">
+              <p className="text-[11px] font-black text-white/50 uppercase tracking-widest mb-2">
                 {t("videoEditor.mask.presetsTitle")}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -381,7 +381,7 @@ export function MaskCard({
                   style={{ accentColor: "#C9A84C" }}
                   data-testid="pro-mask-feather"
                 />
-                <span className="text-[10px] font-mono text-white/40 w-10 text-right">{Math.round(feather)}</span>
+                <span className="text-[10px] font-mono text-white/50 w-10 text-right">{Math.round(feather)}</span>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 <Chip active={animate} onClick={() => { setAnimate((v) => !v); setPresetId("custom"); }} data-testid="pro-mask-animate">

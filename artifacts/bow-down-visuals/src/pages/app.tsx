@@ -59,7 +59,7 @@ function StepsList({ steps }: { steps: { title: string; body: string }[] }) {
           <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#c9a84c]/15 text-xs font-bold ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{i + 1}</span>
           <div>
             <p className="text-sm font-semibold">{s.title}</p>
-            <p className="text-xs text-white/45 mt-0.5">{s.body}</p>
+            <p className="text-xs text-white/50 mt-0.5">{s.body}</p>
           </div>
         </li>
       ))}
@@ -110,7 +110,7 @@ export default function AppPage() {
   const subText = isLight ? "text-[#6B5B36]" : "text-white/50";
   const liText = isLight ? "text-[#4A3B1E]" : "text-white/70";
   const hintText = isLight ? "text-[#7A5A12]" : "text-[#e8c86a]";
-  const metaText = isLight ? "text-[#8A7A56]" : "text-white/40";
+  const metaText = isLight ? "text-[#8A7A56]" : "text-white/50";
 
   const versionSize = (d: typeof APP_DOWNLOADS.android) =>
     t("appPage.versionSize", { version: d.version, size: formatDownloadSize(d.sizeBytes) });
@@ -278,7 +278,7 @@ export default function AppPage() {
                   <p className={`mt-1 text-center text-[11px] break-all ${metaText}`} title={APP_DOWNLOADS.extension.sha256}>
                     {t("appPage.checksumLabel")}: {APP_DOWNLOADS.extension.sha256.slice(0, 16)}…
                   </p>
-                  <a href="/extension" className={`mt-3 block text-center text-xs ${isLight ? "text-[#8A7A56] hover:text-[#2A1E07]" : "text-white/40 hover:text-white/70"}`}>{t("appPage.learnMore")}</a>
+                  <a href="/extension" className={`mt-3 block text-center text-xs ${isLight ? "text-[#8A7A56] hover:text-[#2A1E07]" : "text-white/50 hover:text-white/70"}`}>{t("appPage.learnMore")}</a>
                 </ActionSlot>
               </div>
             </div>
@@ -396,7 +396,7 @@ export default function AppPage() {
             {FAQS.map((f, i) => (
               <div key={i} className={`rounded-xl border p-5 ${isLight ? "border-[#C9A84C]/35 bg-[#FBF6E9] text-[#2A1E07]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <p className="text-sm font-semibold mb-1">{t(f.q)}</p>
-                <p className="text-xs text-white/45">{t(f.a)}</p>
+                <p className="text-xs text-white/50">{t(f.a)}</p>
               </div>
             ))}
           </div>

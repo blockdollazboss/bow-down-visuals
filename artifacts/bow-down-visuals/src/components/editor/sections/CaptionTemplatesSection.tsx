@@ -304,7 +304,7 @@ export function CaptionTemplatesSection({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-sm font-black text-white">{t(tpl.nameKey)}</p>
-                    <p className="text-[11px] text-white/45 mt-0.5 leading-snug">{t(tpl.descKey)}</p>
+                    <p className="text-[11px] text-white/50 mt-0.5 leading-snug">{t(tpl.descKey)}</p>
                   </div>
                   {applied && (
                     <span className="shrink-0 flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-black bg-[#E8C468] rounded-full px-2 py-0.5">
@@ -351,7 +351,7 @@ export function CaptionTemplatesSection({
 
         {/* ── Captions → clips handoff ── */}
         <div className="rounded-xl border border-[#E8C468]/25 bg-[#E8C468]/[0.05] p-4 space-y-3">
-          <p className="text-[10px] font-black text-white/45 uppercase tracking-widest">
+          <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">
             {t("captionTemplates.handoffTitle")}
           </p>
           <p className="text-xs text-white/50 leading-relaxed">{t("captionTemplates.handoffDesc")}</p>

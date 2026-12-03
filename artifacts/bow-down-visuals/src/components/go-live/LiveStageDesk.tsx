@@ -267,7 +267,7 @@ export default function LiveStageDesk() {
             <Toggle label={t("liveStageDesk.flagTroubleForMeEarly")} on={prefs.stage_manager_flags_enabled} onClick={() => patchPrefs({ stage_manager_flags_enabled: !prefs.stage_manager_flags_enabled })} />
             <div className="mt-3 border-t border-white/10 pt-3">
               <Toggle label={t("liveStageDesk.autoHighlightsAfterEachStream")} on={prefs.auto_highlights_enabled} onClick={() => patchPrefs({ auto_highlights_enabled: !prefs.auto_highlights_enabled })} />
-              <p className="text-xs text-white/40">{t("liveStageDesk.best3HousePicksFrom")}</p>
+              <p className="text-xs text-white/50">{t("liveStageDesk.best3HousePicksFrom")}</p>
             </div>
           </div>
           <div>
@@ -278,7 +278,7 @@ export default function LiveStageDesk() {
                   <span className="rounded-md bg-white/[0.06] px-2 py-1 font-bold text-white/80">“{rule.keyword}”</span>
                   <span className="min-w-0 flex-1 truncate text-white/55">{rule.label} — {rule.url}</span>
                   <button type="button" aria-label={t("liveStageDesk.removeKeywordRule", { keyword: rule.keyword })} onClick={() => patchPrefs({ stage_manager_link_rules: prefs.stage_manager_link_rules.filter((_, j) => j !== i) })}
-                    className="text-white/40 transition hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
+                    className="text-white/50 transition hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
                 </div>
               ))}
               {prefs.stage_manager_link_rules.length < 10 && (
@@ -311,7 +311,7 @@ export default function LiveStageDesk() {
               data-testid="btn-retry-streams"
             >{t("liveStageDesk.tryAgain")}</button>
           )}
-          {stream && <span className="text-xs text-white/40">{stream.has_vod ? t("liveStageDesk.recordingSaved") : t("liveStageDesk.noRecordingYet")}</span>}
+          {stream && <span className="text-xs text-white/50">{stream.has_vod ? t("liveStageDesk.recordingSaved") : t("liveStageDesk.noRecordingYet")}</span>}
         </div>
 
         {deskError && (
@@ -350,7 +350,7 @@ export default function LiveStageDesk() {
           <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{t("liveStageDesk.highlightProposals")}</p>
         </div>
         {proposals.length === 0 && !deskError ? (
-          <p className="text-sm text-white/45">{t("liveStageDesk.noProposalsForThisStream")}</p>
+          <p className="text-sm text-white/50">{t("liveStageDesk.noProposalsForThisStream")}</p>
         ) : (
           <div className="grid gap-3 md:grid-cols-3">
             {proposals.map((p) => (
@@ -370,7 +370,7 @@ export default function LiveStageDesk() {
                     </>
                   )}
                   {p.status === "approved" && <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("liveStageDesk.cutting")}</span>}
-                  {p.status === "dismissed" && <span className="text-xs text-white/40">{t("liveStageDesk.dismissed")}</span>}
+                  {p.status === "dismissed" && <span className="text-xs text-white/50">{t("liveStageDesk.dismissed")}</span>}
                   {p.status === "posted" && (p.output_url
                     ? <a href={p.output_url} target="_blank" rel="noreferrer" className="text-xs font-bold text-amber-300 hover:text-amber-200">{t("liveStageDesk.watchClip")}</a>
                     : <span className="text-xs text-white/60">{t("liveStageDesk.clipReady")}</span>)}
@@ -391,14 +391,14 @@ export default function LiveStageDesk() {
                 {roster.map((r) => (
                   <li key={r.ticket_id} className="flex justify-between gap-3">
                     <span>{r.display_name}</span>
-                    <span className="text-white/40">{r.price_vb} {t("liveStageDesk.vb")} {new Date(r.purchased_at).toLocaleDateString()}</span>
+                    <span className="text-white/50">{r.price_vb} {t("liveStageDesk.vb")} {new Date(r.purchased_at).toLocaleDateString()}</span>
                   </li>
                 ))}
               </ul>
             ) : roster ? (
-              <p className="text-sm text-white/45">{t("liveStageDesk.noTicketsSoldYetEvery")}</p>
+              <p className="text-sm text-white/50">{t("liveStageDesk.noTicketsSoldYetEvery")}</p>
             ) : null}
-            <p className="mt-2 text-xs text-white/40">
+            <p className="mt-2 text-xs text-white/50">
               {stream.class_course_product_id
                 ? t("liveStageDesk.replayIsListedAsCourse")
                 : t("liveStageDesk.whenSessionSRecordingLands")}

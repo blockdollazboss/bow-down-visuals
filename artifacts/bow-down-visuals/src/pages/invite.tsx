@@ -86,7 +86,7 @@ export default function InvitePage() {
         <section className="max-w-2xl mx-auto px-5 md:px-8 pb-20">
           {loading ? (
             <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-              <p className="text-white/40">{t("invite.loading")}</p>
+              <p className="text-white/50">{t("invite.loading")}</p>
             </div>
           ) : notFound || !data ? (
             <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
@@ -101,7 +101,7 @@ export default function InvitePage() {
             <>
               {/* inviter's live position */}
               <div className={`rounded-2xl border p-8 text-center mb-6 ${isLight ? "border-[#C9A84C]/40 bg-primary/[0.06]" : "border-primary/25 bg-gradient-to-b from-primary/[0.08] to-[#0d0a04]"}`}>
-                <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3 flex items-center justify-center gap-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-3 flex items-center justify-center gap-2">
                   <ListOrdered className="h-4 w-4 text-primary" /> {t("invite.positionLabel")}
                 </p>
                 <p className="text-7xl font-black text-primary tracking-tight">
@@ -128,7 +128,7 @@ export default function InvitePage() {
 
               {/* milestone ladder */}
               <div className={`rounded-2xl border p-6 mb-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-4 text-center">
+                <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-4 text-center">
                   {t("invite.milestonesTitle")}
                 </p>
                 <div className="space-y-2">
@@ -154,7 +154,7 @@ export default function InvitePage() {
                             {t(`invite.m${m.invites}Title`)} — {t(`invite.m${m.invites}Reward`)}
                           </p>
                           {!m.unlocked && (
-                            <p className="text-xs text-white/40">{t("invite.invitesAway", { count: m.invitesAway })}</p>
+                            <p className="text-xs text-white/50">{t("invite.invitesAway", { count: m.invitesAway })}</p>
                           )}
                         </div>
                       </div>
@@ -165,7 +165,7 @@ export default function InvitePage() {
 
               {/* how it works */}
               <div className={`rounded-2xl border p-6 mb-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-4 text-center">
+                <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-4 text-center">
                   {t("invite.howItWorks")}
                 </p>
                 <ol className="space-y-3">

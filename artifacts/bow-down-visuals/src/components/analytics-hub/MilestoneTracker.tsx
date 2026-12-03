@@ -347,20 +347,20 @@ export default function MilestoneTracker() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate font-bold">{trk.trackTitle}</p>
-                        <p className="truncate text-xs text-white/40">
+                        <p className="truncate text-xs text-white/50">
                           {trk.artistName ? `${trk.artistName} · ` : ""}{trk.platform}
                         </p>
                       </div>
                       {trk.awardTier !== "none" ? (
                         <AwardBadge tier={trk.awardTier} />
                       ) : (
-                        <span className="rounded-full border border-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                        <span className="rounded-full border border-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white/50">
                           {t("milestones.unranked")}
                         </span>
                       )}
                     </div>
                     <p className="mt-3 text-2xl font-black text-primary">{formatCount(trk.streams)}
-                      <span className="ml-1.5 text-xs font-semibold uppercase tracking-widest text-white/40">{t("milestones.streams")}</span>
+                      <span className="ml-1.5 text-xs font-semibold uppercase tracking-widest text-white/50">{t("milestones.streams")}</span>
                     </p>
                     {trk.nextAt ? (
                       <div className="mt-3">
@@ -487,7 +487,7 @@ export default function MilestoneTracker() {
                         {m.trackTitle}
                         <span className="ml-2 text-xs font-semibold uppercase tracking-widest text-white/50">{m.platform}</span>
                       </p>
-                      <p className="mt-0.5 text-xs text-white/45">
+                      <p className="mt-0.5 text-xs text-white/50">
                         {formatCount(m.streamCount)} {t("milestones.streams")} · {t("milestones.loggedFrom", { source: m.source === "csv" ? "CSV" : t("milestones.manual") })} · {new Date(m.createdAt).toLocaleDateString()}
                       </p>
                     </div>

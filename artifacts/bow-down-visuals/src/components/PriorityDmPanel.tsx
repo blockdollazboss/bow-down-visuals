@@ -155,7 +155,7 @@ export function PriorityDmSettingsCard({ api, onNotice }: { api: Api; onNotice: 
             data-testid="priority-dm-save">Save</button>
         )}
       </div>
-      <p className="mt-2 text-[11px] text-white/40">
+      <p className="mt-2 text-[11px] text-white/50">
         {settings.opted_in ? `On — fans see the ${priceVb} VB price and your reply window before they pay.` : "Off — nobody can buy a priority DM from you."}
       </p>
     </div>
@@ -205,13 +205,13 @@ export function PriorityDmLane({ api, onOpenConversation }: {
     );
   }
   if (enabled === null) {
-    return <p className="py-8 text-center text-sm text-white/40" data-testid="priority-lane-loading">{t("priorityDm.laneLoading")}</p>;
+    return <p className="py-8 text-center text-sm text-white/50" data-testid="priority-lane-loading">{t("priorityDm.laneLoading")}</p>;
   }
   if (!enabled) {
-    return <p className="py-8 text-center text-sm text-white/40" data-testid="priority-lane-gate-off">{PRIORITY_DM_GATE_OFF_COPY}</p>;
+    return <p className="py-8 text-center text-sm text-white/50" data-testid="priority-lane-gate-off">{PRIORITY_DM_GATE_OFF_COPY}</p>;
   }
   if (rows.length === 0) {
-    return <p className="py-8 text-center text-sm text-white/40">No priority DMs yet. When a fan pays for one, it lands here — ahead of everything else.</p>;
+    return <p className="py-8 text-center text-sm text-white/50">No priority DMs yet. When a fan pays for one, it lands here — ahead of everything else.</p>;
   }
   return (
     <div className="space-y-2" data-testid="priority-lane">

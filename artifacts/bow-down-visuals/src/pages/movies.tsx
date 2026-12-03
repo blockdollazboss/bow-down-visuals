@@ -96,7 +96,7 @@ function categoryBadge(c: string): string {
 function viralityColor(s: number): string {
   if (s >= 8) return "text-emerald-400";
   if (s >= 6) return "text-amber-400";
-  return "text-white/40";
+  return "text-white/50";
 }
 
 export default function Movies() {
@@ -247,7 +247,7 @@ export default function Movies() {
         {tab === "concept" ? (
           !concept ? (
             <div className={`rounded-2xl border p-6 md:p-8 max-w-3xl mx-auto ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-              <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
+              <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-3">
                 {t("movies.whatMaking")}
               </label>
               <div data-min-stars="2" className="flex flex-wrap gap-2 mb-6">
@@ -267,7 +267,7 @@ export default function Movies() {
                 ))}
               </div>
 
-              <label data-min-stars="3" className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
+              <label data-min-stars="3" className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-3">
                 {t("movies.genreLabel")} <span className="text-white/50 normal-case">{t("movies.optional")}</span>
               </label>
               <input aria-label={t("movies.genreLabel")}
@@ -278,7 +278,7 @@ export default function Movies() {
                 className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50 mb-6"
               />
 
-              <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
+              <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-3">
                 {t("movies.describeConcept")}
               </label>
               <textarea aria-label={t("movies.describeConcept")}
@@ -368,7 +368,7 @@ export default function Movies() {
                           </span>
                         </div>
                         <p className="text-sm text-white/60 mb-2">{c.description}</p>
-                        <p className="text-xs text-white/40 italic">{t("movies.arcLabel")}: {c.arc}</p>
+                        <p className="text-xs text-white/50 italic">{t("movies.arcLabel")}: {c.arc}</p>
                       </div>
                     ))}
                   </div>
@@ -421,7 +421,7 @@ export default function Movies() {
           /* ── Clip detector tab ── */
           !detection ? (
             <div className={`rounded-2xl border p-6 md:p-8 max-w-3xl mx-auto ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-              <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
+              <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-3">
                 {t("movies.streamUrlLabel")} <span className="text-white/50 normal-case">{t("movies.optional")}</span>
               </label>
               <input aria-label={t("movies.streamUrlLabel")}
@@ -431,7 +431,7 @@ export default function Movies() {
                 className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-amber-400/50 mb-6"
               />
 
-              <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
+              <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-3">
                 {t("movies.describeStream")}
               </label>
               <textarea aria-label={t("movies.describeStream")}
@@ -493,7 +493,7 @@ export default function Movies() {
                         </span>
                       </div>
                       <p className="text-sm text-amber-200/70 italic mb-2">{t("movies.hookLabel")}: "{clip.hook}"</p>
-                      <p className="text-xs text-white/40 leading-relaxed">{clip.caption}</p>
+                      <p className="text-xs text-white/50 leading-relaxed">{clip.caption}</p>
                     </div>
                   ))}
                 </div>

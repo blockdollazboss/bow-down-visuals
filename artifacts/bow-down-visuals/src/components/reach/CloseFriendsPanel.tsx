@@ -55,7 +55,7 @@ export default function CloseFriendsPanel() {
         {t("closeFriendsPanel.only_your_circle_sees_posts_and_stories_set")}
       </p>
       {error && <p className="mt-2 text-xs text-red-300">{error}</p>}
-      {friends.length === 0 && !error && <p className="mt-3 text-sm text-neutral-500">{t("closeFriendsPanel.your_circle_is_empty_for_now")}</p>}
+      {friends.length === 0 && !error && <p className="mt-3 text-sm text-neutral-400">{t("closeFriendsPanel.your_circle_is_empty_for_now")}</p>}
       <ul className="mt-3 space-y-2">
         {friends.map((f) => (
           <li key={f.userId} className="flex items-center justify-between gap-2 text-sm">
@@ -71,7 +71,7 @@ export default function CloseFriendsPanel() {
                 await reachApi.removeCloseFriend(getAccessToken, f.profile.id).catch(() => undefined);
                 void load();
               }}
-              className="text-neutral-500 transition hover:text-red-300"
+              className="text-neutral-400 transition hover:text-red-300"
             >
               <X className="h-4 w-4" />
             </button>
@@ -97,7 +97,7 @@ export default function CloseFriendsPanel() {
           <Search className="h-3.5 w-3.5" /> {t("splits.find")}
         </button>
       </form>
-      {searchNote && <p className="mt-2 text-xs text-neutral-500">{searchNote}</p>}
+      {searchNote && <p className="mt-2 text-xs text-neutral-400">{searchNote}</p>}
       {hits.length > 0 && (
         <ul className="mt-2 space-y-2">
           {hits.slice(0, 6).map((h) => (

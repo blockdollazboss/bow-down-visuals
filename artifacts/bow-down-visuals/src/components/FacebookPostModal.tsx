@@ -207,10 +207,10 @@ export function FacebookPostModal({ open, onClose, videoUrl, accounts }: Props) 
         <div className="flex items-start justify-between">
           <div>
             <h3 className="text-lg font-bold text-white">Post to Facebook</h3>
-            <p className="text-xs text-white/40 mt-1">{facebookPostCost} Visual Bucs · publishes to your Page as a Reel</p>
+            <p className="text-xs text-white/50 mt-1">{facebookPostCost} Visual Bucs · publishes to your Page as a Reel</p>
           </div>
           {!publishing && (
-            <button onClick={onClose} className="p-3 -m-3 text-white/40 hover:text-white transition-colors" aria-label="Close">
+            <button onClick={onClose} className="p-3 -m-3 text-white/50 hover:text-white transition-colors" aria-label="Close">
               <X className="h-5 w-5" />
             </button>
           )}
@@ -232,7 +232,7 @@ export function FacebookPostModal({ open, onClose, videoUrl, accounts }: Props) 
                 View on Facebook <ExternalLink className="h-3.5 w-3.5" />
               </a>
             ) : (
-              <p className="text-xs text-white/40">Posted — check your Facebook Page.</p>
+              <p className="text-xs text-white/50">Posted — check your Facebook Page.</p>
             )}
             <div>
               <Button onClick={onClose} className="bg-primary hover:bg-primary/90 text-black font-bold">
@@ -268,7 +268,7 @@ export function FacebookPostModal({ open, onClose, videoUrl, accounts }: Props) 
                     href="/hooks"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] text-white/40 hover:text-primary transition-colors"
+                    className="inline-flex items-center gap-1 text-[11px] text-white/50 hover:text-primary transition-colors"
                   >
                     <Gauge className="h-3 w-3" /> Score it
                   </a>

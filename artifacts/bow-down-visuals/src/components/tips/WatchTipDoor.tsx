@@ -248,7 +248,7 @@ function WatchTipPanel({
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 text-white/40 hover:text-white"
+          className="absolute right-4 top-4 text-white/50 hover:text-white"
           aria-label="Close"
         >
           <X className="h-5 w-5" />
@@ -323,13 +323,13 @@ function WatchTipPanel({
               </div>
             )}
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-white/40">
+            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-white/50">
               <PiggyBank className="h-4 w-4 text-primary" />
               {t("tipPage.tipStats", { count: data.stats.count, total: data.stats.total.toFixed(2) })}
             </div>
 
             <div className="mt-5">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/45">{t("tipPage.chooseAmount")}</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/50">{t("tipPage.chooseAmount")}</p>
               <div className="flex flex-wrap justify-center gap-2">
                 {data.page.suggestedAmounts.map((a) => (
                   <button

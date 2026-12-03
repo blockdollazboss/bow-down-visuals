@@ -263,7 +263,7 @@ export function YourOwnTag(props: {
               />
             </button>
           </label>
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-white/50">
             {t("wave9.yourOwnTag.playsOnProfile")}
           </p>
         </div>
@@ -324,7 +324,7 @@ export function YourOwnTag(props: {
             <>{t("wave9.yourOwnTag.auditionDraft")}</>
           )}
         </Button>
-        <span className="text-xs text-white/40">
+        <span className="text-xs text-white/50">
           {kind === "sonic"
             ? t("wave9.yourOwnTag.sonicHint")
             : t("wave9.yourOwnTag.spokenHint")}
@@ -341,7 +341,7 @@ export function YourOwnTag(props: {
                 <p className="text-white text-sm font-semibold truncate">
                   {tag.kind === "sonic" ? t("wave9.yourOwnTag.sonicDraft") : t("wave9.yourOwnTag.tagTitle", { text: tag.text ?? t("wave9.yourOwnTag.tagDraftFallback") })}
                 </p>
-                <span className="text-[11px] text-white/40 shrink-0">
+                <span className="text-[11px] text-white/50 shrink-0">
                   {new Date(tag.createdAt).toLocaleDateString()}
                 </span>
               </div>

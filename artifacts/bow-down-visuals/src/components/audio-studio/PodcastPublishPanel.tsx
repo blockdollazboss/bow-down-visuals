@@ -132,7 +132,7 @@ export function PodcastPublishPanel() {
 
   const inputClass =
     "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
-  const labelClass = "block text-xs font-bold uppercase tracking-wider text-white/45 mb-1.5";
+  const labelClass = "block text-xs font-bold uppercase tracking-wider text-white/50 mb-1.5";
   const shell = isLight
     ? "border-[#C9A84C]/40 bg-[#FFFDF6]"
     : "border-white/[0.08] bg-black/30";
@@ -147,7 +147,7 @@ export function PodcastPublishPanel() {
           <h3 className={`text-lg font-black ${isLight ? "text-[#3d2f06]" : "text-white"}`}>
             {t("podcast.publish.heading")}
           </h3>
-          <p className={`text-xs ${isLight ? "text-[#6b5510]" : "text-white/45"}`}>
+          <p className={`text-xs ${isLight ? "text-[#6b5510]" : "text-white/50"}`}>
             {t("podcast.publish.intro")}
           </p>
         </div>
@@ -210,7 +210,7 @@ export function PodcastPublishPanel() {
                 </a>
               </div>
             </div>
-            <p className="mt-2 text-xs text-white/40">
+            <p className="mt-2 text-xs text-white/50">
               {t("podcast.publish.episodeCount", { count: me.episodeCount ?? 0 })}
             </p>
             {(me.episodeCount ?? 0) === 0 && (
@@ -229,7 +229,7 @@ export function PodcastPublishPanel() {
             <h4 className={`text-sm font-black ${isLight ? "text-[#3d2f06]" : "text-white"}`}>
               {t("podcast.publish.settingsHeading")}
             </h4>
-            <p className="mt-1 text-xs text-white/40">{t("podcast.publish.defaultsNote")}</p>
+            <p className="mt-1 text-xs text-white/50">{t("podcast.publish.defaultsNote")}</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
                 <label className={labelClass} htmlFor="pf-title">{t("podcast.publish.fieldTitle")}</label>
@@ -390,7 +390,7 @@ export function PodcastPublishPanel() {
                 </ol>
               </div>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-white/40">{t("podcast.publish.afterNote")}</p>
+            <p className="mt-3 text-xs leading-relaxed text-white/50">{t("podcast.publish.afterNote")}</p>
           </div>
         </div>
       )}

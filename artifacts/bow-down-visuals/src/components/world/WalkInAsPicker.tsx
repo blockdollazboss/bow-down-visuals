@@ -274,7 +274,7 @@ export default function WalkInAsPicker({ characters, loadFailed, selectedId, onS
     ? "border-[#7A5A12] bg-[#C9A84C]/15 ring-2 ring-[#C9A84C]/60"
     : "border-[#d4af37] bg-[#d4af37]/10 ring-2 ring-[#d4af37]/50";
   const nameCls = isLight ? "text-[#2a1e07]" : "text-white";
-  const subCls = isLight ? "text-[#6B5B36]" : "text-white/45";
+  const subCls = isLight ? "text-[#6B5B36]" : "text-white/50";
 
   return (
     <div

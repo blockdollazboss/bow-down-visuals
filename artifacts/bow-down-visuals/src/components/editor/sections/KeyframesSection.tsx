@@ -102,7 +102,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
         subtitle={t("keyframesSection.subtitle")}
         icon={<Diamond className="h-4 w-4" />}
       >
-        <p className="text-xs text-white/40">{t("keyframesSection.emptyNote")}</p>
+        <p className="text-xs text-white/50">{t("keyframesSection.emptyNote")}</p>
       </EditorCard>
     );
   }
@@ -332,7 +332,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
                   ))}
                   <button type="button"
                     onClick={() => updateSelected({ easeOutCp: undefined, easeInCp: undefined })}
-                    className="text-[10px] font-bold px-2 py-1 rounded-full border border-white/15 text-white/40 hover:text-white">
+                    className="text-[10px] font-bold px-2 py-1 rounded-full border border-white/15 text-white/50 hover:text-white">
                     {t("keyframesSection.legacySmooth")}
                   </button>
                 </div>
@@ -365,7 +365,7 @@ export function KeyframesSection({ scenes, settings, setSettings }: Props) {
 
         {/* Live readout */}
         {keyframes.length > 0 && (
-          <p className="text-[11px] text-white/40">
+          <p className="text-[11px] text-white/50">
             {t("keyframesSection.readout", { x: (live.x * 100).toFixed(0), y: (live.y * 100).toFixed(0), scale: live.scale.toFixed(2), rot: live.rotation.toFixed(0), opacity: (live.opacity * 100).toFixed(0) })}
           </p>
         )}

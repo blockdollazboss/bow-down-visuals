@@ -98,7 +98,7 @@ export function DiscordAnnounceModal({ open, onClose, videoUrl, videoTitle }: Pr
               Announce to Discord
             </span>
           </h3>
-          <button onClick={onClose} className="text-white/40 hover:text-white transition-colors" aria-label="Close">
+          <button onClick={onClose} className="text-white/50 hover:text-white transition-colors" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>

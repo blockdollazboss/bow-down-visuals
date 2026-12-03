@@ -25,7 +25,7 @@ const card = "rounded-3xl border border-white/10 bg-white/[0.03] p-6";
 const btn = "inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60";
 const ghost = "inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 transition hover:border-primary/50 hover:text-primary disabled:opacity-60";
 const input = "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60";
-const label = "text-[11px] font-bold uppercase tracking-widest text-white/40";
+const label = "text-[11px] font-bold uppercase tracking-widest text-white/50";
 
 export function UnlockGatesPanel() {
   const { t: translate } = useTranslation();
@@ -122,7 +122,7 @@ export function UnlockGatesPanel() {
           ))}
         </ul>
       )}
-      {gates && gates.length === 0 && <p className="mt-3 text-sm text-white/40">{translate("wave9.unlockGatesPanel.noGates")}</p>}
+      {gates && gates.length === 0 && <p className="mt-3 text-sm text-white/50">{translate("wave9.unlockGatesPanel.noGates")}</p>}
     </section>
   );
 }

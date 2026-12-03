@@ -503,7 +503,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               )}
 
               {IS_DEV && scene.demoClipUrl && (
-                <p className="text-[9px] font-mono text-white/15 break-all px-0.5">
+                <p className="text-[9px] font-mono text-white/50 break-all px-0.5">
                   DEV · {scene.demoClipUrl.slice(0, 72)}…
                 </p>
               )}
@@ -591,7 +591,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           )}
 
           {IS_DEV && !isPolling && (
-            <p className="text-[9px] font-mono text-white/15 leading-relaxed">
+            <p className="text-[9px] font-mono text-white/50 leading-relaxed">
               DEV ·{" "}
               {hasPrompt
                 ? `prompt: "${scene.aiVideoPrompt.slice(0, 50)}…"`
@@ -720,7 +720,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               {scene.approved ? (
                 <CheckCircle2 className="h-5 w-5 text-primary" />
               ) : (
-                <Circle className="h-5 w-5 text-white/15 hover:text-white/40 transition-colors" />
+                <Circle className="h-5 w-5 text-white/50 hover:text-white/50 transition-colors" />
               )}
             </button>
 
@@ -772,7 +772,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               <button aria-label={t("musicVideoTimeline.moveUpLabel")}
                 onClick={onMoveUp}
                 disabled={isFirst}
-                className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 title={t("musicVideoTimeline.moveUpLabel")}
                 data-testid={`timeline-move-up-${index}`}
               >
@@ -782,7 +782,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               <button aria-label={t("musicVideoTimeline.moveDownLabel")}
                 onClick={onMoveDown}
                 disabled={isLast}
-                className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 title={t("musicVideoTimeline.moveDownLabel")}
                 data-testid={`timeline-move-down-${index}`}
               >
@@ -1289,7 +1289,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] text-white/45">
+              <span className="text-[11px] px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] text-white/50">
                 {t("musicVideoTimeline.scenesCount", { count: scenes.length })}
               </span>
 

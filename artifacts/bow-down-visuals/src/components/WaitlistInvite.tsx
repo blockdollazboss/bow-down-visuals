@@ -183,7 +183,7 @@ export function WaitlistSuccess({ data }: { data: WaitlistPosition }) {
 
       {/* milestones */}
       <div className="mb-2">
-        <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3 text-center">
+        <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-3 text-center">
           {t("invite.milestonesTitle")}
         </p>
         <div className="space-y-2">
@@ -208,14 +208,14 @@ export function WaitlistSuccess({ data }: { data: WaitlistPosition }) {
                     {m.unlocked && <Check className="h-3.5 w-3.5 inline mr-1.5 -mt-0.5" />}
                     {t(`invite.m${m.invites}Title`)} — {t(`invite.m${m.invites}Reward`)}
                   </p>
-                  <p className="text-xs text-white/40">
+                  <p className="text-xs text-white/50">
                     {m.unlocked
                       ? t("invite.unlocked")
                       : t("invite.invitesAway", { count: m.invitesAway })}
                   </p>
                 </div>
                 <span className={`text-xs font-black px-2.5 py-1 rounded-full shrink-0 ${
-                  m.unlocked ? "bg-primary/20 text-primary" : "bg-white/[0.05] text-white/40"
+                  m.unlocked ? "bg-primary/20 text-primary" : "bg-white/[0.05] text-white/50"
                 }`}>
                   {m.invites} {t("invite.invites")}
                 </span>

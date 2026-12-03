@@ -344,14 +344,14 @@ export function DeverbPanel() {
         </span>
         <div>
           <h2 className="text-2xl font-black">{t("deverb.title")}</h2>
-          <p className="text-sm text-white/45">{t("deverb.subtitle", { cost: DEVERB_CREDIT_COST_VB })}</p>
+          <p className="text-sm text-white/50">{t("deverb.subtitle", { cost: DEVERB_CREDIT_COST_VB })}</p>
         </div>
       </div>
 
       {gateLoading ? (
         <div className="mt-6 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-6 py-10 text-center">
           <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
-          <p className="text-sm text-white/40">{t("deverb.checkingAvailability")}</p>
+          <p className="text-sm text-white/50">{t("deverb.checkingAvailability")}</p>
         </div>
       ) : gated ? (
         /* ── Provider gate banner: honest disabled state, names the
@@ -429,7 +429,7 @@ export function DeverbPanel() {
                 {file ? (
                   <div>
                     <p className="font-semibold text-white">{file.name}</p>
-                    <p className="text-xs text-white/40 mt-1">{t("deverb.fileSizeChange", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
+                    <p className="text-xs text-white/50 mt-1">{t("deverb.fileSizeChange", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
                   </div>
                 ) : (
                   <div>
@@ -448,7 +448,7 @@ export function DeverbPanel() {
 
               {/* Mode picker: dialogue isolate vs vocal de-reverb */}
               <div data-min-stars="2">
-                <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("deverb.modeLabel")}</p>
+                <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("deverb.modeLabel")}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {DEVERB_MODES.map((m) => {
                     const Icon = m.icon;
@@ -463,9 +463,9 @@ export function DeverbPanel() {
                             : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
                         }`}
                       >
-                        <Icon className={`h-5 w-5 mb-2 ${mode === m.key ? "text-primary" : "text-white/40"}`} />
+                        <Icon className={`h-5 w-5 mb-2 ${mode === m.key ? "text-primary" : "text-white/50"}`} />
                         <p className="font-bold text-white text-sm">{t(m.labelKey)}</p>
-                        <p className="text-xs text-white/40 mt-1 leading-relaxed">{t(m.blurbKey)}</p>
+                        <p className="text-xs text-white/50 mt-1 leading-relaxed">{t(m.blurbKey)}</p>
                       </button>
                     );
                   })}
@@ -492,7 +492,7 @@ export function DeverbPanel() {
               <p className="font-bold text-white">
                 {status === "uploading" ? t("deverb.statusUploading") : status === "queued" ? t("deverb.statusQueued") : t("deverb.statusProcessing")}
               </p>
-              <p className="text-sm text-white/40 mt-1">
+              <p className="text-sm text-white/50 mt-1">
                 {t("deverb.progressNote")}
               </p>
             </div>
@@ -577,7 +577,7 @@ export function DeverbPanel() {
               {/* Next-step handoffs: cleaned dialogue → voiceover / podcast,
                   cleaned vocal → song flow. */}
               <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
-                <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">{t("deverb.handoffLabel")}</p>
+                <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-3">{t("deverb.handoffLabel")}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <Link
                     href="/audio-studio?tab=voiceover"

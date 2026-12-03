@@ -254,7 +254,7 @@ export default function CaptionStyler() {
             />
             <Upload className="mx-auto h-8 w-8 text-amber-400" />
             <p className="mt-3 font-medium">{file ? file.name : t("captionStyler.dropPrompt")}</p>
-            <p className={`mt-1 text-xs ${isLight ? "text-[#8A7A56]" : "text-zinc-500"}`}>{t("captionStyler.fileHint")}</p>
+            <p className={`mt-1 text-xs ${isLight ? "text-[#8A7A56]" : "text-zinc-400"}`}>{t("captionStyler.fileHint")}</p>
           </div>
 
           {/* Style presets */}
@@ -271,7 +271,7 @@ export default function CaptionStyler() {
                 }`}
               >
                 <p className="text-sm font-semibold">{s.label}</p>
-                <p className={`mt-0.5 text-xs ${isLight ? "text-[#8A7A56]" : "text-zinc-500"}`}>{s.blurb}</p>
+                <p className={`mt-0.5 text-xs ${isLight ? "text-[#8A7A56]" : "text-zinc-400"}`}>{s.blurb}</p>
               </button>
             ))}
           </div>
@@ -326,7 +326,7 @@ export default function CaptionStyler() {
             />
             <span className="text-sm">
               <span className="font-semibold">{t("captionStyler.autoEmoji")}</span>{" "}
-              <span className={isLight ? "text-[#8A7A56]" : "text-zinc-500"}>{t("captionStyler.autoEmojiHint")}</span>
+              <span className={isLight ? "text-[#8A7A56]" : "text-zinc-400"}>{t("captionStyler.autoEmojiHint")}</span>
             </span>
           </label>
 
@@ -340,7 +340,7 @@ export default function CaptionStyler() {
             {busy ? statusLabel[status] ?? t("captionStyler.statusWorking") : t("captionStyler.styleButton", { n: CREDIT_COST })}
           </button>
           {!user && (
-            <p className={`mt-2 text-center text-xs ${isLight ? "text-[#8A7A56]" : "text-zinc-500"}`}>
+            <p className={`mt-2 text-center text-xs ${isLight ? "text-[#8A7A56]" : "text-zinc-400"}`}>
               <Link href="/login" className={isLight ? "text-[#7A5A12] underline" : "text-amber-300 underline"}>{t("captionStyler.signIn")}</Link> {t("captionStyler.signInToStyle")}
             </p>
           )}
@@ -369,11 +369,11 @@ export default function CaptionStyler() {
           )}
 
           {typeof creditsRemaining === "number" && (
-            <p className={`mt-3 text-center text-xs ${isLight ? "text-[#8A7A56]" : "text-zinc-500"}`}>{t("captionStyler.creditsRemaining", { n: creditsRemaining })}</p>
+            <p className={`mt-3 text-center text-xs ${isLight ? "text-[#8A7A56]" : "text-zinc-400"}`}>{t("captionStyler.creditsRemaining", { n: creditsRemaining })}</p>
           )}
         </div>
 
-        <div className={`mt-4 flex items-start gap-2 rounded-xl border p-4 text-xs ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#6B5B36]" : "border-zinc-800 bg-zinc-950 text-zinc-500"}`}>
+        <div className={`mt-4 flex items-start gap-2 rounded-xl border p-4 text-xs ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#6B5B36]" : "border-zinc-800 bg-zinc-950 text-zinc-400"}`}>
           <Info className={`mt-0.5 h-4 w-4 shrink-0 ${isLight ? "text-[#7A5A12]" : "text-amber-400"}`} />
           <p>
             {t("captionStyler.infoText")}

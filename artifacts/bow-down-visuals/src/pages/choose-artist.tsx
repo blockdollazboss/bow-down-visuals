@@ -450,7 +450,7 @@ export default function ChooseArtist() {
             {/* Remaining artists — the full roster past the spotlight three */}
             {remainingVaults.length > 0 && (
               <>
-                <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {t("chooseArtist.moreArtists")}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
@@ -518,7 +518,7 @@ export default function ChooseArtist() {
                           )}
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-white">{vault.artist_name}</p>
-                            {vault.genre && <p className="truncate text-xs text-white/40">{vault.genre}</p>}
+                            {vault.genre && <p className="truncate text-xs text-white/50">{vault.genre}</p>}
                           </div>
                         </div>
                       </button>

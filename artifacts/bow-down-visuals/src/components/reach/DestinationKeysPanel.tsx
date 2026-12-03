@@ -90,7 +90,7 @@ export default function DestinationKeysPanel() {
                 <li key={d.platform} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-3 py-2 text-sm">
                   <span className="min-w-0">
                     <b className="capitalize">{d.platform}</b>
-                    <span className="block truncate text-xs text-white/40">{d.ingestUrl}</span>
+                    <span className="block truncate text-xs text-white/50">{d.ingestUrl}</span>
                   </span>
                   <span className="flex items-center gap-3">
                     {/* Light-theme pill fix (W2-26): index.css carries NO
@@ -122,7 +122,7 @@ export default function DestinationKeysPanel() {
                         await reachApi.deleteDestination(getAccessToken, d.platform).catch(() => undefined);
                         void load();
                       }}
-                      className="text-white/40 transition hover:text-red-300"
+                      className="text-white/50 transition hover:text-red-300"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -206,7 +206,7 @@ export default function DestinationKeysPanel() {
           </button>
         </form>
         {note && <p className="mt-3 text-sm text-white/60">{note}</p>}
-        <p className="mt-3 text-xs text-white/40">
+        <p className="mt-3 text-xs text-white/50">
           {t("wave9.destinationKeysPanel.honestLimits")}
         </p>
       </div>

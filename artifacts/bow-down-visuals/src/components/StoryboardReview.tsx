@@ -51,7 +51,7 @@ export function StoryboardReview({ scenes, onApprove, creditsPerSecond = 2 }: St
           </span>
           <div>
             <h3 className="text-lg font-bold text-white">Director's Storyboard</h3>
-            <p className="text-sm text-white/45">
+            <p className="text-sm text-white/50">
               Review every shot before we roll cameras. Nothing generates until you approve.
             </p>
           </div>
@@ -97,7 +97,7 @@ export function StoryboardReview({ scenes, onApprove, creditsPerSecond = 2 }: St
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-white truncate">{scene.section || "Scene"}</p>
-                  <p className="text-xs text-white/40 flex items-center gap-1">
+                  <p className="text-xs text-white/50 flex items-center gap-1">
                     <Clock className="h-3 w-3" /> {scene.timestamp || "—"}
                   </p>
                 </div>
@@ -143,7 +143,7 @@ export function StoryboardReview({ scenes, onApprove, creditsPerSecond = 2 }: St
                   )}
                 </div>
                 {scene.lyricLine && (
-                  <p className="text-xs italic text-white/40 border-l-2 border-primary/30 pl-2.5 pt-1">
+                  <p className="text-xs italic text-white/50 border-l-2 border-primary/30 pl-2.5 pt-1">
                     "{scene.lyricLine}"
                   </p>
                 )}

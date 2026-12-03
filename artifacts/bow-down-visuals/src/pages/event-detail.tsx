@@ -174,7 +174,7 @@ export default function EventDetailPage() {
         {hostIsViewer && stats && (
           <div className="mt-8 rounded-xl border border-white/10 bg-[#0d0a02] p-5" data-min-stars="4">
             <p className="flex items-center gap-2 font-semibold text-[#e8c86a]">
-              <BarChart3 className="h-4 w-4" /> {t("eventDetail.rsvp_analytics")} <span className="text-xs font-normal text-white/40">(4★)</span>
+              <BarChart3 className="h-4 w-4" /> {t("eventDetail.rsvp_analytics")} <span className="text-xs font-normal text-white/50">(4★)</span>
             </p>
             <p className="mt-2 text-3xl font-bold">{stats.total.toLocaleString()} <span className="text-sm font-normal text-white/50">{t("eventDetail.total_rsvps")}</span></p>
             {stats.by_day.length > 0 && (

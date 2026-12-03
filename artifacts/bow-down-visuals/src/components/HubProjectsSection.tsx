@@ -120,7 +120,7 @@ export default function HubProjectsSection() {
     <section className="mb-10">
       <div className="mb-4">
         <h2 className="text-lg font-bold text-white">{t("myProjects.hubProjectsTitle")}</h2>
-        <p className="text-sm text-white/40 mt-1 max-w-2xl">{t("myProjects.hubProjectsHint")}</p>
+        <p className="text-sm text-white/50 mt-1 max-w-2xl">{t("myProjects.hubProjectsHint")}</p>
       </div>
 
       {loading ? (

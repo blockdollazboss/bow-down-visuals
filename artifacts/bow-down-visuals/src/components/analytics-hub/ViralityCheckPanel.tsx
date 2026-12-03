@@ -126,7 +126,7 @@ function GaugeArc({ score }: { score: number }) {
  {display}
  <span className="text-xl text-white/50">/100</span>
  </p>
- <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("viralityCheck.gaugeCaption")}
  </p>
  </div>
@@ -288,12 +288,12 @@ export default function ViralityCheckPanel() {
  </span>
  <div>
  <h2 className="text-xl font-bold">{t("viralityCheck.inspectionTitle")}</h2>
- <p className="text-sm text-white/45">{t("viralityCheck.inspectionSub")}</p>
+ <p className="text-sm text-white/50">{t("viralityCheck.inspectionSub")}</p>
  </div>
  </div>
 
  {/* platform picker */}
- <p data-min-stars="2" className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p data-min-stars="2" className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("viralityCheck.platformLabel")}
  </p>
  <div data-min-stars="2" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="radiogroup" aria-label={t("viralityCheck.platformLabel")}>
@@ -318,7 +318,7 @@ export default function ViralityCheckPanel() {
  </div>
 
  {/* hook line */}
- <p data-min-stars="3" className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p data-min-stars="3" className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("viralityCheck.hookLabel")} <span className="normal-case tracking-normal text-white/50">({t("viralityCheck.hookHint")})</span>
  </p>
  <input aria-label={t("viralityCheck.hookPlaceholder")}
@@ -331,7 +331,7 @@ export default function ViralityCheckPanel() {
  />
 
  {/* caption */}
- <p className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("viralityCheck.captionLabel")}
  </p>
  <textarea aria-label={t("viralityCheck.captionPlaceholder")}
@@ -344,7 +344,7 @@ export default function ViralityCheckPanel() {
  />
 
  {/* hashtags */}
- <p data-min-stars="3" className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p data-min-stars="3" className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("viralityCheck.hashtagsLabel")} <span className="normal-case tracking-normal text-white/50">({t("viralityCheck.optional")})</span>
  </p>
  <input aria-label={t("viralityCheck.hashtagsPlaceholder")}
@@ -427,7 +427,7 @@ export default function ViralityCheckPanel() {
  result.hashtagAnalysis.suggestedHashtags.length > 0 && (
  <div className={`mt-4 rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
  <div className="mb-3 flex items-center justify-between">
- <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("viralityCheck.suggestedHashtags")}
  </p>
  <button
@@ -507,7 +507,7 @@ export default function ViralityCheckPanel() {
  </div>
 
  {/* cross-link */}
- <p className="relative mt-8 text-center text-sm text-white/40">
+ <p className="relative mt-8 text-center text-sm text-white/50">
  {t("viralityCheck.crossLinkBefore")}{" "}
  <span className="font-semibold text-primary">Thy Cheat Code</span>{" "}
  {t("viralityCheck.crossLinkMid")}{" "}

@@ -394,7 +394,7 @@ export default function ViralSoundFinder() {
                         </span>
                         <div>
                           <h3 className="font-bold leading-tight">{s.title}</h3>
-                          <p className="text-xs text-white/40">{s.artist}</p>
+                          <p className="text-xs text-white/50">{s.artist}</p>
                         </div>
                       </div>
                       <button
@@ -463,11 +463,11 @@ export default function ViralSoundFinder() {
             </span>
             <div>
               <h2 className="text-xl font-bold">{t("sounds.aiMatchTitle")}</h2>
-              <p className="text-sm text-white/45">{t("sounds.aiMatchSubtitle")}</p>
+              <p className="text-sm text-white/50">{t("sounds.aiMatchSubtitle")}</p>
             </div>
           </div>
 
-          <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("sounds.videoIdeaLabel")}
           </p>
           <textarea aria-label={t("sounds.videoIdeaPlaceholder")}
@@ -481,7 +481,7 @@ export default function ViralSoundFinder() {
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div data-min-stars="2">
-              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-white/40">Niche</p>
+              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-white/50">Niche</p>
               <div className="flex flex-wrap gap-2">
                 {niches.filter((n) => n.key !== "all").map((n) => (
                   <button
@@ -499,7 +499,7 @@ export default function ViralSoundFinder() {
               </div>
             </div>
             <div data-min-stars="2">
-              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("sounds.platformLabel")}</p>
+              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("sounds.platformLabel")}</p>
               <div className="flex flex-wrap gap-2">
                 {platforms.map((p) => (
                   <button
@@ -570,7 +570,7 @@ export default function ViralSoundFinder() {
                     <p className="mt-3 text-[13px] leading-relaxed text-white/65">{m.why}</p>
                     {m.searchTerms.length > 0 && (
                       <div className="mt-3">
-                        <p className="mb-1.5 flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                        <p className="mb-1.5 flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-white/50">
                           <Search className="h-3 w-3" aria-hidden="true" /> {t("sounds.searchThese")}
                         </p>
                         <div className="flex flex-wrap gap-1.5">

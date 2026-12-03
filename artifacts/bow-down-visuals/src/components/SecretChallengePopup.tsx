@@ -91,7 +91,7 @@ export function SecretChallengePopup({
           >
             Claim
           </button>
-          <p className="mt-3 text-sm italic text-white/40">Shhh... don&rsquo;t tell nobody.</p>
+          <p className="mt-3 text-sm italic text-white/50">Shhh... don&rsquo;t tell nobody.</p>
         </div>
       ) : (
         /* The exact generated scene. Wrapper is a sized container so the

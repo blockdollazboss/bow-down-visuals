@@ -62,7 +62,7 @@ export function Collapsible({
         data-testid={`collapsible-${title.toLowerCase().replace(/\s+/g, "-")}`}
       >
         <span className="text-[11px] font-black text-white/50 uppercase tracking-widest">{title}</span>
-        {open ? <ChevronUp className="h-4 w-4 text-white/40" /> : <ChevronDown className="h-4 w-4 text-white/40" />}
+        {open ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
       </button>
       {open && <div id={panelId} className="px-4 pb-4 pt-1 space-y-4">{children}</div>}
     </div>
@@ -92,7 +92,7 @@ export function Segmented<T extends string>({
           className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors capitalize ${
             value === opt.value
               ? "bg-primary text-black"
-              : "text-white/45 hover:text-white/80"
+              : "text-white/50 hover:text-white/80"
           }`}
           data-testid={`segmented-${opt.value}`}
         >
@@ -133,7 +133,7 @@ export function Field({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <label className="text-[10px] font-black text-white/45 uppercase tracking-widest">{label}</label>
+        <label className="text-[10px] font-black text-white/50 uppercase tracking-widest">{label}</label>
         {hint && <span className="text-[10px] text-white/50">{hint}</span>}
       </div>
       {control}
@@ -168,7 +168,7 @@ export function Chip({
       className={`px-3 py-1.5 rounded-full border text-xs font-bold transition-colors ${
         active
           ? "border-primary/50 bg-primary/15 text-primary"
-          : "border-white/10 bg-white/[0.03] text-white/45 hover:border-white/20 hover:text-white/70"
+          : "border-white/10 bg-white/[0.03] text-white/50 hover:border-white/20 hover:text-white/70"
       }`}
     >
       {children}

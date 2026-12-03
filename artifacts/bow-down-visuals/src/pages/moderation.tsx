@@ -33,7 +33,7 @@ function PolicyNav() {
         <Link href="/" ref={logoTilt} className="cursor-pointer inline-block rounded-lg">
           <img src={`${base}logo-static.webp`} alt="Bow Down Visuals" className="h-10 w-auto" />
         </Link>
-        <Link href="/contact" className="text-xs text-white/40 hover:text-primary transition-colors">{t("moderationPolicy.nav.contactSupport")}</Link>
+        <Link href="/contact" className="text-xs text-white/50 hover:text-primary transition-colors">{t("moderationPolicy.nav.contactSupport")}</Link>
       </div>
     </header>
   );

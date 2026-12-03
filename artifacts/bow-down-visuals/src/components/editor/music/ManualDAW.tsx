@@ -290,7 +290,7 @@ export function ManualDAW({
               onClick={() => setTab(t.id)}
               data-testid={`daw-tab-${t.id}`}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                active ? "bg-primary text-black" : "text-white/45 hover:text-white/80"
+                active ? "bg-primary text-black" : "text-white/50 hover:text-white/80"
               }`}
             >
               <Icon className="h-3.5 w-3.5" /> {t.label}
@@ -341,7 +341,7 @@ export function ManualDAW({
             <div className="space-y-4">
               {ms.stems.length === 0 ? (
                 <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/10">
-                  <Info className="h-3.5 w-3.5 text-white/40 shrink-0 mt-0.5" />
+                  <Info className="h-3.5 w-3.5 text-white/50 shrink-0 mt-0.5" />
                   <p className="text-[11px] text-white/55 leading-relaxed">{t("manualDaw.uploadStemsIn")} <span className="text-white/80 font-semibold">{t("manualDaw.stems")}</span> {t("manualDaw.tabToEnableAudioExport")}</p>
                 </div>
               ) : (
@@ -384,7 +384,7 @@ export function ManualDAW({
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                     <p className="text-xs font-black text-emerald-300">{t("manualDaw.exportComplete")}</p>
-                    <span className="text-[10px] text-white/40 ml-auto truncate">{justExported.label} · {justExported.format.toUpperCase()}</span>
+                    <span className="text-[10px] text-white/50 ml-auto truncate">{justExported.label} · {justExported.format.toUpperCase()}</span>
                   </div>
                   <audio controls src={justExported.url} className="w-full" data-testid="export-audio-player" />
                   <a
@@ -400,7 +400,7 @@ export function ManualDAW({
               )}
 
               <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/10">
-                <Info className="h-3.5 w-3.5 text-white/40 shrink-0 mt-0.5" />
+                <Info className="h-3.5 w-3.5 text-white/50 shrink-0 mt-0.5" />
                 <p className="text-[11px] text-white/50 leading-relaxed">{t("manualDaw.rendersYourStemsWithYour")}</p>
               </div>
             </div>
@@ -417,7 +417,7 @@ export function ManualDAW({
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-white/85 truncate">{ex.label}</p>
-                      <p className="text-[10px] text-white/40">
+                      <p className="text-[10px] text-white/50">
                         {ex.format.toUpperCase()} · {ex.stemsUsed.length} {t("manualDaw.stem")}{ex.stemsUsed.length === 1 ? "" : "s"} · {new Date(ex.createdAt).toLocaleDateString()}
                       </p>
                     </div>

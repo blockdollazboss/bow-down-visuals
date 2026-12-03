@@ -232,7 +232,7 @@ export default function StreamWatchPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <p className="text-white/40">{t("streamWatch.loadingVideo")}</p>
+        <p className="text-white/50">{t("streamWatch.loadingVideo")}</p>
       </div>
     );
   }
@@ -266,7 +266,7 @@ export default function StreamWatchPage() {
     <div className="min-h-screen bg-black text-white">
       <JsonLd data={jsonLd} />
       <div className="mx-auto max-w-6xl px-4 md:px-6 py-8">
-        <Link href="/showcase" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-[#e8c86a] mb-6">
+        <Link href="/showcase" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-[#e8c86a] mb-6">
           <ArrowLeft className="h-4 w-4" /> {t("streamWatch.back")}</Link>
 
         <div className="grid lg:grid-cols-[1fr_340px] gap-8">
@@ -395,7 +395,7 @@ export default function StreamWatchPage() {
                       </div>
                       <div className="min-w-0 py-0.5">
                         <p className="text-sm text-white/85 font-medium line-clamp-2 group-hover:text-[#e8c86a]">{m.title}</p>
-                        <p className="text-xs text-white/40 mt-1">{artistName} • {formatCount(m.plays)} {t("streamWatch.views")}</p>
+                        <p className="text-xs text-white/50 mt-1">{artistName} • {formatCount(m.plays)} {t("streamWatch.views")}</p>
                       </div>
                     </Link>
                   );

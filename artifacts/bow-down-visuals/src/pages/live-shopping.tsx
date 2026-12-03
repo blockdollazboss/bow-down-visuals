@@ -577,7 +577,7 @@ export default function LiveShopping() {
               <div className="mx-auto mt-6 flex max-w-2xl items-start gap-2 rounded-xl border border-red-400/30 bg-red-400/[0.06] px-4 py-3">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" aria-hidden="true" />
                 <p className="text-xs text-red-100/80">{error}</p>
-                <button onClick={() => setError(null)} className="ml-auto text-white/40 hover:text-white" aria-label={t("liveShopping.dismissAria")}>
+                <button onClick={() => setError(null)} className="ml-auto text-white/50 hover:text-white" aria-label={t("liveShopping.dismissAria")}>
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -587,7 +587,7 @@ export default function LiveShopping() {
               <div className="mx-auto mt-6 flex max-w-2xl items-start gap-2 rounded-xl border border-green-400/30 bg-green-400/[0.06] px-4 py-3">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-300" aria-hidden="true" />
                 <p className="text-xs text-green-100/85">{buyMsg}</p>
-                <button onClick={() => setBuyMsg(null)} className="ml-auto text-white/40 hover:text-white" aria-label={t("liveShopping.dismissAria")}>
+                <button onClick={() => setBuyMsg(null)} className="ml-auto text-white/50 hover:text-white" aria-label={t("liveShopping.dismissAria")}>
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -623,7 +623,7 @@ export default function LiveShopping() {
                         </div>
                         <div className="mt-4">
                           <div className="flex items-center justify-between">
-                            <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("liveShopping.descriptionLabel")}</label>
+                            <label className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("liveShopping.descriptionLabel")}</label>
                             <button onClick={generateAiDescription} disabled={aiDesc} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-50">
                               {aiDesc ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
                               {t("liveShopping.aiWriteButton")}
@@ -672,7 +672,7 @@ export default function LiveShopping() {
                       ))}
                     </div>
                     {products.length === 0 && !formOpen && (
-                      <p className="mt-8 text-center text-sm text-white/40">{t("liveShopping.noProducts")}</p>
+                      <p className="mt-8 text-center text-sm text-white/50">{t("liveShopping.noProducts")}</p>
                     )}
                     </>)}
                   </section>
@@ -726,7 +726,7 @@ export default function LiveShopping() {
                                     Buy {pinned.price}
                                   </button>
                                   {pinned.external_url && (
-                                    <a href={pinned.external_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] text-white/45 hover:text-white/80">
+                                    <a href={pinned.external_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] text-white/50 hover:text-white/80">
                                       Creator's own shop <ExternalLink className="h-3 w-3" />
                                     </a>
                                   )}
@@ -746,13 +746,13 @@ export default function LiveShopping() {
                               ))}
                             </div>
                           </div>
-                          <p className="mt-3 text-xs text-white/40">
+                          <p className="mt-3 text-xs text-white/50">
                             {t("liveShopping.obsHint")}
                           </p>
                           {buySecret && (
                             <div className="mt-3 space-y-2" data-testid="live-shopping-embedded-checkout">
                               <EmbeddedSessionCheckout clientSecret={buySecret} />
-                              <button onClick={() => setBuySecret(null)} className="text-xs text-white/40 hover:text-white">
+                              <button onClick={() => setBuySecret(null)} className="text-xs text-white/50 hover:text-white">
                                 Close — nothing is charged until you finish paying
                               </button>
                             </div>
@@ -764,7 +764,7 @@ export default function LiveShopping() {
                         <SectionBoundary name="live-shopping-overlay-controls">
                         <div>
                           <h2 className="text-xl font-bold">{t("liveShopping.streamControls")}</h2>
-                          <p className="mt-1 text-xs text-white/45">{t("liveShopping.streamIsLive", { title: activeStream.title })}</p>
+                          <p className="mt-1 text-xs text-white/50">{t("liveShopping.streamIsLive", { title: activeStream.title })}</p>
 
                           <h3 className="mt-5 text-sm font-bold text-white/70">{t("liveShopping.pinProductTitle")}</h3>
                           <div className="mt-2 grid gap-2">
@@ -779,13 +779,13 @@ export default function LiveShopping() {
                                 }`}
                               >
                                 <span className="flex items-center gap-2">
-                                  {activeStream.pinned_product_id === p.id ? <PinOff className="h-4 w-4 text-primary" /> : <Pin className="h-4 w-4 text-white/40" />}
+                                  {activeStream.pinned_product_id === p.id ? <PinOff className="h-4 w-4 text-primary" /> : <Pin className="h-4 w-4 text-white/50" />}
                                   <span className="font-semibold">{p.name}</span>
                                 </span>
                                 <span className="text-primary font-bold">{p.price}</span>
                               </button>
                             ))}
-                            {products.length === 0 && <p className="text-xs text-white/40">{t("liveShopping.addProductsFirst")}</p>}
+                            {products.length === 0 && <p className="text-xs text-white/50">{t("liveShopping.addProductsFirst")}</p>}
                           </div>
 
                           <h3 className="mt-5 text-sm font-bold text-white/70">{t("liveShopping.fireTestAlertTitle")}</h3>
@@ -797,7 +797,7 @@ export default function LiveShopping() {
                             {products.filter((p) => p.is_active).map((p) => (
                               <button key={p.id} onClick={() => fireTestAlert(p)} className={`${ghostBtn} justify-between !py-2.5`}>
                                 <span className="flex items-center gap-2"><Bell className="h-4 w-4 text-primary" /> {p.name}</span>
-                                <span className="text-xs text-white/40">{t("liveShopping.testAlertBadge")}</span>
+                                <span className="text-xs text-white/50">{t("liveShopping.testAlertBadge")}</span>
                               </button>
                             ))}
                           </div>
@@ -822,33 +822,33 @@ export default function LiveShopping() {
                     </div>
                     <div className="mt-4 grid gap-4 sm:grid-cols-3">
                       <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                        <div className="flex items-center gap-2 text-white/45"><DollarSign className="h-4 w-4" /><span className="text-xs font-semibold uppercase tracking-wider">{t("liveShopping.revenueLabel")}</span></div>
+                        <div className="flex items-center gap-2 text-white/50"><DollarSign className="h-4 w-4" /><span className="text-xs font-semibold uppercase tracking-wider">{t("liveShopping.revenueLabel")}</span></div>
                         <p className="mt-2 text-3xl font-black text-primary">{dashboard.totals.revenue}</p>
-                        <p className="mt-1 text-xs text-white/40">
+                        <p className="mt-1 text-xs text-white/50">
                           {dashboard.totals.paid_sales} paid · {t("liveShopping.testSalesCount", { count: dashboard.totals.test_sales })}
                         </p>
                       </div>
                       <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                        <div className="flex items-center gap-2 text-white/45"><Zap className="h-4 w-4" /><span className="text-xs font-semibold uppercase tracking-wider">{t("liveShopping.platformFeesLabel")}</span></div>
+                        <div className="flex items-center gap-2 text-white/50"><Zap className="h-4 w-4" /><span className="text-xs font-semibold uppercase tracking-wider">{t("liveShopping.platformFeesLabel")}</span></div>
                         <p className="mt-2 text-3xl font-black">{dashboard.totals.platform_fees}</p>
-                        <p className="mt-1 text-xs text-white/40">{t("liveShopping.yourPayout", { amount: dashboard.totals.creator_payout })}</p>
+                        <p className="mt-1 text-xs text-white/50">{t("liveShopping.yourPayout", { amount: dashboard.totals.creator_payout })}</p>
                       </div>
                       <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                        <div className="flex items-center gap-2 text-white/45"><Users className="h-4 w-4" /><span className="text-xs font-semibold uppercase tracking-wider">{t("liveShopping.streamsLabel")}</span></div>
+                        <div className="flex items-center gap-2 text-white/50"><Users className="h-4 w-4" /><span className="text-xs font-semibold uppercase tracking-wider">{t("liveShopping.streamsLabel")}</span></div>
                         <p className="mt-2 text-3xl font-black">{dashboard.per_stream.length}</p>
-                        <p className="mt-1 text-xs text-white/40">{t("liveShopping.sellingSessions")}</p>
+                        <p className="mt-1 text-xs text-white/50">{t("liveShopping.sellingSessions")}</p>
                       </div>
                     </div>
                     <h3 className="mt-8 text-sm font-bold text-white/70">{t("liveShopping.revenuePerStream")}</h3>
                     <div className={`mt-3 overflow-hidden rounded-2xl border ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                       {dashboard.per_stream.length === 0 ? (
-                        <p className="p-6 text-center text-sm text-white/40">{t("liveShopping.noStreams")}</p>
+                        <p className="p-6 text-center text-sm text-white/50">{t("liveShopping.noStreams")}</p>
                       ) : (
                         /* Stack-28 #55: horizontal scroll escape at 390px (store-dashboard pattern) */
                         <div className="overflow-x-auto">
                         <table className="w-full min-w-[480px] text-sm">
                           <thead>
-                            <tr className="border-b border-white/10 bg-white/[0.02] text-left text-xs uppercase tracking-wider text-white/40">
+                            <tr className="border-b border-white/10 bg-white/[0.02] text-left text-xs uppercase tracking-wider text-white/50">
                               <th className="px-5 py-3">{t("liveShopping.thStream")}</th>
                               <th className="px-5 py-3">{t("liveShopping.thSales")}</th>
                               <th className="px-5 py-3">{t("liveShopping.thRevenue")}</th>
@@ -878,7 +878,7 @@ export default function LiveShopping() {
         )}
 
         {/* cross-link */}
-        <p className="mt-12 text-center text-sm text-white/40">
+        <p className="mt-12 text-center text-sm text-white/50">
           {t("liveShopping.crossLinkStart")}{" "}
           <Link href="/stream-pack" className="font-semibold text-primary hover:underline">{t("liveShopping.crossLinkText")}</Link>{t("liveShopping.crossLinkEnd")}
         </p>

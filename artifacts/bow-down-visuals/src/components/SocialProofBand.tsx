@@ -153,7 +153,7 @@ export function SocialProofBand({ variant = "full", vertical, className = "" }: 
           {stats.tracks_published + stats.videos_published > 0 && (
             <>
               <span className="mx-2 text-white/50" aria-hidden>·</span>
-              <span className="text-white/45 font-medium">
+              <span className="text-white/50 font-medium">
                 <span className="text-primary/90 font-bold tabular-nums">{formatInt(media)}</span>{" "}
                 {t("socialProof.mediaPublished")}
               </span>
@@ -216,7 +216,7 @@ export function SocialProofBand({ variant = "full", vertical, className = "" }: 
               <div className="text-3xl md:text-4xl font-black tracking-tight text-white tabular-nums drop-shadow-[0_0_18px_rgba(201,168,76,0.25)]">
                 {s.value}
               </div>
-              <div className="mt-1.5 text-xs md:text-sm text-white/45 font-medium">{s.label}</div>
+              <div className="mt-1.5 text-xs md:text-sm text-white/50 font-medium">{s.label}</div>
             </div>
           ))}
         </div>

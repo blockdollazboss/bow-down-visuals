@@ -110,7 +110,7 @@ export default function LoadingScreenModal({ open, onClose }: { open: boolean; o
               <button
                 type="button"
                 onClick={onClose}
-                className={`rounded-full p-1 ${isLight ? "text-[#8A7A56] hover:text-[#2A1E07]" : "text-white/40 hover:text-white"}`}
+                className={`rounded-full p-1 ${isLight ? "text-[#8A7A56] hover:text-[#2A1E07]" : "text-white/50 hover:text-white"}`}
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />

@@ -568,7 +568,7 @@ export default function SyncTab({
       {subTab === "onesheet" && (
         <div id="sync-onesheet-generator" className="relative mt-6">
           <div className={`${isLight ? "overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-10" : "overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-10"}`}>
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("syncPitch.yourSong")}
             </p>
             <div className="flex gap-2">
@@ -672,7 +672,7 @@ export default function SyncTab({
                 {t("syncPitch.stemsAvailable")}
               </label>
             </div>
-            <p className="mt-2 text-xs text-white/40">{t("syncPitch.stemsHint")}</p>
+            <p className="mt-2 text-xs text-white/50">{t("syncPitch.stemsHint")}</p>
 
             <button aria-expanded={showAdvanced}
               onClick={() => setShowAdvanced((v) => !v)}
@@ -724,7 +724,7 @@ export default function SyncTab({
               {generating ? t("syncPitch.writingSheet") : t("syncPitch.generateSheet", { cost: ONE_SHEET_COST })}
             </button>
             {!user && (
-              <p className="mt-3 text-center text-sm text-white/40">
+              <p className="mt-3 text-center text-sm text-white/50">
                 {t("syncPitch.signInPrompt")}
               </p>
             )}
@@ -760,7 +760,7 @@ export default function SyncTab({
             </div>
             <div className="mt-4 space-y-3">
               {sheetsLoading && (
-                <p className="py-10 text-center text-sm text-white/40">
+                <p className="py-10 text-center text-sm text-white/50">
                   <Loader2 className="mx-auto h-5 w-5 animate-spin" aria-hidden="true" />
                 </p>
               )}
@@ -770,7 +770,7 @@ export default function SyncTab({
                     <div className="min-w-0">
                       <p className="font-black text-white">
                         {s.songTitle}
-                        {s.artistName ? <span className="font-normal text-white/45"> — {s.artistName}</span> : null}
+                        {s.artistName ? <span className="font-normal text-white/50"> — {s.artistName}</span> : null}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {s.moodTags.slice(0, 5).map((m) => (
@@ -834,7 +834,7 @@ export default function SyncTab({
                 <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
                   <FileText className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                   <p className="mt-3 text-sm font-semibold text-white/60">{t("syncPitch.sheetsLoadError")}</p>
-                  <p className="mt-1 text-sm text-white/40">{t("syncPitch.sheetsLoadErrorBody")}</p>
+                  <p className="mt-1 text-sm text-white/50">{t("syncPitch.sheetsLoadErrorBody")}</p>
                   <button
                     type="button"
                     onClick={() => void loadSheets()}
@@ -938,7 +938,7 @@ export default function SyncTab({
 
           <div className="mt-5 space-y-4">
             {briefsLoading && (
-              <p className="py-10 text-center text-sm text-white/40">
+              <p className="py-10 text-center text-sm text-white/50">
                 <Loader2 className="mx-auto h-5 w-5 animate-spin" aria-hidden="true" />
               </p>
             )}
@@ -960,7 +960,7 @@ export default function SyncTab({
                         {b.budgetRange ? <span className="text-white/50"> · {b.budgetRange}</span> : null}
                         {b.deadline ? <span className="text-white/50"> · {t("syncPitch.deadlineLabel", { date: b.deadline })}</span> : null}
                       </p>
-                      {b.notes ? <p className="mt-2 text-[13px] italic text-white/40">{b.notes}</p> : null}
+                      {b.notes ? <p className="mt-2 text-[13px] italic text-white/50">{b.notes}</p> : null}
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -988,7 +988,7 @@ export default function SyncTab({
                   {open && (
                     <div className="mt-5 border-t border-white/10 pt-5">
                       {matchesLoading && (
-                        <p className="py-6 text-center text-sm text-white/40">
+                        <p className="py-6 text-center text-sm text-white/50">
                           <Loader2 className="mx-auto h-5 w-5 animate-spin" aria-hidden="true" />
                         </p>
                       )}
@@ -998,7 +998,7 @@ export default function SyncTab({
                             <div key={m.oneSheet.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-4">
                               <div className="min-w-0">
                                 <p className="font-bold text-white">{m.oneSheet.songTitle}</p>
-                                <p className="mt-0.5 text-xs text-white/45">
+                                <p className="mt-0.5 text-xs text-white/50">
                                   {m.oneSheet.moodTags.slice(0, 4).join(" · ") || t("syncPitch.noMoodTags")}
                                 </p>
                               </div>
@@ -1035,7 +1035,7 @@ export default function SyncTab({
                         </div>
                       )}
                       {!matchesLoading && !matchesError && matches.length === 0 && (
-                        <p className="py-6 text-center text-sm text-white/40">{t("syncPitch.noMatches")}</p>
+                        <p className="py-6 text-center text-sm text-white/50">{t("syncPitch.noMatches")}</p>
                       )}
                     </div>
                   )}
@@ -1046,7 +1046,7 @@ export default function SyncTab({
               <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
                 <Briefcase className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold text-white/60">{t("syncPitch.briefsLoadError")}</p>
-                <p className="mt-1 text-sm text-white/40">{t("syncPitch.briefsLoadErrorBody")}</p>
+                <p className="mt-1 text-sm text-white/50">{t("syncPitch.briefsLoadErrorBody")}</p>
                 <button
                   type="button"
                   onClick={() => void loadBriefs()}
@@ -1134,7 +1134,7 @@ export default function SyncTab({
 
           <div className="mt-5 space-y-3">
             {trackerLoading && (
-              <p className="py-10 text-center text-sm text-white/40">
+              <p className="py-10 text-center text-sm text-white/50">
                 <Loader2 className="mx-auto h-5 w-5 animate-spin" aria-hidden="true" />
               </p>
             )}
@@ -1150,7 +1150,7 @@ export default function SyncTab({
                         {p.targetName || t("syncPitch.noTarget")}
                       </p>
                       {p.notes ? (
-                        <p className="mt-2 text-[13px] italic text-white/40">{p.notes}</p>
+                        <p className="mt-2 text-[13px] italic text-white/50">{p.notes}</p>
                       ) : null}
                     </div>
                     <div className="flex items-center gap-2">
@@ -1175,7 +1175,7 @@ export default function SyncTab({
                         disabled={p.status === key}
                         className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                           p.status === key
-                            ? "cursor-default bg-white/10 text-white/40"
+                            ? "cursor-default bg-white/10 text-white/50"
                             : "border border-white/10 text-white/55 hover:border-primary/50 hover:text-white"
                         }`}
                       >
@@ -1216,7 +1216,7 @@ export default function SyncTab({
               <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
                 <ClipboardList className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold text-white/60">{t("syncPitch.trackerLoadError")}</p>
-                <p className="mt-1 text-sm text-white/40">{t("syncPitch.trackerLoadErrorBody")}</p>
+                <p className="mt-1 text-sm text-white/50">{t("syncPitch.trackerLoadErrorBody")}</p>
                 <button
                   type="button"
                   onClick={() => void loadTracker()}
@@ -1311,7 +1311,7 @@ function OneSheetView({
 
         {sheet.moodTags.length > 0 && (
           <div className="mt-5">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("syncPitch.moodTagsLabel")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("syncPitch.moodTagsLabel")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {sheet.moodTags.map((m) => (
                 <span key={m} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
@@ -1324,14 +1324,14 @@ function OneSheetView({
 
         {c.soundsLike && (
           <div className="mt-5">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("syncPitch.soundsLikeLabel")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("syncPitch.soundsLikeLabel")}</p>
             <p className="mt-1.5 text-sm text-white/80">{c.soundsLike}</p>
           </div>
         )}
 
         {sheet.comparableArtists.length > 0 && (
           <div className="mt-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("syncPitch.comparableArtists")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("syncPitch.comparableArtists")}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {sheet.comparableArtists.map((a) => (
                 <span key={a} className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-sm font-semibold text-white/75">
@@ -1344,7 +1344,7 @@ function OneSheetView({
 
         {c.syncUses.length > 0 && (
           <div className="mt-5">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("syncPitch.syncUsesLabel")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("syncPitch.syncUsesLabel")}</p>
             <ul className="mt-2 space-y-1.5">
               {c.syncUses.map((u, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-white/70">
@@ -1358,7 +1358,7 @@ function OneSheetView({
 
         {(sheet.contactName || sheet.contactEmail) && (
           <div className="mt-5 rounded-2xl border border-white/10 bg-black/40 p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("syncPitch.contactLabel")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("syncPitch.contactLabel")}</p>
             <p className="mt-1.5 text-sm text-white/80">
               {sheet.contactName}
               {sheet.contactEmail ? <span className="text-white/50"> · {sheet.contactEmail}</span> : null}
@@ -1376,11 +1376,11 @@ function OneSheetView({
           </h3>
           <CopyButton text={`Subject: ${c.pitchEmail.subject}\n\n${c.pitchEmail.body}`} labelKey="syncPitch.copyEmailLabel" />
         </div>
-        <p className="mt-4 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("syncPitch.subjectLabel")}</p>
+        <p className="mt-4 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("syncPitch.subjectLabel")}</p>
         <p className="mt-1 rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-sm font-semibold text-white">
           {c.pitchEmail.subject}
         </p>
-        <p className="mt-4 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("syncPitch.bodyLabel")}</p>
+        <p className="mt-4 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("syncPitch.bodyLabel")}</p>
         <p className="mt-1 whitespace-pre-wrap rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-sm leading-relaxed text-white/80">
           {c.pitchEmail.body}
         </p>

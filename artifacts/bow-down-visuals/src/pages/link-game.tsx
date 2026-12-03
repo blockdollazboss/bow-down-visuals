@@ -104,7 +104,7 @@ export default function LinkGame() {
             <form onSubmit={onLink}>
               <label
                 htmlFor="game-link-code"
-                className={`text-xs font-semibold uppercase tracking-wider ${isLight ? "text-[#8a6d2f]" : "text-white/40"}`}
+                className={`text-xs font-semibold uppercase tracking-wider ${isLight ? "text-[#8a6d2f]" : "text-white/50"}`}
               >
                 {t("gameLink.codeLabel")}
               </label>
@@ -148,7 +148,7 @@ export default function LinkGame() {
           )}
         </section>
 
-        <p className={`mt-6 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+        <p className={`mt-6 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {t("gameLink.settingsNote")}{" "}
           <Link href="/settings" className="font-semibold text-[#fbbf24] underline-offset-2 hover:underline">
             {t("gameLink.settingsLink")}

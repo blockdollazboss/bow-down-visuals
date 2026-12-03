@@ -83,7 +83,7 @@ export default function ShowcaseItemPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <p className="text-white/40">Loading…</p>
+        <p className="text-white/50">Loading…</p>
       </div>
     );
   }
@@ -114,7 +114,7 @@ export default function ShowcaseItemPage() {
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
         <div className="text-center">
           <p className="text-xl font-bold mb-2">Creation not found</p>
-          <p className="text-white/40 text-sm mb-6">It may have been removed by its creator.</p>
+          <p className="text-white/50 text-sm mb-6">It may have been removed by its creator.</p>
           <Link href="/showcase">
             <Button variant="outline" className="border-white/15 text-white/70">
               <ArrowLeft className="h-4 w-4 mr-2" /> Back to showcase
@@ -147,7 +147,7 @@ export default function ShowcaseItemPage() {
       <div className="mx-auto max-w-4xl px-6 py-12">
         <LuxReveal>
           <Link href="/showcase">
-            <button className="flex items-center gap-2 text-sm text-white/40 hover:text-white mb-8 transition">
+            <button className="flex items-center gap-2 text-sm text-white/50 hover:text-white mb-8 transition">
               <ArrowLeft className="h-4 w-4" /> Back to showcase
             </button>
           </Link>
@@ -176,7 +176,7 @@ export default function ShowcaseItemPage() {
           <div className="flex flex-wrap items-start justify-between gap-6 mb-8">
             <div className="flex-1 min-w-[240px]">
               <h1 className="text-3xl font-bold mb-2">{item.title}</h1>
-              <p className="text-sm text-white/40 mb-3">by <span className="text-[#e8c86a]">{item.creator_name}</span></p>
+              <p className="text-sm text-white/50 mb-3">by <span className="text-[#e8c86a]">{item.creator_name}</span></p>
               {item.description && <p className="text-white/60 text-sm leading-relaxed">{item.description}</p>}
             </div>
             <div className="flex items-center gap-3">

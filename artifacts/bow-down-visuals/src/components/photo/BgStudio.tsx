@@ -411,7 +411,7 @@ export function BgStudio() {
             onDrop={(e) => { e.preventDefault(); setDragOver(false); void handleFile(e.dataTransfer.files?.[0]); }}
             className={`flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-12 text-center transition ${dragOver ? "border-amber-400 bg-amber-400/10" : "border-white/15 hover:border-white/30"}`}
           >
-            {uploading ? <Loader2 className="h-8 w-8 animate-spin text-amber-300" /> : <Upload className="h-8 w-8 text-white/40" />}
+            {uploading ? <Loader2 className="h-8 w-8 animate-spin text-amber-300" /> : <Upload className="h-8 w-8 text-white/50" />}
             <span className="text-sm text-white/60">
               {uploading
                 ? t("bgStudio.uploading", { defaultValue: "Uploading…" })
@@ -478,7 +478,7 @@ export function BgStudio() {
           </div>
         )}
 
-        <button aria-expanded={showAdvanced} type="button" onClick={() => setShowAdvanced((v) => !v)} className="mt-3 flex items-center gap-1 text-xs text-white/40 hover:text-white/70">
+        <button aria-expanded={showAdvanced} type="button" onClick={() => setShowAdvanced((v) => !v)} className="mt-3 flex items-center gap-1 text-xs text-white/50 hover:text-white/70">
           <ChevronDown className={`h-3.5 w-3.5 transition ${showAdvanced ? "rotate-180" : ""}`} />
           {t("bgStudio.advanced", { defaultValue: "Manual: removal strength" })}
         </button>
@@ -620,12 +620,12 @@ export function BgStudio() {
                     <button
                       onClick={() => setProvider("nano-banana-2.1")}
                       disabled={!backdropStatus?.nanoConfigured}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${provider === "nano-banana-2.1" ? "border-amber-300 bg-amber-400/15 text-amber-300" : "border-white/15 text-white/50 hover:text-white"} disabled:opacity-30`}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${provider === "nano-banana-2.1" ? "border-amber-300 bg-amber-400/15 text-amber-300" : "border-white/15 text-white/50 hover:text-white"} disabled:opacity-50`}
                     > {t("bgStudio.turboRender")} </button>
                     <button
                       onClick={() => setProvider("ideogram-4.0")}
                       disabled={!backdropStatus?.ideogramConfigured}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${provider === "ideogram-4.0" ? "border-amber-300 bg-amber-400/15 text-amber-300" : "border-white/15 text-white/50 hover:text-white"} disabled:opacity-30`}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${provider === "ideogram-4.0" ? "border-amber-300 bg-amber-400/15 text-amber-300" : "border-white/15 text-white/50 hover:text-white"} disabled:opacity-50`}
                     > {t("bgStudio.portraitRender")} </button>
                   </div>
                 </div>

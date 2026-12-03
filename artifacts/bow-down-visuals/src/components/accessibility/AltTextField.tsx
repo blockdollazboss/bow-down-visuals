@@ -63,7 +63,7 @@ export function AltTextField({
   return (
     <div className={compact ? "mt-2" : "mt-3"}>
       <div className="flex items-center justify-between gap-2">
-        <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+        <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
           <Accessibility className="h-3.5 w-3.5 text-[#d4af37]" />
           {label}
         </label>
@@ -86,7 +86,7 @@ export function AltTextField({
             type="button"
             onClick={() => onChange("")}
             aria-label="Clear description"
-            className="absolute right-2 top-2 text-white/40 hover:text-white"
+            className="absolute right-2 top-2 text-white/50 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>

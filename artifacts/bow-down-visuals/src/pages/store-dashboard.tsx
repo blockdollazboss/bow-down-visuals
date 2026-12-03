@@ -133,11 +133,11 @@ function EarningsHero({ data }: { data: MoneyChecklist }) {
               ? "border-primary/50 bg-gradient-to-br from-primary/[0.16] to-transparent shadow-[0_0_36px_rgba(218,165,32,0.15)]"
               : "lux-card"}`}
           >
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white/45">
-              <c.icon className={`h-4 w-4 ${c.hot ? "text-primary" : "text-white/40"}`} /> {c.label}
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white/50">
+              <c.icon className={`h-4 w-4 ${c.hot ? "text-primary" : "text-white/50"}`} /> {c.label}
             </div>
             <p className={`mt-2 text-3xl font-black tracking-tight ${c.hot ? "text-primary" : "text-white"}`}>{c.value}</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-white/40">{c.sub}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-white/50">{c.sub}</p>
           </div>
         ))}
       </div>
@@ -186,7 +186,7 @@ function ChecklistCard({ data }: { data: MoneyChecklist }) {
   return (
     <div className="lux-card rounded-2xl p-5">
       <h3 className="mb-1 text-sm font-black uppercase tracking-wider text-white/70">{t("storeDashboard.moneyChecklist")}</h3>
-      <p className="mb-4 text-[11px] text-white/40">{t("storeDashboard.guideToMoneyEveryStep")}</p>
+      <p className="mb-4 text-[11px] text-white/50">{t("storeDashboard.guideToMoneyEveryStep")}</p>
       <ul className="space-y-2.5">
         {data.checklist.map((c) => (
           <li key={c.id} className="flex items-start gap-3">
@@ -194,8 +194,8 @@ function ChecklistCard({ data }: { data: MoneyChecklist }) {
               ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-400" />
               : <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border border-primary/60" />}
             <div className="min-w-0 flex-1">
-              <p className={`text-sm font-bold ${c.done ? "text-white/40 line-through" : "text-white"}`}>{c.title}</p>
-              {!c.done && <p className="text-[11px] leading-relaxed text-white/45">{c.detail}</p>}
+              <p className={`text-sm font-bold ${c.done ? "text-white/50 line-through" : "text-white"}`}>{c.title}</p>
+              {!c.done && <p className="text-[11px] leading-relaxed text-white/50">{c.detail}</p>}
               {!c.done && (
                 <Link href={c.href}>
                   <span className="mt-0.5 inline-block cursor-pointer text-[11px] font-bold text-primary hover:underline">
@@ -353,7 +353,7 @@ function ConnectPayoutCard() {
   if (noProfile) return null;
   if (!status && !err) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-white/40">
+      <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-white/50">
         <Loader2 className="h-4 w-4 animate-spin" /> <span className="text-xs">{t("storeDashboard.loadingPayoutSetup")}</span>
       </div>
     );
@@ -458,7 +458,7 @@ function ConnectPayoutCard() {
             {history.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 text-xs">
                 <span className="font-bold text-white">{dollars(p.amountCents)}</span>
-                <span className="flex-1 text-white/40">
+                <span className="flex-1 text-white/50">
                   {new Date(p.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
                 </span>
                 <span className={`rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ${
@@ -539,7 +539,7 @@ function AffiliateCell({ p, getToken, onChanged }: { p: StoreProductDTO; getToke
         <span className="inline-flex items-center gap-1.5">
           <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300"> {t("storeDashboard.affiliates")} {p.affiliateCommissionPct ?? ""}
           </span>
-          <button onClick={() => save(false)} disabled={busy} className="text-[10px] font-bold text-white/40 underline hover:text-white">{t("storeDashboard.off")}</button>
+          <button onClick={() => save(false)} disabled={busy} className="text-[10px] font-bold text-white/50 underline hover:text-white">{t("storeDashboard.off")}</button>
         </span>
       ) : (
         <span className="inline-flex items-center gap-1.5">
@@ -593,7 +593,7 @@ function SplitsCell({ p, open, onToggle }: { p: StoreProductDTO; open: boolean; 
         <span className="inline-flex items-center gap-1.5">
           <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300"> {t("storeDashboard.split")} {summary}
           </span>
-          <button onClick={onToggle} aria-expanded={open} className="text-[10px] font-bold text-white/40 underline hover:text-white">
+          <button onClick={onToggle} aria-expanded={open} className="text-[10px] font-bold text-white/50 underline hover:text-white">
             {open ? t("storeDashboard.close") : t("storeDashboard.edit")}
           </button>
         </span>
@@ -646,7 +646,7 @@ function SplitsRowEditor({ p, ownerUserId, getAccessToken, onDone, onCancel }: {
   return (
     <div>
       <p className="text-xs font-bold text-white">{t("storeDashboard.coSellerSplitFor")}{p.title}”</p>
-      <p className="mt-0.5 text-[11px] text-white/45"> {t("storeDashboard.whoSharesThisProductS")} </p>
+      <p className="mt-0.5 text-[11px] text-white/50"> {t("storeDashboard.whoSharesThisProductS")} </p>
       <div className="mt-3 max-w-xl">
         <SplitsEditor
           ownerUserId={ownerUserId}
@@ -769,7 +769,7 @@ function DropControls({ product, getToken, onChanged }: {
               <p className="text-[11px] font-bold text-white/70">
                 {isUpcoming ? t("storeDashboard.moveOrCancelDrop") : t("storeDashboard.scheduleTimedDrop")}
               </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-white/40"> {t("storeDashboard.untilMomentProductPageIs")} </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-white/50"> {t("storeDashboard.untilMomentProductPageIs")} </p>
               {isUpcoming && (
                 <p className="mt-2 text-[11px] font-bold text-amber-300">
                   {captureCount === null ? t("storeDashboard.loadingList") : t("storeDashboard.capturecountFanSOnDrop", { captureCount: captureCount, s: captureCount === 1 ? "" : "s" })}
@@ -859,7 +859,7 @@ function AvailabilityWindowsEditor({ form, onChange, disabled }: {
               disabled={disabled || !day.on}
               className={inputCls}
             />
-            <span className="text-white/40">{t("officeHours.toLabel", { defaultValue: "To" })}</span>
+            <span className="text-white/50">{t("officeHours.toLabel", { defaultValue: "To" })}</span>
             <input
               type="time"
               aria-label={`${weekdayShortLabel(day.weekday, i18n.language)} ${t("officeHours.toLabel", { defaultValue: "To" })}`}
@@ -1200,7 +1200,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-xs text-white/45"> {t("storeDashboard.playingAt")} <span className="font-bold text-primary">{stars}★ {levelInfo(stars).rank}</span> —{" "}
+        <p className="text-xs text-white/50"> {t("storeDashboard.playingAt")} <span className="font-bold text-primary">{stars}★ {levelInfo(stars).rank}</span> —{" "}
           {stars <= 1 ? t("storeDashboard.deadSimpleTitlePriceThy")
             : stars <= 3 ? t("storeDashboard.guidedModeKindsDescriptionsDiscount")
             : t("storeDashboard.fullCommerceControlInventoryCompare")}
@@ -1215,7 +1215,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
       {showForm && (
         <div className="mb-6 rounded-2xl border border-primary/30 bg-[#14100a] p-5">
           <h3 className="mb-1 text-base font-black text-white">{t("storeDashboard.listItPriceItGet")}</h3>
-          <p className="mb-4 text-[11px] text-white/45">
+          <p className="mb-4 text-[11px] text-white/50">
             {stars <= 1
               ? t("storeDashboard.streetPunkModeJustTitle")
               : t("storeDashboard.fillWhatYouWantAdvanced")}
@@ -1230,7 +1230,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
               <button onClick={aiStartingPrice} title={t("storeDashboard.letThyCheatCodeSuggest")} className="shrink-0 rounded-lg border border-primary/40 bg-primary/10 px-3 text-xs font-bold text-primary hover:bg-primary/20"> {t("storeDashboard.priceIt")} </button>
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-white/45"> {t("storeDashboard.setPriceTo0And")} <span className="font-bold text-primary">{t("storeDashboard.freeLeadMagnet")}</span> {t("storeDashboard.fansClaimItWithTheir")} </p>
+          <p className="mt-2 text-[11px] text-white/50"> {t("storeDashboard.setPriceTo0And")} <span className="font-bold text-primary">{t("storeDashboard.freeLeadMagnet")}</span> {t("storeDashboard.fansClaimItWithTheir")} </p>
 
           {/* 2-3★: guided */}
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2" data-min-stars="2">
@@ -1287,7 +1287,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                   />
                   <span className="text-sm font-bold text-white">{t("officeHours.sellerToggle", { defaultValue: "Office Hours — 1:1 sessions" })}</span>
                 </label>
-                <p className="mt-1 text-[11px] text-white/45">
+                <p className="mt-1 text-[11px] text-white/50">
                   {t("officeHours.sellerBlurb", { defaultValue: "Fans pick a time from your availability and pay in Visual Bucs — the dollar price isn't used for Office Hours. The session happens as a video call in your Messages." })}
                 </p>
                 {form.officeHours && (
@@ -1336,7 +1336,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                 />
                 <span className="text-sm font-bold text-white">{t("myShop.preorderToggle")}</span>
               </label>
-              <p className="mt-1 text-[11px] text-white/45">{t("myShop.preorderHelp")}</p>
+              <p className="mt-1 text-[11px] text-white/50">{t("myShop.preorderHelp")}</p>
               {form.isPreorder && (
                 <div className="mt-3">
                   <label htmlFor={t("storeDashboard.storePreorderRelease")} className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
@@ -1367,7 +1367,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                 />
                 <span className="text-sm font-bold text-white">{t("myShop.preorderToggle")}</span>
               </label>
-              <p className="mt-1 text-[11px] text-white/45">{t("myShop.preorderProofHelp")}</p>
+              <p className="mt-1 text-[11px] text-white/50">{t("myShop.preorderProofHelp")}</p>
               {form.isPreorder && (
                 <div className="mt-3 space-y-3">
                   <label className="flex cursor-pointer items-center gap-3">
@@ -1407,7 +1407,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
               />
               <span className="text-sm font-bold text-white">{t("storeDashboard.letFansResellThisProduct")}</span>
             </label>
-            <p className="mt-1 text-[11px] text-white/45"> {t("storeDashboard.fansGrabShareLinkFrom")} <em>{t("storeDashboard.your")}</em> {t("storeDashboard.cutNeverAddedToBuyer")} </p>
+            <p className="mt-1 text-[11px] text-white/50"> {t("storeDashboard.fansGrabShareLinkFrom")} <em>{t("storeDashboard.your")}</em> {t("storeDashboard.cutNeverAddedToBuyer")} </p>
             {form.affiliatesEnabled && (
               <div className="mt-3 flex items-center gap-2">
                 <label className="text-xs font-semibold text-white/50">{t("storeDashboard.commissionYouPay")}</label>
@@ -1464,12 +1464,12 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
             <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
         </div>
       ) : !products ? (
-        <div className="flex justify-center py-10 text-white/40"><Loader2 className="h-6 w-6 animate-spin" /></div>
+        <div className="flex justify-center py-10 text-white/50"><Loader2 className="h-6 w-6 animate-spin" /></div>
       ) : products.length === 0 ? (
         <div>
           <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
             <p className="text-sm font-bold text-white/70">{t("storeDashboard.yourShelvesAreEmpty")}</p>
-            <p className="mt-1 text-xs text-white/40">{t("storeDashboard.oneProductOnePriceOne")}</p>
+            <p className="mt-1 text-xs text-white/50">{t("storeDashboard.oneProductOnePriceOne")}</p>
           </div>
           <MadeToOrderSellerPanel />
         </div>
@@ -1477,7 +1477,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
         <div className="overflow-x-auto rounded-2xl border border-white/10">
           <table className="w-full min-w-[860px] text-left text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-white/40">
+              <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-white/50">
                 <th className="px-4 py-3">{t("storeDashboard.product")}</th>
                 <th className="px-4 py-3">{t("storeDashboard.kind")}</th>
                 <th className="px-4 py-3">{t("storeDashboard.price2")}</th>
@@ -1517,7 +1517,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                   </td>
                   <td className="px-4 py-3" data-min-stars="4">
                     {p.unlimited ? (
-                      <span className="text-xs text-white/40">{t("storeDashboard.unlimited")}</span>
+                      <span className="text-xs text-white/50">{t("storeDashboard.unlimited")}</span>
                     ) : (
                       <span className="inline-flex items-center gap-1">
                         <button aria-label={t("storeDashboard.decrease")} onClick={() => setInventory(p, Math.max(0, p.inventory - 1))} className="rounded border border-white/15 p-1 text-white/60 hover:text-white" title={t("storeDashboard.decrease")}>
@@ -1541,7 +1541,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <button onClick={() => toggleActive(p)} className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase ${p.isActive ? "bg-green-500/15 text-green-300" : "bg-white/10 text-white/40"}`}>
+                    <button onClick={() => toggleActive(p)} className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase ${p.isActive ? "bg-green-500/15 text-green-300" : "bg-white/10 text-white/50"}`}>
                       {p.isActive ? t("storeDashboard.live") : t("storeDashboard.draft")}
                     </button>
                   </td>
@@ -1594,7 +1594,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                   <tr className="border-b border-white/[0.06] bg-white/[0.02]">
                     <td colSpan={7} className="px-4 py-4">
                       <p className="text-xs font-bold text-white">{t("storeDashboard.addOnOfferFor")}{p.title}”</p>
-                      <p className="mt-0.5 text-[11px] text-white/45"> {t("storeDashboard.atCheckoutBuyersSeeThis")} </p>
+                      <p className="mt-0.5 text-[11px] text-white/50"> {t("storeDashboard.atCheckoutBuyersSeeThis")} </p>
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <select
                           value={bumpTargetId}
@@ -1652,7 +1652,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                   <tr className="border-b border-white/[0.06] bg-white/[0.02]">
                     <td colSpan={7} className="px-4 py-4">
                       <p className="text-xs font-bold text-white">{t("officeHours.editorTitle", { title: p.title, defaultValue: "Office Hours — {{title}}" })}</p>
-                      <p className="mt-0.5 text-[11px] text-white/45">
+                      <p className="mt-0.5 text-[11px] text-white/50">
                         {t("officeHours.sellerBlurb", { defaultValue: "Fans pick a time from your availability and pay in Visual Bucs — the dollar price isn't used for Office Hours. The session happens as a video call in your Messages." })}
                       </p>
                       <label className="mt-3 flex cursor-pointer items-center gap-3">
@@ -1797,7 +1797,7 @@ function OrdersTab() {
     );
   }
 
-  if (!orders) return <div className="flex justify-center py-10 text-white/40"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  if (!orders) return <div className="flex justify-center py-10 text-white/50"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   return (
     <div>
@@ -1811,13 +1811,13 @@ function OrdersTab() {
       {orders.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
           <p className="text-sm font-bold text-white/70">{t("storeDashboard.noSalesYetButShelves")}</p>
-          <p className="mt-1 text-xs text-white/40">{t("storeDashboard.hitPromoteButtonOnProduct")}</p>
+          <p className="mt-1 text-xs text-white/50">{t("storeDashboard.hitPromoteButtonOnProduct")}</p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-white/10">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-white/40">
+              <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-white/50">
                 <th className="px-4 py-3">{t("storeDashboard.order")}</th>
                 <th className="px-4 py-3">{t("storeDashboard.gross")}</th>
                 <th className="px-4 py-3">{t("storeDashboard.fee2")}</th>
@@ -1844,14 +1844,14 @@ function OrdersTab() {
                     </p>
                     {o.lines?.filter((l) => l.role === "bump").map((l) => (
                       <p key={l.productId ?? l.title} className="mt-1 text-[11px] text-primary/90"> {t("storeDashboard.addOn2")} <span className="font-bold">{l.title}</span> — {l.gross}
-                        <span className="text-white/40"> {t("storeDashboard.fee3")} {l.platformFee} {t("storeDashboard.youKeep")} {l.net})</span>
+                        <span className="text-white/50"> {t("storeDashboard.fee3")} {l.platformFee} {t("storeDashboard.youKeep")} {l.net})</span>
                       </p>
                     ))}
                   </td>
                   <td className="px-4 py-3 text-white/80">{o.gross}</td>
                   <td className="px-4 py-3 text-white/50">{o.platformFee}</td>
                   <td className="px-4 py-3 font-black text-primary">{o.net}</td>
-                  <td className="max-w-[220px] px-4 py-3 text-[11px] leading-relaxed text-white/45">
+                  <td className="max-w-[220px] px-4 py-3 text-[11px] leading-relaxed text-white/50">
                     {o.fulfillmentNote ?? "—"}
                     {o.productKind === "service" && o.status === "completed" && !o.fulfillmentNote?.startsWith(t("storeDashboard.bookingConfirmed")) && !o.fulfillmentNote?.startsWith(t("storeDashboard.bookingDeclined")) && (
                       <span className="mt-1 flex gap-1.5">
@@ -1972,7 +1972,7 @@ function GiftCardsTab() {
   return (
     <div>
       <h3 className="mb-1 text-base font-black text-white">{t("storeDashboard.giftCards")}</h3>
-      <p className="mb-4 text-xs text-white/45"> {t("storeDashboard.storedValueForYourWhole")} </p>
+      <p className="mb-4 text-xs text-white/50"> {t("storeDashboard.storedValueForYourWhole")} </p>
       {loadError ? (
         <div className="rounded-2xl border border-primary/25 bg-zinc-950 p-8 text-center">
           <p className="font-bold text-white">{t("storeDashboard.couldnTLoadGiftCards")}</p>
@@ -1986,17 +1986,17 @@ function GiftCardsTab() {
           {sold && (
             <div className="mb-6 grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
-                <div className="text-[11px] uppercase tracking-wider text-white/40">{t("storeDashboard.soldAllTime")}</div>
+                <div className="text-[11px] uppercase tracking-wider text-white/50">{t("storeDashboard.soldAllTime")}</div>
                 <div className="mt-1 text-2xl font-black text-white">{sold.liability.issued}</div>
-                <div className="text-xs text-white/40">{sold.liability.cardCount} {t("storeDashboard.cards")}</div>
+                <div className="text-xs text-white/50">{sold.liability.cardCount} {t("storeDashboard.cards")}</div>
               </div>
               <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
-                <div className="text-[11px] uppercase tracking-wider text-white/40">{t("storeDashboard.stillOutThereLiability")}</div>
+                <div className="text-[11px] uppercase tracking-wider text-white/50">{t("storeDashboard.stillOutThereLiability")}</div>
                 <div className="mt-1 text-2xl font-black text-primary">{sold.liability.outstanding}</div>
-                <div className="text-xs text-white/40">{t("storeDashboard.heldForHoldersBecomesYour")}</div>
+                <div className="text-xs text-white/50">{t("storeDashboard.heldForHoldersBecomesYour")}</div>
               </div>
               <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
-                <div className="text-[11px] uppercase tracking-wider text-white/40">{t("storeDashboard.howYouGetPaid")}</div>
+                <div className="text-[11px] uppercase tracking-wider text-white/50">{t("storeDashboard.howYouGetPaid")}</div>
                 <p className="mt-1 text-xs leading-relaxed text-white/60">{sold.liability.note}</p>
               </div>
             </div>
@@ -2023,7 +2023,7 @@ function GiftCardsTab() {
               <h4 className="mb-2 text-sm font-bold text-white">{t("storeDashboard.soldAgainstYourStore")}</h4>
               <div className="mb-6 overflow-x-auto rounded-2xl border border-white/10">
                 <table className="w-full min-w-[640px] text-left text-sm">
-                  <thead><tr className="text-[11px] uppercase tracking-wider text-white/40">
+                  <thead><tr className="text-[11px] uppercase tracking-wider text-white/50">
                     <th className="px-4 py-2">{t("storeDashboard.card")}</th><th className="px-4 py-2">{t("storeDashboard.recipient")}</th><th className="px-4 py-2">{t("storeDashboard.soldFor")}</th><th className="px-4 py-2">{t("storeDashboard.balance")}</th><th className="px-4 py-2">{t("storeDashboard.status")}</th>
                   </tr></thead>
                   <tbody>{sold.cards.map((c) => cardRow(c, false))}</tbody>
@@ -2038,19 +2038,19 @@ function GiftCardsTab() {
               {refundMsg && <p className="mb-2 text-sm text-amber-200">{refundMsg}</p>}
               <div className="overflow-x-auto rounded-2xl border border-white/10">
                 <table className="w-full min-w-[720px] text-left text-sm">
-                  <thead><tr className="text-[11px] uppercase tracking-wider text-white/40">
+                  <thead><tr className="text-[11px] uppercase tracking-wider text-white/50">
                     <th className="px-4 py-2">{t("storeDashboard.card")}</th><th className="px-4 py-2">{t("storeDashboard.recipient")}</th><th className="px-4 py-2">{t("storeDashboard.boughtFor")}</th><th className="px-4 py-2">{t("storeDashboard.balance")}</th><th className="px-4 py-2">{t("storeDashboard.status")}</th><th className="px-4 py-2"></th>
                   </tr></thead>
                   <tbody>{mine.bought.map((c) => cardRow(c, true))}</tbody>
                 </table>
               </div>
               {mine.received.length > 0 && (
-                <p className="mt-3 text-xs text-white/45">{mine.received.length} {t("storeDashboard.card2")}{mine.received.length === 1 ? "" : "s"} {t("storeDashboard.sentToYourEmailCodes")}</p>
+                <p className="mt-3 text-xs text-white/50">{mine.received.length} {t("storeDashboard.card2")}{mine.received.length === 1 ? "" : "s"} {t("storeDashboard.sentToYourEmailCodes")}</p>
               )}
             </>
           )}
           {sold && sold.cards.length === 0 && (!mine || (mine.bought.length === 0 && mine.received.length === 0)) && (
-            <p className="text-sm text-white/45">{t("storeDashboard.noGiftCardsYetList")}</p>
+            <p className="text-sm text-white/50">{t("storeDashboard.noGiftCardsYetList")}</p>
           )}
         </>
       )}
@@ -2146,7 +2146,7 @@ function DiscountsTab() {
       {/* Generator — guided at 2★+, full control 4★+ (max uses / expiry). */}
       <div className="mb-6 rounded-2xl border border-primary/30 bg-[#14100a] p-5" data-min-stars="2">
         <h3 className="mb-1 text-base font-black text-white">{t("storeDashboard.discountCodeGenerator")}</h3>
-        <p className="mb-4 text-[11px] text-white/45">{t("storeDashboard.codesApplyToYourWhole")}</p>
+        <p className="mb-4 text-[11px] text-white/50">{t("storeDashboard.codesApplyToYourWhole")}</p>
         {err && <p className="mb-3 flex items-center gap-2 text-xs text-red-400"><AlertCircle className="h-4 w-4" />{err}</p>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex gap-2">
@@ -2179,11 +2179,11 @@ function DiscountsTab() {
             <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
         </div>
       ) : !codes ? (
-        <div className="flex justify-center py-10 text-white/40"><Loader2 className="h-6 w-6 animate-spin" /></div>
+        <div className="flex justify-center py-10 text-white/50"><Loader2 className="h-6 w-6 animate-spin" /></div>
       ) : codes.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
           <p className="text-sm font-bold text-white/70">{t("storeDashboard.noCodesYet")}</p>
-          <p className="mt-1 text-xs text-white/40">{t("storeDashboard.n15OffLaunchCodeTurns")}</p>
+          <p className="mt-1 text-xs text-white/50">{t("storeDashboard.n15OffLaunchCodeTurns")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -2198,7 +2198,7 @@ function DiscountsTab() {
                 </button>
               </div>
               <p className="mt-2 text-sm font-bold text-white">{c.percentOff}{t("storeDashboard.off2")}</p>
-              <p className="mt-0.5 text-[11px] text-white/40">
+              <p className="mt-0.5 text-[11px] text-white/50">
                 {c.usedCount} {t("storeDashboard.used")}{c.maxUses === -1 ? "" : ` / ${c.maxUses} max`}
                 {c.expiresAt && t("storeDashboard.expiresToLocaleDateString", { toLocaleDateString: new Date(c.expiresAt).toLocaleDateString() })}
               </p>
@@ -2425,7 +2425,7 @@ export default function StoreDashboard() {
                 <RotateCcw className="h-4 w-4" /> {t("storeDashboard.tryAgain")} </button>
             </div>
           ) : !checklist ? (
-            <div className="flex justify-center py-20 text-white/40"><Loader2 className="h-8 w-8 animate-spin" /></div>
+            <div className="flex justify-center py-20 text-white/50"><Loader2 className="h-8 w-8 animate-spin" /></div>
           ) : (
             <SectionBoundary name="store-earnings-hero"><EarningsHero data={checklist} /></SectionBoundary>
           )}
@@ -2461,7 +2461,7 @@ export default function StoreDashboard() {
                 className={`flex shrink-0 items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-bold transition ${
                   tab === t.id
                     ? "border-primary text-primary"
-                    : "border-transparent text-white/45 hover:text-white"
+                    : "border-transparent text-white/50 hover:text-white"
                 }`}
               >
                 <t.icon className="h-4 w-4" /> {t.label}

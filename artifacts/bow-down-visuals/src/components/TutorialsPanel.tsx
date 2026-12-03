@@ -210,7 +210,7 @@ export default function TutorialsPanel() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("tutorials.searchPlaceholder", { defaultValue: "How do I…? (try “get paid” or “make a song”)" })}
-          className={`w-full bg-transparent text-sm outline-none ${isLight ? "text-zinc-900 placeholder:text-zinc-400" : "text-white placeholder:text-zinc-500"}`}
+          className={`w-full bg-transparent text-sm outline-none ${isLight ? "text-zinc-900 placeholder:text-zinc-400" : "text-white placeholder:text-zinc-400"}`}
         />
       </div>
 

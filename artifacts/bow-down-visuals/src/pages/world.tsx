@@ -3305,7 +3305,7 @@ export default function WorldPage() {
         </Link>
         <h1 className="flex items-center gap-2 text-base font-black tracking-wide sm:text-lg">
           <Crown className="h-5 w-5 text-[#d4af37]" />
-          The World <span className={`font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>· {roomName}</span>
+          The World <span className={`font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>· {roomName}</span>
         </h1>
         {screen?.mode === "live" ? (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-bold text-red-300">
@@ -3720,7 +3720,7 @@ export default function WorldPage() {
                       name: stageHolder.name,
                     })}
                     data-testid="world-stage-shoutout-input"
-                    className={`bdv-touch-target min-w-44 flex-1 rounded-full border px-3 py-1.5 text-xs font-semibold outline-none ${isLight ? "border-[#7A5A12]/30 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]" : "border-[#d4af37]/40 bg-black/40 text-white placeholder:text-white/40"}`}
+                    className={`bdv-touch-target min-w-44 flex-1 rounded-full border px-3 py-1.5 text-xs font-semibold outline-none ${isLight ? "border-[#7A5A12]/30 bg-white/70 text-[#2a1e07] placeholder:text-[#6B5B36]" : "border-[#d4af37]/40 bg-black/40 text-white placeholder:text-white/50"}`}
                   />
                   <button
                     type="button"
@@ -4593,7 +4593,7 @@ export default function WorldPage() {
                     ).map(([label, items]) =>
                       items.length === 0 ? null : (
                         <div key={label}>
-                          <p className={`text-[11px] font-bold ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{label}</p>
+                          <p className={`text-[11px] font-bold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{label}</p>
                           <div className="mt-1 flex flex-wrap gap-1.5">
                             {items.map((item) => (
                               <button
@@ -4614,7 +4614,7 @@ export default function WorldPage() {
                     )}
                   </div>
                 )}
-                <p className={`mt-1.5 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                <p className={`mt-1.5 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                   Everyone&rsquo;s screen switches together, and play/pause is shared — the room keeps you roughly in step.
                 </p>
               </div>
@@ -4658,8 +4658,8 @@ export default function WorldPage() {
                 <span className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{p.displayName}</span>
                 {p.peerId === myPeerId && <span className={`text-[11px] font-bold ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{t("wave9.worldPage.youBadge")}</span>}
                 {p.admin && <span className="rounded-full bg-[#d4af37]/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#e8c86a]">{t("wave9.worldPage.hostBadge")}</span>}
-                {p.guest && <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{t("wave9.worldPage.guestBadge")}</span>}
-                {p.voice && <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>in voice</span>}
+                {p.guest && <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("wave9.worldPage.guestBadge")}</span>}
+                {p.voice && <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>in voice</span>}
                 {p.voiceOff && <span className={`text-[11px] font-semibold ${isLight ? "text-[#A8432A]" : "text-[#e08a6d]"}`}>voice off</span>}
                 {p.voiceDeaf && <span className={`text-[11px] font-semibold ${isLight ? "text-[#476b8a]" : "text-[#a9c3d9]"}`}>deafened</span>}
                 {p.hostMuted && <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-red-300">Muted by host</span>}
@@ -5391,7 +5391,7 @@ export default function WorldPage() {
                   <AudioWaveform className="h-4 w-4" />
                   Character voice
                 </button>
-                <span className={`max-w-[240px] text-[11px] leading-tight ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                <span className={`max-w-[240px] text-[11px] leading-tight ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                   {charVoiceOn
                     ? voiceProfile.id === "neutral"
                       ? "This character has no set voice yet — you sound like yourself."
@@ -5399,12 +5399,12 @@ export default function WorldPage() {
                     : "Character voice is off — you sound like yourself."}
                 </span>
                 {voiceSwitch.mode === "off" && (
-                  <span className={`max-w-[240px] text-[11px] leading-tight ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                  <span className={`max-w-[240px] text-[11px] leading-tight ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                     You can't hear or be heard here — your name plate shows it. Text still works.
                   </span>
                 )}
                 {voiceSwitch.mode === "deafen" && (
-                  <span className={`max-w-[240px] text-[11px] leading-tight ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                  <span className={`max-w-[240px] text-[11px] leading-tight ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                     Deafened — you hear nobody, and your mic is muted. Your name plate shows it.
                   </span>
                 )}
@@ -5475,7 +5475,7 @@ export default function WorldPage() {
                     <button type="button" onClick={leaveVoice} className={`bdv-touch-target inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36] hover:text-[#2a1e07]" : "border-white/15 text-white/75 hover:text-white"}`}>
                       <PhoneOff className="h-4 w-4" /> Leave voice
                     </button>
-                    <span className={`hidden text-[11px] lg:inline ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                    <span className={`hidden text-[11px] lg:inline ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                       {voiceSwitch.mode === "lobby"
                         ? "Lobby voice — everyone in this room, near or far."
                         : "Voice is by distance — walk up to talk."}
@@ -5504,7 +5504,7 @@ export default function WorldPage() {
                 <Glasses className="h-4 w-4" /> {t("wave9.worldPage.enterVr")}
               </button>
             ) : xrSupported === false ? (
-              <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+              <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                 {xrNote ?? t("wave9.worldPage.noVrHeadset")}
               </span>
             ) : null}

@@ -72,7 +72,7 @@ export default function TemplatePicker({ activeId, onSelect, onClose }: Template
         <div className="flex items-start justify-between mb-1">
           <div>
             <h2 className="text-xl font-black text-white">What are you making?</h2>
-            <p className="text-xs text-white/40 mt-1">
+            <p className="text-xs text-white/50 mt-1">
               Pick a template — Turbo builds the timeline for you: clips sequenced with its transitions,
               caption style and animation set, title and hook placed. Everything stays customizable after.
               Drag cards to reorder.
@@ -81,7 +81,7 @@ export default function TemplatePicker({ activeId, onSelect, onClose }: Template
           <button
             type="button"
             onClick={onClose}
-            className="text-white/40 hover:text-white p-1"
+            className="text-white/50 hover:text-white p-1"
             aria-label="Close template picker"
             data-testid="template-picker-close"
           >

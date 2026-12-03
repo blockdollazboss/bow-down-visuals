@@ -266,12 +266,12 @@ export default function MerchDropPlanner() {
                       <Shirt className="h-5 w-5 text-primary" />
                     </div>
                     <h4 className="font-bold">{c.name}</h4>
-                    <p className="mt-0.5 text-xs capitalize text-white/45">{c.product}</p>
+                    <p className="mt-0.5 text-xs capitalize text-white/50">{c.product}</p>
                     <p className="mt-2 text-sm text-white/70">{c.description}</p>
                     <div className="mt-3 flex items-center justify-between">
                       <span className="text-lg font-black text-primary">{c.pricePoint}</span>
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-white/45">{c.why}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-white/50">{c.why}</p>
                   </div>
                 ))}
               </div>
@@ -284,7 +284,7 @@ export default function MerchDropPlanner() {
               <div className="space-y-3">
                 {plan.launchPosts.map((p, i) => (
                   <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 md:p-5">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/40">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/50">
                       <CalendarCheck className="h-3.5 w-3.5 text-primary" />
                       {t("wave8.merchDrop.dayLabel", { n: p.dayOffset + 1 })}
                     </div>
@@ -374,7 +374,7 @@ export default function MerchDropPlanner() {
             {t("wave8.merchDrop.savedTitle")}
           </h3>
           {loadingSaved ? (
-            <div className="flex items-center gap-2 text-sm text-white/40">
+            <div className="flex items-center gap-2 text-sm text-white/50">
               <Loader2 className="h-4 w-4 animate-spin" />
             </div>
           ) : savedFailed ? (
@@ -402,7 +402,7 @@ export default function MerchDropPlanner() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-white/40">
+                  <p className="mt-1 text-xs text-white/50">
                     {s.concepts.length} concepts · {s.launch_posts.length} launch posts ·{" "}
                     {new Date(s.created_at).toLocaleDateString()}
                   </p>

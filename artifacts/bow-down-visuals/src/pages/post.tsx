@@ -68,7 +68,7 @@ export default function PostPage() {
       ) : notFound ? (
         <div className="rounded-2xl border border-[#2a2a2a] px-6 py-12 text-center">
           <p className="text-lg font-black text-white">{t("post.this_post_doesn_t_exist_yet")}</p>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-neutral-500">
+          <p className="mx-auto mt-2 max-w-sm text-sm text-neutral-400">
             {t("post.it_may_have_been_deleted_or_it_s_a_circle")}
           </p>
           <Link href="/home" className="mt-4 -mb-1 inline-flex items-center gap-2 rounded-full bg-[#d4af37] px-5 py-3 text-sm font-bold text-black hover:brightness-110">
@@ -79,7 +79,7 @@ export default function PostPage() {
         <div className="rounded-2xl border border-[#2a2a2a] px-6 py-12 text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-[#d4af37]" />
           <p className="mt-3 text-lg font-black text-white">{t("post.that_post_wouldn_t_load")}</p>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-neutral-500">
+          <p className="mx-auto mt-2 max-w-sm text-sm text-neutral-400">
             {t("post.a_connection_hiccup_not_an_empty_page_give")}
           </p>
           <button

@@ -95,7 +95,7 @@ const NICHE_PRESETS = ["music", "gaming", "comedy", "fitness", "beauty", "tech",
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-primary/20";
-const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40";
+const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50";
 
 async function api<T>(path: string, token: string | null, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
@@ -538,7 +538,7 @@ export default function Scheduler() {
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/55">
             {t("scheduler.hero")}
           </p>
-          <div className="mx-auto mt-5 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-white/45">
+          <div className="mx-auto mt-5 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-white/50">
             <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" /> {t("scheduler.perks.free")}</span>
             <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" /> {t("scheduler.perks.cost")}</span>
             <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-primary" /> {t("scheduler.perks.refund")}</span>
@@ -595,7 +595,7 @@ export default function Scheduler() {
         )}
 
         {loading ? (
-          <div className="flex items-center justify-center py-24 text-white/40">
+          <div className="flex items-center justify-center py-24 text-white/50">
             <Loader2 className="mr-3 h-6 w-6 animate-spin" /> {t("scheduler.loading")}
           </div>
         ) : loadError ? (
@@ -752,7 +752,7 @@ function PostingAccountsStrip(props: {
         <h2 className="font-display text-lg font-black">
           {t("scheduler.accounts.title", { defaultValue: "Posting accounts" })}
         </h2>
-        <p className="text-[13px] text-white/45">
+        <p className="text-[13px] text-white/50">
           {t("scheduler.accounts.sub", { defaultValue: "Scheduled posts publish to these accounts." })}
         </p>
       </div>
@@ -798,7 +798,7 @@ function PostingAccountsStrip(props: {
                     </p>
                   )}
                   {s.state === "none" && (
-                    <p className="mt-0.5 text-xs font-semibold text-white/40">
+                    <p className="mt-0.5 text-xs font-semibold text-white/50">
                       {t("scheduler.accounts.notConnected", { defaultValue: "Not connected" })}
                     </p>
                   )}
@@ -907,7 +907,7 @@ function CalendarTab(props: {
 
       <div className="grid grid-cols-7 gap-1.5">
         {["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) => (
-          <div key={d} className="pb-1 text-center text-[11px] font-bold uppercase tracking-widest text-white/45">{t(`scheduler.days.${d}`)}</div>
+          <div key={d} className="pb-1 text-center text-[11px] font-bold uppercase tracking-widest text-white/50">{t(`scheduler.days.${d}`)}</div>
         ))}
         {gridCells.map((cell, i) => {
           if (!cell.date) return <div key={i} className="min-h-[88px] rounded-xl" />;
@@ -971,7 +971,7 @@ function CalendarTab(props: {
                   );
                 })}
                 {dayPosts.length > 3 && (
-                  <div className="px-1 text-[10px] text-white/40">{t("scheduler.calendar.more", { num: dayPosts.length - 3 })}</div>
+                  <div className="px-1 text-[10px] text-white/50">{t("scheduler.calendar.more", { num: dayPosts.length - 3 })}</div>
                 )}
               </div>
             </div>
@@ -1026,7 +1026,7 @@ function QueueTab(props: {
               <ProvenanceChip post={p} />
             </div>
             <p className="mt-1.5 truncate text-sm text-white/70">{p.caption || <span className="italic text-white/50">{t("scheduler.noCaption")}</span>}</p>
-            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-white/45">
+            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-white/50">
               <Clock3 className="h-3.5 w-3.5" />
               {p.scheduledAt ? prettyDateTime(p.scheduledAt) : "—"}
               <span className="font-semibold text-primary">· {p.scheduledAt ? countdownLabel(p.scheduledAt) : ""}</span>
@@ -1150,7 +1150,7 @@ function PostedTab(props: { posts: ScheduledPostShape[] }) {
               ))}
             </div>
             <p className="mt-1.5 truncate text-sm text-white/70">{p.caption || <span className="italic text-white/50">{t("scheduler.noCaption")}</span>}</p>
-            <p className="mt-1 text-[13px] text-white/45">
+            <p className="mt-1 text-[13px] text-white/50">
               {p.postedAt ? `Posted ${prettyDateTime(p.postedAt)}` : `Updated ${prettyDateTime(p.updatedAt)}`}
               {p.lastError && p.status === "failed" && <span className="text-red-300/80"> · {p.lastError.slice(0, 120)}</span>}
             </p>
@@ -1249,7 +1249,7 @@ function EmptyState({ icon: Icon, title, hint }: { icon: LucideIcon; title: stri
     <div className={`rounded-3xl border border-dashed px-6 py-16 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <Icon className="mx-auto h-10 w-10 text-primary/50" />
       <h3 className="mt-4 font-display text-xl font-black">{title}</h3>
-      <p className="mx-auto mt-2 max-w-sm text-sm text-white/45">{hint}</p>
+      <p className="mx-auto mt-2 max-w-sm text-sm text-white/50">{hint}</p>
     </div>
   );
 }
@@ -1492,7 +1492,7 @@ function CommunityPostsTab(props: {
             {variants.map((v, i) => (
               <div key={i} className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                     {t("scheduler.communityPosts.variants", { num: i + 1 })}
                   </span>
                   <span
@@ -1795,7 +1795,7 @@ function BestTimeOptimizer(props: {
                 <Link2 className="mr-2 h-4 w-4" /> {copied ? t("scheduler.bestTime.copied") : t("scheduler.bestTime.copyLink")}
               </Button>
             </div>
-            <p className="mt-2 text-[12px] text-white/45">{t("scheduler.bestTime.shareHint")}</p>
+            <p className="mt-2 text-[12px] text-white/50">{t("scheduler.bestTime.shareHint")}</p>
           </div>
         )}
 
@@ -1864,7 +1864,7 @@ function BestTimeOptimizer(props: {
                   </div>
                   <div className="mt-1 flex items-baseline gap-2">
                     <p className="font-display text-xl font-black text-primary">{prettyTime(s.time)}</p>
-                    <span className="text-[11px] font-bold text-white/40">{t("scheduler.bestTime.score", { num: s.score })}</span>
+                    <span className="text-[11px] font-bold text-white/50">{t("scheduler.bestTime.score", { num: s.score })}</span>
                   </div>
                   <p className="mt-1 text-[13px] leading-snug text-white/55">{s.reason}</p>
                   <div className="mt-2">
@@ -1892,7 +1892,7 @@ function BestTimeOptimizer(props: {
 
             {/* 7-day heatmaps */}
             <h3 className="mt-10 font-display text-lg font-black">{t("scheduler.bestTime.heatmapTitle")}</h3>
-            <p className="mt-1 text-[13px] text-white/45">{t("scheduler.bestTime.heatmapHint")}</p>
+            <p className="mt-1 text-[13px] text-white/50">{t("scheduler.bestTime.heatmapHint")}</p>
             {btPlatforms.map(
               (p) =>
                 result.heatmap[p] && (
@@ -2004,7 +2004,7 @@ function SharedScheduleView(props: { shared: SharedSchedule; ctaHref: string; ct
                 <p className="text-sm font-bold text-white">
                   {prettyDay(s.d)} · <span className="text-primary">{prettyTime(s.t)}</span>
                 </p>
-                <p className="text-[12px] text-white/45">{t(btPlatformLabel(s.p))}</p>
+                <p className="text-[12px] text-white/50">{t(btPlatformLabel(s.p))}</p>
               </div>
               <span className="font-display text-lg font-black text-primary/90">{s.s}</span>
             </div>
@@ -2263,7 +2263,7 @@ function ComposerModal(props: {
         <h2 className="font-display text-2xl font-black">
           {isEdit ? (post!.status === "draft" ? t("scheduler.composer.scheduleDraft") : t("scheduler.composer.editPost")) : t("scheduler.composer.newPost")}
         </h2>
-        <p className="mt-1 text-[13px] text-white/45">
+        <p className="mt-1 text-[13px] text-white/50">
           {isEdit && post!.status === "scheduled"
             ? t("scheduler.composer.changesInstant")
             : t("scheduler.composer.costNote")}
@@ -2359,7 +2359,7 @@ function ComposerModal(props: {
               const channel = disclosureChannelFor(p, linkedProv);
               const label = t(`scheduler.platforms.${p}.label`);
               return (
-                <p key={p} className="mt-1 text-[12px] text-white/45">
+                <p key={p} className="mt-1 text-[12px] text-white/50">
                   {channel === "caption" &&
                     t("scheduler.composer.disclosureCaption", { platform: label, defaultValue: `${label}: the AI disclosure rides in the caption when this posts.` })}
                   {channel === "record_only" &&
@@ -2431,25 +2431,25 @@ function ComposerModal(props: {
                     <span className={`text-sm font-bold ${on ? "text-white" : "text-white/60"}`}>{t(`scheduler.platforms.${key}.label`)}</span>
                     {on && <CheckCircle2 className="ml-auto h-4 w-4 text-primary" />}
                   </div>
-                  <p className="mt-1 text-[11px] text-white/40">{t(`scheduler.platforms.${key}.sub`)}</p>
+                  <p className="mt-1 text-[11px] text-white/50">{t(`scheduler.platforms.${key}.sub`)}</p>
                 </button>
               );
             })}
           </div>
           {showTikTokNote && (
-            <p className="mt-2 flex items-start gap-1.5 text-[12px] text-white/45">
+            <p className="mt-2 flex items-start gap-1.5 text-[12px] text-white/50">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/70" />
               {t("scheduler.composer.tiktokNote")}
             </p>
           )}
           {mediaType === "image" && platforms.includes("tiktok") && (
-            <p className="mt-2 flex items-start gap-1.5 text-[12px] text-white/45">
+            <p className="mt-2 flex items-start gap-1.5 text-[12px] text-white/50">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/70" />
               {t("scheduler.composer.imageTiktokNote", { defaultValue: "TikTok needs a video — this image post will publish to Instagram and Facebook only." })}
             </p>
           )}
           {showXLengthNote && (
-            <p className="mt-2 flex items-start gap-1.5 text-[12px] text-white/45">
+            <p className="mt-2 flex items-start gap-1.5 text-[12px] text-white/50">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/70" />
               {t("scheduler.composer.xLengthNote", { count: xTextLength, defaultValue: `X posts cap at 280 characters — this one is ${xTextLength}. It will still schedule, but the X copy will fail with that reason while the other platforms post. Shorten the caption to include X.` })}
             </p>
@@ -2541,7 +2541,7 @@ function ComposerModal(props: {
                 .then(() => props.onSaved())
                 .catch((err: unknown) => { setError(plainErrorText(err, t("scheduler.toast.couldntUnschedule"))); setSaving(false); });
             }}
-            className="mt-3 text-[13px] font-semibold text-white/45 underline-offset-2 hover:text-white hover:underline"
+            className="mt-3 text-[13px] font-semibold text-white/50 underline-offset-2 hover:text-white hover:underline"
           >
             {t("scheduler.composer.unschedule")}
           </button>

@@ -170,7 +170,7 @@ export function EmojiTray({
   const panelCls = isLight
     ? "border-[#C9A84C]/50 bg-[#FCF7EA] text-[#2A1E07] shadow-[0_18px_50px_rgba(122,90,18,0.25)]"
     : "border-[#C9A84C]/40 bg-[#14100a] text-white shadow-[0_18px_50px_rgba(0,0,0,0.6)]";
-  const subCls = isLight ? "text-[#6B5B36]" : "text-white/45";
+  const subCls = isLight ? "text-[#6B5B36]" : "text-white/50";
 
   function pickGif(gif: KingGifDef) {
     if (onPickGif && onPickGif(gif)) {

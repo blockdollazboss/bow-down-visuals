@@ -112,7 +112,7 @@ function roleBadgeCls(isLight: boolean, role: string): string {
     default:
       return isLight
         ? "border-[#7A5A12]/15 bg-black/[0.03] text-[#6B5B36]/70"
-        : "border-white/10 bg-white/[0.03] text-white/40";
+        : "border-white/10 bg-white/[0.03] text-white/50";
   }
 }
 
@@ -610,7 +610,7 @@ export function TeamSeatsDesk({ isLight }: { isLight: boolean }) {
               className={`flex items-start gap-2 rounded-xl border p-3 text-xs ${
                 isLight
                   ? "border-[#7A5A12]/15 bg-black/[0.02] text-[#6B5B36]"
-                  : "border-white/[0.07] bg-white/[0.02] text-white/40"
+                  : "border-white/[0.07] bg-white/[0.02] text-white/50"
               }`}
             >
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#d4af37]/70" />

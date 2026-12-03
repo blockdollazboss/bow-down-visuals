@@ -149,25 +149,25 @@ export function SponsorDashboardPanel({
           a confident $0.00 / 0 / 0 above the real error card. */}
       <div className="mt-8 grid gap-4 md:grid-cols-3" data-testid="sponsor-banner">
         <div className={`${isLight ? "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6" : "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6"}`}>
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
             <Banknote className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t("sponsorDashboard.earnedAsCreator")}
           </p>
           <p className="mt-2 font-display text-3xl font-black text-primary">{loading || error || totalEarnedCents === null ? "—" : moneyCents(totalEarnedCents)}</p>
-          <p className="mt-1 text-xs text-white/40">{error ? "Couldn't load your earnings — try again below." : loading ? "Loading…" : t("sponsorDashboard.earnedHint")}</p>
+          <p className="mt-1 text-xs text-white/50">{error ? "Couldn't load your earnings — try again below." : loading ? "Loading…" : t("sponsorDashboard.earnedHint")}</p>
         </div>
         <div className={`rounded-3xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
             <Briefcase className="h-3.5 w-3.5 text-primary/70" aria-hidden="true" /> {t("sponsorDashboard.dealsPosted")}
           </p>
           <p className="mt-2 font-display text-3xl font-black text-white">{loading || error ? "—" : postedDeals.length}</p>
-          <p className="mt-1 text-xs text-white/40">{loading || error ? "—" : t("sponsorDashboard.openNow", { count: postedDeals.filter((d) => d.status === "active").length })}</p>
+          <p className="mt-1 text-xs text-white/50">{loading || error ? "—" : t("sponsorDashboard.openNow", { count: postedDeals.filter((d) => d.status === "active").length })}</p>
         </div>
         <div className={`rounded-3xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
             <PenLine className="h-3.5 w-3.5 text-primary/70" aria-hidden="true" /> {t("sponsorDashboard.applicationsSent")}
           </p>
           <p className="mt-2 font-display text-3xl font-black text-white">{loading || error ? "—" : applications.length}</p>
-          <p className="mt-1 text-xs text-white/40">{loading || error ? "—" : t("sponsorDashboard.acceptedCount", { count: applications.filter((a) => a.application_status === "accepted").length })}</p>
+          <p className="mt-1 text-xs text-white/50">{loading || error ? "—" : t("sponsorDashboard.acceptedCount", { count: applications.filter((a) => a.application_status === "accepted").length })}</p>
         </div>
       </div>
 
@@ -185,7 +185,7 @@ export function SponsorDashboardPanel({
 
       <div className="mt-6">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-white/40">
+          <div className="flex items-center justify-center gap-2 py-16 text-white/50">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> {t("sponsorDashboard.loading")}
           </div>
         ) : error ? (
@@ -215,7 +215,7 @@ export function SponsorDashboardPanel({
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-lg font-black text-white">{d.brandName}</p>
-                      <p className="mt-0.5 text-xs uppercase tracking-wider text-white/40">{d.niche}</p>
+                      <p className="mt-0.5 text-xs uppercase tracking-wider text-white/50">{d.niche}</p>
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-black text-primary">
                       <BadgeDollarSign className="h-4 w-4" aria-hidden="true" />
@@ -250,14 +250,14 @@ export function SponsorDashboardPanel({
                   className={`block rounded-2xl border p-5 transition hover:border-primary/40 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-black text-white">{a.brand_name}
-                      <span className="ml-2 text-xs font-normal uppercase tracking-wider text-white/40">{a.niche}</span>
+                      <span className="ml-2 text-xs font-normal uppercase tracking-wider text-white/50">{a.niche}</span>
                     </p>
                     <span className={`rounded-full border px-3 py-1 text-xs font-bold capitalize ${APP_BADGE[a.application_status] ?? APP_BADGE.pending}`}>
                       {a.application_status}
                     </span>
                   </div>
                   <p className="mt-2 line-clamp-2 text-sm text-white/60">{a.pitch}</p>
-                  <p className="mt-2 text-xs text-white/40">
+                  <p className="mt-2 text-xs text-white/50">
                     {t("sponsorDashboard.applicationDealLine", { budget: formatBudgetRange(a.budget_min, a.budget_max), status: a.deal_status.replace("_", " ") })}
                     {a.agreed_amount_cents != null && a.application_status === "accepted" &&
                       t("sponsorDashboard.agreedAmountSuffix", { amount: moneyCents(a.agreed_amount_cents) })}
@@ -279,7 +279,7 @@ export function SponsorDashboardPanel({
                 className={`flex items-center justify-between gap-3 rounded-2xl border p-5 transition hover:border-primary/40 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <div>
                   <p className="font-black text-white">{p.brand_name}</p>
-                  <p className="text-xs text-white/40">
+                  <p className="text-xs text-white/50">
                     {t("sponsorDashboard.payoutLine", { date: new Date(p.created_at).toLocaleDateString(), gross: moneyCents(p.gross_cents), fee: moneyCents(p.fee_cents) })}
                   </p>
                 </div>

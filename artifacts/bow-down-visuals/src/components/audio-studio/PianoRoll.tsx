@@ -266,7 +266,7 @@ export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: Piano
 
       {!supported || midiState === "unavailable" ? (
         <p className="flex items-start gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px] text-white/50 leading-relaxed" data-testid="midi-absence">
-          <KeyboardMusic className="h-3.5 w-3.5 text-white/40 shrink-0 mt-0.5" />
+          <KeyboardMusic className="h-3.5 w-3.5 text-white/50 shrink-0 mt-0.5" />
           {supported
             ? t("pianoRoll.noMIDIKeyboardAnsweredCheck")
             : t("pianoRoll.midiKeyboardInputIsnT")}
@@ -344,11 +344,11 @@ export function PianoRoll({ track, bpm, pxPerSec, durationSec, onChange }: Piano
       <div aria-live="polite" className="sr-only">{announce}</div>
 
       <div className="flex flex-wrap items-center gap-4">
-        <p className="text-[11px] text-white/40">{t("pianoRoll.clickGridToPlaceNote")} {MIDI_INSTRUMENTS.find((i) => i.id === instrument)?.label} {t("pianoRoll.voiceSynthesizedInYourBrowser")}</p>
+        <p className="text-[11px] text-white/50">{t("pianoRoll.clickGridToPlaceNote")} {MIDI_INSTRUMENTS.find((i) => i.id === instrument)?.label} {t("pianoRoll.voiceSynthesizedInYourBrowser")}</p>
         {selected && (
           <div className="flex items-center gap-3 ml-auto">
             <span className="text-[11px] font-bold text-white/70">{pitchLabel(selected.pitch)}</span>
-            <span className="text-[10px] text-white/40">{t("pianoRoll.velocity")} {selected.velocity}</span>
+            <span className="text-[10px] text-white/50">{t("pianoRoll.velocity")} {selected.velocity}</span>
             <div className="w-28">
               <Slider
                 aria-label={t("pianoRoll.noteVelocity")}

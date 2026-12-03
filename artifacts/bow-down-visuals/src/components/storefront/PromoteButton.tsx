@@ -159,7 +159,7 @@ export default function PromoteButton({ product }: { product: StoreProductDTO })
         <p className="mb-3 text-xs text-white/50">{t("promoteButton.every_promo_lane_for")}{product.title}”, one tap each.</p>
 
         {/* Discount attach */}
-        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-white/40">
+        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-white/50">
           {t("promoteButton.attach_a_discount_code")}
         </label>
         <div className="mb-3 flex gap-2">
@@ -222,7 +222,7 @@ export default function PromoteButton({ product }: { product: StoreProductDTO })
             </button>
           ) : (
             <div className="rounded-xl border border-white/10 bg-black/30 p-2">
-              <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-white/40">
+              <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-white/50">
                 Draft a broadcast (uses your email list)
               </p>
               {emailState === "loading" && (
@@ -238,7 +238,7 @@ export default function PromoteButton({ product }: { product: StoreProductDTO })
                   className="mb-1 flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs text-white hover:bg-white/[0.06] disabled:opacity-50"
                 >
                   <span className="font-semibold">{l.name}</span>
-                  <span className="text-white/40">{l.subscribers} {t("promoteButton.subs_draft")}</span>
+                  <span className="text-white/50">{l.subscribers} {t("promoteButton.subs_draft")}</span>
                 </button>
               ))}
               {emailMsg && (

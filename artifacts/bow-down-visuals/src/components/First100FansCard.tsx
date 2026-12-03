@@ -113,7 +113,7 @@ export function First100FansCard() {
         aria-label="Dismiss First 100 Fans for now"
         data-testid="first100-dismiss"
         className={`absolute right-3 top-3 rounded-full p-1 transition-colors ${
-          isLight ? "text-zinc-500 hover:text-zinc-800" : "text-zinc-500 hover:text-zinc-200"
+          isLight ? "text-zinc-500 hover:text-zinc-800" : "text-zinc-400 hover:text-zinc-200"
         }`}
       >
         <X className="h-4 w-4" />
@@ -203,7 +203,7 @@ export function First100FansCard() {
             {step.done ? (
               <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
             ) : (
-              <Circle className={`h-4 w-4 shrink-0 ${isLight ? "text-zinc-400" : "text-zinc-600"}`} />
+              <Circle className={`h-4 w-4 shrink-0 ${isLight ? "text-zinc-400" : "text-zinc-400"}`} />
             )}
             <span
               className={`text-sm ${step.done ? "text-zinc-500 line-through" : `font-semibold ${heading}`}`}

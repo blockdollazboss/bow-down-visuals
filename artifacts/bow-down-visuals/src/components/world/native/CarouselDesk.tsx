@@ -529,7 +529,7 @@ function SlidePreview({ slide, bgStyle, accent, numberStyle, index, total, font,
           </span>
         )}
         {numberStyle === "corner" && (
-          <span className={`absolute right-5 top-4 font-serif text-xl font-bold ${isPaper ? "text-black/30" : ""}`} style={isPaper ? undefined : { color: accent }}>
+          <span className={`absolute right-5 top-4 font-serif text-xl font-bold ${isPaper ? "text-black/50" : ""}`} style={isPaper ? undefined : { color: accent }}>
             {String(index + 1).padStart(2, "0")}
           </span>
         )}

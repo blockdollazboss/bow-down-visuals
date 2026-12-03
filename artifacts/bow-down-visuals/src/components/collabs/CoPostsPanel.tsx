@@ -152,7 +152,7 @@ export function CoPostsPanel({
           <li>🤝 {t("coPosts.consentBothApprove", { defaultValue: CO_POST_CONSENT_COPY.bothApprove })}</li>
           <li>📊 {t("coPosts.consentSharedCounts", { defaultValue: CO_POST_CONSENT_COPY.sharedCounts })}</li>
           <li>↩️ {t("coPosts.consentWithdraw", { defaultValue: CO_POST_CONSENT_COPY.withdraw })}</li>
-          <li className="text-white/45">{t("coPosts.publicNote")}</li>        </ul>
+          <li className="text-white/50">{t("coPosts.publicNote")}</li>        </ul>
       </div>
 
       {/* create */}
@@ -193,7 +193,7 @@ export function CoPostsPanel({
             <button onClick={create} disabled={creating || !partnerUserId || !body.trim()} className={goldBtn}>
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {creating ? t("coPosts.creatingButton") : t("coPosts.sendButton")}            </button>
-            <p className="text-xs text-white/40">{t("coPosts.approvedNote")}</p>
+            <p className="text-xs text-white/50">{t("coPosts.approvedNote")}</p>
           </div>
         )}
         {createMsg && <p className="mt-3 text-sm text-white/60">{createMsg}</p>}
@@ -217,7 +217,7 @@ export function CoPostsPanel({
           {t("coPosts.setupPending")}
         </p>
       ) : items.length === 0 ? (
-        <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/40">
+        <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/50">
           {t("coPosts.empty")}        </p>
       ) : (
         <div className="space-y-3">
@@ -240,7 +240,7 @@ export function CoPostsPanel({
                   </span>
                 </div>
                 <p className="mb-2 whitespace-pre-wrap text-sm text-white/75">{item.body}</p>
-                <p className="mb-3 text-xs text-white/40">
+                <p className="mb-3 text-xs text-white/50">
                   {t("coPosts.engagementLine", {
                     likes: item.engagement.like_count,
                     comments: item.engagement.reply_count,
@@ -248,7 +248,7 @@ export function CoPostsPanel({
                   })}
                 </p>
                 {item.co_post_state === "live_one_side" && (
-                  <p className="mb-3 text-xs text-white/45">
+                  <p className="mb-3 text-xs text-white/50">
                     {t("coPosts.consentWithdraw", { defaultValue: CO_POST_CONSENT_COPY.withdraw })}
                   </p>
                 )}

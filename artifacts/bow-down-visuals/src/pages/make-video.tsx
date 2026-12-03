@@ -972,7 +972,7 @@ export function MakeVideoModule() {
                   <Loader2 className="h-10 w-10 text-primary animate-spin" />
                   <div className="text-center">
                     <p className="font-bold text-white">{t("makeVideo.recoveringDraft")}</p>
-                    <p className="text-xs text-white/40 mt-1">{t("makeVideo.restoringContent")}</p>
+                    <p className="text-xs text-white/50 mt-1">{t("makeVideo.restoringContent")}</p>
                   </div>
                 </div>
               )}
@@ -983,7 +983,7 @@ export function MakeVideoModule() {
                   </div>
                   <div className="text-center">
                     <p className="font-black text-white text-lg">{t("makeVideo.draftRecovered")}</p>
-                    <p className="text-xs text-white/40 mt-1">{t("makeVideo.projectRestored")}</p>
+                    <p className="text-xs text-white/50 mt-1">{t("makeVideo.projectRestored")}</p>
                   </div>
                 </div>
               )}
@@ -1045,7 +1045,7 @@ export function MakeVideoModule() {
                   <span className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 border-2 transition-colors ${
                     isActive  ? "bg-primary border-primary text-black" :
                     isDone    ? "bg-primary/20 border-primary/40 text-primary" :
-                    "bg-white/5 border-white/10 text-white/40"
+                    "bg-white/5 border-white/10 text-white/50"
                   }`}>
                     {isDone
                       ? <Check className="h-3.5 w-3.5" />
@@ -1078,7 +1078,7 @@ export function MakeVideoModule() {
             <div className="space-y-7">
               <div>
                 <h2 className="text-xl font-black text-white mb-1">{t("makeVideo.step1Label")}</h2>
-                <p className="text-sm text-white/40">{t("makeVideo.step1Hint")}</p>
+                <p className="text-sm text-white/50">{t("makeVideo.step1Hint")}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -1179,7 +1179,7 @@ export function MakeVideoModule() {
                     <p className="text-sm font-bold text-white flex items-center gap-2">
                       <Sparkles className="h-4 w-4 text-primary shrink-0" /> {t("makeVideo.skipTextPlan")}
                     </p>
-                    <p className="text-xs text-white/40 mt-0.5">
+                    <p className="text-xs text-white/50 mt-0.5">
                       {t("makeVideo.skipTextPlanHint")}
                     </p>
                   </div>
@@ -1205,7 +1205,7 @@ export function MakeVideoModule() {
             <div className="space-y-7">
               <div>
                 <h2 className="text-xl font-black text-white mb-1">{t("makeVideo.step2Label")}</h2>
-                <p className="text-sm text-white/40">
+                <p className="text-sm text-white/50">
                   {activeArtist ? t("makeVideo.activeArtistReady") : t("makeVideo.step2Hint")}
                 </p>
               </div>
@@ -1277,7 +1277,7 @@ export function MakeVideoModule() {
             <div className="space-y-7">
               <div>
                 <h2 className="text-xl font-black text-white mb-1">{t("makeVideo.step3Label")}</h2>
-                <p className="text-sm text-white/40">{t("makeVideo.step3Hint")}</p>
+                <p className="text-sm text-white/50">{t("makeVideo.step3Hint")}</p>
               </div>
 
               {/* Video Style + Platform — style picks (2) */}
@@ -1340,7 +1340,7 @@ export function MakeVideoModule() {
             <div className="space-y-6">
               <div>
                 <h2 className="text-xl font-black text-white mb-1">{t("makeVideo.step4Title")}</h2>
-                <p className="text-sm text-white/40">{t("makeVideo.step4Hint")}</p>
+                <p className="text-sm text-white/50">{t("makeVideo.step4Hint")}</p>
               </div>
 
               {!rawResult ? (
@@ -1464,7 +1464,7 @@ export function MakeVideoModule() {
             <div className="space-y-6">
               <div>
                 <h2 className="text-xl font-black text-white mb-1">{t("makeVideo.step5Title")}</h2>
-                <p className="text-sm text-white/40">{t("makeVideo.step5Hint")}</p>
+                <p className="text-sm text-white/50">{t("makeVideo.step5Hint")}</p>
               </div>
 
               {/* Runway note */}
@@ -1518,7 +1518,7 @@ export function MakeVideoModule() {
               ) : (
                 <div className="lux-card-static px-6 py-10 text-center">
                   <Clapperboard className="h-8 w-8 text-white/50 mx-auto mb-3" />
-                  <p className="text-sm text-white/40">{t("makeVideo.noScenes")}</p>
+                  <p className="text-sm text-white/50">{t("makeVideo.noScenes")}</p>
                   <button
                     type="button"
                     onClick={() => goToStep(4)}
@@ -1536,7 +1536,7 @@ export function MakeVideoModule() {
             <div className="space-y-6">
               <div>
                 <h2 className="text-xl font-black text-white mb-1">{t("makeVideo.step6Label")}</h2>
-                <p className="text-sm text-white/40">{t("makeVideo.step6Hint")}</p>
+                <p className="text-sm text-white/50">{t("makeVideo.step6Hint")}</p>
               </div>
 
               <div className="space-y-3">
@@ -1549,7 +1549,7 @@ export function MakeVideoModule() {
                     </span>
                     <div>
                       <p className="font-bold text-white text-sm">{t("makeVideo.saveProject")}</p>
-                      <p className="text-xs text-white/40 mt-0.5">{t("makeVideo.saveProjectHint")}</p>
+                      <p className="text-xs text-white/50 mt-0.5">{t("makeVideo.saveProjectHint")}</p>
                     </div>
                   </div>
                   {saved ? (
@@ -1559,7 +1559,7 @@ export function MakeVideoModule() {
                   ) : (
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
                       {autoSaveStatus === "saving" && (
-                        <p className="text-[11px] text-white/40 flex items-center gap-1.5">
+                        <p className="text-[11px] text-white/50 flex items-center gap-1.5">
                           <Loader2 className="h-3 w-3 animate-spin" /> {t("makeVideo.savingGeneration")}
                         </p>
                       )}
@@ -1589,7 +1589,7 @@ export function MakeVideoModule() {
                     </span>
                     <div>
                       <p className="font-bold text-white text-sm">{t("makeVideo.openVideoEditor")}</p>
-                      <p className="text-xs text-white/40 mt-0.5">
+                      <p className="text-xs text-white/50 mt-0.5">
                         {savedProjectId ? t("makeVideo.openEditorHint") : t("makeVideo.openEditorHintLocked")}
                       </p>
                     </div>
@@ -1619,7 +1619,7 @@ export function MakeVideoModule() {
                     </span>
                     <div>
                       <p className="font-bold text-white text-sm">{t("makeVideo.myGeneratedClips")}</p>
-                      <p className="text-xs text-white/40 mt-0.5">{t("makeVideo.myClipsHint")}</p>
+                      <p className="text-xs text-white/50 mt-0.5">{t("makeVideo.myClipsHint")}</p>
                     </div>
                   </div>
                   <Link href="/my-clips">
@@ -1637,7 +1637,7 @@ export function MakeVideoModule() {
                     </span>
                     <div>
                       <p className="font-bold text-white text-sm">{t("makeVideo.generatePromoClips")}</p>
-                      <p className="text-xs text-white/40 mt-0.5">{t("makeVideo.promoClipsHint")}</p>
+                      <p className="text-xs text-white/50 mt-0.5">{t("makeVideo.promoClipsHint")}</p>
                     </div>
                   </div>
                   <Link href="/video-editor?tab=promo-clips">
@@ -1655,7 +1655,7 @@ export function MakeVideoModule() {
                     </span>
                     <div>
                       <p className="font-bold text-white text-sm">{t("makeVideo.downloadTxt")}</p>
-                      <p className="text-xs text-white/40 mt-0.5">{t("makeVideo.downloadTxtHint")}</p>
+                      <p className="text-xs text-white/50 mt-0.5">{t("makeVideo.downloadTxtHint")}</p>
                     </div>
                   </div>
                   <Button
@@ -1677,7 +1677,7 @@ export function MakeVideoModule() {
                     </span>
                     <div>
                       <p className="font-bold text-white text-sm">{t("makeVideo.downloadPdf")}</p>
-                      <p className="text-xs text-white/40 mt-0.5">{t("makeVideo.downloadPdfHint")}</p>
+                      <p className="text-xs text-white/50 mt-0.5">{t("makeVideo.downloadPdfHint")}</p>
                     </div>
                   </div>
                   <Button
@@ -1712,7 +1712,7 @@ export function MakeVideoModule() {
               variant="outline"
               onClick={() => goToStep(step - 1)}
               disabled={step === 1}
-              className="border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white gap-2 disabled:opacity-30"
+              className="border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white gap-2 disabled:opacity-50"
               data-testid="btn-wizard-back"
             >
               <ChevronLeft className="h-4 w-4" /> {t("makeVideo.back")}
@@ -1760,7 +1760,7 @@ export default function MakeVideo() {
       <div className="relative z-10 max-w-4xl mx-auto px-5 md:px-8 py-10 md:py-14">
 
         {/* Breadcrumb */}
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors mb-8 group">
+        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group">
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
           {t("makeVideo.backToDashboard")}
         </Link>

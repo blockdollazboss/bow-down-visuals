@@ -172,7 +172,7 @@ function JackpotAdmin({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
     <div className={`rounded-xl border p-5 mt-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className="flex items-center gap-2 mb-1">
         <Trophy className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.jackpot.title")}
         </p>
       </div>
@@ -267,7 +267,7 @@ function JackpotAdmin({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
               })}
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-white/40">{t("admin.jackpot.movesCount", { count: sequence.length })}</span>
+              <span className="text-xs text-white/50">{t("admin.jackpot.movesCount", { count: sequence.length })}</span>
               <button type="button" onClick={() => setSequence((s) => s.slice(0, -1))} disabled={saving || sequence.length === 0}
                 className="rounded-lg bg-white/[0.06] border border-white/10 p-1.5 text-white/70 disabled:opacity-40" aria-label={t("admin.jackpot.deleteLastMove")}>
                 <Delete className="h-4 w-4" />
@@ -291,7 +291,7 @@ function JackpotAdmin({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
       {/* Existing events */}
       <p className="text-sm font-semibold text-white mb-2">{t("admin.jackpot.eventsTitle")}</p>
       {loading ? (
-        <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-white/40" /></div>
+        <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-white/50" /></div>
       ) : loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -308,7 +308,7 @@ function JackpotAdmin({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
           </button>
         </div>
       ) : events.length === 0 ? (
-        <p className="text-sm text-white/40 py-4 text-center">{t("admin.jackpot.noEvents")}</p>
+        <p className="text-sm text-white/50 py-4 text-center">{t("admin.jackpot.noEvents")}</p>
       ) : (
         <div className="space-y-2">
           {events.map((ev) => {
@@ -317,13 +317,13 @@ function JackpotAdmin({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
               <div key={ev.id} className={`rounded-xl border p-3 flex flex-wrap items-center gap-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
                 <div className="flex-1 min-w-[160px]">
                   <p className="text-sm font-semibold text-white">{ev.name}</p>
-                  <p className="text-xs text-white/40">
+                  <p className="text-xs text-white/50">
                     {t("admin.jackpot.eventDetails", { credits: ev.prizeCredits, moves: ev.codeLength })}{" "}
                     {ev.endsAt ? new Date(ev.endsAt).toLocaleDateString() : t("admin.jackpot.noEnd")} ·{" "}
                     <span className={
                       phase === "live" ? "text-green-400 font-semibold"
                       : phase === "claimed" ? "text-primary font-semibold"
-                      : "text-white/40"
+                      : "text-white/50"
                     }>
                       {phase === "live" ? t("admin.jackpot.phaseLive") : phase === "claimed" ? t("admin.jackpot.claimedBy", { name: ev.winnerDisplayName ?? t("admin.jackpot.aPlayer") }) : t(`admin.jackpot.phases.${phase}`)}
                     </span>
@@ -431,7 +431,7 @@ function SpotlightInbox({ authHeaders }: { authHeaders: () => Promise<HeadersIni
     <div className={`rounded-xl border p-5 mt-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className="flex items-center gap-2 mb-1">
         <Star className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.spotlight.title")}
         </p>
       </div>
@@ -439,7 +439,7 @@ function SpotlightInbox({ authHeaders }: { authHeaders: () => Promise<HeadersIni
         {t("admin.spotlight.description")}
       </p>
       {loading ? (
-        <p className="text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
+        <p className="text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
       ) : loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -456,7 +456,7 @@ function SpotlightInbox({ authHeaders }: { authHeaders: () => Promise<HeadersIni
           </button>
         </div>
       ) : inquiries.length === 0 ? (
-        <p className="text-sm text-white/40">{t("admin.spotlight.empty")}</p>
+        <p className="text-sm text-white/50">{t("admin.spotlight.empty")}</p>
       ) : (
         <div className="space-y-3">
           {inquiries.map((q) => (
@@ -572,7 +572,7 @@ function ContactInbox({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
     <div className={`rounded-xl border p-5 mt-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className="flex items-center gap-2 mb-1">
         <Users className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.contact.title")}
         </p>
       </div>
@@ -580,7 +580,7 @@ function ContactInbox({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
         {t("admin.contact.description")}
       </p>
       {loading ? (
-        <p className="text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
+        <p className="text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
       ) : loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -597,7 +597,7 @@ function ContactInbox({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
           </button>
         </div>
       ) : messages.length === 0 ? (
-        <p className="text-sm text-white/40">{t("admin.contact.empty")}</p>
+        <p className="text-sm text-white/50">{t("admin.contact.empty")}</p>
       ) : (
         <div className="space-y-3">
           {messages.map((m) => (
@@ -715,7 +715,7 @@ function DmcaReportsInbox({ authHeaders }: { authHeaders: () => Promise<HeadersI
     <div className={`rounded-xl border p-5 mt-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className="flex items-center gap-2 mb-1">
         <ShieldCheck className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.dmca.title")}
         </p>
       </div>
@@ -723,7 +723,7 @@ function DmcaReportsInbox({ authHeaders }: { authHeaders: () => Promise<HeadersI
         {t("admin.dmca.description")}
       </p>
       {loading ? (
-        <p className="text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
+        <p className="text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
       ) : loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -740,7 +740,7 @@ function DmcaReportsInbox({ authHeaders }: { authHeaders: () => Promise<HeadersI
           </button>
         </div>
       ) : reports.length === 0 ? (
-        <p className="text-sm text-white/40">{t("admin.dmca.empty")}</p>
+        <p className="text-sm text-white/50">{t("admin.dmca.empty")}</p>
       ) : (
         <div className="space-y-3">
           {reports.map((r) => (
@@ -760,7 +760,7 @@ function DmcaReportsInbox({ authHeaders }: { authHeaders: () => Promise<HeadersI
               <p className="mt-2 text-sm text-white/75 whitespace-pre-wrap">{r.description}</p>
               {r.infringingUrls.length > 0 && (
                 <div className="mt-2 text-xs">
-                  <span className="text-white/40 uppercase tracking-wider font-semibold">{t("admin.dmca.infringingLabel")}</span>
+                  <span className="text-white/50 uppercase tracking-wider font-semibold">{t("admin.dmca.infringingLabel")}</span>
                   <div className="mt-1 flex flex-col gap-1">
                     {r.infringingUrls.map((u) => (
                       <a key={u} href={u} target="_blank" rel="noreferrer" className="text-[#e8c86a] underline hover:text-white break-all">
@@ -772,7 +772,7 @@ function DmcaReportsInbox({ authHeaders }: { authHeaders: () => Promise<HeadersI
               )}
               {r.originalUrls.length > 0 && (
                 <div className="mt-2 text-xs">
-                  <span className="text-white/40 uppercase tracking-wider font-semibold">{t("admin.dmca.originalsLabel")}</span>
+                  <span className="text-white/50 uppercase tracking-wider font-semibold">{t("admin.dmca.originalsLabel")}</span>
                   <div className="mt-1 flex flex-col gap-1">
                     {r.originalUrls.map((u) => (
                       <a key={u} href={u} target="_blank" rel="noreferrer" className="text-[#e8c86a] underline hover:text-white break-all">
@@ -950,7 +950,7 @@ function PitchFixInbox({ authHeaders }: { authHeaders: () => Promise<HeadersInit
   return (
     <section className={`rounded-3xl border p-5 md:p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`} data-testid="pitch-fix-inbox">
       <h2 className={`text-base font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("admin.pitchFix.title")}</h2>
-      <p className={`mt-0.5 text-xs ${isLight ? "text-[#5c5138]" : "text-white/40"}`}>{t("admin.pitchFix.description")}</p>
+      <p className={`mt-0.5 text-xs ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>{t("admin.pitchFix.description")}</p>
       {pool && (
         <p className="mt-2 text-xs font-extrabold text-[#d4a017]" data-testid="pitch-fix-pool-line">
           {t("admin.pitchFix.poolLine", { spent: pool.spentVb, cap: pool.capVb, queued: pool.queuedIds.length })}
@@ -971,7 +971,7 @@ function PitchFixInbox({ authHeaders }: { authHeaders: () => Promise<HeadersInit
       </div>
       {error && <p className="mt-3 text-sm font-bold text-red-400">{error}</p>}
       {loading ? (
-        <p className="mt-4 flex items-center gap-2 text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin" />{t("admin.pitchFix.loading")}</p>
+        <p className="mt-4 flex items-center gap-2 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin" />{t("admin.pitchFix.loading")}</p>
       ) : loadError ? (
         <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/[0.06] p-4">
           <p className={`font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("admin.pitchFix.loadErrorTitle")}</p>
@@ -981,7 +981,7 @@ function PitchFixInbox({ authHeaders }: { authHeaders: () => Promise<HeadersInit
           </button>
         </div>
       ) : rows.length === 0 ? (
-        <p className={`mt-3 text-sm ${isLight ? "text-[#5c5138]" : "text-white/40"}`}>{t("admin.pitchFix.empty")}</p>
+        <p className={`mt-3 text-sm ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>{t("admin.pitchFix.empty")}</p>
       ) : (
         <div className="mt-4 space-y-3">
           {rows.map((r) => {
@@ -1016,7 +1016,7 @@ function PitchFixInbox({ authHeaders }: { authHeaders: () => Promise<HeadersInit
                 <h3 className={`mt-2 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{r.title || t("pitchFix.feedbackRow", { rating: r.rating ?? 0 })}</h3>
                 {r.body && <p className={`text-sm ${isLight ? "text-[#5c5138]" : "text-white/55"}`}>{r.body}</p>}
                 {r.why && <p className={`text-sm ${isLight ? "text-[#5c5138]" : "text-white/55"}`}><em>{t("pitchFix.whyMatters")}:</em> {r.why}</p>}
-                <p className={`mt-1.5 text-xs font-bold ${isLight ? "text-[#5c5138]" : "text-white/40"}`}>
+                <p className={`mt-1.5 text-xs font-bold ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>
                   {t("pitchFix.by", { name: r.submitterName })}
                   {r.category ? ` · ${t(`pitchFix.category.${r.category}`, { defaultValue: r.category })}` : ""}
                   {r.page ? ` · ${t(`pitchFix.page.${r.page}`, { defaultValue: r.page })}` : ""}
@@ -1154,7 +1154,7 @@ function ContentReportsInbox({ authHeaders }: { authHeaders: () => Promise<Heade
     <div className={`rounded-xl border p-5 mt-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className="flex items-center gap-2 mb-1">
         <ShieldCheck className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.reports.title")}
         </p>
       </div>
@@ -1162,7 +1162,7 @@ function ContentReportsInbox({ authHeaders }: { authHeaders: () => Promise<Heade
         {t("admin.reports.description")}
       </p>
       {loading ? (
-        <p className="text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
+        <p className="text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
       ) : loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -1179,7 +1179,7 @@ function ContentReportsInbox({ authHeaders }: { authHeaders: () => Promise<Heade
           </button>
         </div>
       ) : reports.length === 0 ? (
-        <p className="text-sm text-white/40">{t("admin.reports.empty")}</p>
+        <p className="text-sm text-white/50">{t("admin.reports.empty")}</p>
       ) : (
         <div className="space-y-3">
           {reports.map((r) => (
@@ -1203,7 +1203,7 @@ function ContentReportsInbox({ authHeaders }: { authHeaders: () => Promise<Heade
               {r.note && (
                 <p className="mt-1 text-sm italic text-white/55">{r.note}</p>
               )}
-              <p className="mt-2 text-xs text-white/40">
+              <p className="mt-2 text-xs text-white/50">
                 {t("admin.reports.reportedByLabel")} {shortId(r.reporterUserId)}
                 {" · "}{t("admin.reports.contentByLabel")} {shortId(r.targetOwnerUserId)}
                 {" · "}{r.createdAt ? new Date(r.createdAt).toLocaleString() : "—"}
@@ -1375,7 +1375,7 @@ function ContentRemovalPanel({ authHeaders }: { authHeaders: () => Promise<Heade
     <div className={`rounded-xl border p-5 mt-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className="flex items-center gap-2 mb-1">
         <ShieldCheck className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.removal.title")}
         </p>
       </div>
@@ -1403,7 +1403,7 @@ function ContentRemovalPanel({ authHeaders }: { authHeaders: () => Promise<Heade
                 {current.kind === "comment" ? t("admin.removal.kindComment") : t("admin.removal.kindPost")}
                 {current.author ? <span className="font-normal text-white/50"> · {current.author.displayName} (@{current.author.slug})</span> : null}
               </p>
-              <p className="text-xs text-white/40">{current.id}</p>
+              <p className="text-xs text-white/50">{current.id}</p>
             </div>
             {statePill(current)}
           </div>
@@ -1432,7 +1432,7 @@ function ContentRemovalPanel({ authHeaders }: { authHeaders: () => Promise<Heade
           ) : (
             <div className="mt-3 space-y-2">
               <label className="block">
-                <span className="text-[11px] text-white/40 uppercase tracking-wider font-semibold">{t("admin.removal.reasonLabel")}</span>
+                <span className="text-[11px] text-white/50 uppercase tracking-wider font-semibold">{t("admin.removal.reasonLabel")}</span>
                 <select
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
@@ -1445,7 +1445,7 @@ function ContentRemovalPanel({ authHeaders }: { authHeaders: () => Promise<Heade
                 </select>
               </label>
               <label className="block">
-                <span className="text-[11px] text-white/40 uppercase tracking-wider font-semibold">{t("admin.removal.noteLabel")}</span>
+                <span className="text-[11px] text-white/50 uppercase tracking-wider font-semibold">{t("admin.removal.noteLabel")}</span>
                 <input
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
@@ -1464,9 +1464,9 @@ function ContentRemovalPanel({ authHeaders }: { authHeaders: () => Promise<Heade
       )}
 
       <div className="mt-5">
-        <p className="text-[11px] text-white/40 uppercase tracking-wider font-semibold mb-2">{t("admin.removal.recentTitle")}</p>
+        <p className="text-[11px] text-white/50 uppercase tracking-wider font-semibold mb-2">{t("admin.removal.recentTitle")}</p>
         {recentLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin text-white/40" />
+          <Loader2 className="h-4 w-4 animate-spin text-white/50" />
         ) : recentError ? (
           <div className="rounded-xl border border-red-400/30 bg-red-400/5 p-3">
             <p className="text-sm text-red-300">{t("admin.removal.recentLoadError")}</p>
@@ -1475,7 +1475,7 @@ function ContentRemovalPanel({ authHeaders }: { authHeaders: () => Promise<Heade
             </Button>
           </div>
         ) : recent.length === 0 ? (
-          <p className="text-sm text-white/40">{t("admin.removal.recentEmpty")}</p>
+          <p className="text-sm text-white/50">{t("admin.removal.recentEmpty")}</p>
         ) : (
           <div className="space-y-2">
             {recent.map((c) => (
@@ -1575,7 +1575,7 @@ function UserManagement({ authHeaders, adminEmail }: { authHeaders: () => Promis
     <div className={`rounded-xl border p-5 mt-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className="flex items-center gap-2 mb-1">
         <ShieldCheck className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.users.title")}
         </p>
       </div>
@@ -1876,17 +1876,17 @@ export default function AdminPage() {
 
       {checking ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-white/40" />
+          <Loader2 className="h-6 w-6 animate-spin text-white/50" />
         </div>
       ) : !isAdmin ? (
-        <p className="text-sm text-white/40 py-8 text-center">{t("admin.notAuthorized")}</p>
+        <p className="text-sm text-white/50 py-8 text-center">{t("admin.notAuthorized")}</p>
       ) : (
         <>
           <SectionBoundary name="admin-grant">
           <div className={`rounded-xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <div className="flex items-center gap-2 mb-1">
               <VisualBucsIcon className="h-4 w-4" />
-              <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+              <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
                 {t("admin.giveSelfTitle")}
               </p>
             </div>
@@ -1919,7 +1919,7 @@ export default function AdminPage() {
           <div className={`rounded-xl border p-5 mt-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <div className="flex items-center gap-2 mb-1">
               <Users className="h-4 w-4 text-primary" />
-              <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+              <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
                 {t("admin.giveFriendTitle")}
               </p>
             </div>
@@ -1957,7 +1957,7 @@ export default function AdminPage() {
           <div className={`rounded-xl border p-5 mt-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <div className="flex items-center gap-2 mb-1">
               <Star className="h-4 w-4 text-primary" />
-              <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+              <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
                 {t("admin.planTitle")}
               </p>
             </div>
@@ -1999,7 +1999,7 @@ export default function AdminPage() {
           <div className={`rounded-xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <div className="flex items-center gap-2 mb-1">
               <Crown className="h-4 w-4 text-primary" />
-              <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+              <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
                 {t("admin.bowRaceTitle")}
               </p>
             </div>
@@ -2007,7 +2007,7 @@ export default function AdminPage() {
               {t("admin.bowRaceDescription")}
             </p>
             {bowLoading ? (
-              <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-white/40" /></div>
+              <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-white/50" /></div>
             ) : bowLoadError ? (
               <div className={`mb-4 rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
                 <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -2048,14 +2048,14 @@ export default function AdminPage() {
                   </p>
                 )}
                 {!bowRace && (
-                  <p className="mb-4 text-sm text-white/40">
+                  <p className="mb-4 text-sm text-white/50">
                     {t("admin.noRaceYet")}
                   </p>
                 )}
               </>
             )}
             <div className="flex flex-wrap items-end gap-3">
-              <label className="text-xs text-white/40">
+              <label className="text-xs text-white/50">
                 {t("admin.bowRewardLabel")}
                 <input
                   type="number" min={1} max={10000}
@@ -2065,7 +2065,7 @@ export default function AdminPage() {
                   className="mt-1 block w-32 rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white outline-none focus:border-white/25"
                 />
               </label>
-              <label className="text-xs text-white/40">
+              <label className="text-xs text-white/50">
                 {t("admin.targetOverrideLabel")}
                 <input
                   type="number" min={1000} max={5000}
@@ -2076,7 +2076,7 @@ export default function AdminPage() {
                   className="mt-1 block w-40 rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white outline-none focus:border-white/25"
                 />
               </label>
-              <label className="flex items-center gap-2 text-xs text-white/40 pb-2.5 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-white/50 pb-2.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={bowEnabled}
@@ -2105,13 +2105,13 @@ export default function AdminPage() {
             </p>
             {!bowLoadError && bowHistory.length > 0 && (
               <div className="mt-4">
-                <p className="text-xs text-white/40 uppercase tracking-wider font-semibold mb-2">
+                <p className="text-xs text-white/50 uppercase tracking-wider font-semibold mb-2">
                   {t("admin.winHistory")}
                 </p>
                 <div className="overflow-x-auto rounded-xl border border-white/[0.06]">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="bg-white/[0.03] text-left text-xs text-white/40">
+                      <tr className="bg-white/[0.03] text-left text-xs text-white/50">
                         <th className="px-3 py-2 font-semibold">{t("admin.tableMonth")}</th>
                         <th className="px-3 py-2 font-semibold">{t("admin.tableTarget")}</th>
                         <th className="px-3 py-2 font-semibold">{t("admin.tableWinner")}</th>

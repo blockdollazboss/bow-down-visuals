@@ -131,14 +131,14 @@ export default function ChannelModerators({ className = "" }: { className?: stri
         </div>
       )}
       {load === "noprofile" && (
-        <p className="mt-3 text-sm text-white/45" data-testid="moderators-no-profile">
+        <p className="mt-3 text-sm text-white/50" data-testid="moderators-no-profile">
           {t("wave9.channelModerators.noProfile")}
         </p>
       )}
       {load === "ready" && (
         <>
           {moderators.length === 0 ? (
-            <p className="mt-3 text-sm text-white/45" data-testid="moderators-empty">
+            <p className="mt-3 text-sm text-white/50" data-testid="moderators-empty">
               {t("wave9.channelModerators.noneYet")}
             </p>
           ) : (
@@ -154,7 +154,7 @@ export default function ChannelModerators({ className = "" }: { className?: stri
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold">{m.displayName}</span>
-                    {m.slug && <span className="block text-xs text-white/40">@{m.slug}</span>}
+                    {m.slug && <span className="block text-xs text-white/50">@{m.slug}</span>}
                   </span>
                   <span className="rounded-full bg-sky-400/20 px-1.5 py-px text-[10px] font-black uppercase tracking-wide text-sky-200">
                     {t("wave9.channelModerators.modBadge")}

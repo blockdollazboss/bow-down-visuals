@@ -279,7 +279,7 @@ export function ColorGradeSection({
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-center">
           <Film className="h-6 w-6 mx-auto text-white/50 mb-2" />
           <p className="text-sm font-semibold text-white/80">{t("colorGradeSection.emptyTitle")}</p>
-          <p className="text-xs text-white/40 mt-1">{t("colorGradeSection.emptyText")}</p>
+          <p className="text-xs text-white/50 mt-1">{t("colorGradeSection.emptyText")}</p>
         </div>
       </EditorCard>
     );
@@ -372,7 +372,7 @@ export function ColorGradeSection({
                 <div key={key}>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-bold text-white/70">{t(labelKey)}</label>
-                    <span className="text-[10px] text-white/40">
+                    <span className="text-[10px] text-white/50">
                       {t(hintKey)} · {wheels[key] > 0 ? "+" : ""}{wheels[key]}
                     </span>
                   </div>
@@ -397,7 +397,7 @@ export function ColorGradeSection({
               {grading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Palette className="h-3.5 w-3.5" />}
               {grading ? t("colorGradeSection.burning") : t("colorGradeSection.burnManualBtn", { cost: GRADE_COST })}
             </button>
-            <p className="text-[11px] text-white/40">
+            <p className="text-[11px] text-white/50">
               {t("colorGradeSection.burnManualNote", { label: closestLabel })}
             </p>
           </div>
@@ -413,7 +413,7 @@ export function ColorGradeSection({
             {grading === "vibrant" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
             {grading === "vibrant" ? t("colorGradeSection.grading") : t("colorGradeSection.autoGradeBtn", { cost: GRADE_COST })}
           </button>
-          <p className="text-[11px] text-white/40">{t("colorGradeSection.autoGradeNote")}</p>
+          <p className="text-[11px] text-white/50">{t("colorGradeSection.autoGradeNote")}</p>
         </div>
 
         {/* ── One-tap preset grid ── */}
@@ -446,7 +446,7 @@ export function ColorGradeSection({
                     {isGrading && <Loader2 className="h-3 w-3 animate-spin" />}
                     {p.label}
                   </p>
-                  <p className="text-[10px] text-white/40 leading-tight mt-0.5 line-clamp-2">{p.blurb}</p>
+                  <p className="text-[10px] text-white/50 leading-tight mt-0.5 line-clamp-2">{p.blurb}</p>
                 </button>
               );
             })}
@@ -463,9 +463,9 @@ export function ColorGradeSection({
               </button>
             </p>
           ) : presets.length === 0 && presetsLoading ? (
-            <p className="text-xs text-white/40 py-2">{t("colorGradeSection.loadingPresets")}</p>
+            <p className="text-xs text-white/50 py-2">{t("colorGradeSection.loadingPresets")}</p>
           ) : presets.length === 0 ? (
-            <p className="text-xs text-white/40 py-2">{t("colorGradeSection.noPresets")}</p>
+            <p className="text-xs text-white/50 py-2">{t("colorGradeSection.noPresets")}</p>
           ) : null}
         </div>
 

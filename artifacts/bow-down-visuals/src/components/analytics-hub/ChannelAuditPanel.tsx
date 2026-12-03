@@ -104,7 +104,7 @@ const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const labelClass =
-  "mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40";
+  "mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50";
 
 export default function ChannelAuditPanel() {
   const isLight = useIsLightTheme();
@@ -314,7 +314,7 @@ export default function ChannelAuditPanel() {
                   </span>
                 </div>
                 <div className="text-center md:text-left">
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                     {t("audit.overallGrade", { score: result.overallScore })}
                   </p>
                   <p className="mt-2 text-lg font-semibold leading-relaxed text-white/90">
@@ -384,7 +384,7 @@ export default function ChannelAuditPanel() {
                 <Trophy className="h-5 w-5 text-primary" aria-hidden="true" />
                 {t("audit.fixItNowTitle")}
               </h2>
-              <p className="mt-1 text-sm text-white/45">{t("audit.fixItNowSubtitle")}</p>
+              <p className="mt-1 text-sm text-white/50">{t("audit.fixItNowSubtitle")}</p>
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {result.quickActions?.map((a) => (
                   <Link
@@ -394,7 +394,7 @@ export default function ChannelAuditPanel() {
                   >
                     <div>
                       <p className="font-bold text-white group-hover:text-primary">{a.label}</p>
-                      <p className="mt-0.5 text-xs text-white/40">{a.hint}</p>
+                      <p className="mt-0.5 text-xs text-white/50">{a.hint}</p>
                     </div>
                     <ArrowRight className="h-5 w-5 shrink-0 text-white/50 transition group-hover:translate-x-1 group-hover:text-primary" aria-hidden="true" />
                   </Link>

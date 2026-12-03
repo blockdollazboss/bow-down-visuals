@@ -144,7 +144,7 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
           </span>
         )}
       </div>
-      <p className="mt-1 text-xs text-white/40">
+      <p className="mt-1 text-xs text-white/50">
         {t("wave9.globalDropPanel.blurb")}
       </p>
 

@@ -232,7 +232,7 @@ export default function BragModal({ achievement, creatorName, avatarUrl, onClose
           </div>
 
           {/* caption */}
-          <label htmlFor="brag-caption" className="mt-4 block text-xs font-bold uppercase tracking-widest text-white/40">
+          <label htmlFor="brag-caption" className="mt-4 block text-xs font-bold uppercase tracking-widest text-white/50">
             {t("milestones.bragCaptionLabel")}
           </label>
           <textarea

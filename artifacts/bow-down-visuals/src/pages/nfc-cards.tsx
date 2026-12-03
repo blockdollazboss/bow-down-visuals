@@ -303,7 +303,7 @@ export default function NfcCards() {
                   {t("nfcCards.viewDigitalCard")} <ChevronRight className="w-4 h-4" />
                 </a>
               ) : (
-                <p className={`${isLight ? "text-sm text-[#8A7A56] mt-6 max-w-md mx-auto" : "text-sm text-zinc-500 mt-6 max-w-md mx-auto"}`}>
+                <p className={`${isLight ? "text-sm text-[#8A7A56] mt-6 max-w-md mx-auto" : "text-sm text-zinc-400 mt-6 max-w-md mx-auto"}`}>
                   {t("nfcCards.alreadyReserved")}
                 </p>
               )}
@@ -325,7 +325,7 @@ export default function NfcCards() {
                     <div key={s} className="flex items-center">
                       <div className={`w-7 h-7 rounded-full flex items-center justify-center font-semibold ${
                         step === s ? "bg-amber-400 text-black" :
-                        (["style", "details", "shipping", "review"].indexOf(step) > i ? isLight ? "bg-amber-400/30 text-[#7A5A12]" : "bg-amber-400/30 text-amber-300" : isLight ? "bg-[#C9A84C]/15 text-[#8A7A56]" : "bg-zinc-800 text-zinc-500")
+                        (["style", "details", "shipping", "review"].indexOf(step) > i ? isLight ? "bg-amber-400/30 text-[#7A5A12]" : "bg-amber-400/30 text-amber-300" : isLight ? "bg-[#C9A84C]/15 text-[#8A7A56]" : "bg-zinc-800 text-zinc-400")
                       }`}>{i + 1}</div>
                       {i < 3 && <div className={`${isLight ? "w-4 h-px bg-[#C9A84C]/40" : "w-4 h-px bg-zinc-800"}`} />}
                     </div>
@@ -377,7 +377,7 @@ export default function NfcCards() {
                       <div key={i} className="flex gap-2 mb-2">
                         <input aria-label={t("nfcCards.linksLabel")} className={inputCls} placeholder={t("nfcCards.linkLabelPlaceholder")} value={l.label} onChange={(e) => setLinks(links.map((x, j) => j === i ? { ...x, label: e.target.value } : x))} />
                         <input aria-label="https://…" className={inputCls} placeholder="https://…" value={l.url} onChange={(e) => setLinks(links.map((x, j) => j === i ? { ...x, url: e.target.value } : x))} />
-                        <button aria-label="Remove link" onClick={() => setLinks(links.filter((_, j) => j !== i))} className={`${isLight ? "px-3 text-[#8A7A56] hover:text-red-500" : "px-3 text-zinc-500 hover:text-red-400"}`}><Trash2 className="w-4 h-4" /></button>
+                        <button aria-label="Remove link" onClick={() => setLinks(links.filter((_, j) => j !== i))} className={`${isLight ? "px-3 text-[#8A7A56] hover:text-red-500" : "px-3 text-zinc-400 hover:text-red-400"}`}><Trash2 className="w-4 h-4" /></button>
                       </div>
                     ))}
                     {links.length < 12 && (
@@ -402,7 +402,7 @@ export default function NfcCards() {
                     <input aria-label={t("nfcCards.statePlaceholder")} className={inputCls} placeholder={t("nfcCards.statePlaceholder")} value={state_} onChange={(e) => setState_(e.target.value)} />
                     <input aria-label={t("nfcCards.zipPlaceholder")} className={inputCls} placeholder={t("nfcCards.zipPlaceholder")} value={zip} onChange={(e) => setZip(e.target.value)} />
                   </div>
-                  <p className={`${isLight ? "text-xs text-[#8A7A56] flex items-center gap-2" : "text-xs text-zinc-500 flex items-center gap-2"}`}>
+                  <p className={`${isLight ? "text-xs text-[#8A7A56] flex items-center gap-2" : "text-xs text-zinc-400 flex items-center gap-2"}`}>
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
                     {t("nfcCards.shippingPrivacy")}
                   </p>
@@ -434,7 +434,7 @@ export default function NfcCards() {
                 <button
                   onClick={() => setStep({ style: "style", details: "style", shipping: "details", review: "shipping" }[step] as Step)}
                   disabled={step === "style"}
-                  className="flex items-center gap-1 text-zinc-400 hover:text-white disabled:opacity-30"
+                  className="flex items-center gap-1 text-zinc-400 hover:text-white disabled:opacity-50"
                 >
                   <ChevronLeft className="w-4 h-4" /> {t("nfcCards.back")}
                 </button>
@@ -461,7 +461,7 @@ export default function NfcCards() {
                 )}
               </div>
               {!user && (
-                <p className={`${isLight ? "mt-4 text-center text-sm text-[#8A7A56]" : "mt-4 text-center text-sm text-zinc-500"}`}>
+                <p className={`${isLight ? "mt-4 text-center text-sm text-[#8A7A56]" : "mt-4 text-center text-sm text-zinc-400"}`}>
                   {t("nfcCards.signInPromptPrefix")} <Link href="/login" className={`${isLight ? "text-[#7A5A12] hover:text-[#C9A84C]" : "text-amber-400 hover:text-amber-300"}`}>{t("nfcCards.signIn")}</Link> {t("nfcCards.signInPromptSuffix")}
                 </p>
               )}
@@ -508,7 +508,7 @@ export default function NfcCards() {
                 </button>
               </div>
             ) : !ordersError && profiles.length === 0 && orders.length === 0 ? (
-              <p className={`${isLight ? "text-[#8A7A56]" : "text-zinc-500"}`}>{t("nfcCards.noCardsYet")}</p>
+              <p className={`${isLight ? "text-[#8A7A56]" : "text-zinc-400"}`}>{t("nfcCards.noCardsYet")}</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {profiles.map((p) => (
@@ -519,7 +519,7 @@ export default function NfcCards() {
                         <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-amber-400/90 text-sm hover:text-amber-300">
                           bowdownvisuals.com/c/{p.slug}
                         </a>
-                        <p className={`${isLight ? "text-xs text-[#8A7A56] mt-1 flex items-center gap-1" : "text-xs text-zinc-500 mt-1 flex items-center gap-1"}`}>
+                        <p className={`${isLight ? "text-xs text-[#8A7A56] mt-1 flex items-center gap-1" : "text-xs text-zinc-400 mt-1 flex items-center gap-1"}`}>
                           <BarChart3 className="w-3 h-3" /> {t("nfcCards.taps", { count: p.tap_count })}
                         </p>
                       </div>
@@ -584,7 +584,7 @@ export default function NfcCards() {
               <details key={i} className={`${isLight ? "rounded-2xl border px-5 py-4 group border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "rounded-2xl border border-zinc-800 bg-zinc-900/50 px-5 py-4 group"}`}>
                 <summary className="font-medium cursor-pointer list-none flex justify-between items-center">
                   {t(f.qk)}
-                  <ChevronRight className={`${isLight ? "w-4 h-4 text-[#8A7A56] group-open:rotate-90 transition" : "w-4 h-4 text-zinc-500 group-open:rotate-90 transition"}`} />
+                  <ChevronRight className={`${isLight ? "w-4 h-4 text-[#8A7A56] group-open:rotate-90 transition" : "w-4 h-4 text-zinc-400 group-open:rotate-90 transition"}`} />
                 </summary>
                 <p className={`${isLight ? "text-sm text-[#6B5B36] mt-2 leading-relaxed" : "text-sm text-zinc-400 mt-2 leading-relaxed"}`}>{t(f.ak)}</p>
               </details>
@@ -611,7 +611,7 @@ export default function NfcCards() {
                 <input aria-label="https://…" className="w-full rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-2 text-sm" value={l.url}
                   onChange={(e) => setEditing({ ...editing, links: editing.links.map((x, j) => j === i ? { ...x, url: e.target.value } : x) })} placeholder="https://…" />
                 <button aria-label="Remove link" onClick={() => setEditing({ ...editing, links: editing.links.filter((_, j) => j !== i) })}
-                  className={`${isLight ? "text-[#8A7A56] hover:text-red-500 px-2" : "text-zinc-500 hover:text-red-400 px-2"}`}><Trash2 className="w-4 h-4" /></button>
+                  className={`${isLight ? "text-[#8A7A56] hover:text-red-500 px-2" : "text-zinc-400 hover:text-red-400 px-2"}`}><Trash2 className="w-4 h-4" /></button>
               </div>
             ))}
             {editing.links.length < 12 && (

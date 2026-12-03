@@ -97,7 +97,7 @@ export function CreditConfirmProvider({ children }: { children: ReactNode }) {
               </div>
               <button
                 onClick={() => close(false)}
-                className="text-white/40 hover:text-white transition-colors"
+                className="text-white/50 hover:text-white transition-colors"
                 aria-label={t("common.cancel")}
               >
                 <X className="h-5 w-5" />

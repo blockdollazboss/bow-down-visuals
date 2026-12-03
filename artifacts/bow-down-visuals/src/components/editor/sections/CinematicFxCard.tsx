@@ -198,7 +198,7 @@ export function CinematicFxCard({
       subtitle={t("cinematicFxCard.cardSubtitle")}
       icon={<Clapperboard className="h-4 w-4" />}
     >
-      <p className="text-[11px] text-white/40 mb-3">
+      <p className="text-[11px] text-white/50 mb-3">
         {t("cinematicFxCard.introPre")}{" "}
         <span className="text-white/60 font-semibold">{t("cinematicFxCard.introMid1")}</span>{t("cinematicFxCard.introMid2")}{" "}
         <span className="text-[#C9A84C] font-semibold">{t("cinematicFxCard.introGold")}</span>{t("cinematicFxCard.introPost", { price: CINEMATIC_FX_PRICE })}
@@ -263,7 +263,7 @@ export function CinematicFxCard({
           className="flex-1 h-1 min-w-0 cursor-pointer" style={{ accentColor: "#C9A84C" }}
           data-testid="cinematic-fx-intensity"
         />
-        <span className="text-[10px] font-mono text-white/40 w-10 text-right shrink-0">{intensity}%</span>
+        <span className="text-[10px] font-mono text-white/50 w-10 text-right shrink-0">{intensity}%</span>
       </div>
 
       {/* Attribution — free burned tag (virality) */}
@@ -359,7 +359,7 @@ export function CinematicFxCard({
             {(["x", "facebook", "whatsapp", "telegram"] as const).map((net) => (
               <a key={net} href={socialShareHref(net)} target="_blank" rel="noreferrer"
                 className="px-2.5 py-1 rounded-md text-[10px] font-bold capitalize border border-white/[0.08]
-                  text-white/40 hover:text-white/75 hover:border-white/20 transition-colors"
+                  text-white/50 hover:text-white/75 hover:border-white/20 transition-colors"
                 data-testid={`cinematic-fx-share-${net}`}
               >
                 {net === "x" ? "X" : net}

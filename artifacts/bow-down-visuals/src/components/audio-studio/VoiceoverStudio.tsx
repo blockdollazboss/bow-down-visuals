@@ -296,7 +296,7 @@ export default function VoiceoverStudio() {
                   <FileText className="h-4 w-4 text-primary" />
                   {t("voiceover.scriptTitle")}
                 </h2>
-                <div className="flex items-center gap-4 text-xs text-white/45">
+                <div className="flex items-center gap-4 text-xs text-white/50">
                   <span className="flex items-center gap-1">
                     <FileText className="h-3.5 w-3.5" />
                     {t("voiceover.wordCount", { count: estimate.wordCount })}
@@ -329,12 +329,12 @@ export default function VoiceoverStudio() {
                 {t("voiceover.voiceTitle")}
               </h2>
               {voicesLoading ? (
-                <div className="flex items-center gap-2 text-sm text-white/40">
+                <div className="flex items-center gap-2 text-sm text-white/50">
                   <Loader2 className="h-4 w-4 animate-spin" /> {t("voiceover.loadingVoices")}
                 </div>
               ) : voicesFailed ? (
                 <div className="flex flex-wrap items-center gap-3">
-                  <p className="text-sm text-white/40">{t("voiceover.voicesLoadFailed")}</p>
+                  <p className="text-sm text-white/50">{t("voiceover.voicesLoadFailed")}</p>
                   <button
                     type="button"
                     onClick={() => setVoicesRetry((n) => n + 1)}
@@ -345,7 +345,7 @@ export default function VoiceoverStudio() {
                   </button>
                 </div>
               ) : voices.length === 0 ? (
-                <p className="text-sm text-white/40">
+                <p className="text-sm text-white/50">
                   {user
                     ? t("voiceover.voicesEmpty")
                     : <Link href="/login" className="text-primary underline">{t("voiceover.signIn")}</Link>}
@@ -465,7 +465,7 @@ export default function VoiceoverStudio() {
               )}
             </button>
             {!user && (
-              <p className="text-center text-sm text-white/40">
+              <p className="text-center text-sm text-white/50">
                 <Link href="/login" className="text-primary underline">{t("voiceover.signIn")}</Link> {t("voiceover.signInGenerate")}
               </p>
             )}
@@ -479,7 +479,7 @@ export default function VoiceoverStudio() {
               </h2>
               {!result ? (
                 <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 text-center">
-                  <Mic className="h-10 w-10 text-white/15" />
+                  <Mic className="h-10 w-10 text-white/50" />
                   <p className="max-w-[220px] text-sm text-white/50">
                     {t("voiceover.resultEmpty")}
                   </p>

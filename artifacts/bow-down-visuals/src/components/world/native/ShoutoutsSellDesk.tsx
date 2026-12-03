@@ -81,8 +81,8 @@ const STATUS_PILL: Record<string, string> = {
   accepted: "text-sky-300 border-sky-500/40 bg-sky-500/10",
   in_progress: "text-violet-300 border-violet-500/40 bg-violet-500/10",
   delivered: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10",
-  declined: "text-white/40 border-white/15 bg-white/5",
-  refunded: "text-white/40 border-white/15 bg-white/5",
+  declined: "text-white/50 border-white/15 bg-white/5",
+  refunded: "text-white/50 border-white/15 bg-white/5",
 };
 
 const STATUS_LABEL_KEYS: Record<string, string> = {

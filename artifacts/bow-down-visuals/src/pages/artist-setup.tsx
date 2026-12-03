@@ -500,17 +500,17 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
                profile exists the slug is shown as what it is: fixed. */
             <>
               <div className="flex items-center gap-1">
-                <span className="text-sm text-white/40">/artist/</span>
+                <span className="text-sm text-white/50">/artist/</span>
                 <span className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2.5 text-white/70">
                   {profile.slug}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-white/40">{t("artistSetup.slugFixedNote")}</p>
+              <p className="mt-1 text-xs text-white/50">{t("artistSetup.slugFixedNote")}</p>
             </>
           ) : (
             <>
               <div className="flex items-center gap-1">
-                <span className="text-sm text-white/40">/artist/</span>
+                <span className="text-sm text-white/50">/artist/</span>
                 <input aria-label={t("artistSetup.linkSlugLabel")}
                   value={profile.slug}
                   onChange={(e) => patch({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })}
@@ -519,7 +519,7 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
                   className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
                 />
               </div>
-              <p className="mt-1 text-xs text-white/40">{PROFILE_SLUG_RULE}</p>
+              <p className="mt-1 text-xs text-white/50">{PROFILE_SLUG_RULE}</p>
               {profile.slug.length > 0 && profileSlugError(profile.slug) && (
                 <p className="mt-1 text-xs text-red-300">{t("artistSetup.slugInvalidNote")}</p>
               )}
@@ -540,7 +540,7 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
           maxLength={80}
           className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white outline-none placeholder:text-white/50 focus:border-amber-400/60"
         />
-        <p className="mt-1 text-xs text-white/40">{t("artistSetup.cityNote")}</p>
+        <p className="mt-1 text-xs text-white/50">{t("artistSetup.cityNote")}</p>
       </div>
 
       {/* Custom domains live in their own flow (claim + DNS verify) —
@@ -554,9 +554,9 @@ function BasicsTab({ profile, patch, exists }: { profile: CreatorProfile; patch:
           className="flex w-full items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white/70 outline-none transition hover:border-amber-400/60 hover:text-white"
         >
           <span>{profile.custom_domain ? profile.custom_domain : t("artistSetup.connectDomainFallback")}</span>
-          <ExternalLink className="h-4 w-4 shrink-0 text-white/40" />
+          <ExternalLink className="h-4 w-4 shrink-0 text-white/50" />
         </Link>
-        <p className="mt-1 text-xs text-white/40">{t("artistSetup.customDomainNote")}</p>
+        <p className="mt-1 text-xs text-white/50">{t("artistSetup.customDomainNote")}</p>
       </div>
 
       <div>
@@ -860,7 +860,7 @@ function SectionsTab({ profile, patch }: { profile: CreatorProfile; patch: (p: P
                 maxLength={80}
                 className="w-full bg-transparent text-sm font-bold text-white outline-none"
               />
-              <span className="text-xs text-white/40">{SECTION_TYPE_LABELS[s.type]}{s.type === "hero" ? t("artistSetup.alwaysFirstSuffix") : ""}</span>
+              <span className="text-xs text-white/50">{SECTION_TYPE_LABELS[s.type]}{s.type === "hero" ? t("artistSetup.alwaysFirstSuffix") : ""}</span>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <button onClick={() => move(s.id, -1)} aria-label={t("artistSetup.moveUpAria")} className="rounded p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
@@ -959,12 +959,12 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
             />
           </div>
         </div>
-        <p className="mt-2 text-xs text-white/40">{t("artistSetup.featuredNote")}</p>
+        <p className="mt-2 text-xs text-white/50">{t("artistSetup.featuredNote")}</p>
       </div>
 
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
         <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.merchTitle")}</h3>
-        <p className="mb-2 text-xs text-white/40">{t("artistSetup.merchNote")}</p>
+        <p className="mb-2 text-xs text-white/50">{t("artistSetup.merchNote")}</p>
         <div className="space-y-2">
           {(profile.merch_items ?? []).map((m, i) => (
             <div key={m.id} className="grid gap-2 rounded-lg bg-black/30 p-2 sm:grid-cols-[1fr_1fr_auto]">
@@ -990,7 +990,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
                 <button
                   onClick={() => patch({ merch_items: (profile.merch_items ?? []).filter((_, j) => j !== i) })}
                   aria-label={t("artistSetup.removeProductAria")}
-                  className="rounded p-1.5 text-white/40 hover:text-red-300"
+                  className="rounded p-1.5 text-white/50 hover:text-red-300"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -1008,7 +1008,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
 
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
         <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.eventsTitle")}</h3>
-        <p className="mb-2 text-xs text-white/40">{t("artistSetup.eventsNote")}</p>
+        <p className="mb-2 text-xs text-white/50">{t("artistSetup.eventsNote")}</p>
         <div className="space-y-2">
           {(profile.events ?? []).map((e, i) => (
             <div key={e.id} className="grid gap-2 rounded-lg bg-black/30 p-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
@@ -1033,7 +1033,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               <button
                 onClick={() => patch({ events: (profile.events ?? []).filter((_, j) => j !== i) })}
                 aria-label={t("artistSetup.removeEventAria")}
-                className="rounded p-1.5 text-white/40 hover:text-red-300"
+                className="rounded p-1.5 text-white/50 hover:text-red-300"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -1067,7 +1067,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
 
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
         <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.topCreatorsTitle")}</h3>
-        <p className="mb-2 text-xs text-white/40">{t("artistSetup.topCreatorsNote")}</p>
+        <p className="mb-2 text-xs text-white/50">{t("artistSetup.topCreatorsNote")}</p>
         <div className="flex flex-wrap gap-2">
           {profile.top_creators.map((s) => (
             <span key={s} className="flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">
@@ -1116,7 +1116,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
 
       <div className="rounded-xl border border-white/10 bg-white/5 p-4">
         <h3 className="mb-1 text-sm font-bold uppercase tracking-widest text-white/50">{t("artistSetup.mediaKitTitle")}</h3>
-        <p className="mb-2 text-xs text-white/40">{t("artistSetup.mediaKitNote")}</p>
+        <p className="mb-2 text-xs text-white/50">{t("artistSetup.mediaKitNote")}</p>
         <div className="grid gap-2 sm:grid-cols-3">
           {([["followers", "artistSetup.followersLabel", "artistSetup.followersPlaceholder"], ["avgViews", "artistSetup.avgViewsLabel", "artistSetup.avgViewsPlaceholder"], ["engagement", "artistSetup.engagementLabel", "artistSetup.engagementPlaceholder"]] as const).map(([k, labelKey, placeholderKey]) => (
             <div key={k}>
@@ -1213,7 +1213,7 @@ function ContentTab({ profile, patch }: { profile: CreatorProfile; patch: (p: Pa
               <button
                 onClick={() => patch({ stream_schedule: { ...(profile.stream_schedule ?? {}), schedule: (profile.stream_schedule?.schedule ?? []).filter((_, j) => j !== i) } })}
                 aria-label={t("artistSetup.removeSlotAria")}
-                className="text-white/40 hover:text-red-300"
+                className="text-white/50 hover:text-red-300"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -1325,7 +1325,7 @@ function PublishTab({
             </Link>
           </div>
           {profile.referral_code && (
-            <p className="mt-2 text-xs text-white/40">
+            <p className="mt-2 text-xs text-white/50">
               {t("artistSetup.referralNoteLead")} <span className="font-mono text-amber-300">?ref={profile.referral_code}</span> {t("artistSetup.referralNoteRest")}
             </p>
           )}

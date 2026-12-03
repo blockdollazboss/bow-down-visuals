@@ -84,7 +84,7 @@ export function MonthWrappedSettings() {
           <h2 className="text-base font-black text-white">
             {t("monthWrapped.settingsTitle", { defaultValue: "Your Month, Wrapped" })}
           </h2>
-          <p className="mt-0.5 text-xs text-white/40">
+          <p className="mt-0.5 text-xs text-white/50">
             {t("monthWrapped.settingsSubtitle", { defaultValue: "A monthly recap of your real plays, sales and new fans, waiting in Analytics." })}
           </p>
         </div>

@@ -117,7 +117,7 @@ function QueueDrawer() {
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
           <div>
             <h2 className="text-sm font-bold text-[#e8c86a] tracking-wide uppercase">{t("wave9.streamingPlayerBar.upNext")}</h2>
-            <p className="text-xs text-white/40">{t("wave9.streamingPlayerBar.queueBlurb")}</p>
+            <p className="text-xs text-white/50">{t("wave9.streamingPlayerBar.queueBlurb")}</p>
           </div>
           <div className="flex items-center gap-2">
             {p.queue.length > 0 && (
@@ -138,7 +138,7 @@ function QueueDrawer() {
             <div className="h-full flex flex-col items-center justify-center text-center px-8 gap-3">
               <ListMusic className="h-10 w-10 text-[#e8c86a]/40" />
               <p className="text-white/70 font-semibold">{t("wave9.streamingPlayerBar.queueEmpty")}</p>
-              <p className="text-sm text-white/40">
+              <p className="text-sm text-white/50">
                 {t("wave9.streamingPlayerBar.queueEmptyBlurb")}
               </p>
             </div>
@@ -185,7 +185,7 @@ function QueueRow({ item, active, position }: { item: QueueItem; active: boolean
       )}
       <div className="min-w-0 flex-1">
         <p className={`text-sm truncate ${active ? "text-[#e8c86a] font-semibold" : "text-white/85"}`}>{item.title}</p>
-        <p className="text-xs text-white/40 truncate">{item.artistName}</p>
+        <p className="text-xs text-white/50 truncate">{item.artistName}</p>
       </div>
       {active && p.playing && (
         <span className="flex items-end gap-0.5 h-4" aria-hidden>
@@ -289,7 +289,7 @@ export function StreamingPlayerBar() {
                 )}
                 <span className="min-w-0">
                   <span className="block text-sm text-white/90 truncate">{current.title}</span>
-                  <span className="block text-xs text-white/45 truncate">{current.artistName}</span>
+                  <span className="block text-xs text-white/50 truncate">{current.artistName}</span>
                 </span>
               </button>
               <button onClick={handleLike} className={`${liked ? "text-[#e8c86a]" : "text-white/50"} p-1`} aria-label={t("wave9.streamingPlayerBar.like")}>
@@ -306,7 +306,7 @@ export function StreamingPlayerBar() {
         )}
         {expanded && (
           <div className="bg-[#0d0b08]/95 border-t border-[#e8c86a]/25 px-5 pt-2 pb-4">
-            <button onClick={() => setExpanded(false)} className="mx-auto flex text-white/40" aria-label={t("wave9.streamingPlayerBar.collapsePlayer")}>
+            <button onClick={() => setExpanded(false)} className="mx-auto flex text-white/50" aria-label={t("wave9.streamingPlayerBar.collapsePlayer")}>
               <ChevronUp className="h-5 w-5 rotate-180" />
             </button>
             <div className="flex items-center gap-3 mt-1">
@@ -329,7 +329,7 @@ export function StreamingPlayerBar() {
               </button>
             </div>
             <SeekBar value={p.currentTime} max={p.duration} onSeek={p.seek} />
-            <div className="flex justify-between text-[11px] text-white/40 -mt-1 mb-2">
+            <div className="flex justify-between text-[11px] text-white/50 -mt-1 mb-2">
               <span>{formatDuration(p.currentTime)}</span>
               <span>{formatDuration(p.duration)}</span>
             </div>
@@ -367,7 +367,7 @@ export function StreamingPlayerBar() {
             )}
             <span className="min-w-0">
               <span className="block text-sm text-white/90 truncate group-hover:text-[#e8c86a]">{current.title}</span>
-              <span className="block text-xs text-white/45 truncate">{current.artistName}</span>
+              <span className="block text-xs text-white/50 truncate">{current.artistName}</span>
             </span>
           </Link>
           <div className="flex items-center gap-2">
@@ -381,22 +381,22 @@ export function StreamingPlayerBar() {
               <SkipForward className="h-5 w-5 fill-current" />
             </button>
           </div>
-          <div className="hidden lg:flex items-center gap-2 text-xs text-white/40 tabular-nums">
+          <div className="hidden lg:flex items-center gap-2 text-xs text-white/50 tabular-nums">
             <span>{formatDuration(p.currentTime)}</span>
             <span className="text-white/50">/</span>
             <span>{formatDuration(p.duration)}</span>
           </div>
           <div className="flex-1" />
-          <button onClick={handleLike} className={`${liked ? "text-[#e8c86a]" : "text-white/45 hover:text-[#e8c86a]"} p-2 transition-colors`} aria-label={t("wave9.streamingPlayerBar.like")} title={user ? t("wave9.streamingPlayerBar.like") : t("wave9.streamingPlayerBar.signInToLike")}>
+          <button onClick={handleLike} className={`${liked ? "text-[#e8c86a]" : "text-white/50 hover:text-[#e8c86a]"} p-2 transition-colors`} aria-label={t("wave9.streamingPlayerBar.like")} title={user ? t("wave9.streamingPlayerBar.like") : t("wave9.streamingPlayerBar.signInToLike")}>
             <Heart className={`h-4 w-4 ${liked ? "fill-[#e8c86a]" : ""}`} />
           </button>
-          <button onClick={handleShare} className="text-white/45 hover:text-[#e8c86a] p-2 transition-colors" aria-label={t("wave9.streamingPlayerBar.shareWithReferral")} title={t("wave9.streamingPlayerBar.share")}>
+          <button onClick={handleShare} className="text-white/50 hover:text-[#e8c86a] p-2 transition-colors" aria-label={t("wave9.streamingPlayerBar.shareWithReferral")} title={t("wave9.streamingPlayerBar.share")}>
             <Share2 className={`h-4 w-4 ${copied ? "text-emerald-400" : ""}`} />
           </button>
           <button
             data-min-stars="3"
             onClick={() => p.setQueueOpen(true)}
-            className={`p-2 transition-colors ${p.queueOpen ? "text-[#e8c86a]" : "text-white/45 hover:text-[#e8c86a]"}`}
+            className={`p-2 transition-colors ${p.queueOpen ? "text-[#e8c86a]" : "text-white/50 hover:text-[#e8c86a]"}`}
             aria-label={t("wave9.streamingPlayerBar.toggleQueue")}
             title={t("wave9.streamingPlayerBar.queueTitle", { count: p.queue.length })}
           >

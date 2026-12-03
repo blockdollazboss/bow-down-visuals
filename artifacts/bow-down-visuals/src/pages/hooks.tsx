@@ -368,7 +368,7 @@ function TitlesTab() {
  </span>
  <div>
  <h2 className="text-lg font-black">{t("titles.topicHeading")}</h2>
- <p className="text-xs text-white/45">{t("titles.topicSub")}</p>
+ <p className="text-xs text-white/50">{t("titles.topicSub")}</p>
  </div>
  </div>
 
@@ -402,7 +402,7 @@ function TitlesTab() {
  <Icon className={`h-5 w-5 shrink-0 ${selected ? "text-primary" : "text-white/50"}`} aria-hidden="true" />
  <span>
  <span className="block text-sm font-bold text-white/90">{t(labelKey)}</span>
- <span className="block text-xs text-white/40">{t(blurbKey)}</span>
+ <span className="block text-xs text-white/50">{t(blurbKey)}</span>
  </span>
  </button>
  );
@@ -429,7 +429,7 @@ function TitlesTab() {
  <Icon className={`h-5 w-5 shrink-0 ${selected ? "text-primary" : "text-white/50"}`} aria-hidden="true" />
  <span>
  <span className="block text-sm font-bold text-white/90">{t(labelKey)}</span>
- <span className="block text-xs text-white/40">{t(blurbKey)}</span>
+ <span className="block text-xs text-white/50">{t(blurbKey)}</span>
  </span>
  </button>
  );
@@ -468,7 +468,7 @@ function TitlesTab() {
  )}
  </button>
  {!user && (
- <p className="mt-3 text-xs text-white/40">{t("titles.signInPrompt")}</p>
+ <p className="mt-3 text-xs text-white/50">{t("titles.signInPrompt")}</p>
  )}
  </div>
  </div>
@@ -492,7 +492,7 @@ function TitlesTab() {
  <section className={`${isLight ? "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-8" : "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-8"}`}>
  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
  <h2 className="text-lg font-black">
- {t("titles.titlesHeading")} <span className="text-sm font-semibold text-white/40">{t("titles.titlesSub")}</span>
+ {t("titles.titlesHeading")} <span className="text-sm font-semibold text-white/50">{t("titles.titlesSub")}</span>
  </h2>
  <button
  type="button"
@@ -530,7 +530,7 @@ function TitlesTab() {
  </span>
  <div className="min-w-0 flex-1">
  <p className="text-[15px] font-bold leading-snug text-white/95">{item.title}</p>
- {item.why && <p className="mt-1 text-xs leading-relaxed text-white/45">{item.why}</p>}
+ {item.why && <p className="mt-1 text-xs leading-relaxed text-white/50">{item.why}</p>}
  <div className="mt-2 flex items-center gap-2">
  <div className="h-1.5 w-28 overflow-hidden rounded-full bg-white/10">
  <div
@@ -552,7 +552,7 @@ function TitlesTab() {
  <section className={`${isLight ? "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-8" : "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-8"}`}>
  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
  <h2 className="text-lg font-black">
- {t("titles.descriptionHeading")} <span className="text-sm font-semibold text-white/40">{t("titles.descriptionReady", { platform: t(selectedPlatform.labelKey) })}</span>
+ {t("titles.descriptionHeading")} <span className="text-sm font-semibold text-white/50">{t("titles.descriptionReady", { platform: t(selectedPlatform.labelKey) })}</span>
  </h2>
  <TitleCopyButton text={result.description} label={t("titles.descriptionCopyLabel")} />
  </div>
@@ -565,7 +565,7 @@ function TitlesTab() {
  <section className={`${isLight ? "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-8" : "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-8"}`}>
  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
  <h2 className="text-lg font-black">
- {t("titles.tagsHeading")} <span className="text-sm font-semibold text-white/40">{t("titles.tagsOptimized", { count: result.tags.length })}</span>
+ {t("titles.tagsHeading")} <span className="text-sm font-semibold text-white/50">{t("titles.tagsOptimized", { count: result.tags.length })}</span>
  </h2>
  <TitleCopyButton text={tagsCopyString(result.tags)} label={t("titles.allTagsCopyLabel")} />
  </div>
@@ -594,7 +594,7 @@ function TitlesTab() {
  )}
 
  {/* cross-link */}
- <p className="relative mt-8 text-center text-sm text-white/40">
+ <p className="relative mt-8 text-center text-sm text-white/50">
  {t("titles.crossLinkBefore")}{" "}
  <span className="font-semibold text-primary">{t("titles.crossLinkHook")}</span>{" "}
  {t("titles.crossLinkAfter")}
@@ -876,7 +876,7 @@ function RandomizerDice() {
  </span>
  <div>
  <h2 className="text-xl font-bold">{t(`randomizer.categories.${active.key}.label`)}</h2>
- <p className="text-sm text-white/45">{t(`randomizer.categories.${active.key}.blurb`)}</p>
+ <p className="text-sm text-white/50">{t(`randomizer.categories.${active.key}.blurb`)}</p>
  </div>
  </div>
 
@@ -978,7 +978,7 @@ function RandomizerDice() {
  </div>
 
  {/* cross-link */}
- <p className="relative mt-8 text-center text-sm text-white/40">
+ <p className="relative mt-8 text-center text-sm text-white/50">
  {t("randomizer.crossLink.p1")}{" "}
  <span className="font-semibold text-primary">{t("randomizer.crossLink.name")}</span>{" "}
  {t("randomizer.crossLink.p2")}
@@ -1334,7 +1334,7 @@ export default function HookStudio() {
  </span>
  <div>
  <h2 className="text-xl font-bold">{t("hooks.tab.hooks.label")}</h2>
- <p className="text-sm text-white/45">{t("hooks.hookGenSub")}</p>
+ <p className="text-sm text-white/50">{t("hooks.hookGenSub")}</p>
  </div>
  </div>
 
@@ -1385,7 +1385,7 @@ export default function HookStudio() {
  <>
 
  {/* video type picker */}
- <p data-min-stars="2" className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p data-min-stars="2" className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("hooks.whatKindLabel")}
  </p>
  <div data-min-stars="2" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -1411,7 +1411,7 @@ export default function HookStudio() {
  </div>
 
  {/* topic */}
- <p className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("hooks.aboutLabel")} <span className="normal-case tracking-normal text-white/50">{t("hooks.optionalTag")}</span>
  </p>
  <input aria-label={t("hooks.topicPlaceholder", { example: activeVideoType.key === "music-promo" ? t("hooks.golden_tide") : "..." })}
@@ -1537,7 +1537,7 @@ export default function HookStudio() {
  </span>
  <div>
  <h2 className="text-xl font-bold">{t("hooks.tab.captions.label")}</h2>
- <p className="text-sm text-white/45">{t("hooks.captionsSub")}</p>
+ <p className="text-sm text-white/50">{t("hooks.captionsSub")}</p>
  </div>
  </div>
 
@@ -1551,7 +1551,7 @@ export default function HookStudio() {
  <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
  </Link>
 
- <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("hooks.postAboutLabel")}
  </p>
  <textarea aria-label={t("hooks.capTopicPlaceholder")}
@@ -1564,7 +1564,7 @@ export default function HookStudio() {
 
  <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
  <div>
- <p data-min-stars="2" className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("hooks.platformLabel")}</p>
+ <p data-min-stars="2" className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("hooks.platformLabel")}</p>
  <div data-min-stars="2" className="grid grid-cols-2 gap-2">
  {(["tiktok", "instagram", "youtube", "twitter"] as const).map((p) => (
  <button
@@ -1582,7 +1582,7 @@ export default function HookStudio() {
  </div>
  </div>
  <div data-min-stars="3">
- <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("hooks.toneLabel")} <span className="normal-case font-normal text-white/50">{t("hooks.optionalTag")}</span>
  </p>
  <input aria-label={t("hooks.tonePlaceholder")}
@@ -1609,7 +1609,7 @@ export default function HookStudio() {
  {capResult && (
  <div id="captions-results" className="mt-8 space-y-6">
  <div>
- <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("hooks.captionsPickFav")}</p>
+ <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("hooks.captionsPickFav")}</p>
  <div className="space-y-3">
  {capResult.captions?.map((c, i) => (
  <div key={i} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
@@ -1628,7 +1628,7 @@ export default function HookStudio() {
  {capResult.hashtags && (
  <div>
  <div className="mb-3 flex items-center justify-between">
- <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("hooks.hashtagsLabel")}</p>
+ <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("hooks.hashtagsLabel")}</p>
  <button
  onClick={() => {
  const all = [
@@ -1666,7 +1666,7 @@ export default function HookStudio() {
 
  {capResult.cta && (
  <div className="rounded-xl border border-primary/20 bg-primary/[0.06] p-4">
- <p className="mb-1 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("hooks.callToAction")}</p>
+ <p className="mb-1 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("hooks.callToAction")}</p>
  <p className="text-white/90">{capResult.cta}</p>
  </div>
  )}
@@ -1684,11 +1684,11 @@ export default function HookStudio() {
  </span>
  <div>
  <h2 className="text-xl font-bold">{t("hooks.tab.cta.label")}</h2>
- <p className="text-sm text-white/45">{t("hooks.ctaSub")}</p>
+ <p className="text-sm text-white/50">{t("hooks.ctaSub")}</p>
  </div>
  </div>
 
- <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("hooks.ctaTopicLabel")}
  </p>
  <input aria-label={t("hooks.ctaTopicPlaceholder")}
@@ -1699,7 +1699,7 @@ export default function HookStudio() {
  className={inputClass}
  />
 
- <p data-min-stars="2" className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p data-min-stars="2" className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("hooks.ctaGoalLabel")}
  </p>
  <div data-min-stars="2" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -1725,7 +1725,7 @@ export default function HookStudio() {
 
  <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
  <div>
- <p data-min-stars="2" className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("hooks.platformLabel")}</p>
+ <p data-min-stars="2" className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("hooks.platformLabel")}</p>
  <div data-min-stars="2" className="grid grid-cols-2 gap-2">
  {CTA_PLATFORMS.map((p) => (
  <button
@@ -1743,7 +1743,7 @@ export default function HookStudio() {
  </div>
  </div>
  <div data-min-stars="3">
- <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("hooks.toneLabel")} <span className="normal-case font-normal text-white/50">{t("hooks.optionalTag")}</span>
  </p>
  <input aria-label={t("hooks.tonePlaceholder")}
@@ -1864,13 +1864,13 @@ export default function HookStudio() {
  </span>
  <div>
  <h2 className="text-xl font-bold">{t("hooks.tab.preflight.label")}</h2>
- <p className="text-sm text-white/45">{t("hooks.preflightSub")}</p>
+ <p className="text-sm text-white/50">{t("hooks.preflightSub")}</p>
  </div>
  </div>
 
  <div className="mt-8 grid gap-4">
  <div>
- <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40" htmlFor="pf-title">
+ <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50" htmlFor="pf-title">
  {t("hooks.pfTitleLabel")}
  </label>
  <input
@@ -1883,7 +1883,7 @@ export default function HookStudio() {
  />
  </div>
  <div data-min-stars="3">
- <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40" htmlFor="pf-caption">
+ <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50" htmlFor="pf-caption">
  {t("hooks.pfCaptionLabel")}
  </label>
  <textarea
@@ -1897,7 +1897,7 @@ export default function HookStudio() {
  />
  </div>
  <div data-min-stars="3">
- <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40" htmlFor="pf-hashtags">
+ <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50" htmlFor="pf-hashtags">
  {t("hooks.hashtagsLabel")}
  </label>
  <input
@@ -1910,7 +1910,7 @@ export default function HookStudio() {
  />
  </div>
  <div data-min-stars="3">
- <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40" htmlFor="pf-desc">
+ <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50" htmlFor="pf-desc">
  {t("hooks.pfDescLabel")}
  </label>
  <textarea
@@ -1964,7 +1964,7 @@ export default function HookStudio() {
  {scorecard && typeof scorecard.score === "number" && (
  <div id="preflight-results" className="mt-8">
  <div className={`rounded-2xl border p-6 text-center ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/60"}`}>
- <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("hooks.viralReadiness")}
  </p>
  <p className={`mt-2 font-display text-6xl font-black ${scoreColor(scorecard.score)}`}>
@@ -2062,7 +2062,7 @@ export default function HookStudio() {
  )}
 
  {/* cross-link */}
- <p className="relative mt-8 text-center text-sm text-white/40">
+ <p className="relative mt-8 text-center text-sm text-white/50">
  {t("hooks.crossLinkBefore")}{" "}
  <span className="font-semibold text-primary">{t("coach.crossLinkBrand")}</span>{" "}
  {t("hooks.crossLinkAfter")}

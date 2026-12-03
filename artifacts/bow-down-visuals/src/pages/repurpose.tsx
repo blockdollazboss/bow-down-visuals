@@ -419,7 +419,7 @@ function StreamVodClips() {
           <label className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${isLight ? "border-[#C9A84C]/40 bg-[#F7ECD2]/70 hover:border-[#C9A84C]/70" : "border-white/15 bg-black/40 hover:border-primary/50"}`}>
             <Upload className="h-6 w-6 text-primary" />
             <span className="text-sm font-semibold">{file ? file.name : t("clipMaker.chooseFile")}</span>
-            <span className="text-xs text-white/40">{t("clipMaker.fileHint")}</span>
+            <span className="text-xs text-white/50">{t("clipMaker.fileHint")}</span>
             <input
               type="file"
               accept="video/*"
@@ -443,14 +443,14 @@ function StreamVodClips() {
                 setFile(null);
               }}
             />
-            <span className="text-xs text-white/40">{t("clipMaker.urlHint")}</span>
+            <span className="text-xs text-white/50">{t("clipMaker.urlHint")}</span>
           </div>
         </div>
 
         {/* Preferences */}
         <div className="mt-6 grid gap-5 sm:grid-cols-3">
           <div data-min-stars="2">
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">{t("clipMaker.clipLength")}</div>
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">{t("clipMaker.clipLength")}</div>
             <div className="flex gap-2">
               {CLIP_LENGTHS.map((len) => (
                 <button
@@ -468,7 +468,7 @@ function StreamVodClips() {
             </div>
           </div>
           <div data-min-stars="3">
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t("clipMaker.maxClips")} · <span className="text-primary">{maxClips}</span>
             </div>
             <input aria-label={t("clipMaker.maxClips")}
@@ -481,7 +481,7 @@ function StreamVodClips() {
             />
           </div>
           <div data-min-stars="2">
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">{t("clipMaker.vibe")}</div>
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">{t("clipMaker.vibe")}</div>
             <div className="flex gap-2">
               {VIBES.map((v) => (
                 <button
@@ -509,7 +509,7 @@ function StreamVodClips() {
           {analyzing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
           {analyzing ? t("clipMaker.analyzing") : t("clipMaker.findHighlights", { cost: ANALYZE_COST })}
         </button>
-        <p className="mt-2 text-center text-xs text-white/40">
+        <p className="mt-2 text-center text-xs text-white/50">
           {t("clipMaker.analyzeNote", { vibe })}
         </p>
       </section>
@@ -585,7 +585,7 @@ function StreamVodClips() {
                     </span>
                     <span className="mt-1 block text-sm text-white/55">{h.reason}</span>
                     {h.quote && (
-                      <span className="mt-1 block text-sm italic text-white/40">“{h.quote}”</span>
+                      <span className="mt-1 block text-sm italic text-white/50">“{h.quote}”</span>
                     )}
                   </span>
                 </button>
@@ -605,7 +605,7 @@ function StreamVodClips() {
                 ? t("clipMaker.selectToCut")
                 : t("clipMaker.cutClips", { count: selectedCount, cost: cutCost })}
           </button>
-          <p className="mt-2 text-center text-xs text-white/40">
+          <p className="mt-2 text-center text-xs text-white/50">
             {t("clipMaker.cutNote")}
           </p>
         </section>
@@ -645,7 +645,7 @@ function StreamVodClips() {
                   )}
                   <div className="p-3">
                     <div className="truncate text-sm font-bold">{c.title}</div>
-                    <div className="font-mono text-xs text-white/40">{formatClipTimestamp(c.startSec)}–{formatClipTimestamp(c.endSec)}</div>
+                    <div className="font-mono text-xs text-white/50">{formatClipTimestamp(c.startSec)}–{formatClipTimestamp(c.endSec)}</div>
                     {c.outputUrl && (
                       <>
                         <a
@@ -990,7 +990,7 @@ function SmartClipFinder() {
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
             />
-            <span className="text-xs text-white/40">{t("smartClips.urlHint")}</span>
+            <span className="text-xs text-white/50">{t("smartClips.urlHint")}</span>
           </div>
           <div className={`flex flex-col justify-center gap-2 rounded-xl border px-4 py-5 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
             <span className="flex items-center gap-2 text-sm font-semibold text-white/70">
@@ -1003,13 +1003,13 @@ function SmartClipFinder() {
               maxLength={300}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <span className="text-xs text-white/40">{t("smartClips.searchHint")}</span>
+            <span className="text-xs text-white/50">{t("smartClips.searchHint")}</span>
           </div>
         </div>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div>
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">{t("smartClips.countLabel")}</div>
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">{t("smartClips.countLabel")}</div>
             <div className="flex gap-2">
               {SMART_CLIP_COUNTS.map((n) => (
                 <button
@@ -1027,7 +1027,7 @@ function SmartClipFinder() {
             </div>
           </div>
           <div>
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">{t("smartClips.lengthLabel")}</div>
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">{t("smartClips.lengthLabel")}</div>
             <div className="flex gap-2">
               {SMART_CLIP_LENGTHS.map((len) => (
                 <button
@@ -1055,7 +1055,7 @@ function SmartClipFinder() {
             {finding ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
             {finding ? t("smartClips.finding") : t("smartClips.findButton")}
           </button>
-          <p className="text-xs text-white/40">{t("smartClips.findNote")}</p>
+          <p className="text-xs text-white/50">{t("smartClips.findNote")}</p>
         </div>
       </section>
 
@@ -1104,13 +1104,13 @@ function SmartClipFinder() {
                       {d.reason && <p className="mt-2 text-sm text-white/65">{d.reason}</p>}
                       {d.quote && (
                         <div className="mt-2">
-                          <div className="text-[11px] font-bold uppercase tracking-wide text-white/40">{t("smartClips.quoteLabel")}</div>
+                          <div className="text-[11px] font-bold uppercase tracking-wide text-white/50">{t("smartClips.quoteLabel")}</div>
                           <p className="mt-0.5 text-sm italic text-white/55">“{d.quote}”</p>
                         </div>
                       )}
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <label className="block">
-                          <span className="mb-1 flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-white/40">
+                          <span className="mb-1 flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-white/50">
                             <Clock className="h-3 w-3" /> {t("smartClips.startLabel")}
                           </span>
                           <input
@@ -1121,7 +1121,7 @@ function SmartClipFinder() {
                           />
                         </label>
                         <label className="block">
-                          <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-white/40">{t("smartClips.endLabel")}</span>
+                          <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-white/50">{t("smartClips.endLabel")}</span>
                           <input
                             className={`${inputClass} ${invalid ? "border-red-400/60" : ""}`}
                             value={d.endText}
@@ -1155,7 +1155,7 @@ function SmartClipFinder() {
                   {rendering ? <Loader2 className="h-5 w-5 animate-spin" /> : <Clapperboard className="h-5 w-5" />}
                   {rendering ? t("smartClips.rendering") : t("smartClips.renderButton", { n: keptValid.length })}
                 </button>
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-white/50">
                   {t("smartClips.renderCostNote", { per: SMART_CLIP_COST_PER_CLIP, total: keptValid.length * SMART_CLIP_COST_PER_CLIP })}
                 </p>
               </div>
@@ -1189,12 +1189,12 @@ function SmartClipFinder() {
                       </span>
                     )}
                   </div>
-                  <div className="mt-1 flex items-center gap-1.5 text-xs text-white/45">
+                  <div className="mt-1 flex items-center gap-1.5 text-xs text-white/50">
                     <Clock className="h-3.5 w-3.5" />
                     {formatClipTimestamp(c.startTime)}–{formatClipTimestamp(c.endTime)}
                   </div>
                   {c.reason && <p className="mt-2 text-sm text-white/65">{c.reason}</p>}
-                  {c.quote && <p className="mt-1 text-sm italic text-white/45">“{c.quote}”</p>}
+                  {c.quote && <p className="mt-1 text-sm italic text-white/50">“{c.quote}”</p>}
                   <a
                     href={c.url}
                     download
@@ -1618,7 +1618,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
             <label className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${isLight ? "border-[#C9A84C]/40 bg-[#F7ECD2]/70 hover:border-[#C9A84C]/70" : "border-white/15 bg-black/40 hover:border-primary/50"}`}>
               <Upload className="h-6 w-6 text-primary" />
               <span className="text-sm font-semibold">{file ? file.name : t("repurpose.step1.chooseFile")}</span>
-              <span className="text-xs text-white/40">{t("repurpose.step1.fromCameraRoll")}</span>
+              <span className="text-xs text-white/50">{t("repurpose.step1.fromCameraRoll")}</span>
               <input
                 type="file"
                 accept="video/*"
@@ -1642,7 +1642,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
                   setFile(null);
                 }}
               />
-              <span className="text-xs text-white/40">{t("repurpose.step1.urlNote")}</span>
+              <span className="text-xs text-white/50">{t("repurpose.step1.urlNote")}</span>
               {duetTitle !== null && (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                   <Scissors className="h-3.5 w-3.5 shrink-0" />
@@ -1663,7 +1663,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
               {analyzing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
               {analyzing ? t("repurpose.building") : t("repurpose.repurposeButton", { credits: PACK_CREDITS })}
             </button>
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-white/50">
               {t("repurpose.costNote", { pack: PACK_CREDITS, reroll: REROLL_CREDITS })}
             </p>
           </div>
@@ -1680,7 +1680,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
                   {a.summary && <p className="mt-1 max-w-2xl text-sm text-white/55">{a.summary}</p>}
                 </div>
                 <div className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-2 text-center">
-                  <div className="text-2xl font-black text-primary">{progress.done}<span className="text-white/40">/{progress.total}</span></div>
+                  <div className="text-2xl font-black text-primary">{progress.done}<span className="text-white/50">/{progress.total}</span></div>
                   <div className="text-[11px] uppercase tracking-wider text-white/50">{t("repurpose.packReady")}</div>
                 </div>
               </div>
@@ -1740,7 +1740,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
                     </div>
                     <div className="p-3">
                       <div className="truncate text-sm font-bold">{clip.title}</div>
-                      <div className="mt-0.5 text-xs text-white/40">
+                      <div className="mt-0.5 text-xs text-white/50">
                         {formatRepurposeTimestamp(clip.startSec)}–{formatRepurposeTimestamp(clip.endSec)}
                       </div>
                       {clip.outputUrl && (
@@ -1767,7 +1767,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
               {a.moments.some((m) => m.quote) && (
                 <div className="mt-4 space-y-1.5">
                   {a.moments.map((m) => (
-                    <p key={m.id} className="text-xs text-white/40">
+                    <p key={m.id} className="text-xs text-white/50">
                       <span className="font-semibold text-white/60">{m.title}:</span> {m.reason}
                       {m.quote && <span className="italic"> — “{m.quote}”</span>}
                     </p>
@@ -1816,7 +1816,7 @@ export default function Repurpose({ embedded }: { embedded?: boolean } = {}) {
                       )}
                     </div>
                     <div className="p-3">
-                      <p className="line-clamp-2 text-xs text-white/45" title={thumb.prompt}>{thumb.prompt}</p>
+                      <p className="line-clamp-2 text-xs text-white/50" title={thumb.prompt}>{thumb.prompt}</p>
                       <div className="mt-2 flex gap-2">
                         {thumb.imageUrl && (
                           <a

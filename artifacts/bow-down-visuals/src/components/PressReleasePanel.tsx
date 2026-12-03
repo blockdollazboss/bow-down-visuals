@@ -240,12 +240,12 @@ export default function PressReleasePanel({
         <div className="rounded-2xl border border-[#d4af37]/40 bg-[#d4af37]/[0.04] p-6 md:p-8">
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#d4af37]">{p("resultTitle")}</span>
-            <Button size="sm" variant="ghost" onClick={() => setRelease(null)} className="text-white/40 hover:text-white text-xs">
+            <Button size="sm" variant="ghost" onClick={() => setRelease(null)} className="text-white/50 hover:text-white text-xs">
               {p("dismiss")}
             </Button>
           </div>
 
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/40 mb-2">FOR IMMEDIATE RELEASE</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-white/50 mb-2">FOR IMMEDIATE RELEASE</p>
           <h3 className="text-2xl font-bold mb-3">{release.headline}</h3>
           <p className="text-sm text-white/80 leading-relaxed mb-4">
             {release.dateline ? <><span className="font-semibold">{release.dateline}</span> — </> : null}
@@ -257,12 +257,12 @@ export default function PressReleasePanel({
           {release.quote && (
             <blockquote className="border-l-2 border-[#d4af37]/60 pl-4 my-4 text-sm">
               <p className="text-white/85 italic">“{release.quote}”</p>
-              <cite className="text-white/40 not-italic">— {artistName.trim()}</cite>
+              <cite className="text-white/50 not-italic">— {artistName.trim()}</cite>
             </blockquote>
           )}
           {release.boilerplate && (
             <div className="mt-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-white/40 mb-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-white/50 mb-1">
                 {p("aboutLabel")} {artistName.trim()}
               </p>
               <p className="text-sm text-white/70 leading-relaxed">{release.boilerplate}</p>
@@ -270,7 +270,7 @@ export default function PressReleasePanel({
           )}
           {release.contactBlock.length > 0 && (
             <div className="mt-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-white/40 mb-1">###</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-white/50 mb-1">###</p>
               {release.contactBlock.map((line, i) => (
                 <p key={i} className="text-sm text-white/60">{line}</p>
               ))}
@@ -280,7 +280,7 @@ export default function PressReleasePanel({
           <div className="mt-6 rounded-xl border border-white/10 bg-black/40 p-4">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#d4af37]">{p("socialLabel")}</span>
-              <span className="text-xs text-white/40">{release.social.length}/280</span>
+              <span className="text-xs text-white/50">{release.social.length}/280</span>
             </div>
             <p className="text-sm text-white/80">{release.social}</p>
             <Button size="sm" variant="outline" onClick={() => copyText(release.social, setCopiedSocial)}
@@ -312,7 +312,7 @@ export default function PressReleasePanel({
             </Button>
           </div>
           {!kit && (
-            <p className="text-xs text-white/40 mt-3">{p("noKitHint")}</p>
+            <p className="text-xs text-white/50 mt-3">{p("noKitHint")}</p>
           )}
         </div>
       )}
@@ -348,7 +348,7 @@ export default function PressReleasePanel({
             <Input id={`press-release-fact-${i}`} value={f} onChange={(e) => setKeyFacts((l) => l.map((x, j) => (j === i ? e.target.value : x)))}
                    placeholder={p("placeholders.fact")} className={inputCls} />
             <Button size="sm" variant="ghost" aria-label="Remove fact" onClick={() => setKeyFacts((l) => l.filter((_, j) => j !== i))}
-                    className="text-white/40 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>
+                    className="text-white/50 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>
           </div>
         ))}
         <Button size="sm" variant="outline" onClick={() => setKeyFacts((l) => [...l, ""])}
@@ -407,11 +407,11 @@ export default function PressReleasePanel({
                         className="w-full flex items-center justify-between gap-2 text-left">
                   <div className="min-w-0">
                     <div className="font-medium text-sm truncate">{r.headline}</div>
-                    <div className="text-xs text-white/40">
+                    <div className="text-xs text-white/50">
                       {p(`types.${r.announcementType}`)} · {new Date(r.createdAt).toLocaleDateString()}
                     </div>
                   </div>
-                  <ChevronDown className={`h-4 w-4 text-white/40 shrink-0 transition-transform ${expandedId === r.id ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`h-4 w-4 text-white/50 shrink-0 transition-transform ${expandedId === r.id ? "rotate-180" : ""}`} />
                 </button>
                 {expandedId === r.id && (
                   <div className="mt-3 pt-3 border-t border-white/10">

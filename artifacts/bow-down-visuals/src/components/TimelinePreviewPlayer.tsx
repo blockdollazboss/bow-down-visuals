@@ -754,7 +754,7 @@ function TimelinePreviewPlayer({
               <Volume2 className="h-7 w-7 text-primary" />
             </div>
             <p className="text-sm font-black text-white">{t("timelinePreviewPlayer.tapToStartTitle")}</p>
-            <p className="text-xs text-white/40 text-center max-w-xs px-4">
+            <p className="text-xs text-white/50 text-center max-w-xs px-4">
               {t("timelinePreviewPlayer.tapToStartSub")}
             </p>
           </button>
@@ -848,7 +848,7 @@ function TimelinePreviewPlayer({
           className={`w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
             burnPreview
               ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
-              : "border-white/10 bg-white/[0.03] text-white/40 hover:text-white/60"
+              : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white/60"
           }`}
         >
           <Eye className="h-3.5 w-3.5" />
@@ -859,7 +859,7 @@ function TimelinePreviewPlayer({
         <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.06] bg-white/[0.02] text-[10px] text-white/50 leading-relaxed">
           <Tv2 className="h-3 w-3 shrink-0 mt-0.5 text-white/50" />
           <span>
-            <strong className="text-white/40">{t("timelinePreviewPlayer.pipStrong")}</strong>{t("timelinePreviewPlayer.pipTail")}
+            <strong className="text-white/50">{t("timelinePreviewPlayer.pipStrong")}</strong>{t("timelinePreviewPlayer.pipTail")}
           </span>
         </div>
 
@@ -927,7 +927,7 @@ function TimelinePreviewPlayer({
             >
               <span>{s.section || `#${i + 1}`}</span>
               <span className="text-white/50 text-[8px]">{fmt(offsets[i] ?? 0)}</span>
-              {!s.demoClipUrl && <span className="text-white/15 text-[8px]">{t("timelinePreviewPlayer.noClipLabel")}</span>}
+              {!s.demoClipUrl && <span className="text-white/50 text-[8px]">{t("timelinePreviewPlayer.noClipLabel")}</span>}
             </button>
           ))}
         </div>

@@ -138,7 +138,7 @@ export default function FeedPage() {
           </button>
         </div>
       </div>
-      <p className="mb-4 text-xs text-neutral-500">
+      <p className="mb-4 text-xs text-neutral-400">
         {view === "drops"
           ? t("worldSocialDesk.hallViewDropsNote")
           : mode === "chrono"
@@ -228,7 +228,7 @@ export default function FeedPage() {
               <div className="mt-4 space-y-4">{posts.slice(4).map(renderPost)}</div>
             )}
             <div ref={sentinel} />
-            {loadingMore && <p className="mt-6 text-center text-xs text-neutral-500">{t("feed.loading_more")}</p>}
+            {loadingMore && <p className="mt-6 text-center text-xs text-neutral-400">{t("feed.loading_more")}</p>}
             {!hasMore && posts.length > 0 && <p className="mt-6 text-center text-xs text-neutral-600">{t("feed.you_re_all_caught_up")}</p>}
           </div>
         </div>

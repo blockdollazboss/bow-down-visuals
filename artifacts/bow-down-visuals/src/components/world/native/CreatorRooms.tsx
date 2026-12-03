@@ -309,7 +309,7 @@ function CreatorRoomDressingPicker({
                       </span>
                     )}
                     {locked && lockReason && (
-                      <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+                      <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                         {lockReason}
                       </span>
                     )}
@@ -857,7 +857,7 @@ export function CreatorRoomsDirectory({
         onEnterCreatorRoom={onEnterCreatorRoom}
       />
       {others.map((r) => row(r, false))}
-      <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t("worldCreatorRooms.dirFooter")}
       </p>
     </div>
@@ -1382,7 +1382,7 @@ export function CreatorRoomStation({
             </button>
           ))}
         </div>
-        <p className={`px-1 pt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`px-1 pt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {tr("worldCreatorRooms.stationFrontRowFooter", { name: detail.displayName })}
         </p>
       </div>
@@ -1454,7 +1454,7 @@ export function CreatorRoomStation({
             </div>
           );
         })}
-        <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {tr("worldCreatorRooms.stationMusicFooter")}
         </p>
       </div>
@@ -1516,7 +1516,7 @@ export function CreatorRoomStation({
             </button>
           </div>
         </div>
-        <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {tr("worldCreatorRooms.stationScreenFooter")}
         </p>
       </div>
@@ -2329,7 +2329,7 @@ function CreatorStorePanel({ detail, isLight, isGuest }: { detail: CreatorRoomDe
       )}
       {note && <p className={`px-1 text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{note}</p>}
       {buyError && <p className="px-1 text-xs font-semibold text-red-400">{buyError}</p>}
-      <p className={`inline-flex items-center gap-1.5 px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`inline-flex items-center gap-1.5 px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         <Home className="h-3.5 w-3.5 text-[#d4af37]" />
         {t("worldCreatorRooms.storeFooter")}
       </p>

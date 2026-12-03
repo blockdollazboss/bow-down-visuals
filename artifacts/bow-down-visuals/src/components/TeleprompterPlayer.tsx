@@ -184,7 +184,7 @@ export function TeleprompterPlayer({ script, onClose }: TeleprompterPlayerProps)
             <h2 className="text-lg font-bold leading-tight truncate">
               {t("scriptWriter.teleprompterTitle")}
             </h2>
-            <p className="text-xs text-white/45">
+            <p className="text-xs text-white/50">
               {t("scriptWriter.teleprompterWords", { count: wordCount })} ·{" "}
               {t("scriptWriter.teleprompterReadTime", { min: readMinutes })}
             </p>

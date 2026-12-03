@@ -229,12 +229,12 @@ export default function ScriptWriter() {
                   {t("scriptWriter.hookHintLabel")}
                 </p>
                 <p className="mt-1 text-sm font-semibold leading-relaxed text-white">“{hookHint}”</p>
-                <p className="mt-1 text-xs text-white/45">{t("scriptWriter.hookHintBlurb")}</p>
+                <p className="mt-1 text-xs text-white/50">{t("scriptWriter.hookHintBlurb")}</p>
               </div>
               <button
                 onClick={() => setHookHint(null)}
                 aria-label={t("scriptWriter.dismiss")}
-                className="shrink-0 rounded-lg p-1 text-white/40 transition hover:bg-white/10 hover:text-white"
+                className="shrink-0 rounded-lg p-1 text-white/50 transition hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -265,7 +265,7 @@ export default function ScriptWriter() {
                       <p.icon className="w-4 h-4 text-amber-300" />
                       {t(p.labelKey)}
                     </span>
-                    <span className="block text-xs text-white/45 mt-0.5">{t(p.blurbKey)}</span>
+                    <span className="block text-xs text-white/50 mt-0.5">{t(p.blurbKey)}</span>
                   </button>
                 ))}
               </div>
@@ -283,7 +283,7 @@ export default function ScriptWriter() {
                       <Clock className="w-4 h-4 text-amber-300" />
                       {t(l.labelKey)}
                     </span>
-                    <span className="block text-xs text-white/45 mt-0.5">{t(l.blurbKey)}</span>
+                    <span className="block text-xs text-white/50 mt-0.5">{t(l.blurbKey)}</span>
                   </button>
                 ))}
               </div>
@@ -301,7 +301,7 @@ export default function ScriptWriter() {
                       <Zap className="w-4 h-4 text-amber-300" />
                       {t(tn.labelKey)}
                     </span>
-                    <span className="block text-xs text-white/45 mt-0.5">{t(tn.blurbKey)}</span>
+                    <span className="block text-xs text-white/50 mt-0.5">{t(tn.blurbKey)}</span>
                   </button>
                 ))}
               </div>
@@ -353,7 +353,7 @@ export default function ScriptWriter() {
             )}
           </button>
           {!user && (
-            <p className="text-sm text-white/40 mt-2">{t("scriptWriter.signInPrompt")}</p>
+            <p className="text-sm text-white/50 mt-2">{t("scriptWriter.signInPrompt")}</p>
           )}
         </section>
 
@@ -478,7 +478,7 @@ export default function ScriptWriter() {
                           {r.at}
                         </span>
                         {r.tactic && (
-                          <span className="text-[11px] uppercase tracking-wide text-white/45 border border-white/15 rounded-full px-2 py-0.5">
+                          <span className="text-[11px] uppercase tracking-wide text-white/50 border border-white/15 rounded-full px-2 py-0.5">
                             {r.tactic}
                           </span>
                         )}

@@ -72,7 +72,7 @@ describe("the locations library — a failed load is never a cached empty librar
       studio.indexOf("/* ─── Scene card"),
     );
     const errIdx = picker.indexOf('t("sceneStudio.locationsLoadFailed")');
-    const spinIdx = picker.indexOf('<Loader2 className="h-5 w-5 animate-spin text-white/40" />');
+    const spinIdx = picker.indexOf('<Loader2 className="h-5 w-5 animate-spin text-white/50" />');
     const emptyIdx = picker.indexOf('t("sceneStudio.noLocations")');
     expect(errIdx).toBeGreaterThan(-1);
     expect(spinIdx).toBeGreaterThan(errIdx);

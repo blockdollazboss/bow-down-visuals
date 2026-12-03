@@ -204,7 +204,7 @@ export function NotificationsBell() {
                     <span className="mt-0.5 shrink-0">{kindIcon(n.kind)}</span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold leading-snug">{n.title}</p>
-                      {n.body && <p className="mt-0.5 truncate text-xs text-white/45">{n.body}</p>}
+                      {n.body && <p className="mt-0.5 truncate text-xs text-white/50">{n.body}</p>}
                       <p className="mt-1 text-[11px] text-white/50">{timeAgo(n.created_at)} {t("notificationsBell.ago")}</p>
                     </div>
                     {!n.is_read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#e8c86a]" />}

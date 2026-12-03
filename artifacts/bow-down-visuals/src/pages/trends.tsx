@@ -295,7 +295,7 @@ export default function TrendPredictor() {
         {/* ── INPUTS ─────────────────────────────────────────────────── */}
         <div className={`${isLight ? "relative mt-10 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-10" : "relative mt-10 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-10"}`}>
           {/* niche */}
-          <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("trends.yourNiche")}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -325,7 +325,7 @@ export default function TrendPredictor() {
           />
 
           {/* platforms */}
-          <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("trends.whereDoYouPost")}
           </p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -357,7 +357,7 @@ export default function TrendPredictor() {
           </div>
 
           {/* audience */}
-          <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("trends.audienceSize")}
           </p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -376,7 +376,7 @@ export default function TrendPredictor() {
                   <span className={`block text-sm font-bold ${selected ? "text-white" : "text-white/60"}`}>
                     {t(a.labelKey)}
                   </span>
-                  <span className="mt-0.5 block text-xs text-white/40">{t(a.blurbKey)}</span>
+                  <span className="mt-0.5 block text-xs text-white/50">{t(a.blurbKey)}</span>
                 </button>
               );
             })}
@@ -402,7 +402,7 @@ export default function TrendPredictor() {
               )}
             </button>
             {!user && (
-              <p className="mt-3 text-xs text-white/40">{t("trends.signInToForecast")}</p>
+              <p className="mt-3 text-xs text-white/50">{t("trends.signInToForecast")}</p>
             )}
             {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}
             {error && !outOfCredits && (
@@ -437,7 +437,7 @@ export default function TrendPredictor() {
                       </span>
                       <div>
                         <h3 className="font-display text-lg font-black leading-snug">{trend.trend}</h3>
-                        <p className="mt-0.5 text-xs uppercase tracking-widest text-white/40">
+                        <p className="mt-0.5 text-xs uppercase tracking-widest text-white/50">
                           {trend.timeframe}
                         </p>
                       </div>
@@ -464,7 +464,7 @@ export default function TrendPredictor() {
 
                   {trend.earlySignals.length > 0 && (
                     <div className="mt-4">
-                      <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                      <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
                         <Eye className="h-3 w-3" aria-hidden="true" /> {t("trends.earlySignals")}
                       </p>
                       <div className="flex flex-wrap gap-2">
@@ -522,7 +522,7 @@ export default function TrendPredictor() {
                         </p>
                         <button
                           onClick={() => { setIdeasFor(null); setIdeas([]); }}
-                          className="text-white/40 transition hover:text-white"
+                          className="text-white/50 transition hover:text-white"
                           aria-label={t("trends.closeIdeas")}
                         >
                           <X className="h-4 w-4" aria-hidden="true" />

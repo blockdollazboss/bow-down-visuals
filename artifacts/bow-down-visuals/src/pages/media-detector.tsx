@@ -319,7 +319,7 @@ export default function MediaDetector() {
         >
           <UploadCloud className="h-10 w-10 mx-auto mb-3 text-amber-400/80" />
           <p className="font-bold text-lg">{t("mediaDetector.dropHint")}</p>
-          <p className="text-white/40 text-sm mt-1">{t("mediaDetector.fileTypes")}</p>
+          <p className="text-white/50 text-sm mt-1">{t("mediaDetector.fileTypes")}</p>
           <input
             ref={fileRef}
             type="file"
@@ -398,7 +398,7 @@ export default function MediaDetector() {
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <KindIcon className="h-4 w-4 text-white/40 shrink-0" />
+                      <KindIcon className="h-4 w-4 text-white/50 shrink-0" />
                       <p className="text-sm font-bold truncate">
                         {item.file ? item.file.name : item.mediaUrl}
                       </p>
@@ -494,7 +494,7 @@ function DetectionResult({ detection }: { detection: Detection }) {
       </div>
 
       {detection.frameNotes && detection.frameNotes.length > 0 && (
-        <div className="mt-3 text-xs text-white/45 space-y-1">
+        <div className="mt-3 text-xs text-white/50 space-y-1">
           {detection.frameNotes.map((n, i) => (
             <p key={i}>• {n}</p>
           ))}
@@ -503,7 +503,7 @@ function DetectionResult({ detection }: { detection: Detection }) {
 
       {detection.signals && detection.signals.length > 0 && (
         <div className="mt-3">
-          <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-2 flex items-center gap-1">
+          <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-2 flex items-center gap-1">
             {t("mediaDetector.detectedSignals")} <ChevronRight className="h-3 w-3" />
           </p>
           <div className="space-y-2">

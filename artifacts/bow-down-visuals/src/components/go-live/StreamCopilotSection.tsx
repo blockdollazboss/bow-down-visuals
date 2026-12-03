@@ -138,16 +138,16 @@ export default function StreamCopilotSection() {
           <div className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("streamCopilot.titleLabel", { defaultValue: "Stream title *" })}</label>
+                <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("streamCopilot.titleLabel", { defaultValue: "Stream title *" })}</label>
                 <input aria-label={t("streamCopilot.titleLabel", { defaultValue: "Stream title *" })} value={streamTitle} onChange={(e) => setStreamTitle(e.target.value)} className={`${inputClass} mt-1.5`} maxLength={200} />
               </div>
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("streamCopilot.topicLabel", { defaultValue: "Topic / game *" })}</label>
+                <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("streamCopilot.topicLabel", { defaultValue: "Topic / game *" })}</label>
                 <input aria-label={t("streamCopilot.topicLabel", { defaultValue: "Topic / game *" })} value={topic} onChange={(e) => setTopic(e.target.value)} className={`${inputClass} mt-1.5`} maxLength={300} />
               </div>
             </div>
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("streamCopilot.platformLabel", { defaultValue: "Platform" })}</label>
+              <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("streamCopilot.platformLabel", { defaultValue: "Platform" })}</label>
               <div className="flex gap-2 mt-1.5">
                 {["TikTok", "YouTube", "Twitch", "Instagram"].map((p) => (
                   <button key={p} type="button" onClick={() => setPlatform(p)}
@@ -183,7 +183,7 @@ export default function StreamCopilotSection() {
         ) : (
           <div className="space-y-4">
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("streamCopilot.recapLabel", { defaultValue: "Post-stream recap with timestamps *" })}
               </label>
               <textarea aria-label={t("streamCopilot.recapLabel", { defaultValue: "Post-stream recap with timestamps *" })} value={recap} onChange={(e) => setRecap(e.target.value)}
@@ -203,7 +203,7 @@ export default function StreamCopilotSection() {
                     <p className="text-[11px] font-bold text-primary uppercase tracking-widest">{m.timestampHint}</p>
                     <p className="text-sm font-black text-white mt-1">{m.title}</p>
                     <p className="text-sm text-white/70 mt-1.5">{m.description}</p>
-                    <p className="text-xs text-white/40 mt-1.5 italic">{m.whyItWorks}</p>
+                    <p className="text-xs text-white/50 mt-1.5 italic">{m.whyItWorks}</p>
                   </div>
                 ))}
               </div>

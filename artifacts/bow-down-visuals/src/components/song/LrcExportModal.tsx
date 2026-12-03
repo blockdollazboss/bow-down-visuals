@@ -321,7 +321,7 @@ export function LrcExportModal({ open, onClose, source }: LrcExportModalProps) {
             <h2 className="mt-1 text-xl font-black text-white">
               {t("lrcExport.title")} <span className="text-primary">(.lrc)</span>
             </h2>
-            <p className="mt-0.5 truncate text-xs text-white/45">
+            <p className="mt-0.5 truncate text-xs text-white/50">
               {source.artistName ? `${source.artistName} — ` : ""}{source.title}
             </p>
           </div>
@@ -411,7 +411,7 @@ export function LrcExportModal({ open, onClose, source }: LrcExportModalProps) {
                           style={{ width: `${duration ? Math.min(100, (curTime / duration) * 100) : 0}%` }}
                         />
                       </div>
-                      <p className="mt-1.5 text-[11px] text-white/40">
+                      <p className="mt-1.5 text-[11px] text-white/50">
                         {t("lrcExport.tapHint", { done: stampedCount, total: lyricLines.length })}
                       </p>
                     </div>
@@ -481,7 +481,7 @@ export function LrcExportModal({ open, onClose, source }: LrcExportModalProps) {
                           <span className={`w-14 shrink-0 font-mono text-xs ${stamped ? "text-emerald-300" : "text-white/50"}`}>
                             {stamped ? `[${fmtClock(stamps[i]!)}]` : "–:––"}
                           </span>
-                          <span className={`flex-1 truncate ${current ? "font-bold text-white" : stamped ? "text-white/70" : "text-white/40"}`}>
+                          <span className={`flex-1 truncate ${current ? "font-bold text-white" : stamped ? "text-white/70" : "text-white/50"}`}>
                             {line}
                           </span>
                           {current && <span className="h-2 w-2 shrink-0 animate-ping rounded-full bg-primary" />}
@@ -528,7 +528,7 @@ export function LrcExportModal({ open, onClose, source }: LrcExportModalProps) {
                     >
                       {playing ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
                     </button>
-                    <p className="text-xs text-white/45">{t("lrcExport.reviewHint")}</p>
+                    <p className="text-xs text-white/50">{t("lrcExport.reviewHint")}</p>
                     {!hasReuse && (
                       <button
                         onClick={() => setMode("tap")}
@@ -562,7 +562,7 @@ export function LrcExportModal({ open, onClose, source }: LrcExportModalProps) {
                       </div>
                     ))}
                     {timed.length === 0 && (
-                      <p className="rounded-xl border border-white/10 p-4 text-center text-xs text-white/40">
+                      <p className="rounded-xl border border-white/10 p-4 text-center text-xs text-white/50">
                         {t("lrcExport.noTimedLines")}
                       </p>
                     )}
@@ -636,7 +636,7 @@ export function LrcExportModal({ open, onClose, source }: LrcExportModalProps) {
               )}
 
               {/* honesty label — always visible */}
-              <p className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-[11px] leading-relaxed text-white/40">
+              <p className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-[11px] leading-relaxed text-white/50">
                 {t("lrcExport.honestyNote")}
               </p>
             </>

@@ -351,7 +351,7 @@ export default function JewelryStudio() {
                     ? isLight ? "bg-[#C9A84C]/15 text-[#7A5A12]" : "bg-[#C9A84C]/20 text-[#E3C566]"
                     : done
                       ? "text-[#C9A84C] hover:bg-[#C9A84C]/10"
-                      : "text-zinc-600"
+                      : "text-zinc-400"
                 }`}
               >
                 {done ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
@@ -401,7 +401,7 @@ export default function JewelryStudio() {
                 <>
                   <Upload className="h-10 w-10 text-[#C9A84C]" />
                   <span className={`${isLight ? "text-sm text-[#2A1E07]" : "text-sm text-zinc-300"}`}>{t("jewelry.uploadLogo")}</span>
-                  <span className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.uploadFormats")}</span>
+                  <span className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-400"}`}>{t("jewelry.uploadFormats")}</span>
                 </>
               )}
             </button>
@@ -419,7 +419,7 @@ export default function JewelryStudio() {
             )}
             {hubLogos.length > 0 && !logoPreview && (
               <div className="mt-4">
-                <p className={`${isLight ? "text-xs font-semibold uppercase tracking-widest text-[#8A7A56] mb-2" : "text-xs font-semibold uppercase tracking-widest text-zinc-500 mb-2"}`}>{t("jewelry.useMyLogo", { defaultValue: "Or use a logo you already made" })}</p>
+                <p className={`${isLight ? "text-xs font-semibold uppercase tracking-widest text-[#8A7A56] mb-2" : "text-xs font-semibold uppercase tracking-widest text-zinc-400 mb-2"}`}>{t("jewelry.useMyLogo", { defaultValue: "Or use a logo you already made" })}</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {hubLogos.slice(0, 6).map((l) => (
                     <button aria-label={l.label}
@@ -453,12 +453,12 @@ export default function JewelryStudio() {
               <button onClick={() => setCategory("jewelry")} className={optBtn(category === "jewelry") + " !p-4 text-center"}>
                 <Gem className="mx-auto mb-1 h-6 w-6 text-[#DDBB62]" />
                 <div className="font-bold">{t("jewelry.jewelry")}</div>
-                <div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.jewelryBlurb")}</div>
+                <div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-400"}`}>{t("jewelry.jewelryBlurb")}</div>
               </button>
               <button onClick={() => setCategory("apparel")} className={optBtn(category === "apparel") + " !p-4 text-center"}>
                 <Shirt className="mx-auto mb-1 h-6 w-6 text-[#DDBB62]" />
                 <div className="font-bold">{t("jewelry.apparel")}</div>
-                <div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.apparelBlurb")}</div>
+                <div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-400"}`}>{t("jewelry.apparelBlurb")}</div>
               </button>
             </div>
           </div>
@@ -552,20 +552,20 @@ export default function JewelryStudio() {
                       value={jOpts.nfcUrl}
                       onChange={(e) => setJOpts({ ...jOpts, nfcUrl: e.target.value })}
                       placeholder="https://your-business-card.com/you"
-                      className="mt-3 w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600"
+                      className="mt-3 w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-400"
                     />
                   )}
                 </div>
                 <div>
                   <h3 className={`${isLight ? "mb-2 text-sm font-semibold uppercase tracking-widest text-[#6B5B36]" : "mb-2 text-sm font-semibold uppercase tracking-widest text-zinc-400"}`}>
-                    {t("jewelry.designNotes")} <span className="text-zinc-600">{t("jewelry.optional")}</span>
+                    {t("jewelry.designNotes")} <span className="text-zinc-400">{t("jewelry.optional")}</span>
                   </h3>
                   <textarea aria-label={t("jewelry.jewelryNotesPh")}
                     value={jOpts.notes}
                     onChange={(e) => setJOpts({ ...jOpts, notes: e.target.value })}
                     placeholder={t("jewelry.jewelryNotesPh")}
                     rows={2}
-                    className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm placeholder:text-zinc-600"
+                    className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm placeholder:text-zinc-400"
                   />
                 </div>
               </div>
@@ -598,13 +598,13 @@ export default function JewelryStudio() {
                       value={aOpts.color}
                       onChange={(e) => setAOpts({ ...aOpts, color: e.target.value })}
                       placeholder={t("jewelry.garmentColorPh")}
-                      className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm placeholder:text-zinc-600"
+                      className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm placeholder:text-zinc-400"
                     />
                   </div>
                 </div>
                 <div>
                   <h3 className={`${isLight ? "mb-2 text-sm font-semibold uppercase tracking-widest text-[#6B5B36]" : "mb-2 text-sm font-semibold uppercase tracking-widest text-zinc-400"}`}>
-                    {t("jewelry.unitsLabel")} <span className="text-zinc-600">{t("jewelry.unitsNote")}</span>
+                    {t("jewelry.unitsLabel")} <span className="text-zinc-400">{t("jewelry.unitsNote")}</span>
                   </h3>
                   <input aria-label={t("jewelry.unitsLabel")}
                     type="number" min={1} max={1000} value={qty}
@@ -614,14 +614,14 @@ export default function JewelryStudio() {
                 </div>
                 <div>
                   <h3 className={`${isLight ? "mb-2 text-sm font-semibold uppercase tracking-widest text-[#6B5B36]" : "mb-2 text-sm font-semibold uppercase tracking-widest text-zinc-400"}`}>
-                    {t("jewelry.designNotes")} <span className="text-zinc-600">{t("jewelry.optional")}</span>
+                    {t("jewelry.designNotes")} <span className="text-zinc-400">{t("jewelry.optional")}</span>
                   </h3>
                   <textarea aria-label={t("jewelry.apparelNotesPh")}
                     value={aOpts.notes}
                     onChange={(e) => setAOpts({ ...aOpts, notes: e.target.value })}
                     placeholder={t("jewelry.apparelNotesPh")}
                     rows={2}
-                    className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm placeholder:text-zinc-600"
+                    className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm placeholder:text-zinc-400"
                   />
                 </div>
               </div>
@@ -645,7 +645,7 @@ export default function JewelryStudio() {
               ) : previewUrl ? (
                 <img src={previewUrl} alt={t("jewelry.previewAlt")} className="h-full w-full object-cover" />
               ) : (
-                <div className={`${isLight ? "px-6 text-sm text-[#8A7A56]" : "px-6 text-sm text-zinc-500"}`}>
+                <div className={`${isLight ? "px-6 text-sm text-[#8A7A56]" : "px-6 text-sm text-zinc-400"}`}>
                   {t("jewelry.previewCtaHit")} <span className="font-semibold text-[#E8CE7A]">{t("jewelry.generatePreview")}</span> {t("jewelry.previewCtaRest", { material: t(category === "jewelry" ? "jewelry.goldWord" : "jewelry.merchWord") })}
                 </div>
               )}
@@ -661,7 +661,7 @@ export default function JewelryStudio() {
                 </button>
               )}
             </div>
-            <p className={`${isLight ? "mt-3 text-xs text-[#8A7A56]" : "mt-3 text-xs text-zinc-500"}`}>
+            <p className={`${isLight ? "mt-3 text-xs text-[#8A7A56]" : "mt-3 text-xs text-zinc-400"}`}>
               {t("jewelry.previewNote")}
             </p>
           </div>
@@ -699,12 +699,12 @@ export default function JewelryStudio() {
                       <CheckCircle2 className="h-5 w-5 text-green-400" /> {t("jewelry.stlReady")}
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
-                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.facets")}</div><div className="font-bold">{stlInfo.facetCount.toLocaleString()}</div></div>
-                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.size")}</div><div className="font-bold">{stlInfo.widthMm} × {stlInfo.heightMm} mm</div></div>
-                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.estWeight")}</div><div className="font-bold">{stlInfo.weightG} g {stlInfo.metal.split(" ")[0]}</div></div>
-                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.nfcCavity")}</div><div className="font-bold">{stlInfo.nfcPocket ? t("jewelry.nfcYes") : t("jewelry.nfcNo")}</div></div>
-                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.metal")}</div><div className="font-bold">{stlInfo.metal}</div></div>
-                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.format")}</div><div className="font-bold">{t("jewelry.binaryStl")}</div></div>
+                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-400"}`}>{t("jewelry.facets")}</div><div className="font-bold">{stlInfo.facetCount.toLocaleString()}</div></div>
+                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-400"}`}>{t("jewelry.size")}</div><div className="font-bold">{stlInfo.widthMm} × {stlInfo.heightMm} mm</div></div>
+                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-400"}`}>{t("jewelry.estWeight")}</div><div className="font-bold">{stlInfo.weightG} g {stlInfo.metal.split(" ")[0]}</div></div>
+                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-400"}`}>{t("jewelry.nfcCavity")}</div><div className="font-bold">{stlInfo.nfcPocket ? t("jewelry.nfcYes") : t("jewelry.nfcNo")}</div></div>
+                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-400"}`}>{t("jewelry.metal")}</div><div className="font-bold">{stlInfo.metal}</div></div>
+                      <div className={`${isLight ? "rounded-lg bg-[#C9A84C]/15 p-2" : "rounded-lg bg-black/50 p-2"}`}><div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-400"}`}>{t("jewelry.format")}</div><div className="font-bold">{t("jewelry.binaryStl")}</div></div>
                     </div>
                     <p className={`${isLight ? "mt-3 text-xs text-[#6B5B36]" : "mt-3 text-xs text-zinc-400"}`}>{stlInfo.pieceNote}</p>
                     <div className="mt-4 flex flex-wrap gap-3">
@@ -741,7 +741,7 @@ export default function JewelryStudio() {
                   <div className="mt-1 text-3xl font-black text-[#E8CE7A]">
                     {money(estimate.totalLowUSD)} – {money(estimate.totalHighUSD)}
                   </div>
-                  <div className={`${isLight ? "mt-1 text-xs text-[#8A7A56]" : "mt-1 text-xs text-zinc-500"}`}>
+                  <div className={`${isLight ? "mt-1 text-xs text-[#8A7A56]" : "mt-1 text-xs text-zinc-400"}`}>
                     {t("jewelry.turnaround", { low: estimate.turnaroundWeeks[0], high: estimate.turnaroundWeeks[1] })}
                     {category === "apparel" && <> · {t("jewelry.units", { qty })}</>}
                   </div>
@@ -753,7 +753,7 @@ export default function JewelryStudio() {
                         <span className={`${isLight ? "font-semibold text-[#2A1E07]" : "font-semibold text-zinc-100"}`}>{l.label}</span>
                         <span className="font-bold text-[#E8CE7A]">{money(l.lowUSD)} – {money(l.highUSD)}</span>
                       </div>
-                      <p className={`${isLight ? "mt-1 text-xs text-[#8A7A56]" : "mt-1 text-xs text-zinc-500"}`}>{l.note}</p>
+                      <p className={`${isLight ? "mt-1 text-xs text-[#8A7A56]" : "mt-1 text-xs text-zinc-400"}`}>{l.note}</p>
                     </div>
                   ))}
                 </div>
@@ -874,17 +874,17 @@ export default function JewelryStudio() {
 
         {/* Nav */}
         <div className="mt-8 flex items-center justify-between">
-          <button onClick={() => go(step - 1)} disabled={step === 0} className={ghostBtn + " disabled:opacity-30"}>
+          <button onClick={() => go(step - 1)} disabled={step === 0} className={ghostBtn + " disabled:opacity-50"}>
             <ArrowLeft className="h-4 w-4" /> {t("jewelry.back")}
           </button>
           {step < STEPS.length - 1 ? (
-            <button onClick={() => go(step + 1)} disabled={!canContinue()} className={goldBtn + " disabled:opacity-30"}>
+            <button onClick={() => go(step + 1)} disabled={!canContinue()} className={goldBtn + " disabled:opacity-50"}>
               {step === 0 && !logoFile ? t("jewelry.uploadToContinue")
                 : step === 2 && !previewUrl ? t("jewelry.previewToContinue")
                 : <>{t("jewelry.continue")} <ArrowRight className="h-4 w-4" /></>}
             </button>
           ) : (
-            <div className={`${isLight ? "text-sm text-[#8A7A56]" : "text-sm text-zinc-500"}`}> {t("jewelry.kingShark")}</div>
+            <div className={`${isLight ? "text-sm text-[#8A7A56]" : "text-sm text-zinc-400"}`}> {t("jewelry.kingShark")}</div>
           )}
         </div>
       </div>
@@ -902,7 +902,7 @@ export default function JewelryStudio() {
           <div className="flex items-center justify-between border-b border-[#C9A84C]/20 bg-[#C9A84C]/10 px-4 py-3">
             <div>
               <div className={`${isLight ? "text-sm font-bold text-[#7A5A12]" : "text-sm font-bold text-[#E3C566]"}`}> {t("jewelry.consultName")}</div>
-              <div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-500"}`}>{t("jewelry.consultCost", { cost: catalog?.consultCreditCost ?? CONSULT_COST_FALLBACK })}</div>
+              <div className={`${isLight ? "text-xs text-[#8A7A56]" : "text-xs text-zinc-400"}`}>{t("jewelry.consultCost", { cost: catalog?.consultCreditCost ?? CONSULT_COST_FALLBACK })}</div>
             </div>
             <button aria-label="Close" onClick={() => setConsultOpen(false)} className={`${isLight ? "text-[#6B5B36] hover:text-[#2A1E07]" : "text-zinc-400 hover:text-white"}`}>
               <X className="h-5 w-5" />
@@ -910,7 +910,7 @@ export default function JewelryStudio() {
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto p-4">
             {consultMsgs.length === 0 && (
-              <p className={`${isLight ? "text-sm text-[#8A7A56]" : "text-sm text-zinc-500"}`}>
+              <p className={`${isLight ? "text-sm text-[#8A7A56]" : "text-sm text-zinc-400"}`}>
                 {t("jewelry.consultIntro")}
               </p>
             )}
@@ -919,7 +919,7 @@ export default function JewelryStudio() {
                 {m.content}
               </div>
             ))}
-            {consultBusy && <div className={`${isLight ? "text-sm text-[#8A7A56]" : "text-sm text-zinc-500"}`}><Loader2 className="inline h-4 w-4 animate-spin" /> {t("jewelry.thinking")}</div>}
+            {consultBusy && <div className={`${isLight ? "text-sm text-[#8A7A56]" : "text-sm text-zinc-400"}`}><Loader2 className="inline h-4 w-4 animate-spin" /> {t("jewelry.thinking")}</div>}
             <div ref={consultEndRef} />
           </div>
           <div className="flex gap-2 border-t border-[#C9A84C]/20 p-3">
@@ -928,7 +928,7 @@ export default function JewelryStudio() {
               onChange={(e) => setConsultInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendConsult()}
               placeholder={t("jewelry.consultPlaceholder")}
-              className="flex-1 rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm placeholder:text-zinc-600"
+              className="flex-1 rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-sm placeholder:text-zinc-400"
             />
             <button onClick={sendConsult} disabled={consultBusy || !consultInput.trim()} className="rounded-lg bg-[#C9A84C] px-4 py-2 text-sm font-bold text-black disabled:opacity-50">
               {t("jewelry.send")}

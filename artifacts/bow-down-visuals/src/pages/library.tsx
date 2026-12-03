@@ -252,7 +252,7 @@ export default function Library() {
         {recentTemplates.length > 0 && tab === "templates" && !q && (
           <SectionBoundary name="library-recent">
           <div className="mb-10">
-            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-white/40 mb-4">
+            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-white/50 mb-4">
               <Clock className="h-4 w-4" /> {t("library.recentlyUsed", { defaultValue: "Recently used" })}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -409,7 +409,7 @@ function TemplateCard({ tpl, compact, isFav, onFav, onUse, t }: {
       </div>
       <div className="p-4">
         <h3 className="font-bold text-white truncate">{tpl.title}</h3>
-        {!compact && <p className="text-xs text-white/45 mt-1 line-clamp-2 leading-relaxed">{tpl.blurb}</p>}
+        {!compact && <p className="text-xs text-white/50 mt-1 line-clamp-2 leading-relaxed">{tpl.blurb}</p>}
         <div className="flex items-center justify-between mt-3">
           <span className="text-[10px] font-bold uppercase tracking-widest text-[#e8c86a]/80">{tpl.toolLabel}</span>
           <Link href={tpl.useUrl} onClick={onUse}
@@ -458,7 +458,7 @@ function PresetCard({ preset, isFav, onFav, onUse, t }: {
       </div>
       <div className="p-4">
         <h3 className="font-bold text-white truncate">{preset.name}</h3>
-        <p className="text-xs text-white/45 mt-1 line-clamp-2 leading-relaxed">{preset.blurb}</p>
+        <p className="text-xs text-white/50 mt-1 line-clamp-2 leading-relaxed">{preset.blurb}</p>
         <div className="flex items-center justify-between mt-3">
           <span className="text-[10px] font-bold uppercase tracking-widest text-[#e8c86a]/80">{preset.toolLabel}</span>
           <Link href={preset.useUrl} onClick={onUse}
@@ -482,7 +482,7 @@ function FontCard({ font, isFav, onFav, copied, onCopy, t }: {
         <span className="text-3xl text-white text-center leading-tight" style={{ fontFamily: `'${font.family}', sans-serif` }}>
           Thy Cheat Code
         </span>
-        <span className="mt-2 text-xs text-white/40" style={{ fontFamily: `'${font.family}', sans-serif` }}>
+        <span className="mt-2 text-xs text-white/50" style={{ fontFamily: `'${font.family}', sans-serif` }}>
           ABCDEFG abcdefg 123
         </span>
         <button
@@ -499,7 +499,7 @@ function FontCard({ font, isFav, onFav, copied, onCopy, t }: {
           <h3 className="font-bold text-white truncate">{font.family}</h3>
           <span className="text-[10px] font-bold uppercase tracking-widest text-[#e8c86a]/80 shrink-0 ml-2">{font.category}</span>
         </div>
-        <p className="text-xs text-white/45 mt-1">{font.blurb}</p>
+        <p className="text-xs text-white/50 mt-1">{font.blurb}</p>
         <button
           onClick={onCopy}
           className={`mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-black px-4 py-2 transition ${
@@ -524,7 +524,7 @@ function EmptyState({ t }: { t: (k: string, o?: any) => string }) {
       <h3 className="mt-4 text-lg font-black">
         {t("library.noResultsTitle", { defaultValue: "Nothing found" })}
       </h3>
-      <p className="mx-auto mt-1.5 max-w-sm text-sm text-white/45">
+      <p className="mx-auto mt-1.5 max-w-sm text-sm text-white/50">
         {t("library.noResults", { defaultValue: "Nothing found — try another search." })}
       </p>
     </div>

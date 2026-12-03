@@ -254,7 +254,7 @@ export function LogoMakerTool() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 mb-6">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 mb-6">
           <ArrowLeft className="h-4 w-4" /> {t("logoMaker.back")}
         </Link>
 
@@ -264,7 +264,7 @@ export function LogoMakerTool() {
           </span>
           <div>
             <h1 className="text-2xl font-black">{t("logoMaker.title")}</h1>
-            <p className="text-sm text-white/45">{t("logoMaker.subtitle", { cost, count: cost })}</p>
+            <p className="text-sm text-white/50">{t("logoMaker.subtitle", { cost, count: cost })}</p>
           </div>
         </div>
 
@@ -283,7 +283,7 @@ export function LogoMakerTool() {
           <div className={`mt-6 space-y-5 rounded-3xl border p-5 sm:p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             {/* Brand name */}
             <div>
-              <label className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("logoMaker.brandNameLabel")}</label>
+              <label className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("logoMaker.brandNameLabel")}</label>
               <input aria-label={t("logoMaker.brandNameLabel")}
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
@@ -295,7 +295,7 @@ export function LogoMakerTool() {
 
             {/* Tagline */}
             <div>
-              <label className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("logoMaker.taglineLabel")} <span className="text-white/50 normal-case font-normal">{t("logoMaker.optional")}</span></label>
+              <label className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("logoMaker.taglineLabel")} <span className="text-white/50 normal-case font-normal">{t("logoMaker.optional")}</span></label>
               <input aria-label={t("logoMaker.taglineLabel")}
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
@@ -307,7 +307,7 @@ export function LogoMakerTool() {
 
             {/* Style picker */}
             <div data-min-stars="2">
-              <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("logoMaker.styleLabel")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("logoMaker.styleLabel")}</p>
               <div className="grid grid-cols-2 gap-3">
                 {STYLES.map((s) => (
                   <button
@@ -322,7 +322,7 @@ export function LogoMakerTool() {
                   >
                     <span className="block h-10 rounded-lg mb-2" style={{ background: s.swatch }} />
                     <p className="font-bold text-white text-sm">{t(s.labelKey)}</p>
-                    <p className="text-xs text-white/40 mt-0.5">{t(s.blurbKey)}</p>
+                    <p className="text-xs text-white/50 mt-0.5">{t(s.blurbKey)}</p>
                   </button>
                 ))}
               </div>
@@ -330,7 +330,7 @@ export function LogoMakerTool() {
 
             {/* Quality tier */}
             <div data-min-stars="5">
-              <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("logoMaker.qualityLabel")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("logoMaker.qualityLabel")}</p>
               <div className="grid grid-cols-2 gap-3">
                 {MODELS.map((m) => (
                   <button
@@ -344,7 +344,7 @@ export function LogoMakerTool() {
                     }`}
                   >
                     <p className="font-bold text-white">{t(m.labelKey)} <span className="text-primary text-sm">· {m.cost} {t("logoMaker.vb")}</span></p>
-                    <p className="text-xs text-white/40 mt-0.5">{t(m.blurbKey)}</p>
+                    <p className="text-xs text-white/50 mt-0.5">{t(m.blurbKey)}</p>
                   </button>
                 ))}
               </div>
@@ -368,7 +368,7 @@ export function LogoMakerTool() {
           <div className={`mt-6 rounded-2xl border px-6 py-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
             <p className="font-bold text-white">{status === "working" ? t("logoMaker.designing") : t("logoMaker.rendering")}</p>
-            <p className="text-sm text-white/40 mt-1">{t("logoMaker.craftingHint")}</p>
+            <p className="text-sm text-white/50 mt-1">{t("logoMaker.craftingHint")}</p>
           </div>
         )}
 
@@ -425,7 +425,7 @@ export function LogoMakerTool() {
         {/* Recent generations */}
         {recent.length > 0 && status !== "done" && (
           <div className="mt-10">
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-3 flex items-center gap-2">
               <ImageIcon className="h-3.5 w-3.5" /> {t("logoMaker.recentLogos")}
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

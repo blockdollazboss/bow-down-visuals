@@ -395,7 +395,7 @@ export function VoiceDirectedEditsSection({
       className="border-primary/15"
     >
       <div className="flex flex-col gap-4">
-        <p className="text-[11px] text-white/40 leading-relaxed">
+        <p className="text-[11px] text-white/50 leading-relaxed">
           {t("wave9.directEdit.intro")}
         </p>
 
@@ -419,7 +419,7 @@ export function VoiceDirectedEditsSection({
                 className={`absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg flex items-center justify-center transition-colors ${
                   listening
                     ? "bg-red-500/20 text-red-400 animate-pulse"
-                    : "text-white/40 hover:text-primary hover:bg-white/5"
+                    : "text-white/50 hover:text-primary hover:bg-white/5"
                 }`}
               >
                 <Mic className="h-4 w-4" />
@@ -476,7 +476,7 @@ export function VoiceDirectedEditsSection({
                     <span className="text-primary/70 mt-0.5 shrink-0">{OP_ICONS[op.op]}</span>
                     <span className="min-w-0">
                       <span className="block text-[13px] font-bold text-white">{opLabel(op, clipLabel, t)}</span>
-                      <span className="block text-[11px] text-white/45 leading-relaxed">{op.reason}</span>
+                      <span className="block text-[11px] text-white/50 leading-relaxed">{op.reason}</span>
                     </span>
                   </button>
                 );
@@ -521,7 +521,7 @@ export function VoiceDirectedEditsSection({
         )}
 
         {appliedAt && !snapshot && (
-          <div className="flex items-center gap-2 text-[12px] text-white/40">
+          <div className="flex items-center gap-2 text-[12px] text-white/50">
             <XCircle className="h-4 w-4" />
             {t("wave9.directEdit.noUndo")}
           </div>

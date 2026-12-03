@@ -263,16 +263,16 @@ function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string;
           </span>
           <div>
             <h2 className="text-xl font-bold">{t("commentReplies.draftTitle")}</h2>
-            <p className="text-sm text-white/45">
+            <p className="text-sm text-white/50">
               {t("commentReplies.costLine", { cost: REPLY_CREDIT_COST, max: MAX_COMMENTS })}
             </p>
           </div>
         </div>
-        <p className="mt-3 text-sm text-white/40">
+        <p className="mt-3 text-sm text-white/50">
           {t("commentReplies.commentsLabel", { count: commentCount, max: MAX_COMMENTS })} — {t("community.repliesSharedBoxHint", { defaultValue: "uses the comment box above" })}
         </p>
 
-        <p data-min-stars="2" className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+        <p data-min-stars="2" className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
           {t("commentReplies.replyTone")}
         </p>
         <div data-min-stars="2" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -302,7 +302,7 @@ function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string;
         <label
           htmlFor="voice-notes"
           data-min-stars="3"
-          className="mt-8 mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40"
+          className="mt-8 mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50"
         >
           {t("commentReplies.voiceNotesLabel")} <span className="normal-case text-white/50">({t("commentReplies.optional")})</span>
         </label>
@@ -343,7 +343,7 @@ function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string;
           )}
         </button>
         {!user && (
-          <p className="mt-3 text-center text-sm text-white/40">
+          <p className="mt-3 text-center text-sm text-white/50">
             {t("commentReplies.signInPrompt")}
           </p>
         )}
@@ -378,7 +378,7 @@ function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string;
               </Link>
             </div>
           </div>
-          <p className="mt-1 text-sm text-white/45">
+          <p className="mt-1 text-sm text-white/50">
             {t("commentReplies.editNote")}
           </p>
 
@@ -621,7 +621,7 @@ export default function CommunityManager() {
             onChange={(e) => setPaste(e.target.value)}
             rows={5}
             placeholder={t("community.one_per_line_fan_loved_this_npaste_up_to")}
-            className={`w-full rounded-xl border bg-black/60 p-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-amber-400/50 focus:outline-none ${isLight ? "border-[#E0CFA8]" : "border-zinc-800"}`}
+            className={`w-full rounded-xl border bg-black/60 p-3 text-sm text-zinc-100 placeholder:text-zinc-400 focus:border-amber-400/50 focus:outline-none ${isLight ? "border-[#E0CFA8]" : "border-zinc-800"}`}
           />
           <p className="mt-2 text-xs text-zinc-500">
             {parsePastedComments(paste).length} {t("community.comments_ready_copying_and_viewing_is")}

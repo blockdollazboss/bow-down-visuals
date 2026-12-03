@@ -94,7 +94,7 @@ export default function UnlockGatePage() {
               </div>
             </div>
           ) : !gate ? (
-            <p className="text-sm text-white/40"><Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-primary" />{t("shorts.loading")}</p>
+            <p className="text-sm text-white/50"><Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-primary" />{t("shorts.loading")}</p>
           ) : (
             <>
               <Lock className="mx-auto h-10 w-10 text-primary" />

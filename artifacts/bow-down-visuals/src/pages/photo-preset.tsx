@@ -48,7 +48,7 @@ export default function PhotoPresetPage() {
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="mx-auto max-w-2xl px-5 py-14">
-        <Link href="/thumbnail-studio?tab=editor" className="text-sm text-white/40 hover:text-white">{t("photoPreset.photoDesk")}</Link>
+        <Link href="/thumbnail-studio?tab=editor" className="text-sm text-white/50 hover:text-white">{t("photoPreset.photoDesk")}</Link>
         {state === "loading" && <p className="mt-10 text-white/50">{t("photoPreset.loadingPreset")}</p>}
         {state === "missing" && (
           <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6">

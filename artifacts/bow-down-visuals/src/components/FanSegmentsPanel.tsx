@@ -258,7 +258,7 @@ export default function FanSegmentsPanel() {
         {preview.map((f) => (
           <li key={f.id} className="flex items-center justify-between text-xs text-white/60">
             <span className="truncate">{f.displayName ?? f.email ?? f.id}</span>
-            {f.spentUsdCents > 0 && <span className="ml-2 shrink-0 text-white/40">{usd(f.spentUsdCents)}</span>}
+            {f.spentUsdCents > 0 && <span className="ml-2 shrink-0 text-white/50">{usd(f.spentUsdCents)}</span>}
           </li>
         ))}
       </ul>
@@ -277,7 +277,7 @@ export default function FanSegmentsPanel() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-semibold">{opts.title}</p>
-          {opts.description && <p className="mt-0.5 text-xs text-white/45">{opts.description}</p>}
+          {opts.description && <p className="mt-0.5 text-xs text-white/50">{opts.description}</p>}
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">
           <Users className="h-3.5 w-3.5" />
@@ -302,7 +302,7 @@ export default function FanSegmentsPanel() {
           <button
             type="button"
             aria-label={`${t("email-list.fan_seg_delete")} ${opts.title}`}
-            className="rounded-xl border border-white/10 p-2 text-white/40 transition hover:border-red-500/40 hover:text-red-300"
+            className="rounded-xl border border-white/10 p-2 text-white/50 transition hover:border-red-500/40 hover:text-red-300"
             onClick={opts.onDelete}
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -314,7 +314,7 @@ export default function FanSegmentsPanel() {
 
   const triSelect = (label: string, value: string, set: (v: string) => void) => (
     <label className="block">
-      <span className="text-xs font-semibold uppercase tracking-widest text-white/40">{label}</span>
+      <span className="text-xs font-semibold uppercase tracking-widest text-white/50">{label}</span>
       <select
         value={value}
         onChange={(e) => set(e.target.value)}
@@ -345,7 +345,7 @@ export default function FanSegmentsPanel() {
         </div>
       ) : (
         <>
-          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.fan_seg_presets")}</p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.fan_seg_presets")}</p>
           <div className="mt-3 grid gap-4 md:grid-cols-3">
             {presets.map((p) =>
               segmentCard({
@@ -359,12 +359,12 @@ export default function FanSegmentsPanel() {
             )}
           </div>
 
-          <p className="mt-8 text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.fan_seg_saved")}</p>
+          <p className="mt-8 text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.fan_seg_saved")}</p>
           {!savedAvailable && (
             <p className="mt-2 text-sm text-amber-200/80">{t("email-list.fan_seg_saved_unavailable")}</p>
           )}
           {savedAvailable && saved.length === 0 && (
-            <p className="mt-2 text-sm text-white/45">{t("email-list.fan_seg_empty_saved")}</p>
+            <p className="mt-2 text-sm text-white/50">{t("email-list.fan_seg_empty_saved")}</p>
           )}
           {saved.length > 0 && (
             <div className="mt-3 grid gap-4 md:grid-cols-3">
@@ -396,7 +396,7 @@ export default function FanSegmentsPanel() {
               {triSelect(t("email-list.fan_seg_subscribed"), draft.subscribed, (v) => setDraft((d) => ({ ...d, subscribed: v })))}
               {triSelect(t("email-list.fan_seg_buyer"), draft.buyer, (v) => setDraft((d) => ({ ...d, buyer: v })))}
               <label className="block">
-                <span className="text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.fan_seg_member")}</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.fan_seg_member")}</span>
                 <select
                   value={draft.member}
                   onChange={(e) => setDraft((d) => ({ ...d, member: e.target.value }))}
@@ -409,7 +409,7 @@ export default function FanSegmentsPanel() {
                 </select>
               </label>
               <label className="block">
-                <span className="text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.fan_seg_min_spent")}</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.fan_seg_min_spent")}</span>
                 <input
                   type="number"
                   min={0}
@@ -422,7 +422,7 @@ export default function FanSegmentsPanel() {
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.fan_seg_min_purchases")}</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.fan_seg_min_purchases")}</span>
                 <input
                   type="number"
                   min={0}
@@ -433,7 +433,7 @@ export default function FanSegmentsPanel() {
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.fan_seg_active_within")}</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.fan_seg_active_within")}</span>
                 <select
                   value={draft.activeWithinDays}
                   onChange={(e) => setDraft((d) => ({ ...d, activeWithinDays: Number(e.target.value) }))}
@@ -501,7 +501,7 @@ export default function FanSegmentsPanel() {
                 {t("email-list.fan_seg_send_title")} — {sendRef.label}
               </h4>
               <label className="mt-3 block">
-                <span className="text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.fan_seg_list_label")}</span>
+                <span className="text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.fan_seg_list_label")}</span>
                 <select
                   value={sendListId}
                   onChange={(e) => setSendListId(e.target.value)}

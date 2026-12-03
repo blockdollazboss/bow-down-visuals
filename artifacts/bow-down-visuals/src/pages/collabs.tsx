@@ -460,7 +460,7 @@ export default function CollabFinder() {
           <p className="mx-auto mt-3 max-w-2xl text-white/60">
             {t("collabs.subtitle")}
           </p>
-          <p className="mx-auto mt-3 max-w-2xl text-xs text-white/40">
+          <p className="mx-auto mt-3 max-w-2xl text-xs text-white/50">
             {t("collabs.collabExplainer", { defaultValue: "Creator-to-creator partnerships — find collaborators, not sponsors. Chasing brand money instead? See " })}
             <Link href="/brand-deals" className="font-semibold text-primary hover:underline">{t("collabs.brandDealsLink", { defaultValue: "Brand Deals" })}</Link>.
           </p>
@@ -500,7 +500,7 @@ export default function CollabFinder() {
                   <option key={n} value={n}>{NicheLabel(n)}</option>
                 ))}
               </select>
-              <span className="text-xs text-white/40">{t("collabs.creatorCount", { count: profiles.length })}</span>
+              <span className="text-xs text-white/50">{t("collabs.creatorCount", { count: profiles.length })}</span>
             </div>
             {browseLoading ? (
               <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-amber-400" /></div>
@@ -657,7 +657,7 @@ export default function CollabFinder() {
                   <div className="mb-4 flex items-center gap-4">
                     <div className={`text-5xl font-black ${scoreColor(report.score)}`}>{report.score}</div>
                     <div>
-                      <div className="text-xs font-bold uppercase tracking-widest text-white/40">{t("collabs.compatibilityWith", { name: report.targetDisplayName })}</div>
+                      <div className="text-xs font-bold uppercase tracking-widest text-white/50">{t("collabs.compatibilityWith", { name: report.targetDisplayName })}</div>
                       <div className="text-lg font-extrabold text-white">{report.verdict}</div>
                     </div>
                   </div>
@@ -718,7 +718,7 @@ export default function CollabFinder() {
                 <div>
                   <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><Inbox className="h-5 w-5 text-amber-300" /> {t("collabs.received")}</h2>
                   {received.length === 0 ? (
-                    <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/40">{t("collabs.emptyReceived")}</p>
+                    <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/50">{t("collabs.emptyReceived")}</p>
                   ) : (
                     <div className="space-y-3">
                       {received.map((r) => (
@@ -756,7 +756,7 @@ export default function CollabFinder() {
                 <div>
                   <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><Send className="h-5 w-5 text-amber-300" /> {t("collabs.sent")}</h2>
                   {sent.length === 0 ? (
-                    <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/40">{t("collabs.emptySent")}</p>
+                    <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/50">{t("collabs.emptySent")}</p>
                   ) : (
                     <div className="space-y-3">
                       {sent.map((r) => (

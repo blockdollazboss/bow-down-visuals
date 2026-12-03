@@ -224,8 +224,8 @@ export default function ReachWatchPanel({
             </button>
           </div>
           {raidTargets.length === 0 && (raidTargetsFailed
-            ? <p className="mt-2 text-xs text-white/40">{translate("wave9.reachWatchPanel.loadLiveFailed")}</p>
-            : <p className="mt-2 text-xs text-white/40">{translate("wave9.reachWatchPanel.nobodyLive")}</p>)}
+            ? <p className="mt-2 text-xs text-white/50">{translate("wave9.reachWatchPanel.loadLiveFailed")}</p>
+            : <p className="mt-2 text-xs text-white/50">{translate("wave9.reachWatchPanel.nobodyLive")}</p>)}
           {raidNote && <p className="mt-2 text-xs text-white/60">{raidNote}</p>}
         </div>
       )}
@@ -251,7 +251,7 @@ export default function ReachWatchPanel({
                   </div>
                 </div>
               ))}
-              <p className="text-[11px] text-white/40">
+              <p className="text-[11px] text-white/50">
                 {translate("wave9.reachWatchPanel.dropsBudget", { remaining: progress.weeklyBudget.remainingVb, cap: progress.weeklyBudget.capVb })}
                 {progress.budgetReached ? ` ${translate("wave9.reachWatchPanel.budgetSpent")}` : ""}
               </p>
@@ -268,7 +268,7 @@ export default function ReachWatchPanel({
           <p className="mt-2 flex items-center gap-1.5 text-sm text-white/80">
             <Coins className="h-4 w-4 text-[#C9A84C]" /> {translate("wave9.reachWatchPanel.loyaltyPointsBefore")} <b>{loyalty.myPoints}</b> {translate("wave9.reachWatchPanel.loyaltyPointsAfter")}
           </p>
-          <p className="mt-1 text-[11px] text-white/40">{loyalty.notice}</p>
+          <p className="mt-1 text-[11px] text-white/50">{loyalty.notice}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {loyalty.perks.map((perk) => (
               <button

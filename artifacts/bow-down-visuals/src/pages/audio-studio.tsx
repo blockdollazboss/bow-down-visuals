@@ -349,7 +349,7 @@ function CleanupPanel() {
           </span>
           <div>
             <h2 className="text-2xl font-black">{t("audioCleanup.title")}</h2>
-            <p className="text-sm text-white/45">{t("audioCleanup.subtitle", { cost: CLEANUP_CREDIT_COST * 100 })}</p>
+            <p className="text-sm text-white/50">{t("audioCleanup.subtitle", { cost: CLEANUP_CREDIT_COST * 100 })}</p>
           </div>
         </div>
 
@@ -394,7 +394,7 @@ function CleanupPanel() {
               {file ? (
                 <div>
                   <p className="font-semibold text-white">{file.name}</p>
-                  <p className="text-xs text-white/40 mt-1">{t("audioCleanup.fileSizeChange", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
+                  <p className="text-xs text-white/50 mt-1">{t("audioCleanup.fileSizeChange", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
                 </div>
               ) : (
                 <div>
@@ -418,7 +418,7 @@ function CleanupPanel() {
 
             {/* Mode picker */}
             <div data-min-stars="2">
-              <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("audioCleanup.cleanupModeLabel")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("audioCleanup.cleanupModeLabel")}</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {CLEANUP_MODES.map((m) => {
                   const Icon = m.icon;
@@ -433,9 +433,9 @@ function CleanupPanel() {
                           : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
                       }`}
                     >
-                      <Icon className={`h-5 w-5 mb-2 ${mode === m.key ? "text-primary" : "text-white/40"}`} />
+                      <Icon className={`h-5 w-5 mb-2 ${mode === m.key ? "text-primary" : "text-white/50"}`} />
                       <p className="font-bold text-white text-sm">{t(m.labelKey)}</p>
-                      <p className="text-xs text-white/40 mt-1 leading-relaxed">{t(m.blurbKey)}</p>
+                      <p className="text-xs text-white/50 mt-1 leading-relaxed">{t(m.blurbKey)}</p>
                     </button>
                   );
                 })}
@@ -462,7 +462,7 @@ function CleanupPanel() {
             <p className="font-bold text-white">
               {status === "uploading" ? t("audioCleanup.statusUploading") : status === "queued" ? t("audioCleanup.statusQueued") : t("audioCleanup.statusCleaning", { mode: modeLabel })}
             </p>
-            <p className="text-sm text-white/40 mt-1">
+            <p className="text-sm text-white/50 mt-1">
               {t("audioCleanup.progressNote")}
             </p>
           </div>
@@ -837,7 +837,7 @@ function VocalOnlyPreset() {
         </span>
         <div>
           <h1 className="text-2xl font-black">{t("vocalRemoval.pageTitle")}</h1>
-          <p className="text-sm text-white/45">{t("vocalRemoval.pageSub", { cost: VOCAL_CREDIT_COST * 100 })}</p>
+          <p className="text-sm text-white/50">{t("vocalRemoval.pageSub", { cost: VOCAL_CREDIT_COST * 100 })}</p>
         </div>
       </div>
 
@@ -898,7 +898,7 @@ function VocalOnlyPreset() {
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
-                <p className="text-xs text-white/40 mt-1">{t("vocalRemoval.fileChosen", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
+                <p className="text-xs text-white/50 mt-1">{t("vocalRemoval.fileChosen", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
               </div>
             ) : (
               <div>
@@ -925,7 +925,7 @@ function VocalOnlyPreset() {
             />
             <span>
               <span className="block font-bold text-white text-sm">{t("vocalRemoval.karaokeMode")}</span>
-              <span className="block text-xs text-white/40 mt-0.5">
+              <span className="block text-xs text-white/50 mt-0.5">
                 {t("vocalRemoval.karaokeModeDesc")}
               </span>
             </span>
@@ -951,7 +951,7 @@ function VocalOnlyPreset() {
           <p className="font-bold text-white">
             {status === "uploading" ? t("vocalRemoval.statusUploading") : status === "queued" ? t("vocalRemoval.statusQueued") : t("vocalRemoval.statusProcessing")}
           </p>
-          <p className="text-sm text-white/40 mt-1">
+          <p className="text-sm text-white/50 mt-1">
             {t("vocalRemoval.progressNote")}
           </p>
         </div>
@@ -1222,7 +1222,7 @@ function InstrumentalPreset() {
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
-                <p className="text-xs text-white/40 mt-1">{t("stems.fileSelected", { mb: (file.size / 1024 / 1024).toFixed(1) })}</p>
+                <p className="text-xs text-white/50 mt-1">{t("stems.fileSelected", { mb: (file.size / 1024 / 1024).toFixed(1) })}</p>
               </div>
             ) : (
               <div>
@@ -1259,7 +1259,7 @@ function InstrumentalPreset() {
           <p className="font-bold text-white">
             {status === "uploading" ? t("stems.statusUploading") : status === "queued" ? t("stems.statusQueued") : t("stems.statusProcessing")}
           </p>
-          <p className="text-sm text-white/40 mt-1">
+          <p className="text-sm text-white/50 mt-1">
             {t("stems.instrumentalProgressHint")}
           </p>
           {sourceName && <p className="text-xs text-white/50 mt-2">{sourceName}</p>}
@@ -1625,7 +1625,7 @@ function StemsPanel() {
           </span>
           <div>
             <h2 className="text-2xl font-black">{t("stems.pageTitle")}</h2>
-            <p className="text-sm text-white/45">{t("stems.pageSubtitle", { cost: STEMS_CREDIT_COST * 100 })}</p>
+            <p className="text-sm text-white/50">{t("stems.pageSubtitle", { cost: STEMS_CREDIT_COST * 100 })}</p>
           </div>
         </div>
 
@@ -1728,7 +1728,7 @@ function StemsPanel() {
               {file ? (
                 <div>
                   <p className="font-semibold text-white">{file.name}</p>
-                  <p className="text-xs text-white/40 mt-1">{t("stems.fileSelected", { mb: (file.size / 1024 / 1024).toFixed(1) })}</p>
+                  <p className="text-xs text-white/50 mt-1">{t("stems.fileSelected", { mb: (file.size / 1024 / 1024).toFixed(1) })}</p>
                 </div>
               ) : (
                 <div>
@@ -1764,7 +1764,7 @@ function StemsPanel() {
                 </span>
               </button>
               {proStems && (
-                <p className="mt-2 text-center text-xs text-white/40">
+                <p className="mt-2 text-center text-xs text-white/50">
                   {t("stems.proStemsHint", { cost: STEMS_CREDIT_COST * 100, defaultValue: "Pro Stems is on — the split returns 6 tracks, adding Guitar and Piano. Same {{cost}} Visual Bucs." })}
                 </p>
               )}
@@ -1792,7 +1792,7 @@ function StemsPanel() {
             <p className="font-bold text-white">
               {status === "uploading" ? t("stems.statusUploading") : status === "queued" ? t("stems.statusQueued") : t("stems.statusProcessing")}
             </p>
-            <p className="text-sm text-white/40 mt-1">
+            <p className="text-sm text-white/50 mt-1">
               {t("stems.progressHint")}
             </p>
             {sourceName && <p className="text-xs text-white/50 mt-2">{sourceName}</p>}
@@ -1964,11 +1964,11 @@ function StemsPanel() {
                   {t("stems.remixMode")}
                   <span className="rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-bold text-green-300">{t("stems.free")}</span>
                 </span>
-                <span className="text-xs text-white/40">{remixOpen ? t("stems.hide") : t("stems.show")}</span>
+                <span className="text-xs text-white/50">{remixOpen ? t("stems.hide") : t("stems.show")}</span>
               </button>
               {remixOpen && (
                 <div className="mt-4 space-y-3">
-                  <p className="text-xs text-white/40">
+                  <p className="text-xs text-white/50">
                     {t("stems.remixHint")}
                   </p>
                   {activeDefs().map((s) => (
@@ -2160,7 +2160,7 @@ function GenreGrid({ value, onChange }: { value: MasterGenreKey; onChange: (g: M
   const { t } = useTranslation();
   return (
     <div data-min-stars="2">
-      <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("mixMaster.genreLabel")}</p>
+      <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("mixMaster.genreLabel")}</p>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         {MASTER_GENRES.map((g) => (
           <button
@@ -2174,7 +2174,7 @@ function GenreGrid({ value, onChange }: { value: MasterGenreKey; onChange: (g: M
             }`}
           >
             <p className={`font-bold text-sm ${value === g.key ? "text-amber-300" : "text-white/80"}`}>{t(`mixMaster.genres.${g.key}.label`, { defaultValue: GENRE_LABEL_FALLBACK[g.key] })}</p>
-            <p className="text-[11px] text-white/40 mt-0.5 leading-snug">{t(`mixMaster.genres.${g.key}.blurb`)}</p>
+            <p className="text-[11px] text-white/50 mt-0.5 leading-snug">{t(`mixMaster.genres.${g.key}.blurb`)}</p>
           </button>
         ))}
       </div>
@@ -2186,7 +2186,7 @@ function IntensityPicker({ value, onChange }: { value: MasterIntensityKey; onCha
   const { t } = useTranslation();
   return (
     <div data-min-stars="3">
-      <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("mixMaster.intensityLabel")}</p>
+      <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("mixMaster.intensityLabel")}</p>
       <div className="grid grid-cols-3 gap-2.5">
         {MASTER_INTENSITIES.map((opt) => (
           <button
@@ -2200,7 +2200,7 @@ function IntensityPicker({ value, onChange }: { value: MasterIntensityKey; onCha
             }`}
           >
             <p className={`font-bold text-sm ${value === opt.key ? "text-amber-300" : "text-white/80"}`}>{t(`mixMaster.intensities.${opt.key}.label`)}</p>
-            <p className="text-[11px] text-white/40 mt-0.5 leading-snug">{t(`mixMaster.intensities.${opt.key}.blurb`)}</p>
+            <p className="text-[11px] text-white/50 mt-0.5 leading-snug">{t(`mixMaster.intensities.${opt.key}.blurb`)}</p>
           </button>
         ))}
       </div>
@@ -2212,7 +2212,7 @@ function LoudnessPicker({ value, onChange }: { value: MasterLoudnessKey; onChang
   const { t } = useTranslation();
   return (
     <div data-min-stars="5">
-      <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("mixMaster.loudnessLabel")}</p>
+      <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("mixMaster.loudnessLabel")}</p>
       <div className="grid grid-cols-3 gap-2.5">
         {MASTER_LOUDNESS.map((loud) => (
           <button
@@ -2226,7 +2226,7 @@ function LoudnessPicker({ value, onChange }: { value: MasterLoudnessKey; onChang
             }`}
           >
             <p className={`font-bold text-sm ${value === loud.key ? "text-amber-300" : "text-white/80"}`}>{t(`mixMaster.loudness.${loud.key}.label`)}</p>
-            <p className="text-[11px] text-white/40 mt-0.5 leading-snug">{t(`mixMaster.loudness.${loud.key}.blurb`)}</p>
+            <p className="text-[11px] text-white/50 mt-0.5 leading-snug">{t(`mixMaster.loudness.${loud.key}.blurb`)}</p>
             <p className="text-[10px] text-white/50 mt-1 font-mono">{loud.spec}</p>
           </button>
         ))}
@@ -2242,13 +2242,13 @@ function ReferenceUpload({
   const ref = useRef<HTMLInputElement>(null);
   return (
     <div data-min-stars="5">
-      <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">
+      <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">
         {t("mixMaster.referenceTrack")} <span className="text-white/50 normal-case font-medium">{t("audioStudio.optionalMatchItsLoudness")}</span>
       </p>
       {file ? (
         <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-2.5">
           <span className="min-w-0 text-sm text-white/70 truncate">{file.name}</span>
-          <button type="button" aria-label={t("audioStudio.removeFile")} onClick={onClear} className="text-white/40 hover:text-white/80 transition shrink-0 ml-3">
+          <button type="button" aria-label={t("audioStudio.removeFile")} onClick={onClear} className="text-white/50 hover:text-white/80 transition shrink-0 ml-3">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -2256,7 +2256,7 @@ function ReferenceUpload({
         <button
           type="button"
           onClick={() => ref.current?.click()}
-          className="w-full rounded-xl border border-dashed border-white/10 px-4 py-3 text-sm text-white/40 hover:text-white/70 hover:border-white/25 transition"
+          className="w-full rounded-xl border border-dashed border-white/10 px-4 py-3 text-sm text-white/50 hover:text-white/70 hover:border-white/25 transition"
         >
           <Disc3 className="h-4 w-4 inline mr-2 -mt-0.5" />
           {t("mixMaster.referenceHint")}
@@ -2344,9 +2344,9 @@ function JobResult({
       {/* A/B player */}
       <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
         <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-          <p className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("mixMaster.beforeAfter")}</p>
+          <p className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("mixMaster.beforeAfter")}</p>
           <div className="flex items-center gap-3">
-            <label data-min-stars="3" className="flex items-center gap-1.5 text-[11px] text-white/45 cursor-pointer select-none">
+            <label data-min-stars="3" className="flex items-center gap-1.5 text-[11px] text-white/50 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={loudnessMatch}
@@ -2358,8 +2358,8 @@ function JobResult({
                 type="button"
                 onClick={() => flipSide("before")}
                 disabled={!beforeUrl}
-                className={`px-4 py-1.5 text-xs font-bold transition disabled:opacity-30 ${
-                  abSide === "before" ? "bg-white/[0.12] text-white" : "text-white/40 hover:text-white/70"
+                className={`px-4 py-1.5 text-xs font-bold transition disabled:opacity-50 ${
+                  abSide === "before" ? "bg-white/[0.12] text-white" : "text-white/50 hover:text-white/70"
                 }`}
               >
                 {t("mixMaster.before")}
@@ -2368,8 +2368,8 @@ function JobResult({
                 type="button"
                 onClick={() => flipSide("after")}
                 disabled={!mp3Url}
-                className={`px-4 py-1.5 text-xs font-bold transition disabled:opacity-30 ${
-                  abSide === "after" ? "bg-[#C9A84C]/25 text-amber-300" : "text-white/40 hover:text-white/70"
+                className={`px-4 py-1.5 text-xs font-bold transition disabled:opacity-50 ${
+                  abSide === "after" ? "bg-[#C9A84C]/25 text-amber-300" : "text-white/50 hover:text-white/70"
                 }`}
               >
                 {t("mixMaster.after")}
@@ -2412,7 +2412,7 @@ function JobResult({
         <div data-min-stars="4" className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
           <div className="flex items-center gap-2 mb-3">
             <Gauge className="h-3.5 w-3.5 text-[#C9A84C]" />
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("mixMaster.masterReport")}</p>
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("mixMaster.masterReport")}</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
@@ -2449,7 +2449,7 @@ function JobResult({
       {/* Stem readout for mixes */}
       {data.stemTypes && data.stemTypes.length > 0 && (
         <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
-          <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">{t("audioStudio.stemsDetected")} {data.stemTypes.length}
+          <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-3">{t("audioStudio.stemsDetected")} {data.stemTypes.length}
           </p>
           <div className="flex flex-wrap gap-2">
             {data.stemTypes.map((st, i) => (
@@ -2670,7 +2670,7 @@ function MasterPanel() {
                 ) : null}
               </p>
               {(adlibHandoff.songTitle || adlibHandoff.artistName) && (
-                <p className="text-xs text-white/40 mt-0.5">
+                <p className="text-xs text-white/50 mt-0.5">
                   {[adlibHandoff.songTitle, adlibHandoff.artistName].filter(Boolean).join(" — ")}
                 </p>
               )}
@@ -2743,7 +2743,7 @@ function MasterPanel() {
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
-                <p className="text-xs text-white/40 mt-1">{(file.size / 1024 / 1024).toFixed(1)} {t("audioStudio.mbClickToChange")}</p>
+                <p className="text-xs text-white/50 mt-1">{(file.size / 1024 / 1024).toFixed(1)} {t("audioStudio.mbClickToChange")}</p>
               </div>
             ) : (
               <div>
@@ -2769,7 +2769,7 @@ function MasterPanel() {
             type="button"
             onClick={start}
             disabled={!file || !user}
-            className="w-full rounded-xl bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] py-3.5 font-black text-black hover:brightness-110 active:scale-[0.99] transition disabled:opacity-30 disabled:cursor-not-allowed"
+            className="w-full rounded-xl bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] py-3.5 font-black text-black hover:brightness-110 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {!user
               ? t("mastering.signInToMaster")
@@ -2787,7 +2787,7 @@ function MasterPanel() {
           <p className="font-bold text-white">
             {status === "uploading" ? t("mixMaster.statusUploading", { defaultValue: "Uploading your mix…" }) : status === "queued" ? t("mixMaster.statusQueued", { defaultValue: "Queued — warming up the chain…" }) : t("mixMaster.statusProcessing", { defaultValue: "Mastering in progress…" })}
           </p>
-          <p className="text-xs text-white/40 mt-2">
+          <p className="text-xs text-white/50 mt-2">
             {t("mixMaster.progressDetail", { defaultValue: "Analyzing loudness → genre chain → two-pass normalization → WAV + MP3. Safe to close this tab — the job runs on the server." })}
           </p>
         </div>
@@ -2916,7 +2916,7 @@ function MixPanel() {
       {(status === "idle" || status === "failed") && !busy && !result && (
         <div className="mt-6 space-y-5">
           <div>
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">
               {t("mixMaster.stemsLabel", { defaultValue: "Stems" })} <span className="text-white/50 normal-case font-medium">({stems.length}/{MASTER_MAX_STEMS})</span>
             </p>
             <div
@@ -2988,7 +2988,7 @@ function MixPanel() {
           {/* Vocal level */}
           <div data-min-stars="3">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("mixMaster.vocalLevel")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("mixMaster.vocalLevel")}</p>
               <span className="text-xs font-mono text-amber-300">
                 {vocalDb > 0 ? `+${vocalDb.toFixed(1)}` : vocalDb.toFixed(1)} {t("audioStudio.db")}</span>
             </div>
@@ -3036,7 +3036,7 @@ function MixPanel() {
           <p className="font-bold text-white">
             {status === "uploading" ? t("mixMaster.statusUploadingStems", { n: stems.length, defaultValue: `Uploading ${stems.length} stems…` }) : status === "queued" ? t("mixMaster.statusQueuedStems", { defaultValue: "Queued — staging your stems…" }) : t("mixMaster.statusMixing", { defaultValue: "Mixing in progress…" })}
           </p>
-          <p className="text-xs text-white/40 mt-2">
+          <p className="text-xs text-white/50 mt-2">
             {t("mixMaster.progressDetailMix", { defaultValue: "Detecting stems → gain staging → EQ → compression → panning → mixdown → master chain → WAV + MP3. Safe to close this tab." })}
           </p>
         </div>
@@ -3276,7 +3276,7 @@ function QuickMasterPanel() {
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
-                <p className="text-xs text-white/40 mt-1">{t("mastering.fileSize", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
+                <p className="text-xs text-white/50 mt-1">{t("mastering.fileSize", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
               </div>
             ) : (
               <div>
@@ -3302,7 +3302,7 @@ function QuickMasterPanel() {
 
           {/* Preset picker */}
           <div data-min-stars="2">
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("mastering.presetLabel")}</p>
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("mastering.presetLabel")}</p>
             <div className="grid grid-cols-2 gap-3">
               {QUICK_PRESETS.map((p) => (
                 <button
@@ -3316,7 +3316,7 @@ function QuickMasterPanel() {
                   }`}
                 >
                   <p className={`font-bold text-sm ${preset === p.key ? "text-amber-300" : "text-white/80"}`}>{t(`mastering.presets.${p.key}.label`)}</p>
-                  <p className="text-xs text-white/45 mt-1 leading-relaxed">{t(`mastering.presets.${p.key}.blurb`)}</p>
+                  <p className="text-xs text-white/50 mt-1 leading-relaxed">{t(`mastering.presets.${p.key}.blurb`)}</p>
                   <p className="text-[11px] text-white/50 mt-1.5 font-mono">{p.spec}</p>
                 </button>
               ))}
@@ -3327,7 +3327,7 @@ function QuickMasterPanel() {
             type="button"
             onClick={startMastering}
             disabled={!file || !user}
-            className="w-full rounded-xl bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] py-3.5 font-black text-black hover:brightness-110 active:scale-[0.99] transition disabled:opacity-30 disabled:cursor-not-allowed"
+            className="w-full rounded-xl bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] py-3.5 font-black text-black hover:brightness-110 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {!user ? t("mastering.signInToMaster") : t("mastering.masterButton", { cost: QUICK_MASTER_CREDIT_COST * 100 })}
           </button>
@@ -3344,7 +3344,7 @@ function QuickMasterPanel() {
           <p className="font-bold text-white">
             {status === "uploading" ? t("mastering.statusUploading") : status === "queued" ? t("mastering.statusQueued") : t("mastering.statusProcessing")}
           </p>
-          <p className="text-xs text-white/40 mt-2">
+          <p className="text-xs text-white/50 mt-2">
             {t("mastering.processingDetail")}
           </p>
         </div>
@@ -3361,14 +3361,14 @@ function QuickMasterPanel() {
           {/* A/B player */}
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
             <div className="flex items-center justify-between mb-4">
-              <p className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("mastering.beforeAfter")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("mastering.beforeAfter")}</p>
               <div className="flex rounded-lg border border-white/10 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => flipSide("before")}
                   disabled={!beforeUrl}
-                  className={`px-4 py-1.5 text-xs font-bold transition disabled:opacity-30 ${
-                    abSide === "before" ? "bg-[#C9A84C]/25 text-amber-300" : "text-white/40 hover:text-white/70"
+                  className={`px-4 py-1.5 text-xs font-bold transition disabled:opacity-50 ${
+                    abSide === "before" ? "bg-[#C9A84C]/25 text-amber-300" : "text-white/50 hover:text-white/70"
                   }`}
                 >
                   {t("mastering.before")}
@@ -3377,8 +3377,8 @@ function QuickMasterPanel() {
                   type="button"
                   onClick={() => flipSide("after")}
                   disabled={!mp3Url}
-                  className={`px-4 py-1.5 text-xs font-bold transition disabled:opacity-30 ${
-                    abSide === "after" ? "bg-[#C9A84C]/25 text-amber-300" : "text-white/40 hover:text-white/70"
+                  className={`px-4 py-1.5 text-xs font-bold transition disabled:opacity-50 ${
+                    abSide === "after" ? "bg-[#C9A84C]/25 text-amber-300" : "text-white/50 hover:text-white/70"
                   }`}
                 >
                   {t("mastering.after")}
@@ -3416,7 +3416,7 @@ function QuickMasterPanel() {
           {/* Loudness stats */}
           {stats && (
             <div data-min-stars="4" className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
-              <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">{t("mastering.loudnessReport")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-3">{t("mastering.loudnessReport")}</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
                   { label: t("mastering.mixLoudness"), value: fmtLufs(stats.inputLufs) },
@@ -3499,7 +3499,7 @@ function MixMasterPanel() {
           </span>
           <div>
             <h2 className="text-2xl font-black">{t("mixMaster.title")}</h2>
-            <p className="text-sm text-white/45">{t("mixMaster.subtitle")}</p>
+            <p className="text-sm text-white/50">{t("mixMaster.subtitle")}</p>
           </div>
         </div>
 
@@ -3627,7 +3627,7 @@ export default function AudioStudio() {
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-[#d4a017]/[0.07] rounded-full blur-[120px]" />
       </div>
       <main className="relative z-10 mx-auto max-w-3xl px-4 py-10">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-amber-400 transition-colors mb-8 group">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-amber-400 transition-colors mb-8 group">
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" /> {t("audioStudio.back", { defaultValue: "Back" })}
         </Link>
 

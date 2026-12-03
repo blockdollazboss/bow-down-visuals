@@ -1247,7 +1247,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
           {/* Caption split style */}
           <div className="space-y-1.5">
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">{t("captionsSection.splitStyleLabel")}</p>
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-wider">{t("captionsSection.splitStyleLabel")}</p>
             <div className="flex gap-2">
               {SPLIT_STYLE_DEFS.map((s) => {
                 const active = splitStyle === s.id;
@@ -1273,7 +1273,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
           {/* Timing info */}
           {songDuration ? (
-            <p className="text-[11px] text-white/40 flex items-center gap-1.5">
+            <p className="text-[11px] text-white/50 flex items-center gap-1.5">
               <Info className="h-3 w-3 shrink-0" />
               {t("captionsSection.timingInfoDuration", { duration: fmtDuration(songDuration) })}
             </p>
@@ -1488,32 +1488,32 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {/* AI Sync Status panel */}
           {aiSyncDetails && (
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-2">
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">{t("captionsSection.syncStatusTitle")}</p>
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-wider">{t("captionsSection.syncStatusTitle")}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-white/40">{t("captionsSection.detailAudioFound")}</span>
+                  <span className="text-[11px] text-white/50">{t("captionsSection.detailAudioFound")}</span>
                   <span className={`text-[11px] font-bold ${aiSyncDetails.audioFound ? "text-green-400" : "text-red-400"}`}>
                     {aiSyncDetails.audioFound ? t("captionsSection.yesValue") : t("captionsSection.noCapital")}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-white/40">{t("captionsSection.detailTranscript")}</span>
+                  <span className="text-[11px] text-white/50">{t("captionsSection.detailTranscript")}</span>
                   <span className={`text-[11px] font-bold ${aiSyncDetails.hasTranscript ? "text-green-400" : "text-red-400"}`}>
                     {aiSyncDetails.hasTranscript ? t("captionsSection.transcriptReady") : t("captionsSection.transcriptFailed")}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-white/40">{t("captionsSection.detailMatched")}</span>
+                  <span className="text-[11px] text-white/50">{t("captionsSection.detailMatched")}</span>
                   <span className="text-[11px] font-bold text-green-400">{aiSyncDetails.matched}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-white/40">{t("captionsSection.detailNeedsReview")}</span>
+                  <span className="text-[11px] text-white/50">{t("captionsSection.detailNeedsReview")}</span>
                   <span className={`text-[11px] font-bold ${aiSyncDetails.needsReview > 0 ? "text-amber-400" : "text-white/50"}`}>
                     {aiSyncDetails.needsReview}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-white/40">{t("captionsSection.detailAvgConfidence")}</span>
+                  <span className="text-[11px] text-white/50">{t("captionsSection.detailAvgConfidence")}</span>
                   <span className={`text-[11px] font-bold ${aiSyncDetails.avgConfidencePct >= 70 ? "text-green-400" : aiSyncDetails.avgConfidencePct >= 40 ? "text-amber-400" : "text-red-400"}`}>
                     {aiSyncDetails.avgConfidencePct}%
                   </span>
@@ -1534,7 +1534,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               { label: t("captionsSection.confidenceLow"),          color: "bg-orange-500" },
               { label: t("captionsSection.confidenceNeedsReview"), color: "bg-red-500" },
             ].map(({ label, color }) => (
-              <span key={label} className="flex items-center gap-1.5 text-[10px] text-white/40">
+              <span key={label} className="flex items-center gap-1.5 text-[10px] text-white/50">
                 <span className={`inline-block w-2 h-2 rounded-full ${color} opacity-70`} />
                 {label}
               </span>
@@ -1589,7 +1589,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
           {/* First vocal offset */}
           <div className="space-y-1.5">
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">{t("captionsSection.firstVocalOffsetLabel")}</p>
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-wider">{t("captionsSection.firstVocalOffsetLabel")}</p>
             <div className="flex gap-2">
               <div className="flex-1 relative">
                 <input aria-label={t("captionsSection.firstVocalOffsetAria")}
@@ -1620,7 +1620,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {/* Beat sync — captions always land on the song's beat grid */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">{t("captionsSection.beatSyncLabel")}</p>
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-wider">{t("captionsSection.beatSyncLabel")}</p>
               <Switch
                 checked={beatSyncEnabled}
                 onCheckedChange={setBeatSyncEnabled}
@@ -1657,7 +1657,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
           {/* Manual timing controls */}
           {c.lines.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">{t("captionsSection.shiftAllLabel")}</p>
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-wider">{t("captionsSection.shiftAllLabel")}</p>
               <div className="grid grid-cols-4 gap-1.5">
                 <button
                   type="button"
@@ -1717,7 +1717,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
               {/* Nudge selected caption */}
               <div className="space-y-1.5">
-                <p className="text-[10px] font-black text-white/40 uppercase tracking-wider">
+                <p className="text-[10px] font-black text-white/50 uppercase tracking-wider">
                   {t("captionsSection.nudgeSelectedLabel")}
                   {selectedCaptionId ? "" : t("captionsSection.nudgeSelectFirst")}
                 </p>
@@ -1942,7 +1942,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   className="h-9 w-14 cursor-pointer rounded-lg border border-white/10 bg-transparent p-0.5"
                   data-testid="caption-text-color"
                 />
-                <span className="text-xs text-white/40 font-mono">{c.textColor.toUpperCase()}</span>
+                <span className="text-xs text-white/50 font-mono">{c.textColor.toUpperCase()}</span>
               </div>
             </Field>
 
@@ -2102,7 +2102,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                         : tone === "yellow"
                           ? "text-yellow-400"
                           : tone === "muted"
-                            ? "text-white/45"
+                            ? "text-white/50"
                             : "text-white/55"
                     }`}>{value}</span>
                   </div>

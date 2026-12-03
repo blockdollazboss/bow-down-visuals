@@ -117,7 +117,7 @@ export function AwayDigestModal() {
             </div>
             <div className="flex-1 min-w-0">
               <h2 className="text-lg font-black text-white leading-tight">{t("retention.awayDigest.title")}</h2>
-              <p className="text-xs text-white/40 mt-0.5">{t("retention.awayDigest.subtitle", { hours })}</p>
+              <p className="text-xs text-white/50 mt-0.5">{t("retention.awayDigest.subtitle", { hours })}</p>
             </div>
             <button
               onClick={() => setOpen(false)}
@@ -131,7 +131,7 @@ export function AwayDigestModal() {
 
         <div className="px-5 py-5 space-y-2.5">
           {!hasContent && (
-            <p className="text-sm text-white/40 text-center py-6">{t("retention.awayDigest.empty")}</p>
+            <p className="text-sm text-white/50 text-center py-6">{t("retention.awayDigest.empty")}</p>
           )}
 
           {digest.completedJobs.length > 0 && (

@@ -140,7 +140,7 @@ export default function TrophyShelf({ slug, displayName, avatarUrl }: TrophyShel
 
       {groups.map(({ vertical, items }) => (
         <div key={vertical} className="mt-6">
-          <h3 className={`flex items-center gap-2 text-xs font-bold uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+          <h3 className={`flex items-center gap-2 text-xs font-bold uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             <span aria-hidden="true">{VERTICAL_META[vertical].emoji}</span>
             {VERTICAL_META[vertical].label}
           </h3>
@@ -180,7 +180,7 @@ export default function TrophyShelf({ slug, displayName, avatarUrl }: TrophyShel
                   <p className={`mt-1 text-sm font-bold uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/70"}`}>
                     {VERTICAL_META[vertical].unit}
                   </p>
-                  <p className={`mt-2 truncate text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`} title={a.context}>
+                  <p className={`mt-2 truncate text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`} title={a.context}>
                     {a.context}
                   </p>
                 </div>
@@ -202,7 +202,7 @@ export default function TrophyShelf({ slug, displayName, avatarUrl }: TrophyShel
       {/* Challenge engine 2.0: winners' circle badges on the same shelf */}
       {wins && wins.length > 0 && (
         <div className="mt-6">
-          <h3 className={`flex items-center gap-2 text-xs font-bold uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+          <h3 className={`flex items-center gap-2 text-xs font-bold uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             <span aria-hidden="true">🏆</span>
             Challenge Champion{wins.length > 1 ? "s" : ""} · {wins.length} {wins.length === 1 ? "crown" : "crowns"}
           </h3>
@@ -228,7 +228,7 @@ export default function TrophyShelf({ slug, displayName, avatarUrl }: TrophyShel
                     {w.prize_credits.toLocaleString("en-US")} Visual Bucs won
                   </p>
                 )}
-                <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"} group-hover:text-primary`}>
+                <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"} group-hover:text-primary`}>
                   See the winners' circle →
                 </p>
               </Link>
@@ -240,7 +240,7 @@ export default function TrophyShelf({ slug, displayName, avatarUrl }: TrophyShel
       {/* DE-15: the game record — arcade bests + party wins, on the shelf */}
       {gameCards.length > 0 && (
         <div className="mt-6">
-          <h3 className={`flex items-center gap-2 text-xs font-bold uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+          <h3 className={`flex items-center gap-2 text-xs font-bold uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             <Gamepad2 className="h-4 w-4" aria-hidden="true" />
             Game Room · {gameCards.length} {gameCards.length === 1 ? "title" : "titles"} on the board
           </h3>
@@ -259,7 +259,7 @@ export default function TrophyShelf({ slug, displayName, avatarUrl }: TrophyShel
                 <p className={`mt-1 text-sm font-bold uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/70"}`}>
                   {card.headlineLabel}
                 </p>
-                <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"} group-hover:text-primary`}>
+                <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"} group-hover:text-primary`}>
                   {card.detail} →
                 </p>
               </Link>

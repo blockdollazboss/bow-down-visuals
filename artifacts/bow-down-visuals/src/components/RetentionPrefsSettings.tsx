@@ -131,7 +131,7 @@ export function RetentionPrefsSettings() {
         </div>
         <div>
           <h2 className="text-base font-black text-white">{t("retention.prefs.title")}</h2>
-          <p className="text-xs text-white/40 mt-0.5">{t("retention.prefs.subtitle")}</p>
+          <p className="text-xs text-white/50 mt-0.5">{t("retention.prefs.subtitle")}</p>
         </div>
       </div>
       {loadError ? (

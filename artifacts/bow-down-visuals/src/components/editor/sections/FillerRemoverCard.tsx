@@ -312,7 +312,7 @@ export function FillerRemoverCard({
         icon={<Scissors className="h-4 w-4" />}
         data-testid="pro-card-filler"
       >
-        <p className="text-white/40 text-sm">{t("fillerRemover.noClip")}</p>
+        <p className="text-white/50 text-sm">{t("fillerRemover.noClip")}</p>
       </EditorCard>
     );
   }
@@ -339,7 +339,7 @@ export function FillerRemoverCard({
           <div className="space-y-4">
             {FILLER_GROUPS.map((group) => (
               <div key={group.id}>
-                <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-1.5">
+                <p className="text-[11px] font-black text-white/50 uppercase tracking-widest mb-1.5">
                   {t(`fillerRemover.group${group.id[0].toUpperCase()}${group.id.slice(1)}`)}
                   {group.id === "risky" && (
                     <span className="normal-case font-normal text-white/50"> · {t("fillerRemover.riskyHint")}</span>
@@ -362,7 +362,7 @@ export function FillerRemoverCard({
 
             {/* Custom words */}
             <div>
-              <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-1.5">
+              <p className="text-[11px] font-black text-white/50 uppercase tracking-widest mb-1.5">
                 {t("fillerRemover.customWordsLabel")}
               </p>
               <div className="flex gap-2">
@@ -436,7 +436,7 @@ export function FillerRemoverCard({
                     style={{ accentColor: "#C9A84C" }}
                     data-testid="filler-silence-duration"
                   />
-                  <span className="text-[10px] font-mono text-white/40 w-12 text-right">
+                  <span className="text-[10px] font-mono text-white/50 w-12 text-right">
                     {minSilence.toFixed(1)}s
                   </span>
                 </div>
@@ -465,7 +465,7 @@ export function FillerRemoverCard({
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-6 py-10 text-center">
             <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
             <p className="font-bold text-white">{t(`fillerRemover.stage${analyzeStage}`)}</p>
-            <p className="text-sm text-white/40 mt-1">{t("fillerRemover.progressNote")}</p>
+            <p className="text-sm text-white/50 mt-1">{t("fillerRemover.progressNote")}</p>
           </div>
         )}
 
@@ -476,14 +476,14 @@ export function FillerRemoverCard({
               <p className="text-sm font-bold text-white/80">
                 {t("fillerRemover.cutsFound", { n: cuts.length })}
                 {durationSec != null && (
-                  <span className="text-white/40 font-normal"> · {t("fillerRemover.ofDuration", { d: fmtTime(durationSec) })}</span>
+                  <span className="text-white/50 font-normal"> · {t("fillerRemover.ofDuration", { d: fmtTime(durationSec) })}</span>
                 )}
               </p>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setAllCuts(true)}
-                  className="text-[11px] font-bold text-white/40 hover:text-white/70 transition-colors"
+                  className="text-[11px] font-bold text-white/50 hover:text-white/70 transition-colors"
                   data-testid="filler-select-all"
                 >
                   {t("fillerRemover.selectAll")}
@@ -491,7 +491,7 @@ export function FillerRemoverCard({
                 <button
                   type="button"
                   onClick={() => setAllCuts(false)}
-                  className="text-[11px] font-bold text-white/40 hover:text-white/70 transition-colors"
+                  className="text-[11px] font-bold text-white/50 hover:text-white/70 transition-colors"
                   data-testid="filler-select-none"
                 >
                   {t("fillerRemover.selectNone")}
@@ -503,7 +503,7 @@ export function FillerRemoverCard({
               <div className="rounded-xl border border-green-500/25 bg-green-500/5 px-4 py-5 text-center">
                 <CheckCircle2 className="h-6 w-6 text-green-400 mx-auto mb-2" />
                 <p className="text-sm font-bold text-white/80">{t("fillerRemover.noCutsTitle")}</p>
-                <p className="text-xs text-white/40 mt-1">{t("fillerRemover.noCutsDesc")}</p>
+                <p className="text-xs text-white/50 mt-1">{t("fillerRemover.noCutsDesc")}</p>
               </div>
             ) : (
               <div className="max-h-64 overflow-y-auto rounded-xl border border-white/[0.08] divide-y divide-white/5">
@@ -524,7 +524,7 @@ export function FillerRemoverCard({
                         className="h-4 w-4 shrink-0"
                         style={{ accentColor: "#C9A84C" }}
                       />
-                      <span className="text-[11px] font-mono text-white/45 w-24 shrink-0">
+                      <span className="text-[11px] font-mono text-white/50 w-24 shrink-0">
                         {fmtTime(c.start)}–{fmtTime(c.end)}
                       </span>
                       <span className="flex-1 min-w-0 truncate text-sm font-semibold text-white/80">
@@ -584,7 +584,7 @@ export function FillerRemoverCard({
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-6 py-10 text-center">
             <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
             <p className="font-bold text-white">{t(`fillerRemover.renderStage${renderStage}`)}</p>
-            <p className="text-sm text-white/40 mt-1">{t("fillerRemover.progressNote")}</p>
+            <p className="text-sm text-white/50 mt-1">{t("fillerRemover.progressNote")}</p>
           </div>
         )}
 

@@ -255,7 +255,7 @@ export default function LoopExchangePanel() {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-bold">{build.title}</p>
-          <p className="text-xs text-white/45">{LOOP_BUILD_STATUS_LABELS[build.status]}</p>
+          <p className="text-xs text-white/50">{LOOP_BUILD_STATUS_LABELS[build.status]}</p>
         </div>
         <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${build.status === "agreed" ? "bg-emerald-400/15 text-emerald-300" : build.status === "declined" ? "bg-red-400/15 text-red-300" : "bg-amber-400/15 text-amber-200"}`}>
           {build.status}
@@ -288,7 +288,7 @@ export default function LoopExchangePanel() {
 
       {build.builderUserId === myUserId && build.status === "agreed" && (
         <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("loopExchange.recordSaleTitle", { defaultValue: "Record a downstream sale (test mode — Visual Bucs)" })}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -299,7 +299,7 @@ export default function LoopExchangePanel() {
               <Coins className="h-3.5 w-3.5" /> {t("loopExchange.recordSale", { defaultValue: "Record sale" })}
             </button>
           </div>
-          <p className="mt-1.5 text-[11px] text-white/40">
+          <p className="mt-1.5 text-[11px] text-white/50">
             {t("loopExchange.saleOnceNote", { defaultValue: "The same sale reference can only ever pay once — replays are safe and pay nobody twice." })}
           </p>
         </div>
@@ -371,7 +371,7 @@ export default function LoopExchangePanel() {
           {loops.map((loop) => (
             <div key={loop.id} className={cardCls}>
               <p className="truncate font-bold">{loop.title}</p>
-              {loopMetaLine(loop) && <p className="text-xs text-white/45">{loopMetaLine(loop)}</p>}
+              {loopMetaLine(loop) && <p className="text-xs text-white/50">{loopMetaLine(loop)}</p>}
               {loop.description && <p className="mt-1 text-[13px] text-white/60">{loop.description}</p>}
               <p className="mt-2 text-xs font-semibold text-primary/90">{termsLine(loop)}</p>
               <audio controls src={loop.audioUrl} className="mt-3 w-full" preload="none" />
@@ -402,7 +402,7 @@ export default function LoopExchangePanel() {
           {user && selected.loop.posterUserId !== myUserId && selected.loop.status === "open" && (
             <div className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-4">
               <p className="text-sm font-bold">{t("loopExchange.proposeTitle", { defaultValue: "Propose your build — splits agreed up front" })}</p>
-              <p className="mt-1 text-xs text-white/45">{termsLine(selected.loop)}. {t("loopExchange.proposeNote", { defaultValue: "You can offer the poster more than their terms, never less. Your share is whatever remains." })}</p>
+              <p className="mt-1 text-xs text-white/50">{termsLine(selected.loop)}. {t("loopExchange.proposeNote", { defaultValue: "You can offer the poster more than their terms, never less. Your share is whatever remains." })}</p>
               <div className="mt-3 grid gap-2 md:grid-cols-2">
                 <input value={buildTitle} onChange={(e) => setBuildTitle(e.target.value)} placeholder={t("loopExchange.buildTitlePlaceholder", { defaultValue: "Your build's title" })} aria-label={t("loopExchange.buildTitlePlaceholder", { defaultValue: "Your build's title" })} className={inputCls} />
                 <input value={buildAudio} onChange={(e) => setBuildAudio(e.target.value)} placeholder={t("loopExchange.buildAudioPlaceholder", { defaultValue: "Build audio link (optional)" })} aria-label={t("loopExchange.buildAudioPlaceholder", { defaultValue: "Build audio link (optional)" })} className={inputCls} />
@@ -461,7 +461,7 @@ export default function LoopExchangePanel() {
           <p className="mt-2 text-sm text-white/70">
             {t("loopExchange.totalEarned", { defaultValue: "Total split earnings:" })}{" "}
             <span className="font-black text-primary">{mine.totalEarnedVb} VB</span>{" "}
-            <span className="text-white/40">({t("loopExchange.testModeNote", { defaultValue: "test mode — Visual Bucs only, never cash" })})</span>
+            <span className="text-white/50">({t("loopExchange.testModeNote", { defaultValue: "test mode — Visual Bucs only, never cash" })})</span>
           </p>
           {mine.earnings.length > 0 && (
             <ul className="mt-2 space-y-1 text-[13px] text-white/65">

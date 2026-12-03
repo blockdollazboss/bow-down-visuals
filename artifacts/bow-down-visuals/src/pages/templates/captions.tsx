@@ -151,7 +151,7 @@ export default function CaptionPacks() {
         </div>
 
         {/* SEO copy block */}
-        <div className="mt-16 max-w-3xl mx-auto text-sm text-white/40 space-y-4">
+        <div className="mt-16 max-w-3xl mx-auto text-sm text-white/50 space-y-4">
           <h2 className="text-lg font-bold text-white/70">
             {t("templatesCaptions.why_captions_do_more_than_you_think")}
           </h2>

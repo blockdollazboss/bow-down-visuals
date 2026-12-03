@@ -167,7 +167,7 @@ export default function VaultDripSection() {
         </p>
 
         {loadingSongs ? (
-          <div className="flex items-center gap-2 text-white/40 text-sm py-8">
+          <div className="flex items-center gap-2 text-white/50 text-sm py-8">
             <Loader2 className="h-4 w-4 animate-spin" /> {t("vaultDrip.loading", { defaultValue: "Loading your vault…" })}
           </div>
         ) : songsFailed ? (
@@ -184,12 +184,12 @@ export default function VaultDripSection() {
             </button>
           </div>
         ) : songs.length === 0 ? (
-          <p className="text-sm text-white/45 py-8 text-center">
+          <p className="text-sm text-white/50 py-8 text-center">
             {t("vaultDrip.empty", { defaultValue: "No songs in your vault yet — make one first, then drip it." })}
           </p>
         ) : (
           <>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/40 mb-2">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/50 mb-2">
               {t("vaultDrip.pick", { defaultValue: "Pick snippets to drip" })}
             </p>
             <div className="grid gap-2 md:grid-cols-2 mb-5 max-h-64 overflow-y-auto pr-1">
@@ -202,7 +202,7 @@ export default function VaultDripSection() {
                     onClick={() => togglePick(s.id)}
                     className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${active ? "border-primary bg-primary/10" : "border-white/10 hover:border-white/30"}`}
                   >
-                    <Music2 className={`h-4 w-4 shrink-0 ${active ? "text-primary" : "text-white/40"}`} />
+                    <Music2 className={`h-4 w-4 shrink-0 ${active ? "text-primary" : "text-white/50"}`} />
                     <span className={`text-sm font-semibold truncate ${active ? "text-white" : "text-white/70"}`}>
                       {s.title ?? t("publish.untitled")}
                     </span>
@@ -214,13 +214,13 @@ export default function VaultDripSection() {
 
             <div className="grid gap-4 md:grid-cols-2 mb-2">
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {t("vaultDrip.cadence", { defaultValue: "Days between drops" })}
                 </label>
                 <input aria-label={t("vaultDrip.cadence", { defaultValue: "Days between drops" })} type="number" min={1} max={30} value={cadenceDays} onChange={(e) => setCadenceDays(e.target.value)} className={`${inputClass} mt-1.5`} />
               </div>
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {t("vaultDrip.start", { defaultValue: "First drop" })}
                 </label>
                 <input aria-label={t("vaultDrip.start", { defaultValue: "First drop" })} type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={`${inputClass} mt-1.5`} />
@@ -251,7 +251,7 @@ export default function VaultDripSection() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{item.title}</p>
-                  <p className="text-xs text-white/45">
+                  <p className="text-xs text-white/50">
                     {item.dropDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}
                   </p>
                 </div>

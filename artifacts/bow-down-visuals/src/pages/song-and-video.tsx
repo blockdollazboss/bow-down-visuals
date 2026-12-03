@@ -587,7 +587,7 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
       <span className="inline-flex items-center gap-1.5 bg-primary text-black text-[10px] font-black tracking-widest uppercase px-2.5 py-1 rounded-full mb-4">
         <Sparkles className="h-3 w-3" />{t("create-simple.simple_mode")}</span>
       <h1 className="text-2xl md:text-3xl font-black tracking-tight leading-tight mb-2">{t("create-simple.what_s_your_song_about")}</h1>
-      <p className="text-white/40 text-sm mb-8">{t("create-simple.upload_a_song_paste_your_lyrics")}</p>
+      <p className="text-white/50 text-sm mb-8">{t("create-simple.upload_a_song_paste_your_lyrics")}</p>
 
       <div className={`space-y-6 rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
         <div className="space-y-2">
@@ -599,7 +599,7 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
             onFile={handleAudioFile}
           />
           {transcribing && (
-            <p className="flex items-center gap-1.5 text-xs text-white/40">
+            <p className="flex items-center gap-1.5 text-xs text-white/50">
               <Loader2 className="h-3 w-3 animate-spin" />{t("create-simple.transcribing_your_lyrics_this_on")}</p>
           )}
           {transcribeError && (
@@ -1208,7 +1208,7 @@ export function SongAndVideoModule() {
                   <Loader2 className="h-10 w-10 text-primary animate-spin" />
                   <div className="text-center">
                     <p className="font-bold text-white">{t("songAndVideo.recoveringDraftTitle")}</p>
-                    <p className="text-xs text-white/40 mt-1">{t("songAndVideo.recoveringDraftDesc")}</p>
+                    <p className="text-xs text-white/50 mt-1">{t("songAndVideo.recoveringDraftDesc")}</p>
                   </div>
                 </div>
               )}
@@ -1219,7 +1219,7 @@ export function SongAndVideoModule() {
                   </div>
                   <div className="text-center">
                     <p className="font-black text-white text-lg">{t("songAndVideo.draftRecoveredTitle")}</p>
-                    <p className="text-xs text-white/40 mt-1">{t("songAndVideo.draftRecoveredDesc")}</p>
+                    <p className="text-xs text-white/50 mt-1">{t("songAndVideo.draftRecoveredDesc")}</p>
                   </div>
                 </div>
               )}
@@ -1644,9 +1644,9 @@ export function SongAndVideoModule() {
             <div className={`rounded-2xl border p-6 space-y-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
               <div className="flex items-center gap-3">
                 <div className="h-7 w-7 rounded-lg bg-white/[0.06] flex items-center justify-center shrink-0">
-                  <Sparkles className="h-3.5 w-3.5 text-white/40" />
+                  <Sparkles className="h-3.5 w-3.5 text-white/50" />
                 </div>
-                <h3 className="text-xs font-black text-white/40 uppercase tracking-widest">{t("songAndVideo.downloadShareTitle")}</h3>
+                <h3 className="text-xs font-black text-white/50 uppercase tracking-widest">{t("songAndVideo.downloadShareTitle")}</h3>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1665,7 +1665,7 @@ export function SongAndVideoModule() {
                     {saved ? t("songAndVideo.projectSaved") : saving ? t("songAndVideo.savingLabel") : t("songAndVideo.saveProjectButton")}
                   </button>
                   {autoSaveStatus === "saving" && !saved && (
-                    <p className="text-[11px] text-white/40 flex items-center gap-1.5">
+                    <p className="text-[11px] text-white/50 flex items-center gap-1.5">
                       <Loader2 className="h-3 w-3 animate-spin" /> {t("songAndVideo.savingGenerationNote")}
                     </p>
                   )}

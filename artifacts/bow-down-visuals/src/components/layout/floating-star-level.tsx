@@ -45,7 +45,7 @@ export function FloatingStarLevel() {
           {t("wave9.floatingStarLevel.levelLine", { stars, rank: STAR_RANKS[stars - 1] })}
         </span>
         {rank != null && (
-          <span className="text-[9px] font-bold text-white/40 leading-none whitespace-nowrap">
+          <span className="text-[9px] font-bold text-white/50 leading-none whitespace-nowrap">
             {t("wave9.floatingStarLevel.pointsEarned", { points: rank.points })}
           </span>
         )}

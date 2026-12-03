@@ -170,7 +170,7 @@ export default function IngestKeyPanel() {
         {ingest && ingest.enabled && (
           <div className="mt-4 space-y-4">
             <div>
-              <label className="text-xs font-bold uppercase tracking-wide text-white/40">{t("wave9.ingestKeyPanel.serverUrlLabel")}</label>
+              <label className="text-xs font-bold uppercase tracking-wide text-white/50">{t("wave9.ingestKeyPanel.serverUrlLabel")}</label>
               {ingest.ingest_url ? (
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <code className="min-w-0 flex-1 truncate rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm">{ingest.ingest_url}</code>
@@ -190,7 +190,7 @@ export default function IngestKeyPanel() {
             </div>
 
             <div>
-              <label className="text-xs font-bold uppercase tracking-wide text-white/40">{t("wave9.ingestKeyPanel.streamKeyLabel")}</label>
+              <label className="text-xs font-bold uppercase tracking-wide text-white/50">{t("wave9.ingestKeyPanel.streamKeyLabel")}</label>
               {revealedKey ? (
                 <>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -283,7 +283,7 @@ export default function IngestKeyPanel() {
             </div>
 
             <div>
-              <label className="text-xs font-bold uppercase tracking-wide text-white/40">
+              <label className="text-xs font-bold uppercase tracking-wide text-white/50">
                 {t("wave9.ingestKeyPanel.titleLabel")}
               </label>
               <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -303,7 +303,7 @@ export default function IngestKeyPanel() {
                   {busy === "title" ? t("wave9.ingestKeyPanel.saving") : t("wave9.ingestKeyPanel.saveTitle")}
                 </button>
               </div>
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-xs text-white/50">
                 {t("wave9.ingestKeyPanel.emptyTitleNote")}
               </p>
             </div>

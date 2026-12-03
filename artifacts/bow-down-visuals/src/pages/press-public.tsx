@@ -145,7 +145,7 @@ export default function PublicPressKit() {
           {kit.press_quotes.map((q, i) => (
             <blockquote key={i} className="rounded-xl border border-[#d4af37]/25 bg-[#d4af37]/[0.04] p-5">
               <p className="text-white/85 italic mb-2">“{q.quote}”</p>
-              <cite className="text-white/45 text-sm not-italic">— {q.source}</cite>
+              <cite className="text-white/50 text-sm not-italic">— {q.source}</cite>
             </blockquote>
           ))}
         </div>

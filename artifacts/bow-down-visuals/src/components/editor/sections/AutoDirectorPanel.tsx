@@ -232,11 +232,11 @@ export function AutoDirectorPanel({
         </span>
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-bold text-white">{t("autoDirectorPanel.title")}</span>
-          <span className="block text-xs text-white/45 truncate">
+          <span className="block text-xs text-white/50 truncate">
             {t("autoDirectorPanel.subtitle")}
           </span>
         </span>
-        <ChevronDown className={`h-4 w-4 text-white/40 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
+        <ChevronDown className={`h-4 w-4 text-white/50 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
       </button>
 
       {expanded && (
@@ -244,7 +244,7 @@ export function AutoDirectorPanel({
           {/* Controls */}
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">{t("autoDirectorPanel.videoStyleLabel")}</span>
+              <span className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">{t("autoDirectorPanel.videoStyleLabel")}</span>
               <input
                 value={videoStyle}
                 onChange={(e) => setVideoStyle(e.target.value)}
@@ -260,7 +260,7 @@ export function AutoDirectorPanel({
             </div>
           </div>
           <label className="block">
-            <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">{t("autoDirectorPanel.directorNotesLabel")}</span>
+            <span className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">{t("autoDirectorPanel.directorNotesLabel")}</span>
             <textarea
               value={directorNotes}
               onChange={(e) => setDirectorNotes(e.target.value)}
@@ -307,10 +307,10 @@ export function AutoDirectorPanel({
           {plan && (plan.treatment || plan.visualStyle || plan.colorPalette.length > 0) && (
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-1.5">
               {plan.treatment && <p className="text-xs text-white/60 leading-relaxed"><span className="font-bold text-white/80">{t("autoDirectorPanel.visionLabel")}</span>{plan.treatment}</p>}
-              {plan.visualStyle && <p className="text-xs text-white/45"><span className="font-semibold text-white/65">{t("autoDirectorPanel.styleLabel")}</span>{plan.visualStyle}</p>}
+              {plan.visualStyle && <p className="text-xs text-white/50"><span className="font-semibold text-white/65">{t("autoDirectorPanel.styleLabel")}</span>{plan.visualStyle}</p>}
               {plan.colorPalette.length > 0 && (
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] text-white/40 font-semibold">{t("autoDirectorPanel.paletteLabel")}</span>
+                  <span className="text-[10px] text-white/50 font-semibold">{t("autoDirectorPanel.paletteLabel")}</span>
                   {plan.colorPalette.map((c, i) => (
                     <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/55">{c}</span>
                   ))}
@@ -319,7 +319,7 @@ export function AutoDirectorPanel({
               {plan.suggestedArtist && (
                 <div className="pt-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-white/40 font-semibold uppercase tracking-wider">{t("autoDirectorPanel.suggestedArtistLabel")}</span>
+                    <span className="text-[10px] text-white/50 font-semibold uppercase tracking-wider">{t("autoDirectorPanel.suggestedArtistLabel")}</span>
                     <button type="button" onClick={copyArtist} className="inline-flex items-center gap-1 text-[10px] text-primary hover:brightness-110">
                       {copiedArtist ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                       {copiedArtist ? t("autoDirectorPanel.copied") : t("common.copy")}
@@ -361,7 +361,7 @@ export function AutoDirectorPanel({
                         </span>
                         {s.section && <span className="block text-[10px] text-white/50">{s.section}</span>}
                       </span>
-                      <ChevronDown className={`h-3.5 w-3.5 text-white/40 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+                      <ChevronDown className={`h-3.5 w-3.5 text-white/50 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
                     </button>
 
                     {open && (

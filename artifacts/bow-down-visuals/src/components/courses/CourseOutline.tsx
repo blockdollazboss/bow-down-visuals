@@ -110,7 +110,7 @@ export default function CourseOutline({ productId }: { productId: string }) {
         <div className="mt-5 rounded-xl border border-primary/30 p-4">
           <p className="flex items-center gap-2 text-sm font-bold text-white">
             <CheckCircle2 className="h-4 w-4 text-primary" /> {t("wave9.courseOutline.previewTitle", { title: previewLesson.title })}
-            <button type="button" onClick={() => setPreviewLesson(null)} className="ml-auto text-xs font-semibold text-white/40 hover:text-white">{t("wave9.courseOutline.close")}</button>
+            <button type="button" onClick={() => setPreviewLesson(null)} className="ml-auto text-xs font-semibold text-white/50 hover:text-white">{t("wave9.courseOutline.close")}</button>
           </p>
           {previewLesson.video && (
             <video controls preload="metadata" poster={previewLesson.video.thumbnailUrl ?? undefined} src={previewLesson.video.url} className="mt-3 w-full rounded-xl bg-black" />
@@ -125,7 +125,7 @@ export default function CourseOutline({ productId }: { productId: string }) {
         </Link>
       )}
       {!user && (
-        <p className="mt-3 text-xs text-white/40">
+        <p className="mt-3 text-xs text-white/50">
           <Link href="/login" className="font-semibold text-primary hover:underline">{t("wave9.courseOutline.signIn")}</Link> {t("wave9.courseOutline.watchPreview")}
         </p>
       )}

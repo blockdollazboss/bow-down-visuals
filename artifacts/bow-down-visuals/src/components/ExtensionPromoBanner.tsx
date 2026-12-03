@@ -35,7 +35,7 @@ export default function ExtensionPromoBanner() {
         <p className="text-sm font-bold text-white">
           Thy Cheat Code for Chrome <span className="text-[#e8c86a]">· Free</span>
         </p>
-        <p className="text-xs text-white/45 mt-0.5 truncate">
+        <p className="text-xs text-white/50 mt-0.5 truncate">
           AI chat, every site tool, daily bonuses — in your browser toolbar.
         </p>
       </div>

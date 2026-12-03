@@ -260,7 +260,7 @@ export default function StorefrontBuilder() {
                   <div>
                     <label htmlFor="sfb-handle" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/50">{t("storefrontBuilder.handleLabel")}</label>
                     <div className="flex items-center gap-2">
-                      <span className="shrink-0 font-mono text-sm text-white/40">/shop/</span>
+                      <span className="shrink-0 font-mono text-sm text-white/50">/shop/</span>
                       <input id="sfb-handle" className={`${inputClass} font-mono`} value={handle} onChange={(e) => setHandle(e.target.value)} placeholder={t("storefrontBuilder.handlePlaceholder")} maxLength={30} />
                     </div>
                     {handle && !/^[a-z0-9]([a-z0-9-]{1,28}[a-z0-9])$/.test(cleanHandle) && (
@@ -316,7 +316,7 @@ export default function StorefrontBuilder() {
                   </div>
                   <div className="bg-black/60 p-4">
                     <div className="font-bold" style={{ color: accentColor }}>{name || t("storefrontBuilder.shopPreviewName")}</div>
-                    <div className="font-mono text-xs text-white/40">/shop/{cleanHandle || t("storefrontBuilder.shopPreviewHandle")}</div>
+                    <div className="font-mono text-xs text-white/50">/shop/{cleanHandle || t("storefrontBuilder.shopPreviewHandle")}</div>
                   </div>
                 </div>
               </div>
@@ -353,7 +353,7 @@ export default function StorefrontBuilder() {
                   {products.map((p, i) => (
                     <div key={i} className={`rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-white/40">{t("storefrontBuilder.productNumber", { n: i + 1 })}</span>
+                        <span className="text-xs font-bold uppercase tracking-wider text-white/50">{t("storefrontBuilder.productNumber", { n: i + 1 })}</span>
                         {products.length > 1 && (
                           <button className="flex h-10 w-10 items-center justify-center text-white/50 hover:text-red-300" aria-label={t("storefrontBuilder.removeProduct", { defaultValue: "Remove product {{n}}", n: i + 1 })} onClick={() => setProducts(products.filter((_, j) => j !== i))}>
                             <X className="h-4 w-4" />
@@ -366,7 +366,7 @@ export default function StorefrontBuilder() {
                       </div>
                       <input className={`${inputClass} mt-3`} aria-label={t("storefrontBuilder.productDescPlaceholder")} value={p.description} onChange={(e) => setProducts(products.map((x, j) => j === i ? { ...x, description: e.target.value } : x))} placeholder={t("storefrontBuilder.productDescPlaceholder")} maxLength={500} />
                       {p.price && dollarsToCents(p.price) != null && (
-                        <p className="mt-1.5 text-xs text-white/40">
+                        <p className="mt-1.5 text-xs text-white/50">
                           {t("storefrontBuilder.productFeeLine", { price: centsToDisplay(dollarsToCents(p.price)!, i18n.language), keep: centsToDisplay(Math.round(dollarsToCents(p.price)! * 0.95), i18n.language) })}
                         </p>
                       )}
@@ -399,7 +399,7 @@ export default function StorefrontBuilder() {
                     <div className="mt-3 space-y-3 text-sm">
                       <div className={`rounded-lg border p-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/60"}`}>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs uppercase tracking-wider text-white/40">{t("storefrontBuilder.dnsStep1")}</span>
+                          <span className="text-xs uppercase tracking-wider text-white/50">{t("storefrontBuilder.dnsStep1")}</span>
                           <button className="text-xs font-bold text-amber-300 hover:text-amber-200" onClick={() => copy(domainInfo.verification.value, "txt")}>
                             {copied === "txt" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                           </button>
@@ -408,10 +408,10 @@ export default function StorefrontBuilder() {
                         <p className="mt-1 break-all font-mono text-xs text-white/80">{t("storefrontBuilder.valueLabel")}: <span className="text-amber-300">{domainInfo.verification.value}</span></p>
                       </div>
                       <div className={`rounded-lg border p-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/60"}`}>
-                        <div className="text-xs uppercase tracking-wider text-white/40">{t("storefrontBuilder.dnsStep2")}</div>
+                        <div className="text-xs uppercase tracking-wider text-white/50">{t("storefrontBuilder.dnsStep2")}</div>
                         <p className="mt-1 font-mono text-xs text-white/80">{t("storefrontBuilder.hostLabel")}: <span className="text-amber-300">@</span> → <span className="text-amber-300">cname.bowdownvisuals.com</span></p>
                       </div>
-                      <p className="text-xs text-white/45">{domainInfo.dns.step3}</p>
+                      <p className="text-xs text-white/50">{domainInfo.dns.step3}</p>
                       <button className={goldBtn} onClick={verifyDomain} disabled={verifying}>
                         {verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : domainVerified ? <BadgeCheck className="h-4 w-4" /> : <Globe className="h-4 w-4" />}
                         {domainVerified ? t("storefrontBuilder.domainVerified") : t("storefrontBuilder.verifyDomain")}

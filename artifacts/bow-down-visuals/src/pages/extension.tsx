@@ -161,7 +161,7 @@ export default function Extension() {
             </div>
 
             <div className="pt-2">
-              <p className="text-white/40 text-sm mb-3">{t("extension.rather_wait_for_the_one_click_in")}</p>
+              <p className="text-white/50 text-sm mb-3">{t("extension.rather_wait_for_the_one_click_in")}</p>
             {state === "done" ? (
               <div className="rounded-2xl border border-[#d4a017]/40 bg-[#d4a017]/10 p-6 text-center">
                 <Check className="h-8 w-8 text-[#e8c86a] mx-auto mb-2" />

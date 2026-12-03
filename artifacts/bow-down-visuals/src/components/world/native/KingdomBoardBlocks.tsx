@@ -332,7 +332,7 @@ export function KingdomBoardBlocks({
                 highlighted={r.isYou}
               />
             ))}
-            <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {t("worldBoards.kbStandingsHonorNote")}
             </p>
           </NativeBoard>

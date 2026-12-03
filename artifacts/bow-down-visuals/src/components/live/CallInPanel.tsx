@@ -305,7 +305,7 @@ export default function CallInPanel({ streamId, isLive }: { streamId: string; is
                 )}
               </div>
               {relayConfigured === false && (
-                <p className="mt-2 text-xs text-white/40">{t("liveCallIns.strictNetworkNote")}</p>
+                <p className="mt-2 text-xs text-white/50">{t("liveCallIns.strictNetworkNote")}</p>
               )}
               {hostMuted && (
                 <p className="mt-2 text-xs font-bold text-amber-300">{t("liveCallIns.hostMutedNote")}</p>

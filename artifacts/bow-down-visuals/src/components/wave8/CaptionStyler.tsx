@@ -178,7 +178,7 @@ export function CaptionStyler({ initialTranscript = "" }: { initialTranscript?: 
                 <>
                   <span className="text-white text-xs font-bold">YOUR</span>
                   <span className="text-[#C9A84C] text-xs font-bold">HOOK</span>
-                  <span className="text-white/40 text-xs font-bold">HERE</span>
+                  <span className="text-white/50 text-xs font-bold">HERE</span>
                 </>
               )}
               {p.id === "popin" && (
@@ -194,7 +194,7 @@ export function CaptionStyler({ initialTranscript = "" }: { initialTranscript?: 
               )}
             </div>
             <p className="text-sm font-bold text-white">{t(`wave8.${p.nameKey}`)}</p>
-            <p className="text-xs text-white/40 mt-0.5">{t(`wave8.${p.descKey}`)}</p>
+            <p className="text-xs text-white/50 mt-0.5">{t(`wave8.${p.descKey}`)}</p>
           </button>
         ))}
       </div>
@@ -258,7 +258,7 @@ export function CaptionStyler({ initialTranscript = "" }: { initialTranscript?: 
         <div className="mt-6 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <p className="text-sm font-bold text-white">{t("wave8.captionStyler.styledTitle")}</p>
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-white/50">
               {t("wave8.captionStyler.styledSummary", { count: result.words.length })}
             </p>
           </div>

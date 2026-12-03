@@ -82,7 +82,7 @@ export function MoveHomeCard() {
         onClick={dismiss}
         aria-label={t("moveHome.cardDismissAria")}
         className={`absolute right-3 top-3 rounded-full p-1 transition-colors ${
-          isLight ? "text-zinc-500 hover:text-zinc-800" : "text-zinc-500 hover:text-zinc-200"
+          isLight ? "text-zinc-500 hover:text-zinc-800" : "text-zinc-400 hover:text-zinc-200"
         }`}
       >
         <X className="h-4 w-4" />

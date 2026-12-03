@@ -79,7 +79,7 @@ export function FeedbackPromptSettings() {
         </div>
         <div>
           <h2 className={`text-base font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("settings.feedbackPrompts.title")}</h2>
-          <p className={`mt-0.5 text-xs ${isLight ? "text-[#5c5138]" : "text-white/40"}`}>{t("settings.feedbackPrompts.subtitle")}</p>
+          <p className={`mt-0.5 text-xs ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>{t("settings.feedbackPrompts.subtitle")}</p>
         </div>
       </div>
       {loadError ? (

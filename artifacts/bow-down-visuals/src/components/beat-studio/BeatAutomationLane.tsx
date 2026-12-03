@@ -184,7 +184,7 @@ export function BeatAutomationLaneEditor({
         <p className={`text-xs font-black uppercase tracking-wider ${isLight ? "text-[#4A3B22]" : "text-white/85"}`}>
           {t("beatMaker.automation", { defaultValue: "Automation" })}
         </p>
-        <span className={`text-xs ${isLight ? "text-[#4A3B22]/60" : "text-white/45"}`}>
+        <span className={`text-xs ${isLight ? "text-[#4A3B22]/60" : "text-white/50"}`}>
           {t("beatMaker.autoHint", { defaultValue: "Draw how a sound moves across this pattern — it plays and exports exactly as drawn." })}
         </span>
         <button

@@ -226,7 +226,7 @@ export default function TipPage() {
           </div>
         ) : (
           <>
-            <Link href="/" className="inline-flex items-center gap-1 text-xs text-white/40 hover:text-white/70">
+            <Link href="/" className="inline-flex items-center gap-1 text-xs text-white/50 hover:text-white/70">
               <ChevronLeft className="h-3.5 w-3.5" /> Bow Down Visuals
             </Link>
             <div className={`mt-4 rounded-3xl border p-8 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
@@ -275,13 +275,13 @@ export default function TipPage() {
                 </div>
               )}
 
-              <div className="mt-6 flex items-center justify-center gap-2 text-xs text-white/40">
+              <div className="mt-6 flex items-center justify-center gap-2 text-xs text-white/50">
                 <PiggyBank className="h-4 w-4 text-primary" />
                 {t("tipPage.tipStats", { count: data.stats.count, total: data.stats.total.toFixed(2) })}
               </div>
 
               <div className="mt-6">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/45">{t("tipPage.chooseAmount")}</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-white/50">{t("tipPage.chooseAmount")}</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {data.page.suggestedAmounts.map((a) => (
                     <button key={a} onClick={() => { setAmount(a); setCustomAmount(""); }}

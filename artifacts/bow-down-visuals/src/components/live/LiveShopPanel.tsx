@@ -336,7 +336,7 @@ export default function LiveShopPanel({
             </span>
           )}
         </p>
-        {p.description && <p className="mt-0.5 line-clamp-1 text-xs text-white/45">{p.description}</p>}
+        {p.description && <p className="mt-0.5 line-clamp-1 text-xs text-white/50">{p.description}</p>}
         <p className="mt-0.5 text-sm font-black text-[#e8c86a]">{p.price}</p>
       </div>
       {buyControl(p)}
@@ -358,7 +358,7 @@ export default function LiveShopPanel({
           </span>
         )}
         {shop.testMode && (
-          <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/40">
+          <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/50">
             {t("wave9.liveShopPanel.testMode")}
           </span>
         )}
@@ -405,7 +405,7 @@ export default function LiveShopPanel({
           <p className={`text-xs leading-relaxed ${noteTone === "ok" ? "text-green-100/85" : "text-amber-100/85"}`}>
             {note}
           </p>
-          <button type="button" onClick={() => setNote(null)} className="ml-auto shrink-0 text-white/40 hover:text-white" aria-label={t("wave9.liveShopPanel.dismiss")}>
+          <button type="button" onClick={() => setNote(null)} className="ml-auto shrink-0 text-white/50 hover:text-white" aria-label={t("wave9.liveShopPanel.dismiss")}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -414,7 +414,7 @@ export default function LiveShopPanel({
       {buySecret && mode === "buy" && (
         <div className="mt-4 space-y-2" data-testid="live-shop-embedded-checkout">
           <EmbeddedSessionCheckout clientSecret={buySecret} />
-          <button type="button" onClick={() => setBuySecret(null)} className="text-xs text-white/40 hover:text-white">
+          <button type="button" onClick={() => setBuySecret(null)} className="text-xs text-white/50 hover:text-white">
             {t("wave9.liveShopPanel.closeCheckout")}
           </button>
         </div>

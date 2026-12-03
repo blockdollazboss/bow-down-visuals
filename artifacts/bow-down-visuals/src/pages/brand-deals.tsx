@@ -375,7 +375,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/55">
             {t("brandDeals.subtitle")}
           </p>
-          <p className="mx-auto mt-3 max-w-xl text-xs text-white/40">
+          <p className="mx-auto mt-3 max-w-xl text-xs text-white/50">
             {t("brandDeals.finderExplainer", { defaultValue: "This is the finder — AI hunts down brands that fit you. When a brand posts a deal for creators to apply to, that's the " })}
             <button onClick={() => setMainTab("marketplace")} className="font-semibold text-primary hover:underline">{t("brandDeals.marketplaceLink", { defaultValue: "Sponsor Marketplace" })}</button>.
           </p>
@@ -413,7 +413,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
 
         {/* Related — the deal tabs live in the tab bar above (C-21: one
             door); only the calculator remains a separate page here. */}
-        <p className="relative mt-4 text-center text-xs text-white/40">
+        <p className="relative mt-4 text-center text-xs text-white/50">
           {t("brandDeals.related.label", { defaultValue: "Related:" })}{" "}
           <button onClick={() => setMainTab("manage")} className="font-semibold text-primary hover:underline">
             {t("brandDeals.tabs.manage", { defaultValue: "Manage deals" })}
@@ -445,7 +445,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
           {/* niche + audience */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("brandDeals.nicheLabel")}
               </p>
               <input aria-label={niche}
@@ -472,7 +472,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
               </div>
             </div>
             <div>
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40" data-min-stars="2">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50" data-min-stars="2">
                 <Users className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" /> {t("brandDeals.audienceLabel")}
               </p>
               <div className="flex flex-wrap gap-2" data-min-stars="2">
@@ -490,7 +490,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
                   </button>
                 ))}
               </div>
-              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40" data-min-stars="3">
+              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50" data-min-stars="3">
                 {t("brandDeals.nameLabel")} <span className="text-white/50 normal-case tracking-normal">{t("brandDeals.nameLabelHint")}</span>
               </p>
               <input aria-label={t("brandDeals.namePlaceholder")}
@@ -505,7 +505,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
           </div>
 
           {/* platforms */}
-          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/40" data-min-stars="2">
+          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/50" data-min-stars="2">
             {t("brandDeals.platformsLabel")}
           </p>
           <div className="flex flex-wrap gap-2" data-min-stars="2">
@@ -536,7 +536,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
           </div>
 
           {/* content style */}
-          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("brandDeals.contentStyleLabel")}
           </p>
           <textarea aria-label={t("brandDeals.contentStylePlaceholder")}
@@ -549,7 +549,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
           />
 
           {/* deal types */}
-          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/40" data-min-stars="2">
+          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/50" data-min-stars="2">
             {t("brandDeals.dealTypesLabel")}
           </p>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" data-min-stars="2">
@@ -608,7 +608,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
             )}
           </button>
           {!user && (
-            <p className="mt-3 text-center text-xs text-white/40">{t("brandDeals.signInNote")}</p>
+            <p className="mt-3 text-center text-xs text-white/50">{t("brandDeals.signInNote")}</p>
           )}
         </div>
 
@@ -673,13 +673,13 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
 
                       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className={`rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
-                          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
                             <BadgeDollarSign className="h-3.5 w-3.5" aria-hidden="true" /> {t("brandDeals.estValue")}
                           </p>
                           <p className="mt-1.5 text-sm leading-relaxed text-white/75">{deal.valueRange}</p>
                         </div>
                         <div className={`rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
-                          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
                             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {t("brandDeals.outreachAngle")}
                           </p>
                           <p className="mt-1.5 text-sm leading-relaxed text-white/75">{deal.outreachAngle}</p>
@@ -723,7 +723,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
                             <>
                               <div className="flex items-start justify-between gap-3">
                                 <p className="text-sm font-bold">
-                                  <span className="text-white/40">{t("brandDeals.subjectPrefix")}</span>{" "}
+                                  <span className="text-white/50">{t("brandDeals.subjectPrefix")}</span>{" "}
                                   {outreach.subject}
                                 </p>
                                 <button
@@ -1024,7 +1024,7 @@ function PitchKitTab({ onFindDeals }: { onFindDeals: () => void }) {
         <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-white/55">
           {t("outreach.heroDescription")}
         </p>
-        <p className="mx-auto mt-3 max-w-xl text-xs text-white/40">
+        <p className="mx-auto mt-3 max-w-xl text-xs text-white/50">
           {t("outreach.pitchExplainer", { defaultValue: "Your pitch kit — emails and DMs that land sponsors. Found a brand in the finder? Draft your pitch right here." })}{" "}
           <button onClick={onFindDeals} className="font-semibold text-primary hover:underline">
             {t("outreach.brandDealsLink", { defaultValue: "← Back to the deal finder" })}
@@ -1106,7 +1106,7 @@ function PitchKitTab({ onFindDeals }: { onFindDeals: () => void }) {
               <label className={outreachLabelClass} htmlFor="pitch-contact">{t("outreach.contactLabel")}</label>
               <input id="pitch-contact" className={inputClass} value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder={t("outreach.contactPlaceholder")} maxLength={100} />
             </div>
-            <p className={`rounded-xl border p-3 text-xs leading-relaxed ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/45"}`}>
+            <p className={`rounded-xl border p-3 text-xs leading-relaxed ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/50"}`}>
               {t("outreach.tipPrefix")} <span className="text-primary">{t("outreach.tipMarketplace")}</span> {t("outreach.tipSuffix")}
             </p>
           </div>
@@ -1123,7 +1123,7 @@ function PitchKitTab({ onFindDeals }: { onFindDeals: () => void }) {
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
           {loading ? t("outreach.writingKit") : t("outreach.generateKit", { cost: PITCH_KIT_COST })}
         </button>
-        {!user && <p className="mt-3 text-xs text-white/40">{t("outreach.signInPrompt")}</p>}
+        {!user && <p className="mt-3 text-xs text-white/50">{t("outreach.signInPrompt")}</p>}
         {error && <p className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
         {outOfCredits && (
           <div className="mx-auto mt-4 max-w-md">
@@ -1274,7 +1274,7 @@ function PipelineTab() {
           {t("outreach.trackerTitle")} <span className="text-primary">{t("outreach.trackerFree")}</span>
         </h3>
         {tracked.length === 0 ? (
-          <p className="mt-4 text-center text-sm text-white/40">
+          <p className="mt-4 text-center text-sm text-white/50">
             {t("outreach.trackerEmpty")}
           </p>
         ) : (
@@ -1289,7 +1289,7 @@ function PipelineTab() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-white">{item.brandName}</p>
-                    <p className="text-xs text-white/40">
+                    <p className="text-xs text-white/50">
                       {item.creatorName} · {new Date(item.createdAt).toLocaleDateString()}
                     </p>
                   </div>
@@ -1312,7 +1312,7 @@ function PipelineTab() {
                     ))}
                     <button
                       onClick={() => removeTracked(item.id)}
-                      className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-white/40 transition hover:text-red-400"
+                      className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-white/50 transition hover:text-red-400"
                     >
                       {t("outreach.remove")}
                     </button>
@@ -1362,7 +1362,7 @@ interface DealMatch {
 const MATCHER_COST = getCreditCost("/api/sponsors/match")?.cost ?? 100;
 
 const marketplaceSectionLabel =
-  "mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40";
+  "mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50";
 
 function MarketplaceTab({ onManage, onPost }: { onManage: () => void; onPost: () => void }) {
   const isLight = useIsLightTheme();
@@ -1482,7 +1482,7 @@ function MarketplaceTab({ onManage, onPost }: { onManage: () => void; onPost: ()
         {/* Phase 3 lane labeling: this tab browses + matches; the deal's
             own page (apply, escrow, delivery) is one click into the deal,
             and your posted/applied/earned view is the Manage Deals tab. */}
-        <p className="mx-auto mt-3 max-w-xl text-xs text-white/40">
+        <p className="mx-auto mt-3 max-w-xl text-xs text-white/50">
           {t("sponsors.managerHandoffNote", { defaultValue: "Deals open on their own page — apply, fund escrow, and deliver there. This tab is for browsing and matching." })}
         </p>
       </div>
@@ -1508,7 +1508,7 @@ function MarketplaceTab({ onManage, onPost }: { onManage: () => void; onPost: ()
             </Link>
           </div>
         ) : dealsLoading ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-white/40">
+          <div className="flex items-center justify-center gap-2 py-16 text-white/50">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> {t("sponsors.loadingDeals")}
           </div>
         ) : dealsError ? (
@@ -1538,7 +1538,7 @@ function MarketplaceTab({ onManage, onPost }: { onManage: () => void; onPost: ()
                       <Briefcase className="h-4 w-4 text-primary/70" aria-hidden="true" />
                       {d.brandName}
                     </p>
-                    <p className="mt-0.5 text-xs uppercase tracking-wider text-white/40">{d.niche}</p>
+                    <p className="mt-0.5 text-xs uppercase tracking-wider text-white/50">{d.niche}</p>
                   </div>
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-black text-primary">
                     <BadgeDollarSign className="h-4 w-4" aria-hidden="true" />

@@ -265,7 +265,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
               </div>
               <div className="text-center">
                 <p className="text-sm font-bold text-white">{t("myClips.clipReady")}</p>
-                <p className="text-[11px] text-white/45 mt-0.5"> {t("myClips.attachedToScene")} {attachedInfo.index}{attachedInfo.section ? ` — ${attachedInfo.section}` : ""}
+                <p className="text-[11px] text-white/50 mt-0.5"> {t("myClips.attachedToScene")} {attachedInfo.index}{attachedInfo.section ? ` — ${attachedInfo.section}` : ""}
                 </p>
               </div>
             </div>
@@ -273,7 +273,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
             <>
               {/* Project selector */}
               <div className="space-y-1.5">
-                <p className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.project")}</p>
+                <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("myClips.project")}</p>
                 <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                   {projects.map((p) => (
                     <button
@@ -317,7 +317,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
               )}
               {selectedProject && scenes.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.scene")}</p>
+                  <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("myClips.scene")}</p>
                   <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
                     {scenes.map((scene) => {
                       const hasClip = !!scene.demoClipUrl && scene.generationStatus === "completed";
@@ -360,7 +360,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
               {attachError && (
                 <div className="rounded-xl border border-red-400/20 bg-red-400/[0.05] px-3 py-2.5">
                   <p className="text-[11px] font-bold text-red-400">{t("myClips.errorAttach")}</p>
-                  <p className="text-[10px] text-white/40 mt-0.5 break-words">{attachError}</p>
+                  <p className="text-[10px] text-white/50 mt-0.5 break-words">{attachError}</p>
                 </div>
               )}
             </>
@@ -372,7 +372,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
           <div className="px-5 pb-4 flex items-center justify-between gap-3">
             <button
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white/40 border border-white/[0.07] bg-white/[0.02] hover:text-white/70 transition-colors"
+              className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white/50 border border-white/[0.07] bg-white/[0.02] hover:text-white/70 transition-colors"
             >
               {t("myClips.cancel")}
             </button>
@@ -397,7 +397,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
             </Link>
             <button
               onClick={onClose}
-              className="py-2.5 px-4 rounded-xl text-sm font-bold text-white/40 border border-white/[0.07] bg-white/[0.02] hover:text-white/70 transition-colors"
+              className="py-2.5 px-4 rounded-xl text-sm font-bold text-white/50 border border-white/[0.07] bg-white/[0.02] hover:text-white/70 transition-colors"
             >
               {t("myClips.done")}
             </button>
@@ -588,7 +588,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.title2")}</label>
+                <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("myClips.title2")}</label>
                 <input aria-label={t("myClips.title2")}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -599,7 +599,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.description")}</label>
+                <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("myClips.description")}</label>
                 <textarea aria-label={t("myClips.description")}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -611,7 +611,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.tags")} <span className="normal-case font-normal text-white/50">{t("myClips.commaSeparated")}</span></label>
+                <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("myClips.tags")} <span className="normal-case font-normal text-white/50">{t("myClips.commaSeparated")}</span></label>
                 <input aria-label={t("myClips.tagsCommaSeparated")}
                   value={tags}
                   onChange={(e) => setTags(e.target.value)}
@@ -621,7 +621,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.niche")}</label>
+                <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("myClips.niche")}</label>
                 <input aria-label={t("myClips.niche")}
                   value={niche}
                   onChange={(e) => setNiche(e.target.value)}
@@ -687,7 +687,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
                 </div>
                 <div>
                   <p className="text-sm font-bold text-white">{t("myClips.publishReadiness")}</p>
-                  <p className="text-[11px] text-white/40 mt-1 leading-relaxed">
+                  <p className="text-[11px] text-white/50 mt-1 leading-relaxed">
                     {result.overallScore >= 80
                       ? t("myClips.lockedInPublishItPackaging")
                       : result.overallScore >= 60
@@ -718,7 +718,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
               {/* Issues */}
               {result.issues.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.fixBeforePublishing")}</p>
+                  <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("myClips.fixBeforePublishing")}</p>
                   {result.issues.map((issue, idx) => (
                     <div key={idx} className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
                       <div className="flex items-center gap-2 mb-1">
@@ -727,7 +727,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
                         </span>
                         <p className="text-xs font-bold text-white/85">{issue.message}</p>
                       </div>
-                      <p className="text-[11px] text-white/45 leading-relaxed">
+                      <p className="text-[11px] text-white/50 leading-relaxed">
                         <span className="text-primary font-bold">{t("myClips.fix")} </span>{issue.fix}
                       </p>
                     </div>
@@ -737,7 +737,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
 
               {/* AI rewrites */}
               <div className="space-y-2">
-                <p className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.rewritesReadyToUse")}</p>
+                <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("myClips.rewritesReadyToUse")}</p>
                 <div className="rounded-xl border border-primary/20 bg-primary/[0.04] px-3.5 py-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -761,13 +761,13 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
               {/* Handoffs — low scores route to the fixer tools */}
               {(needsTitleFix || needsDescFix) && (
                 <div className="space-y-2">
-                  <p className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.scoreTooLowFixIt")}</p>
+                  <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("myClips.scoreTooLowFixIt")}</p>
                   {needsTitleFix && (
                     <Link href="/titles" onClick={onClose} className="block">
                       <div className="rounded-xl border border-primary/25 bg-primary/[0.06] px-4 py-3 flex items-center justify-between hover:bg-primary/10 transition-colors">
                         <div>
                           <p className="text-xs font-bold text-white">{t("myClips.fixWithTitleStudio")}</p>
-                          <p className="text-[10px] text-white/40">{t("myClips.aiWrites10ClickRanked")}</p>
+                          <p className="text-[10px] text-white/50">{t("myClips.aiWrites10ClickRanked")}</p>
                         </div>
                         <ChevronRight className="h-4 w-4 text-primary shrink-0" />
                       </div>
@@ -778,7 +778,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
                       <div className="rounded-xl border border-primary/25 bg-primary/[0.06] px-4 py-3 flex items-center justify-between hover:bg-primary/10 transition-colors">
                         <div>
                           <p className="text-xs font-bold text-white">{t("myClips.rewriteDescriptionInTitleStudio")}</p>
-                          <p className="text-[10px] text-white/40">{t("myClips.fullDescriptionTimestampsCTATemplate")}</p>
+                          <p className="text-[10px] text-white/50">{t("myClips.fullDescriptionTimestampsCTATemplate")}</p>
                         </div>
                         <ChevronRight className="h-4 w-4 text-primary shrink-0" />
                       </div>
@@ -900,7 +900,7 @@ function ClipCard({
               {showPrompt ? t("myClips.hidePrompt") : t("myClips.showPrompt")}
             </button>
             {showPrompt && (
-              <p className="mt-1.5 text-[11px] text-white/45 leading-relaxed bg-white/[0.02] border border-white/[0.05] rounded-lg px-3 py-2">
+              <p className="mt-1.5 text-[11px] text-white/50 leading-relaxed bg-white/[0.02] border border-white/[0.05] rounded-lg px-3 py-2">
                 {clip.prompt}
               </p>
             )}
@@ -993,7 +993,7 @@ function ClipCard({
           <div className="flex items-center gap-1">
             {confirmDelete ? (
               <>
-                <span className="text-[10px] text-white/40 mr-1">{t("myClips.deleteConfirm")}</span>
+                <span className="text-[10px] text-white/50 mr-1">{t("myClips.deleteConfirm")}</span>
                 <button
                   onClick={() => { onDelete(clip.id); setConfirmDelete(false); }}
                   className="text-[10px] font-bold text-red-400 hover:text-red-300 transition-colors px-2 py-1"
@@ -1114,7 +1114,7 @@ export default function MyClips() {
 
         {/* Header */}
         <SectionBoundary name="my-clips-header">
-        <Link href="/my-projects" className="inline-flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors mb-8 group">
+        <Link href="/my-projects" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group">
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
           {t("myClips.backToProjects")}
         </Link>

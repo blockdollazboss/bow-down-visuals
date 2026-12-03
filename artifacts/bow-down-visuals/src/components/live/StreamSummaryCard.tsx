@@ -115,7 +115,7 @@ export default function StreamSummaryCard({ streamId }: { streamId: string }) {
       <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
-            <dt className="text-[10px] font-bold uppercase tracking-widest text-white/40">{s.label}</dt>
+            <dt className="text-[10px] font-bold uppercase tracking-widest text-white/50">{s.label}</dt>
             <dd className="mt-0.5 text-base font-black text-white">{s.value}</dd>
           </div>
         ))}

@@ -486,7 +486,7 @@ export function CheatCodeJackpot() {
  type="button"
  onClick={dismissBanner}
  aria-label={t("cheatCodeJackpot.dismissBannerAria")}
- className={`shrink-0 px-2 text-lg leading-none ${isLight ? "text-[#7A5A12]/70 hover:text-[#7A5A12]" : "text-white/40 hover:text-white/80"}`}
+ className={`shrink-0 px-2 text-lg leading-none ${isLight ? "text-[#7A5A12]/70 hover:text-[#7A5A12]" : "text-white/50 hover:text-white/80"}`}
  >
  ×
  </button>
@@ -583,7 +583,7 @@ export function CheatCodeJackpot() {
  <button
  type="button"
  onClick={clearBuffer}
- className="text-xs text-white/40 underline-offset-2 hover:text-white/70 hover:underline"
+ className="text-xs text-white/50 underline-offset-2 hover:text-white/70 hover:underline"
  >
 \1{t("cheatCodeJackpot.clearBtn")}
  </button>
@@ -623,7 +623,7 @@ export function CheatCodeJackpot() {
  {DIR_GLYPH[d]}
  </span>
  ))}
- <span className="ml-1 text-[10px] text-white/40">
+ <span className="ml-1 text-[10px] text-white/50">
  {buffer.length}/{codeLength}
  </span>
  </div>
@@ -665,7 +665,7 @@ export function CheatCodeJackpot() {
  <button
  type="button"
  onClick={() => setSignInPrompt(false)}
- className="text-xs text-white/40 hover:text-white/70"
+ className="text-xs text-white/50 hover:text-white/70"
  >
 \1{t("cheatCodeJackpot.keepLookingBtn")}
  </button>
@@ -725,7 +725,7 @@ export function CheatCodeJackpot() {
  <br />
 \1{t("cheatCodeJackpot.crackedLine")}
  </p>
- <p className="mt-4 text-white/40 text-xs leading-relaxed">
+ <p className="mt-4 text-white/50 text-xs leading-relaxed">
  {t("cheatCodeJackpot.celebrationNote")}
  </p>
  <button

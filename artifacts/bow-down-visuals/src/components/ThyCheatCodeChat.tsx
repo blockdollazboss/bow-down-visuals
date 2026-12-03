@@ -679,7 +679,7 @@ export function ThyCheatCodeChat() {
               placeholder="Ask about tools, Visual Bucs, pricing…"
               maxLength={2000}
               aria-label="Chat message"
-              className="tcc-chat min-w-0 flex-1 border-2 border-white/15 bg-black px-3 py-2.5 text-lg text-white placeholder:text-neutral-500 focus:border-[#C9A84C] focus:outline-none"
+              className="tcc-chat min-w-0 flex-1 border-2 border-white/15 bg-black px-3 py-2.5 text-lg text-white placeholder:text-neutral-400 focus:border-[#C9A84C] focus:outline-none"
             />
             <button
               onClick={() => send(input)}

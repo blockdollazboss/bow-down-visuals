@@ -207,7 +207,7 @@ interface StrategyResult {
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
-const labelClass = "mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40";
+const labelClass = "mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50";
 const goldBtn =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
 const goldBtnGated = (isLight: boolean) =>
@@ -662,7 +662,7 @@ function NewReleaseWizard(props: {
           />
           <p className={labelClass}>{t("distribute.from_your_song_library")}<span className="font-normal normal-case text-white/50">{t("distribute.free_selecting_one_prefills_titl")}</span></p>
           {songsLoading ? (
-            <p className="py-6 text-center text-sm text-white/40"><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /></p>
+            <p className="py-6 text-center text-sm text-white/50"><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /></p>
           ) : songsError ? (
             <div className={`rounded-2xl border p-4 text-sm flex flex-wrap items-center gap-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/50"}`}>
               <span className="flex-1">{t("distribute.songs_load_error", { defaultValue: "We couldn't load your song library — your songs are safe, this just couldn't reach them." })}</span>
@@ -676,7 +676,7 @@ function NewReleaseWizard(props: {
               </button>
             </div>
           ) : songs.length === 0 ? (
-            <div className={`rounded-2xl border p-4 text-sm flex flex-wrap items-center gap-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/40"}`}>
+            <div className={`rounded-2xl border p-4 text-sm flex flex-wrap items-center gap-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/50"}`}>
               <span className="flex-1">{t("distribute.no_songs_in_your_library_yet_gen")}</span>
               <Link
                 href="/create?panel=song"
@@ -756,7 +756,7 @@ function NewReleaseWizard(props: {
                     {t(`distribute.tier.${tc.type}.label`, { defaultValue: tc.label })}
                     <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary">{tc.credits} {t("distribute.vb")}</span>
                   </p>
-                  <p className="mt-1 text-xs text-white/45">{t(`distribute.tier.${tc.type}.blurb`, { defaultValue: tc.blurb })}</p>
+                  <p className="mt-1 text-xs text-white/50">{t(`distribute.tier.${tc.type}.blurb`, { defaultValue: tc.blurb })}</p>
                 </button>
               ))}
             </div>
@@ -815,7 +815,7 @@ function NewReleaseWizard(props: {
             <div className="space-y-2">
               {tracks.map((tr, i) => (
                 <div key={i} className="flex gap-2">
-                  <span className={`flex h-[42px] w-8 shrink-0 items-center justify-center rounded-xl border text-xs font-bold ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/40"}`}>
+                  <span className={`flex h-[42px] w-8 shrink-0 items-center justify-center rounded-xl border text-xs font-bold ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/50"}`}>
                     {i + 1}
                   </span>
                   <input aria-label={t("distribute.trackTitle", { n: i + 1 })}
@@ -936,7 +936,7 @@ function NewReleaseWizard(props: {
             })}
           </div>
           {platforms.includes("correctional") && (
-            <p className="mt-3 text-xs text-white/40"> {t("distribute.jailsPrisonsDeliversToCorrectional")} </p>
+            <p className="mt-3 text-xs text-white/50"> {t("distribute.jailsPrisonsDeliversToCorrectional")} </p>
           )}
           <div className="mt-6 flex justify-between">
             <button onClick={() => setStep(2)} className={ghostBtn}><ArrowLeft className="h-4 w-4" />{t("distribute.back")}</button>
@@ -950,15 +950,15 @@ function NewReleaseWizard(props: {
         <Section title={t("distribute.review_pay")} icon={<BadgeCheck className="h-5 w-5 text-primary" />}>
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2 text-sm">
-              <p><span className="text-white/40">{t("distribute.title")}</span> <strong>{title || "—"}</strong></p>
-              <p><span className="text-white/40">{t("distribute.artist")}</span> <strong>{artistName || "—"}</strong></p>
-              <p><span className="text-white/40">{t("distribute.type")}</span> <strong>{tierLabel(releaseType)}</strong> · {tracks.length} {t("distribute.track")}{tracks.length === 1 ? "" : "s"}</p>
-              <p><span className="text-white/40">{t("distribute.release_date_2")}</span> <strong>{releaseDate || "—"}</strong></p>
-              <p><span className="text-white/40">{t("distribute.genre_2")}</span> <strong>{genre || "—"}</strong></p>
-              <p><span className="text-white/40">{t("distribute.content")}</span> <strong>{explicit === null ? "—" : explicit ? t("distribute.explicit") : t("distribute.clean")}</strong></p>
-              <p><span className="text-white/40">{t("distribute.isrc_2")}</span> <strong>{isrc || "—"}</strong></p>
-              <p><span className="text-white/40">{t("distribute.label")}</span> <strong>{label || "—"}</strong></p>
-              <p><span className="text-white/40">{t("distribute.platforms_2")}</span> <strong>{platforms.map(platformLabel).join(", ") || "—"}</strong></p>
+              <p><span className="text-white/50">{t("distribute.title")}</span> <strong>{title || "—"}</strong></p>
+              <p><span className="text-white/50">{t("distribute.artist")}</span> <strong>{artistName || "—"}</strong></p>
+              <p><span className="text-white/50">{t("distribute.type")}</span> <strong>{tierLabel(releaseType)}</strong> · {tracks.length} {t("distribute.track")}{tracks.length === 1 ? "" : "s"}</p>
+              <p><span className="text-white/50">{t("distribute.release_date_2")}</span> <strong>{releaseDate || "—"}</strong></p>
+              <p><span className="text-white/50">{t("distribute.genre_2")}</span> <strong>{genre || "—"}</strong></p>
+              <p><span className="text-white/50">{t("distribute.content")}</span> <strong>{explicit === null ? "—" : explicit ? t("distribute.explicit") : t("distribute.clean")}</strong></p>
+              <p><span className="text-white/50">{t("distribute.isrc_2")}</span> <strong>{isrc || "—"}</strong></p>
+              <p><span className="text-white/50">{t("distribute.label")}</span> <strong>{label || "—"}</strong></p>
+              <p><span className="text-white/50">{t("distribute.platforms_2")}</span> <strong>{platforms.map(platformLabel).join(", ") || "—"}</strong></p>
             </div>
             <div className="flex items-center gap-4">
               {artworkUrl
@@ -979,7 +979,7 @@ function NewReleaseWizard(props: {
                   {c.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}
                   <span>
                     {c.label}
-                    {!c.ok && c.hint && <span className="block text-xs text-white/45">{c.hint}</span>}
+                    {!c.ok && c.hint && <span className="block text-xs text-white/50">{c.hint}</span>}
                   </span>
                 </li>
               ))}
@@ -1188,7 +1188,7 @@ function ReleaseMetadataManager(props: {
     return (
       <Section title={t("distribute.release_metadata")} icon={<Tag className="h-5 w-5 text-primary" />}>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          <div className="flex justify-between gap-3"><dt className="text-white/40">{t("distribute.upcEAN")}</dt>
+          <div className="flex justify-between gap-3"><dt className="text-white/50">{t("distribute.upcEAN")}</dt>
             <dd className="font-semibold">{release.upc ?? "—"}
               {release.upc && (
                 <span className={`ml-2 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
@@ -1197,14 +1197,14 @@ function ReleaseMetadataManager(props: {
                     : "border-amber-500/40 bg-amber-500/10 text-amber-300"
                 }`}>{release.upcKind === "official" ? t("distribute.official") : t("distribute.internalCatalogID")}</span>
               )}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-white/40">{t("distribute.labelImprint")}</dt><dd className="font-semibold">{release.labelImprint ?? release.label ?? "—"}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-white/40">{t("distribute.line")}</dt><dd className="font-semibold">{release.copyrightCLine ?? "—"}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-white/40">{t("distribute.line2")}</dt><dd className="font-semibold">{release.copyrightPLine ?? "—"}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-white/40">{t("distribute.genre")}</dt><dd className="font-semibold">{[release.genre, release.subgenre].filter(Boolean).join(" / ") || "—"}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-white/40">{t("distribute.content2")}</dt><dd className="font-semibold">{release.explicit ? t("distribute.explicit") : t("distribute.clean")}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-white/40">{t("distribute.originalRelease")}</dt><dd className="font-semibold">{release.originalReleaseDate ?? release.releaseDate ?? "—"}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-white/40">{t("distribute.preorderDate")}</dt><dd className="font-semibold">{release.preorderDate ?? "—"}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-white/40">{t("distribute.territories")}</dt><dd className="font-semibold">{terrLabel}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-white/50">{t("distribute.labelImprint")}</dt><dd className="font-semibold">{release.labelImprint ?? release.label ?? "—"}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-white/50">{t("distribute.line")}</dt><dd className="font-semibold">{release.copyrightCLine ?? "—"}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-white/50">{t("distribute.line2")}</dt><dd className="font-semibold">{release.copyrightPLine ?? "—"}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-white/50">{t("distribute.genre")}</dt><dd className="font-semibold">{[release.genre, release.subgenre].filter(Boolean).join(" / ") || "—"}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-white/50">{t("distribute.content2")}</dt><dd className="font-semibold">{release.explicit ? t("distribute.explicit") : t("distribute.clean")}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-white/50">{t("distribute.originalRelease")}</dt><dd className="font-semibold">{release.originalReleaseDate ?? release.releaseDate ?? "—"}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-white/50">{t("distribute.preorderDate")}</dt><dd className="font-semibold">{release.preorderDate ?? "—"}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-white/50">{t("distribute.territories")}</dt><dd className="font-semibold">{terrLabel}</dd></div>
         </dl>
         {(release.tracks ?? []).length > 0 && (
           <ol className="mt-4 space-y-1">
@@ -1263,7 +1263,7 @@ function ReleaseMetadataManager(props: {
               /> {t("distribute.thisIsOfficialUPCAssigned")} </label>
           </div>
         )}
-        <p className="mt-2 text-xs text-white/40"> {t("distribute.generatedBarcodesAreValidFormat")} </p>
+        <p className="mt-2 text-xs text-white/50"> {t("distribute.generatedBarcodesAreValidFormat")} </p>
       </div>
 
       {/* Label imprint + copyright lines */}
@@ -1392,10 +1392,10 @@ function ReleaseMetadataManager(props: {
                 );
               })}
               {filteredTerritories.length === 0 && (
-                <p className="col-span-full py-4 text-center text-xs text-white/40">{t("distribute.noTerritoriesMatch")}{terrSearch}”.</p>
+                <p className="col-span-full py-4 text-center text-xs text-white/50">{t("distribute.noTerritoriesMatch")}{terrSearch}”.</p>
               )}
             </div>
-            <p className="mt-2 text-xs text-white/40">
+            <p className="mt-2 text-xs text-white/50">
               {terrSelected.length} {t("distribute.selected")}{terrMode === "include" ? t("distribute.releaseIsAvailableONLYIn") : t("distribute.releaseIsAvailableEverywhereEXCEPT")}
             </p>
           </div>
@@ -1408,7 +1408,7 @@ function ReleaseMetadataManager(props: {
         <div className="space-y-2">
           {tracks.map((tr, i) => (
             <div key={i} className="flex gap-2">
-              <span className={`flex h-[42px] w-8 shrink-0 items-center justify-center rounded-xl border text-xs font-bold ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/40"}`}>
+              <span className={`flex h-[42px] w-8 shrink-0 items-center justify-center rounded-xl border text-xs font-bold ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/50"}`}>
                 {i + 1}
               </span>
               <input aria-label={t("distribute.trackITitle", { i: i + 1 })}
@@ -1650,14 +1650,14 @@ function PresaveManager(props: {
               {statsLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : (stats?.followers ?? 0).toLocaleString()} {t("distribute.fansPreSaved")} </span>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-sm font-bold text-white/70">
               <Share2 className="h-4 w-4" /> {statsLoading ? "…" : (stats?.shares ?? 0).toLocaleString()} {t("distribute.shares")} </span>
-            <button onClick={() => void loadStats()} className="text-xs font-bold text-white/40 underline-offset-2 hover:text-primary hover:underline"> {t("distribute.refresh")} </button>
+            <button onClick={() => void loadStats()} className="text-xs font-bold text-white/50 underline-offset-2 hover:text-primary hover:underline"> {t("distribute.refresh")} </button>
           </div>
 
           {/* smartlink analytics (migration 0187): landing views +
               outbound link clicks, split by link / channel / country */}
           {stats?.linkAnalytics && (
             <div className={`rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("distribute.releaseLinkAnalytics")}</p>
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("distribute.releaseLinkAnalytics")}</p>
               <div className="flex flex-wrap gap-2">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs font-bold text-white/75">
                   <Eye className="h-3.5 w-3.5" /> {stats.linkAnalytics.views.toLocaleString()} {t("distribute.pageViews")} </span>
@@ -1667,7 +1667,7 @@ function PresaveManager(props: {
                   {stats.linkAnalytics.clicksLast7d.toLocaleString()} {t("distribute.clicksInLast7Days")} </span>
               </div>
               {stats.linkAnalytics.views === 0 && stats.linkAnalytics.clicks === 0 ? (
-                <p className="mt-3 text-xs text-white/45"> {t("distribute.noSmartlinkTrafficYetShare")} </p>
+                <p className="mt-3 text-xs text-white/50"> {t("distribute.noSmartlinkTrafficYetShare")} </p>
               ) : (
                 <div className="mt-4 grid gap-4 sm:grid-cols-3">
                   {stats.linkAnalytics.perLink.length > 0 && (
@@ -1717,7 +1717,7 @@ function PresaveManager(props: {
           {/* recent fans */}
           {stats && stats.recentFollows.length > 0 && (
             <div className={`rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("distribute.latestFans")}</p>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("distribute.latestFans")}</p>
               <ul className="space-y-1.5">
                 {stats.recentFollows.slice(0, 5).map((f) => (
                   <li key={f.email} className="flex items-center justify-between gap-2 text-xs text-white/60">
@@ -1814,7 +1814,7 @@ function PresaveManager(props: {
                     />
                   </div>
                 </div>
-                <p className="mt-2 text-xs text-white/40"> {t("distribute.whenFanOpensYourRelease")} </p>
+                <p className="mt-2 text-xs text-white/50"> {t("distribute.whenFanOpensYourRelease")} </p>
               </div>
               <div>
                 <label className={labelClass}>{t("distribute.territoryLanguageRouting")} <span className="font-normal normal-case text-white/50">{t("distribute.optionalSendFansToDestination")}</span></label>
@@ -1843,7 +1843,7 @@ function PresaveManager(props: {
                       />
                       <button
                         onClick={() => setTerritoryRows((prev) => prev.filter((_, j) => j !== i))}
-                        className="shrink-0 text-white/40 hover:text-red-300"
+                        className="shrink-0 text-white/50 hover:text-red-300"
                         aria-label={t("distribute.removeTerritoryDestination")}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -1878,7 +1878,7 @@ function PresaveManager(props: {
                       />
                       <button
                         onClick={() => setLanguageRows((prev) => prev.filter((_, j) => j !== i))}
-                        className="shrink-0 text-white/40 hover:text-red-300"
+                        className="shrink-0 text-white/50 hover:text-red-300"
                         aria-label={t("distribute.removeLanguageDestination")}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -1891,7 +1891,7 @@ function PresaveManager(props: {
                   >
                     <Plus className="h-3.5 w-3.5" /> {t("distribute.addLanguage")} </button>
                 </div>
-                <p className="mt-2 text-xs text-white/40"> {t("distribute.fanWhoseCountryHasDestination")} </p>
+                <p className="mt-2 text-xs text-white/50"> {t("distribute.fanWhoseCountryHasDestination")} </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button onClick={saveSettings} disabled={saving} className={goldBtn}>
@@ -2316,7 +2316,7 @@ function ReleaseDetail(props: {
                   <span className="rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-1 font-bold text-red-300">{t("distribute.explicit")}</span>
                 )}
                 {release.releaseDate && (
-                  <span className="inline-flex items-center gap-1 text-white/40">
+                  <span className="inline-flex items-center gap-1 text-white/50">
                     <CalendarDays className="h-3 w-3" /> {release.releaseDate}
                   </span>
                 )}
@@ -2329,7 +2329,7 @@ function ReleaseDetail(props: {
           )}
         </div>
 
-        <div className="mt-4 grid gap-1.5 text-xs text-white/45 sm:grid-cols-2">
+        <div className="mt-4 grid gap-1.5 text-xs text-white/50 sm:grid-cols-2">
           {release.genre && <p><span className="text-white/50">{t("distribute.genre_2")}</span> {release.genre}{release.subgenre ? ` / ${release.subgenre}` : ""}</p>}
           {release.isrc && <p><span className="text-white/50">{t("distribute.isrc_2")}</span> {release.isrc}</p>}
           {release.upc && (
@@ -2354,7 +2354,7 @@ function ReleaseDetail(props: {
         </div>
 
         {(release.audioUrl || release.artworkUrl) && (
-          <div className="mt-4 space-y-1.5 text-xs text-white/45">
+          <div className="mt-4 space-y-1.5 text-xs text-white/50">
             {release.audioUrl && (
               <p className="flex items-center gap-1.5"><Music2 className="h-3.5 w-3.5 text-primary/70" />
                 <a href={release.audioUrl} target="_blank" rel="noreferrer" className="truncate text-primary/90 hover:underline">{t("distribute.audio_file")}</a>
@@ -2406,7 +2406,7 @@ function ReleaseDetail(props: {
                   : <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />}
                 <div>
                   <p className="text-sm font-semibold text-white/85">{c.label}</p>
-                  {c.hint && <p className="mt-0.5 text-xs text-white/45">{c.hint}</p>}
+                  {c.hint && <p className="mt-0.5 text-xs text-white/50">{c.hint}</p>}
                 </div>
               </li>
             ))}
@@ -2427,9 +2427,9 @@ function ReleaseDetail(props: {
         action={<SandboxBadge aggregator={release.aggregator ?? pricing?.aggregator ?? null} />}
       >
         {release.status !== "packaged" ? (
-          <p className="text-sm text-white/45">{t("distribute.submit_this_release_below_and_ev")}</p>
+          <p className="text-sm text-white/50">{t("distribute.submit_this_release_below_and_ev")}</p>
         ) : (release.platformStatuses?.length ?? 0) === 0 ? (
-          <p className="text-sm text-white/45">{t("distribute.delivery_job_queued_statuses_wil")}</p>
+          <p className="text-sm text-white/50">{t("distribute.delivery_job_queued_statuses_wil")}</p>
         ) : (
           <>
             <div className="grid gap-2.5 sm:grid-cols-2">
@@ -2437,7 +2437,7 @@ function ReleaseDetail(props: {
                 <div key={ps.platform} className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/[0.07] bg-black/40"}`}>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold">{platformLabel(ps.platform)}</p>
-                    {ps.detail && <p className="mt-0.5 truncate text-xs text-white/40">{ps.detail}</p>}
+                    {ps.detail && <p className="mt-0.5 truncate text-xs text-white/50">{ps.detail}</p>}
                     {ps.updatedAt && <p className="mt-0.5 text-[11px] text-white/50">{ps.updatedAt}</p>}
                   </div>
                   <StatusPill status={ps.status} />
@@ -2543,12 +2543,12 @@ function ReleaseDetail(props: {
           <div>
             <p className={`text-sm font-bold ${valid ? "text-emerald-300" : "text-amber-300"}`}> {t("distribute.total")} {Number.isFinite(total) ? total : 0}% {valid ? t("distribute.splitsAreBalanced") : t("distribute.mustEqual100")}
             </p>
-            <p className="mt-1 text-xs text-white/40"> {t("distribute.editingSplitsCreatesNewAgreement")} </p>
+            <p className="mt-1 text-xs text-white/50"> {t("distribute.editingSplitsCreatesNewAgreement")} </p>
           </div>
           <button onClick={saveSplits} disabled={splitsSaving || !valid || splits.length === 0} className={(!valid || splits.length === 0) && !splitsSaving ? goldBtnGated(isLight) : goldBtn}>
             {splitsSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} {t("distribute.saveSplitsFree")} </button>
         </div>
-        <p className="mt-3 text-xs text-white/40"> {t("distribute.splitAccountingForYourLogged")} </p>
+        <p className="mt-3 text-xs text-white/50"> {t("distribute.splitAccountingForYourLogged")} </p>
 
         {/* ── shareable split agreement ── */}
         <div className="mt-4 rounded-2xl border border-primary/25 bg-primary/[0.05] p-4">
@@ -3013,7 +3013,7 @@ function ReleasePlanTab() {
       {/* ── INPUTS ─────────────────────────────────────────────────── */}
       <div className={`${isLight ? "relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-10" : "relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-10"}`}>
         {/* release type */}
-        <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+        <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
           {t("release.whatDropping")}
         </p>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -3043,7 +3043,7 @@ function ReleasePlanTab() {
         {/* title + genre + date */}
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           <div>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("release.releaseTitle")}
             </p>
             <input aria-label={t("release.titlePlaceholder")}
@@ -3055,7 +3055,7 @@ function ReleasePlanTab() {
             />
           </div>
           <div>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("release.genreVibe")} <span className="font-normal normal-case text-white/50">{t("release.optional")}</span>
             </p>
             <input aria-label={t("release.genrePlaceholder")}
@@ -3068,7 +3068,7 @@ function ReleasePlanTab() {
           </div>
         </div>
         <div className="mt-4">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("release.releaseDate")}
           </p>
           <input aria-label={t("release.releaseDate")}
@@ -3181,7 +3181,7 @@ function ReleasePlanTab() {
                           )}
                           <span className="flex-1">
                             <span className="flex flex-wrap items-center gap-2">
-                              <span className={`text-[15px] font-bold ${done ? "text-white/45 line-through" : "text-white"}`}>
+                              <span className={`text-[15px] font-bold ${done ? "text-white/50 line-through" : "text-white"}`}>
                                 {task.title}
                               </span>
                               <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${planCategoryBadge(task.category)}`}>
@@ -3240,7 +3240,7 @@ function ReleasePlanTab() {
       )}
 
       {/* cross-links — keeps the playlist-pitch / scheduler / distribute handoffs */}
-      <p className="relative mt-8 text-center text-sm text-white/40">
+      <p className="relative mt-8 text-center text-sm text-white/50">
         {t("release.crossLinks.p1")}{" "}
         <a href={`/label-pitch?mode=playlists&song=${encodeURIComponent(title.trim())}`} className="font-semibold text-primary hover:underline">
           {t("release.crossLinks.playlistPitcher")}
@@ -3418,7 +3418,7 @@ export default function Distribute({ initialTab }: { initialTab?: "releases" | "
             </p>
           )}
           {pricing?.annualPlan && (
-            <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] font-semibold text-white/45">
+            <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] font-semibold text-white/50">
               <Clock className="h-3 w-3" /> {pricing.annualPlan.label} — ${pricing.annualPlan.priceUsdPerYear}{t("distribute.yr")}{pricing.annualPlan.comingSoon ? t("distribute.comingSoon") : ""}
             </p>
           )}
@@ -3510,7 +3510,7 @@ export default function Distribute({ initialTab }: { initialTab?: "releases" | "
                     </div>
 
                     {listLoading ? (
-                      <p className="py-6 text-center text-sm text-white/40">{t("distribute.loading_releases")}</p>
+                      <p className="py-6 text-center text-sm text-white/50">{t("distribute.loading_releases")}</p>
                     ) : releasesError ? (
                       <div className={`rounded-2xl border p-4 text-sm flex flex-wrap items-center gap-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/50"}`}>
                         <span className="flex-1">{t("distribute.releases_load_error", { defaultValue: "We couldn't load your releases — your releases are safe, this just couldn't reach them." })}</span>
@@ -3524,7 +3524,7 @@ export default function Distribute({ initialTab }: { initialTab?: "releases" | "
                         </button>
                       </div>
                     ) : releases.length === 0 ? (
-                      <p className="py-6 text-center text-sm text-white/40">{t("distribute.no_releases_yet_hit")}<strong className="text-white/70">{t("distribute.new_release")}</strong>{t("distribute.setup_is_free")}</p>
+                      <p className="py-6 text-center text-sm text-white/50">{t("distribute.no_releases_yet_hit")}<strong className="text-white/70">{t("distribute.new_release")}</strong>{t("distribute.setup_is_free")}</p>
                     ) : (
                       <ul className="space-y-2">
                         {releases.map((r) => {
@@ -3540,7 +3540,7 @@ export default function Distribute({ initialTab }: { initialTab?: "releases" | "
                                 <Disc3 className={`h-8 w-8 shrink-0 ${selectedId === r.id ? "text-primary" : "text-white/50"}`} />
                                 <span className="min-w-0 flex-1">
                                   <span className="block truncate text-sm font-bold">{r.title}</span>
-                                  <span className="block truncate text-xs text-white/40">
+                                  <span className="block truncate text-xs text-white/50">
                                     {r.artistName} · {tierLabel(r.releaseType)}
                                     {r.status === "packaged" && liveCount > 0 ? t("distribute.livecountLive", { liveCount: liveCount }) : ""}
                                   </span>
@@ -3563,7 +3563,7 @@ export default function Distribute({ initialTab }: { initialTab?: "releases" | "
                 {/* ── release detail ── */}
                 <div>
                   {!selected ? (
-                    <div className={`flex h-full min-h-[320px] items-center justify-center rounded-3xl border p-10 text-center text-sm ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3] text-[#6B5B36]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] text-white/40"}`}>{t("distribute.pick_a_release_on_the_left_or_cr")}</div>
+                    <div className={`flex h-full min-h-[320px] items-center justify-center rounded-3xl border p-10 text-center text-sm ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3] text-[#6B5B36]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] text-white/50"}`}>{t("distribute.pick_a_release_on_the_left_or_cr")}</div>
                   ) : (
                     <ReleaseDetail
                       key={selected.id}

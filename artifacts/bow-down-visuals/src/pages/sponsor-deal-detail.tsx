@@ -78,7 +78,7 @@ const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const sectionLabel =
-  "mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40";
+  "mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50";
 
 const STEPS = ["active", "funded", "in_progress", "completed", "paid"] as const;
 /* Step labels are resolved via t() at render; keys stay stable. */
@@ -305,7 +305,7 @@ export default function SponsorDealDetail() {
         )}
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-20 text-white/40">
+          <div className="flex items-center justify-center gap-2 py-20 text-white/50">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> {t("sponsorDealDetail.loadingDeal")}
           </div>
         ) : !deal ? (
@@ -371,23 +371,23 @@ export default function SponsorDealDetail() {
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
                   <div>
-                    <p className="text-white/40 text-xs">{t("sponsorDealDetail.escrowStatusLabel")}</p>
+                    <p className="text-white/50 text-xs">{t("sponsorDealDetail.escrowStatusLabel")}</p>
                     <p className="font-bold capitalize text-white">{deal.escrowStatus.replace("_", " ")}</p>
                   </div>
                   <div>
-                    <p className="text-white/40 text-xs">{t("sponsorDealDetail.agreedPayoutLabel")}</p>
+                    <p className="text-white/50 text-xs">{t("sponsorDealDetail.agreedPayoutLabel")}</p>
                     <p className="font-bold text-white">{moneyCents(deal.agreedAmountCents)}</p>
                   </div>
                   <div>
-                    <p className="text-white/40 text-xs">{t("sponsorDealDetail.platformFeeLabel")}</p>
+                    <p className="text-white/50 text-xs">{t("sponsorDealDetail.platformFeeLabel")}</p>
                     <p className="font-bold text-white">{moneyCents(deal.platformFeeCents)}</p>
                   </div>
                   <div>
-                    <p className="text-white/40 text-xs">{t("sponsorDealDetail.creatorGetsLabel")}</p>
+                    <p className="text-white/50 text-xs">{t("sponsorDealDetail.creatorGetsLabel")}</p>
                     <p className="font-bold text-primary">{moneyCents(deal.creatorPayoutCents)}</p>
                   </div>
                 </div>
-                <p className="mt-3 text-xs text-white/40">
+                <p className="mt-3 text-xs text-white/50">
                   {t("sponsorDealDetail.escrowExplainer")}
                 </p>
               </div>
@@ -525,7 +525,7 @@ export default function SponsorDealDetail() {
                   </p>
                 )}
                 {appsLoading ? (
-                  <p className="mt-4 flex items-center gap-2 text-sm text-white/40">
+                  <p className="mt-4 flex items-center gap-2 text-sm text-white/50">
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t("sponsorDealDetail.loadingShort")}
                   </p>
                 ) : appsError && applications.length === 0 ? (
@@ -606,7 +606,7 @@ export default function SponsorDealDetail() {
                       Finish funding the escrow right here — the deal shows as funded the moment the payment lands.
                     </p>
                     <EmbeddedSessionCheckout clientSecret={fundSecret} />
-                    <button onClick={() => setFundSecret(null)} className="text-xs text-white/40 hover:text-white">
+                    <button onClick={() => setFundSecret(null)} className="text-xs text-white/50 hover:text-white">
                       Close — the escrow stays unfunded until a payment completes
                     </button>
                   </div>

@@ -48,7 +48,7 @@ export default function SavedPage() {
       <h1 className="mb-1 flex items-center gap-2 text-2xl font-black text-white">
         <Bookmark className="h-6 w-6 text-[#d4af37]" /> {t("nav.saved")}
       </h1>
-      <p className="mb-4 text-xs text-neutral-500">{t("saved.everything_you_bookmarked_one_tap_away")}</p>
+      <p className="mb-4 text-xs text-neutral-400">{t("saved.everything_you_bookmarked_one_tap_away")}</p>
 
       <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
         {(["all", "post", "profile", "track", "video"] as const).map((t) => (
@@ -115,7 +115,7 @@ export default function SavedPage() {
                 <Avatar author={s.profile} size={48} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold text-white">{s.profile.display_name}</span>
-                  <span className="block text-xs text-neutral-500">@{s.profile.slug} · tap to visit</span>
+                  <span className="block text-xs text-neutral-400">@{s.profile.slug} · tap to visit</span>
                 </span>
               </Link>
             );
@@ -136,7 +136,7 @@ export default function SavedPage() {
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold text-white">{s.track.title}</span>
-                  <span className="block text-xs text-neutral-500">{t("saved.sound_tap_to_listen")}</span>
+                  <span className="block text-xs text-neutral-400">{t("saved.sound_tap_to_listen")}</span>
                 </span>
               </Link>
             );
@@ -157,7 +157,7 @@ export default function SavedPage() {
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold text-white">{s.video.title}</span>
-                  <span className="block text-xs text-neutral-500">{t("saved.video_tap_to_watch")}</span>
+                  <span className="block text-xs text-neutral-400">{t("saved.video_tap_to_watch")}</span>
                 </span>
               </Link>
             );

@@ -97,14 +97,14 @@ export default function CoverInMotionPanel() {
             </div>
           )}
           <div className="md:col-span-2">
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("coverInMotion.urlLabel", { defaultValue: "Cover art image URL *" })}
             </label>
             <input aria-label={t("coverInMotion.urlLabel", { defaultValue: "Cover art image URL *" })} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)}
               placeholder="https://…" className={`${inputClass} mt-1.5`} maxLength={2000} />
           </div>
           <div className="md:col-span-2">
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("coverInMotion.styleLabel", { defaultValue: "Motion style (optional)" })}
             </label>
             <input aria-label={t("coverInMotion.styleLabel", { defaultValue: "Motion style (optional)" })} value={style} onChange={(e) => setStyle(e.target.value)}
@@ -122,7 +122,7 @@ export default function CoverInMotionPanel() {
           {t("coverInMotion.go", { defaultValue: "Animate My Cover" })}
         </button>
         {loading && (
-          <p className="mt-3 text-xs text-white/40">{t("coverInMotion.working", { defaultValue: "Animating — video takes a minute or two…" })}</p>
+          <p className="mt-3 text-xs text-white/50">{t("coverInMotion.working", { defaultValue: "Animating — video takes a minute or two…" })}</p>
         )}
       </div>
 

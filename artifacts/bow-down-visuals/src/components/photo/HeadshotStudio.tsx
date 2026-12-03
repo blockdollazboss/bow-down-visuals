@@ -157,7 +157,7 @@ export function HeadshotStudio() {
             {t("headshotStudio.title", { defaultValue: "Headshots" })}
           </span>
         </h2>
-        <p className="mt-2 text-sm text-white/45 max-w-md mx-auto">
+        <p className="mt-2 text-sm text-white/50 max-w-md mx-auto">
           {t("headshotStudio.subtitle", { defaultValue: "A profile pic that looks expensive. Pick a flow — the AI handles the rest." })}
         </p>
       </div>
@@ -194,7 +194,7 @@ export function HeadshotStudio() {
       {/* Guided presets */}
       {flow === "preset" && (
         <div className="mb-4">
-          <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mb-2">
+          <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-2">
             {t("headshotStudio.styleLabel", { defaultValue: "Style" })}
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -218,7 +218,7 @@ export function HeadshotStudio() {
                     {t(`headshotStudio.presetNames.${id}`, { defaultValue: id[0].toUpperCase() + id.slice(1) })}
                     {active && <Check className="h-3.5 w-3.5 ml-auto" />}
                   </span>
-                  <span className="block mt-1 text-[11px] text-white/40">
+                  <span className="block mt-1 text-[11px] text-white/50">
                     {t(blurbKey, { defaultValue: defaultBlurb })}
                   </span>
                 </button>
@@ -231,7 +231,7 @@ export function HeadshotStudio() {
       {/* Manual: free prompt field */}
       {flow === "manual" && (
         <div className="mb-4">
-          <label className="text-[10px] font-bold text-white/40 uppercase tracking-wider">
+          <label className="text-[10px] font-bold text-white/50 uppercase tracking-wider">
             {t("headshotStudio.manualLabel", { defaultValue: "Your prompt — full control" })}
           </label>
           <textarea aria-label={t("headshotStudio.manualLabel", { defaultValue: "Your prompt — full control" })}
@@ -250,7 +250,7 @@ export function HeadshotStudio() {
 
       {/* Face reference (identity lock) — optional for every flow */}
       <div className="mb-4">
-        <label className="text-[10px] font-bold text-white/40 uppercase tracking-wider">
+        <label className="text-[10px] font-bold text-white/50 uppercase tracking-wider">
           {t("headshotStudio.refLabel", { defaultValue: "Face reference (optional)" })}
         </label>
         <input aria-label={t("headshotStudio.refLabel", { defaultValue: "Face reference (optional)" })}
@@ -263,7 +263,7 @@ export function HeadshotStudio() {
       </div>
 
       {/* Model */}
-      <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mb-2">
+      <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-2">
         {t("headshotStudio.modelLabel", { defaultValue: "Engine" })}
       </p>
       <div className="flex gap-2 flex-wrap mb-5">
@@ -333,7 +333,7 @@ export function HeadshotStudio() {
       {/* Result */}
       {resultUrl && (
         <div className="mb-8">
-          <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mb-2">
+          <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-2">
             {t("headshotStudio.resultLabel", { defaultValue: "Your headshot" })}
           </p>
           <div className="flex flex-col sm:flex-row items-start gap-4">

@@ -209,7 +209,7 @@ export default function JewelryShop() {
                     <div key={s} className="flex items-center">
                       <div className={`w-7 h-7 rounded-full flex items-center justify-center font-semibold ${
                         step === s ? "bg-amber-400 text-black" :
-                        (["piece", "customize", "shipping", "review"].indexOf(step) > i ? "bg-amber-400/30 text-amber-300" : "bg-zinc-800 text-zinc-500")
+                        (["piece", "customize", "shipping", "review"].indexOf(step) > i ? "bg-amber-400/30 text-amber-300" : "bg-zinc-800 text-zinc-400")
                       }`}>{i + 1}</div>
                       {i < 3 && <div className="w-4 h-px bg-zinc-800" />}
                     </div>
@@ -278,7 +278,7 @@ export default function JewelryShop() {
                     </div>
                   </div>
                   <div>
-                    <label className="text-sm text-zinc-400 mb-2 block">{t("jewelryShop.engraving")} <span className="text-zinc-600">{t("jewelryShop.engravingNote")}</span></label>
+                    <label className="text-sm text-zinc-400 mb-2 block">{t("jewelryShop.engraving")} <span className="text-zinc-400">{t("jewelryShop.engravingNote")}</span></label>
                     <input aria-label={t("jewelryShop.engraving")} className={inputCls} placeholder={t("jewelryShop.engravingPh")} value={engraving}
                       maxLength={60} onChange={(e) => setEngraving(e.target.value)} />
                   </div>
@@ -288,7 +288,7 @@ export default function JewelryShop() {
                         ✓ {t("jewelryShop.designCarried", { defaultValue: "Your studio design was carried over — review it below." })}
                       </p>
                     )}
-                    <label className="text-sm text-zinc-400 mb-2 block">{t("jewelryShop.designNotes")} <span className="text-zinc-600">{t("jewelryShop.designNotesNote")}</span></label>
+                    <label className="text-sm text-zinc-400 mb-2 block">{t("jewelryShop.designNotes")} <span className="text-zinc-400">{t("jewelryShop.designNotesNote")}</span></label>
                     <textarea aria-label={t("jewelryShop.designNotes")} className={inputCls} rows={3}
                       placeholder={t("jewelryShop.designNotesPh")}
                       value={designNotes} onChange={(e) => setDesignNotes(e.target.value)} />
@@ -318,7 +318,7 @@ export default function JewelryShop() {
                     <input aria-label={t("jewelryShop.statePh")} className={inputCls} placeholder={t("jewelryShop.statePh")} value={state_} onChange={(e) => setState_(e.target.value)} />
                     <input aria-label={t("jewelryShop.zipPh")} className={inputCls} placeholder={t("jewelryShop.zipPh")} value={zip} onChange={(e) => setZip(e.target.value)} />
                   </div>
-                  <p className="text-xs text-zinc-500 flex items-center gap-2">
+                  <p className="text-xs text-zinc-400 flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
                     {t("jewelryShop.detailsNote")}
                   </p>
@@ -351,7 +351,7 @@ export default function JewelryShop() {
                 <button
                   onClick={() => setStep({ piece: "piece", customize: "piece", shipping: "customize", review: "shipping" }[step] as Step)}
                   disabled={step === "piece"}
-                  className="flex items-center gap-1 text-zinc-400 hover:text-white disabled:opacity-30"
+                  className="flex items-center gap-1 text-zinc-400 hover:text-white disabled:opacity-50"
                 >
                   <ChevronLeft className="w-4 h-4" /> {t("jewelryShop.back")}
                 </button>
@@ -378,7 +378,7 @@ export default function JewelryShop() {
                 )}
               </div>
               {!user && (
-                <p className="mt-4 text-center text-sm text-zinc-500">
+                <p className="mt-4 text-center text-sm text-zinc-400">
                   {t("jewelryShop.signInPrefix")}<Link href="/login" className="text-amber-400 hover:text-amber-300">{t("jewelryShop.signIn")}</Link>{t("jewelryShop.signInSuffix")}
                 </p>
               )}

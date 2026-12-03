@@ -127,7 +127,7 @@ export default function ProfileTemplateStudio() {
       <div className="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-white/70">
         <LayoutTemplate className="h-4 w-4 text-amber-400" /> {t("profileTemplateStudio.title")}
       </div>
-      <p className="mb-3 text-xs text-white/40">{t("profileTemplateStudio.intro")}</p>
+      <p className="mb-3 text-xs text-white/50">{t("profileTemplateStudio.intro")}</p>
       {loadError && (
         <div className="flex flex-col items-center gap-2 py-4 text-center">
           <AlertTriangle className="h-5 w-5 text-amber-400" />
@@ -142,7 +142,7 @@ export default function ProfileTemplateStudio() {
       )}
 
       {!loadError && state === null && (
-        <p className="py-4 text-center text-sm text-white/40">{t("profileTemplateStudio.loading")}</p>      )}
+        <p className="py-4 text-center text-sm text-white/50">{t("profileTemplateStudio.loading")}</p>      )}
 
       {state !== null && (
         <>
@@ -150,7 +150,7 @@ export default function ProfileTemplateStudio() {
             {t("profileTemplateStudio.liveNow")}{" "}
             <span className="font-bold text-amber-200">
               {liveName ?? (state.isDefault ? t("profileTemplateStudio.liveDefaultStage") : t("profileTemplateStudio.liveOwnArrangement"))}            </span>
-            {draft && <span className="text-white/40">{t("profileTemplateStudio.draftWaiting")}</span>}
+            {draft && <span className="text-white/50">{t("profileTemplateStudio.draftWaiting")}</span>}
           </p>
 
           {/* ── The shelf ── */}
@@ -183,12 +183,12 @@ export default function ProfileTemplateStudio() {
                         {t("profileTemplateStudio.liveBadge")}                      </span>
                     )}
                   </div>
-                  <p className="mt-1 flex-1 text-xs leading-relaxed text-white/45">{tpl.tagline}</p>
+                  <p className="mt-1 flex-1 text-xs leading-relaxed text-white/50">{tpl.tagline}</p>
                   <p className="mt-2 text-[11px] leading-relaxed text-white/50">
                     {tpl.layout.filter((b) => b.visible).map((b) => b.title).join(" → ")}
                   </p>
                   <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5 text-[11px] text-white/40">
+                    <span className="flex items-center gap-1.5 text-[11px] text-white/50">
                       {preset && (
                         <span className="flex -space-x-1">
                           <span className="h-3 w-3 rounded-full border border-black/40" style={{ backgroundColor: preset.colors.background }} />
@@ -245,7 +245,7 @@ export default function ProfileTemplateStudio() {
                   {draft.source === "ai" ? t("profileTemplateStudio.sourceAi") : draft.source === "manual" ? t("profileTemplateStudio.sourceManual") : t("profileTemplateStudio.sourceShelf")}
                 </span>
               </div>
-              <p className="mb-3 text-xs text-white/40">{t("profileTemplateStudio.draftExplainer")}</p>
+              <p className="mb-3 text-xs text-white/50">{t("profileTemplateStudio.draftExplainer")}</p>
               {draft.ops.length > 0 && (
                 <ul className="mb-3 space-y-1 rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2">
                   {draft.ops.map((op, i) => (
@@ -266,12 +266,12 @@ export default function ProfileTemplateStudio() {
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{b.title}</span>
                     <button type="button" aria-label={t("profileTemplateStudio.moveUpAria", { title: b.title })} disabled={i === 0}
                       onClick={() => editDraft(moveBlock(draft.layout, b.type, -1))}
-                      className="rounded p-1.5 text-white/60 transition hover:text-amber-300 disabled:opacity-25">
+                      className="rounded p-1.5 text-white/60 transition hover:text-amber-300 disabled:opacity-50">
                       <ArrowUp className="h-4 w-4" />
                     </button>
                     <button type="button" aria-label={t("profileTemplateStudio.moveDownAria", { title: b.title })} disabled={i === draft.layout.length - 1}
                       onClick={() => editDraft(moveBlock(draft.layout, b.type, 1))}
-                      className="rounded p-1.5 text-white/60 transition hover:text-amber-300 disabled:opacity-25">
+                      className="rounded p-1.5 text-white/60 transition hover:text-amber-300 disabled:opacity-50">
                       <ArrowDown className="h-4 w-4" />
                     </button>
                     <button type="button" aria-label={b.visible ? t("profileTemplateStudio.hideAria", { title: b.title }) : t("profileTemplateStudio.showAria", { title: b.title })}

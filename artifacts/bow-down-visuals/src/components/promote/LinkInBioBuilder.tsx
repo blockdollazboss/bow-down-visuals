@@ -59,7 +59,7 @@ const LINK_ICON_KEYS = [
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
-const labelClass = "text-xs font-bold uppercase tracking-widest text-white/45";
+const labelClass = "text-xs font-bold uppercase tracking-widest text-white/50";
 
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -585,7 +585,7 @@ export function LinkInBioBuilder() {
                 <div className={`absolute left-1/2 top-1/2 h-8 w-24 -translate-x-1/2 -translate-y-1/2 rounded-lg border ${th.linkButton}`} />
               </div>
               <p className="text-sm font-bold text-white">{t(th.labelKey)}</p>
-              <p className="mt-1 text-xs text-white/40">{t(th.blurbKey)}</p>
+              <p className="mt-1 text-xs text-white/50">{t(th.blurbKey)}</p>
               {theme === th.key && <Check className="mt-2 h-4 w-4 text-emerald-400" />}
             </button>
           ))}
@@ -616,11 +616,11 @@ export function LinkInBioBuilder() {
                     placeholder={t("linkInBio.links.urlPlaceholder")} className={inputClass} />
                   <div className="flex items-center gap-1">
                     <button onClick={() => moveLink(i, -1)} disabled={i === 0} aria-label={t("linkInBio.links.moveUp")}
-                      className="rounded-lg border border-white/10 p-2 text-white/50 transition hover:text-white disabled:opacity-30">
+                      className="rounded-lg border border-white/10 p-2 text-white/50 transition hover:text-white disabled:opacity-50">
                       <ArrowUp className="h-4 w-4" />
                     </button>
                     <button onClick={() => moveLink(i, 1)} disabled={i === links.length - 1} aria-label={t("linkInBio.links.moveDown")}
-                      className="rounded-lg border border-white/10 p-2 text-white/50 transition hover:text-white disabled:opacity-30">
+                      className="rounded-lg border border-white/10 p-2 text-white/50 transition hover:text-white disabled:opacity-50">
                       <ArrowDown className="h-4 w-4" />
                     </button>
                     <button onClick={() => setLinks((ls) => ls.filter((_, j) => j !== i))} aria-label={t("linkInBio.links.remove")}
@@ -630,7 +630,7 @@ export function LinkInBioBuilder() {
                   </div>
                 </div>
                 <div className="mt-2 flex items-center gap-2">
-                  <span className="text-xs text-white/40">{t("linkInBio.links.icon")}:</span>
+                  <span className="text-xs text-white/50">{t("linkInBio.links.icon")}:</span>
                   <div className="flex flex-wrap gap-1">
                     {LINK_ICON_KEYS.map((key) => (
                       <button aria-pressed={link.icon === key} aria-label={key}
@@ -638,7 +638,7 @@ export function LinkInBioBuilder() {
                         onClick={() => setLinks((ls) => ls.map((l, j) => (j === i ? { ...l, icon: key } : l)))}
                         title={key}
                         className={`rounded-lg border p-1.5 transition ${
-                          link.icon === key ? "border-primary/60 bg-primary/15 text-primary" : "border-white/10 text-white/40 hover:text-white"
+                          link.icon === key ? "border-primary/60 bg-primary/15 text-primary" : "border-white/10 text-white/50 hover:text-white"
                         }`}
                       >
                         <BioLinkIcon icon={key} className="h-4 w-4" />
@@ -681,7 +681,7 @@ export function LinkInBioBuilder() {
                 <span className="flex-1 truncate text-sm text-white/80">{f.label}</span>
                 <span className="text-[11px] uppercase tracking-wider text-white/50">{f.kind}</span>
                 <button onClick={() => setFeatured((fs) => fs.filter((_, j) => j !== i))} aria-label={t("linkInBio.featured.remove")}
-                  className="text-white/40 transition hover:text-red-300">
+                  className="text-white/50 transition hover:text-red-300">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -742,7 +742,7 @@ export function LinkInBioBuilder() {
             <BarChart3 className="h-4 w-4 text-primary" /> {t("linkInBio.analytics.title")}
           </h3>
           {analyticsLoading ? (
-            <div className="flex items-center gap-2 text-sm text-white/40">
+            <div className="flex items-center gap-2 text-sm text-white/50">
               <Loader2 className="h-4 w-4 animate-spin" /> …
             </div>
           ) : !analytics || analytics.totalClicks === 0 ? (
@@ -757,11 +757,11 @@ export function LinkInBioBuilder() {
                 ].map((s) => (
                   <div key={s.label} className="rounded-xl border border-white/10 bg-black/40 p-3 text-center">
                     <p className="text-2xl font-extrabold text-primary">{s.value}</p>
-                    <p className="mt-1 text-[11px] uppercase tracking-wider text-white/40">{s.label}</p>
+                    <p className="mt-1 text-[11px] uppercase tracking-wider text-white/50">{s.label}</p>
                   </div>
                 ))}
               </div>
-              <p className="mb-2 mt-5 text-xs font-bold uppercase tracking-widest text-white/45">
+              <p className="mb-2 mt-5 text-xs font-bold uppercase tracking-widest text-white/50">
                 {t("linkInBio.analytics.perLink")}
               </p>
               <div className="space-y-1.5">

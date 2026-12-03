@@ -342,7 +342,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-white/40" />
+        <Loader2 className="h-6 w-6 animate-spin text-white/50" />
       </div>
     );
   }
@@ -355,7 +355,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
           {t("djSets.title")}
         </p>
         <p className="text-sm text-white/60">{t("djSets.intro")}</p>
-        <p className="mt-2 text-xs text-white/40">{t("djSets.estimatesNote")}</p>
+        <p className="mt-2 text-xs text-white/50">{t("djSets.estimatesNote")}</p>
         <p className="mt-1 text-xs text-primary/80">{t("djSets.freeNote")}</p>
       </div>
 
@@ -389,7 +389,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
               </button>
             </p>
           ) : tracks.length === 0 ? (
-            <p className="text-sm text-white/40 py-8 text-center">{t("djSets.noTracks")}</p>
+            <p className="text-sm text-white/50 py-8 text-center">{t("djSets.noTracks")}</p>
           ) : (
             <div className="space-y-2">
               {tracks.map((tr) => (
@@ -502,7 +502,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
               </button>
             </p>
           ) : !selectedCrate ? (
-            <p className="text-sm text-white/40 py-8 text-center">{t("djSets.noCrates")}</p>
+            <p className="text-sm text-white/50 py-8 text-center">{t("djSets.noCrates")}</p>
           ) : (
             <div className={panelCls}>
               <div className="mb-3 flex items-center justify-between gap-2">
@@ -541,7 +541,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
                 <button aria-label={t("djSets.deleteCrate")}
                   type="button"
                   onClick={() => void deleteCrate()}
-                  className="shrink-0 text-white/40 hover:text-red-400"
+                  className="shrink-0 text-white/50 hover:text-red-400"
                   title={t("djSets.deleteCrate")}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -549,7 +549,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
               </div>
 
               {selectedCrate.tracks.length === 0 ? (
-                <p className="py-6 text-center text-sm text-white/40">{t("djSets.emptyCrate")}</p>
+                <p className="py-6 text-center text-sm text-white/50">{t("djSets.emptyCrate")}</p>
               ) : (
                 <>
                   <div className="space-y-1.5">
@@ -563,7 +563,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold">{tr.title}</p>
-                          <p className="text-[11px] text-white/45">
+                          <p className="text-[11px] text-white/50">
                             {tr.bpm != null ? `${tr.bpm} ${t("djSets.bpm")}` : t("djSets.bpmUnknown")}
                             {" · "}
                             {tr.keyLabel ?? t("djSets.keyUnknown")}
@@ -579,7 +579,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
                             [ids[i - 1], ids[i]] = [ids[i]!, ids[i - 1]!];
                             void patchCrate(selectedCrate.id, { songIds: ids });
                           }}
-                          className="shrink-0 text-white/40 hover:text-white disabled:opacity-25"
+                          className="shrink-0 text-white/50 hover:text-white disabled:opacity-50"
                           title={t("djSets.moveUp")}
                         >
                           <ChevronUp className="h-4 w-4" />
@@ -592,7 +592,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
                             [ids[i], ids[i + 1]] = [ids[i + 1]!, ids[i]!];
                             void patchCrate(selectedCrate.id, { songIds: ids });
                           }}
-                          className="shrink-0 text-white/40 hover:text-white disabled:opacity-25"
+                          className="shrink-0 text-white/50 hover:text-white disabled:opacity-50"
                           title={t("djSets.moveDown")}
                         >
                           <ChevronDown className="h-4 w-4" />
@@ -607,7 +607,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
                                 .filter((id) => id !== tr.songId),
                             })
                           }
-                          className="shrink-0 text-white/40 hover:text-red-400 disabled:opacity-25"
+                          className="shrink-0 text-white/50 hover:text-red-400 disabled:opacity-50"
                           title={t("djSets.removeFromCrate")}
                         >
                           <X className="h-4 w-4" />
@@ -661,7 +661,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
                               {titleById.get(songId) ?? songId}
                             </p>
                             {draftForSelected.proposal.transitions[i] && (
-                              <p className="mb-1 ml-6 text-[11px] italic text-white/45">
+                              <p className="mb-1 ml-6 text-[11px] italic text-white/50">
                                 ↓ {draftForSelected.proposal.transitions[i]!.note}
                               </p>
                             )}

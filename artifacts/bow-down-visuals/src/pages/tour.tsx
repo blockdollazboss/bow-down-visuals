@@ -341,13 +341,13 @@ export default function Tour() {
               <h2 className="text-xl font-bold">
                 {editingId ? t("tour.editDateTitle") : t("tour.addDateTitle")}
               </h2>
-              <p className="text-sm text-white/45">{t("tour.composerSub")}</p>
+              <p className="text-sm text-white/50">{t("tour.composerSub")}</p>
             </div>
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="tour-city" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">{t("tour.cityLabel")}</label>
+              <label htmlFor="tour-city" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">{t("tour.cityLabel")}</label>
               <input
                 id="tour-city"
                 type="text"
@@ -359,7 +359,7 @@ export default function Tour() {
               />
             </div>
             <div>
-              <label htmlFor="tour-venue" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">{t("tour.venueLabel")}</label>
+              <label htmlFor="tour-venue" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">{t("tour.venueLabel")}</label>
               <input
                 id="tour-venue"
                 type="text"
@@ -371,7 +371,7 @@ export default function Tour() {
               />
             </div>
             <div>
-              <label htmlFor="tour-date" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">{t("tour.showDateLabel")}</label>
+              <label htmlFor="tour-date" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">{t("tour.showDateLabel")}</label>
               <input
                 id="tour-date"
                 type="datetime-local"
@@ -381,7 +381,7 @@ export default function Tour() {
               />
             </div>
             <div>
-              <label htmlFor="tour-notes" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label htmlFor="tour-notes" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("tour.notesLabel")} <span className="normal-case text-white/50">{t("tour.optionalNote")}</span>
               </label>
               <input
@@ -434,12 +434,12 @@ export default function Tour() {
         <SectionBoundary name="tour-date-list">
         <div className={`relative mt-8 overflow-hidden rounded-3xl border p-6 md:p-8 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
           <h2 className="text-lg font-bold">{t("tour.yourDates")}{" "}
-            <span className="text-sm font-semibold text-white/40">
+            <span className="text-sm font-semibold text-white/50">
               ({dates.length})
             </span>
           </h2>
           {loadingDates ? (
-            <p className="mt-4 flex items-center gap-2 text-sm text-white/45">
+            <p className="mt-4 flex items-center gap-2 text-sm text-white/50">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t("tour.loadingDates")}</p>
           ) : datesError ? (
             <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -454,7 +454,7 @@ export default function Tour() {
               </button>
             </div>
           ) : dates.length === 0 ? (
-            <p className="mt-4 text-sm text-white/45">{t("tour.noDates")}</p>
+            <p className="mt-4 text-sm text-white/50">{t("tour.noDates")}</p>
           ) : (
             <div className="mt-4 space-y-2.5">
               {sorted.map((d) => {
@@ -466,9 +466,9 @@ export default function Tour() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-white">
-                        {d.city} <span className="font-semibold text-white/40">· {d.venue}</span>
+                        {d.city} <span className="font-semibold text-white/50">· {d.venue}</span>
                       </p>
-                      <p className="mt-0.5 text-xs text-white/45">
+                      <p className="mt-0.5 text-xs text-white/50">
                         {showDateTimeLabel(d.show_date)}
                         {" · "}
                         <span className="font-semibold text-primary/90">
@@ -524,7 +524,7 @@ export default function Tour() {
             </span>
             <div>
               <h2 className="text-xl font-bold">{t("tour.optimizerTitle")}</h2>
-              <p className="text-sm text-white/45">
+              <p className="text-sm text-white/50">
                 {t("tour.optimizerSub", { cost: CREDIT_COST })}
               </p>
             </div>
@@ -532,7 +532,7 @@ export default function Tour() {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <div>
-              <label htmlFor="tour-home" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">{t("tour.homeBaseLabel")}</label>
+              <label htmlFor="tour-home" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">{t("tour.homeBaseLabel")}</label>
               <input
                 id="tour-home"
                 type="text"
@@ -544,7 +544,7 @@ export default function Tour() {
               />
             </div>
             <div data-min-stars="3">
-              <label htmlFor="tour-crew" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">{t("tour.crewSizeLabel")}</label>
+              <label htmlFor="tour-crew" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">{t("tour.crewSizeLabel")}</label>
               <input
                 id="tour-crew"
                 type="number"
@@ -556,7 +556,7 @@ export default function Tour() {
               />
             </div>
             <div data-min-stars="2" className="sm:col-span-1">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("tour.transportLabel")}</p>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("tour.transportLabel")}</p>
               <div className="grid grid-cols-2 gap-2">
                 {TRANSPORTS.map((opt) => {
                   const selected = opt.key === transport;
@@ -619,7 +619,7 @@ export default function Tour() {
               <div className="flex items-center justify-between gap-3">
                 <h2 className="flex items-center gap-2 text-xl font-bold">
                   <Route className="h-5 w-5 text-primary" aria-hidden="true" />{t("tour.routeTitle")}</h2>
-                <span className="text-xs font-semibold text-white/40">
+                <span className="text-xs font-semibold text-white/50">
                   {t("tour.totalMiles", { miles: miles.toLocaleString("en-US") })}
                 </span>
               </div>
@@ -642,9 +642,9 @@ export default function Tour() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-white">
-                        {s.city} <span className="font-semibold text-white/40">· {s.venue}</span>
+                        {s.city} <span className="font-semibold text-white/50">· {s.venue}</span>
                       </p>
-                      <p className="mt-0.5 text-xs text-white/45">{showDateLabel(s.show_date)}</p>
+                      <p className="mt-0.5 text-xs text-white/50">{showDateLabel(s.show_date)}</p>
                       {s.travel_from_previous && (
                         <p className="mt-1.5 text-xs leading-relaxed text-white/55">
                           {s.travel_from_previous}
@@ -667,7 +667,7 @@ export default function Tour() {
             <div className={`${isLight ? "overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-10" : "overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-10"}`}>
               <h2 className="flex items-center gap-2 text-xl font-bold">
                 <Wallet className="h-5 w-5 text-primary" aria-hidden="true" />{t("tour.budgetTitle")}</h2>
-              <p className="mt-1 text-sm text-white/45">{t("tour.budgetSub")}</p>
+              <p className="mt-1 text-sm text-white/50">{t("tour.budgetSub")}</p>
               <div className="mt-6 space-y-2.5">
                 {budgetRows.map((row) => (
                   <div
@@ -690,7 +690,7 @@ export default function Tour() {
               {plan.budget.notes.length > 0 && (
                 <ul className="mt-5 space-y-1.5">
                   {plan.budget.notes.map((n, i) => (
-                    <li key={i} className="text-xs leading-relaxed text-white/45">
+                    <li key={i} className="text-xs leading-relaxed text-white/50">
                       · {n}
                     </li>
                   ))}
@@ -709,7 +709,7 @@ export default function Tour() {
           <SectionBoundary name="tour-promo-checklist">
           <div className={`relative mt-8 overflow-hidden rounded-3xl border p-6 md:p-8 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <h2 className="text-lg font-bold">{t("tour.promoTitle")}</h2>
-            <p className="mt-1 text-sm text-white/45">{t("tour.promoSub")}</p>
+            <p className="mt-1 text-sm text-white/50">{t("tour.promoSub")}</p>
             <div className="mt-5 space-y-3">
               {sorted.map((d) => {
                 const expanded = expandedCity === d.id;
@@ -727,9 +727,9 @@ export default function Tour() {
                     >
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-bold text-white">
-                          {d.city} <span className="font-semibold text-white/40">· {d.venue}</span>
+                          {d.city} <span className="font-semibold text-white/50">· {d.venue}</span>
                         </span>
-                        <span className="block text-xs text-white/40">
+                        <span className="block text-xs text-white/50">
                           {showDateLabel(d.show_date)} · {t("tour.doneCount", { done, total: items.length })}
                         </span>
                       </span>
@@ -766,7 +766,7 @@ export default function Tour() {
                                 >
                                   {it.label}
                                 </p>
-                                <p className="text-xs leading-relaxed text-white/45">{it.detail}</p>
+                                <p className="text-xs leading-relaxed text-white/50">{it.detail}</p>
                                 {it.link && (
                                   <Link
                                     href={it.link.href}
@@ -807,7 +807,7 @@ export default function Tour() {
           className={`relative mt-8 overflow-hidden rounded-3xl border p-6 md:p-8 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}
         >
           <h2 className="text-lg font-bold">Take the tour on stage</h2>
-          <p className="mt-1 text-sm text-white/45">
+          <p className="mt-1 text-sm text-white/50">
             Dates are planned — now build the show, put it in front of fans, and fill the rooms.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">

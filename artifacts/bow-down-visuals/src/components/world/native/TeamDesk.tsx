@@ -171,7 +171,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
       : "border-white/15 text-white/70 hover:bg-white/5"
   }`;
   const labelCls = `block text-xs font-semibold uppercase tracking-wider ${
-    isLight ? "text-[#6B5B36]" : "text-white/40"
+    isLight ? "text-[#6B5B36]" : "text-white/50"
   }`;
   const selectCls = `rounded-lg border px-3 py-2 text-sm ${
     isLight
@@ -181,7 +181,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
   const rowCls = `flex items-center justify-between gap-3 rounded-lg px-4 py-3 ${
     isLight ? "bg-black/[0.03]" : "bg-white/[0.04]"
   }`;
-  const subCls = isLight ? "text-[#6B5B36]" : "text-white/40";
+  const subCls = isLight ? "text-[#6B5B36]" : "text-white/50";
 
   /* ── fetch helper — the page's own shape (Bearer + JSON), with
         errors carried by apiErrorMessage, never raw body fields ── */
@@ -637,7 +637,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
     ) : role === "admin" ? (
       <Shield className="h-3.5 w-3.5 text-blue-400" />
     ) : (
-      <UserIcon className={`h-3.5 w-3.5 ${isLight ? "text-black/30" : "text-white/40"}`} />
+      <UserIcon className={`h-3.5 w-3.5 ${isLight ? "text-black/50" : "text-white/50"}`} />
     );
 
   /* The locked-CREATE card: creation is the earned privilege. It

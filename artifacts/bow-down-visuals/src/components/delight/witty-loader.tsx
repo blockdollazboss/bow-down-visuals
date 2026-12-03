@@ -150,7 +150,7 @@ export default function WittyLoader({ message, onComplete }: { message?: string;
         key={slideIdx}
         className="absolute top-6 left-6 md:left-14 z-10 max-w-[280px] animate-in fade-in slide-in-from-left duration-700"
       >
-          <p className={`text-[10px] font-bold uppercase tracking-[0.3em] ${isLight ? "text-[#8a6d1f]" : "text-white/40"}`}>{t("delight.now_featuring")}</p>
+          <p className={`text-[10px] font-bold uppercase tracking-[0.3em] ${isLight ? "text-[#8a6d1f]" : "text-white/50"}`}>{t("delight.now_featuring")}</p>
           {"inquire" in promo && promo.inquire ? (
             <button
               type="button"
@@ -396,7 +396,7 @@ function BarcodeLoader() {
           );
         })}
       </div>
-      <p className="text-white/40 text-xs mt-2 font-mono">{Math.min(100, Math.floor(progress))}%</p>
+      <p className="text-white/50 text-xs mt-2 font-mono">{Math.min(100, Math.floor(progress))}%</p>
     </div>
   );
 }

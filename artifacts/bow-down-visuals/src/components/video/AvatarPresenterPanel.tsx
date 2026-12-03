@@ -82,7 +82,7 @@ export function AvatarPresenterPanel({ value, onChange }: AvatarPresenterPanelPr
           <h3 className="text-sm font-black text-white uppercase tracking-wider">
             {t("avatarPresenter.title", { defaultValue: "Avatar Presenter" })}
           </h3>
-          <p className="text-xs text-white/40 mt-0.5">
+          <p className="text-xs text-white/50 mt-0.5">
             {t("avatarPresenter.subtitle", { defaultValue: "A talking-head host that presents your video." })}
           </p>
         </div>
@@ -94,7 +94,7 @@ export function AvatarPresenterPanel({ value, onChange }: AvatarPresenterPanelPr
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-xs text-white/40">
+        <div className="flex items-center gap-2 text-xs text-white/50">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
           {t("avatarPresenter.checking", { defaultValue: "Checking avatar provider…" })}
         </div>

@@ -122,7 +122,7 @@ export default function CommercePixelsSettings({
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : saved ? <Check className="h-4 w-4" /> : null}
           {saved ? t("commercePixels.saved") : t("commercePixels.save")}
         </button>
-        <span className="text-[11px] text-white/40">{t("commercePixels.blankNote")}</span>
+        <span className="text-[11px] text-white/50">{t("commercePixels.blankNote")}</span>
       </div>
     </div>
   );

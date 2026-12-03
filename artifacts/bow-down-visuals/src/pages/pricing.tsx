@@ -195,7 +195,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
     <div className="border-b border-white/[0.06] last:border-0">
       <button aria-expanded={open} onClick={() => setOpen(!open)} className="flex items-center justify-between w-full py-5 text-left gap-4">
         <span className="text-base font-bold text-white">{q}</span>
-        <ChevronDown className={`h-4 w-4 text-white/40 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`h-4 w-4 text-white/50 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && <p className="text-white/55 text-sm leading-relaxed pb-5">{a}</p>}
     </div>
@@ -515,7 +515,7 @@ export default function Pricing() {
         <section id="credit-packs" className="scroll-mt-20 max-w-4xl mx-auto px-5 md:px-8 py-20 md:py-28 border-t border-white/[0.05]">
           <div className="text-center mb-6">
             <h2 className="text-2xl md:text-3xl font-semibold text-white tracking-tight mb-3">{t("pricing.creditPacks.title")}</h2>
-            <p className="text-white/40 text-lg">{t("pricing.creditPacks.subtitle")}</p>
+            <p className="text-white/50 text-lg">{t("pricing.creditPacks.subtitle")}</p>
           </div>
 
           {/* Test mode notice — server-reported test mode only (W2-34) */}
@@ -555,7 +555,7 @@ export default function Pricing() {
         {/* ── BOTTOM CTA ── */}
         <section className="max-w-3xl mx-auto px-5 md:px-8 py-20 md:py-28 text-center border-t border-white/[0.05]">
           <h2 className="text-3xl font-semibold text-white tracking-tight mb-4">{t("pricing.pickYourPlan")}</h2>
-          <p className="text-white/45 text-lg mb-8">
+          <p className="text-white/50 text-lg mb-8">
             {showTestModeNote
               ? t("pricing.startFreeGoProOr")
               : t("pricing.startFreeGoProOr2")}

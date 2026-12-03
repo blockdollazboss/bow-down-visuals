@@ -49,7 +49,7 @@ export function CurrencyDisplaySettings() {
           <h2 className={`text-base font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
             {t("currencyDisplay.settingsTitle")}
           </h2>
-          <p className={`text-xs mt-0.5 ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+          <p className={`text-xs mt-0.5 ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {t("currencyDisplay.settingsDesc")}
           </p>
         </div>

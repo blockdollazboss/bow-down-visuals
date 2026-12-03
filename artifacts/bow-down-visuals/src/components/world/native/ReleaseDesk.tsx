@@ -282,7 +282,7 @@ function ReleaseFormFields({
             <option value="official">{t("worldScheduleRelease.relUpcOfficial")}</option>
           </select>
         </div>
-        <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {t("worldScheduleRelease.relUpcNote")}
         </p>
       </div>

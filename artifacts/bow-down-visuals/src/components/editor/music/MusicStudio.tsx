@@ -287,7 +287,7 @@ export function MusicStudio({
           <div className="flex-1 min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/70 mb-1">{t("musicStudio.nowPlaying")}</p>
             <h3 className="text-[15px] font-black text-white truncate leading-tight">{displayTitle}</h3>
-            <p className="text-xs text-white/45 truncate mt-0.5">{displayArtist}</p>
+            <p className="text-xs text-white/50 truncate mt-0.5">{displayArtist}</p>
             <div className="flex items-center gap-2 mt-2 flex-wrap">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[10px] font-bold text-white/60">
                 <Clock3 className="h-3 w-3" /> {formatTime(durationSec)}
@@ -313,7 +313,7 @@ export function MusicStudio({
             }}
             disabled={!mirrorMaster && !preview.hasStems && !effectiveAudioUrl}
             data-testid="musicstudio-play"
-            className="h-12 w-12 rounded-full bg-primary text-black flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-30 disabled:cursor-not-allowed shrink-0 shadow-[0_0_24px_rgba(234,179,8,0.25)]"
+            className="h-12 w-12 rounded-full bg-primary text-black flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0 shadow-[0_0_24px_rgba(234,179,8,0.25)]"
             aria-label={isPlaying ? t("musicStudio.pause") : t("musicStudio.play")}
           >
             {isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current ml-0.5" />}
@@ -384,7 +384,7 @@ export function MusicStudio({
             {ms.stems.slice(0, 8).map((stem) => (
               <div key={stem.id} className="flex items-center gap-3 px-4 py-2.5 hover:bg-white/[0.02] transition-colors">
                 <div className="h-9 w-9 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0">
-                  <Disc3 className="h-4 w-4 text-white/40" />
+                  <Disc3 className="h-4 w-4 text-white/50" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-white truncate">{stem.name}</p>
@@ -421,7 +421,7 @@ export function MusicStudio({
                 className={`flex-1 flex items-center justify-center gap-1.5 h-9 rounded-lg text-[11px] font-black transition-colors ${
                   locked
                     ? "text-white/50 border border-transparent cursor-not-allowed"
-                    : active ? "bg-primary/15 text-primary border border-primary/30" : "text-white/40 hover:text-white/70 border border-transparent"
+                    : active ? "bg-primary/15 text-primary border border-primary/30" : "text-white/50 hover:text-white/70 border border-transparent"
                 }`}
                 title={locked ? t("musicStudio.labelIsAdvancedModeTool", { label: m.label }) : m.note}
               >
@@ -433,7 +433,7 @@ export function MusicStudio({
           })}
         </div>
         {isSimple && (
-          <p className="mt-1.5 text-[10px] leading-relaxed text-white/40" data-testid="music-mode-gate-note">
+          <p className="mt-1.5 text-[10px] leading-relaxed text-white/50" data-testid="music-mode-gate-note">
             <Lock className="inline h-3 w-3 -mt-0.5 mr-1" />{t("musicStudio.libraryManualDAWAndLip")}</p>
         )}
       </div>

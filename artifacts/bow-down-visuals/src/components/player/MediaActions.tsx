@@ -208,11 +208,11 @@ export function PlayerShareMenu({
     <div className="absolute z-50 mt-2 w-72 rounded-2xl bg-[#14110b] border border-[#e8c86a]/30 shadow-[0_16px_50px_rgba(0,0,0,.7)] p-4 left-0">
       <div className="flex items-center justify-between mb-2">
         <p className="text-sm font-bold text-[#e8c86a]">{t("mediaActions.spread_the_cheat_code")}</p>
-        <button onClick={onClose} className="text-white/40 hover:text-white" aria-label={t("mediaActions.close_share")}>
+        <button onClick={onClose} className="text-white/50 hover:text-white" aria-label={t("mediaActions.close_share")}>
           <X className="h-4 w-4" />
         </button>
       </div>
-      <p className="text-xs text-white/45 mb-3">
+      <p className="text-xs text-white/50 mb-3">
         Your referral link rides along — new creators who join through it earn you credits.
       </p>
       <button

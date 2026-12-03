@@ -630,9 +630,9 @@ export function ClipGeneratorSection({
     return (
       <div className="space-y-4">
         <div className="text-center py-8">
-          <Film className="h-10 w-10 text-white/10 mx-auto mb-3" />
-          <p className="text-sm font-bold text-white/40">{t("clipGeneratorSection.emptyTitle")}</p>
-          <p className="text-[11px] text-white/45 mt-1">{t("clipGeneratorSection.emptyBody")}</p>
+          <Film className="h-10 w-10 text-white/50 mx-auto mb-3" />
+          <p className="text-sm font-bold text-white/50">{t("clipGeneratorSection.emptyTitle")}</p>
+          <p className="text-[11px] text-white/50 mt-1">{t("clipGeneratorSection.emptyBody")}</p>
           <button
             type="button"
             onClick={() => { markMutated(); setScenes([makeBlankScene(0)]); }}
@@ -734,7 +734,7 @@ export function ClipGeneratorSection({
               <Sparkles className="h-4 w-4 text-primary" />
               {t("clipGeneratorSection.enhanceTitle")}
             </p>
-            <p className="text-[11px] text-white/40 leading-relaxed">
+            <p className="text-[11px] text-white/50 leading-relaxed">
               {t("clipGeneratorSection.enhanceBodyStart")}
               <span className="ml-1 text-green-400 font-semibold">{t("clipGeneratorSection.enhanceFreeNote")}</span>
             </p>
@@ -775,7 +775,7 @@ export function ClipGeneratorSection({
       {/* ── Timeline editing toolbar ── */}
       <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">{t("clipGeneratorSection.timelineControls")}</p>
+          <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("clipGeneratorSection.timelineControls")}</p>
           <button aria-expanded={showMoreClipControls}
             type="button"
             onClick={() => setShowMoreClipControls((v) => !v)}
@@ -804,7 +804,7 @@ export function ClipGeneratorSection({
               <button aria-expanded={showInsertMenu}
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setShowInsertMenu((v) => !v); }}
-                className="flex items-center px-2 border-l border-white/10 bg-white/[0.04] text-white/40 hover:text-white hover:bg-white/10 transition-colors"
+                className="flex items-center px-2 border-l border-white/10 bg-white/[0.04] text-white/50 hover:text-white hover:bg-white/10 transition-colors"
                 aria-label={t("clipGeneratorSection.chooseInsertPosition")}
                 title={t("clipGeneratorSection.chooseInsertPosition")}
               >
@@ -918,7 +918,7 @@ export function ClipGeneratorSection({
               const selScene = scenes[selIdx];
               if (!selScene) return null;
               return (
-                <div className="flex items-center gap-2 text-[10px] text-white/40">
+                <div className="flex items-center gap-2 text-[10px] text-white/50">
                   <div className="h-1 w-1 rounded-full bg-primary/60" />
                   <span>
                     {t("clipGeneratorSection.selectedPrefix")} <span className="text-white/60 font-semibold">{t("clipGeneratorSection.selectedScene", { n: selIdx + 1, section: selScene.section || "New Clip" })}</span>
@@ -952,7 +952,7 @@ export function ClipGeneratorSection({
 
             {/* Debug status (collapsed) */}
             <details className="group">
-              <summary className="text-[9px] font-bold text-white/50 uppercase tracking-widest cursor-pointer list-none hover:text-white/40 transition-colors">
+              <summary className="text-[9px] font-bold text-white/50 uppercase tracking-widest cursor-pointer list-none hover:text-white/50 transition-colors">
                 {t("clipGeneratorSection.debugSummary")}
               </summary>
               <div className="pt-1.5 flex flex-wrap gap-x-4 gap-y-0.5">
@@ -1246,7 +1246,7 @@ function SceneClipCard({
         {hasClip ? (
           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-green-500/30 bg-green-500/10 text-green-400 shrink-0">{t("clipGeneratorSection.readyBadge")}</span>
         ) : (
-          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white/10 text-white/45 shrink-0">{t("clipGeneratorSection.noClipBadge")}</span>
+          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-white/10 text-white/50 shrink-0">{t("clipGeneratorSection.noClipBadge")}</span>
         )}
       </div>
 
@@ -1256,7 +1256,7 @@ function SceneClipCard({
           <video src={scene.demoClipUrl ?? undefined} muted preload="metadata" playsInline className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2">
-            <Film className="h-8 w-8 text-white/10" />
+            <Film className="h-8 w-8 text-white/50" />
           </div>
         )}
         {hasClip && onPreview && (
@@ -1305,7 +1305,7 @@ function SceneClipCard({
             className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors shrink-0 ${
               scene.approved
                 ? "border-primary/50 bg-primary/15 text-primary"
-                : "border-white/10 bg-white/[0.03] text-white/40 hover:text-primary hover:border-primary/30"
+                : "border-white/10 bg-white/[0.03] text-white/50 hover:text-primary hover:border-primary/30"
             }`}
           >
             <CheckCircle2 className="h-3 w-3" />
@@ -1338,7 +1338,7 @@ function SceneClipCard({
             className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
               detailOpen
                 ? "border-primary/30 bg-primary/10 text-primary"
-                : "border-white/10 bg-white/[0.03] text-white/40 hover:text-white/70"
+                : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white/70"
             }`}
           >
             {detailOpen ? t("clipGeneratorSection.detailsOpen") : t("clipGeneratorSection.detailsClosed")}
@@ -1351,7 +1351,7 @@ function SceneClipCard({
         <div className="border-t border-white/10 px-3 py-3 space-y-3">
           {/* Lyric / action line */}
           {(scene.lyricLine || scene.action) && (
-            <p className="text-[10px] text-white/40 italic leading-snug">
+            <p className="text-[10px] text-white/50 italic leading-snug">
               "{scene.lyricLine || scene.action}"
             </p>
           )}
@@ -1481,7 +1481,7 @@ function SceneClipCard({
                   className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
                     edit.muted
                       ? "border-red-500/40 bg-red-500/10 text-red-300"
-                      : "border-white/10 bg-white/[0.03] text-white/40 hover:text-white/70"
+                      : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white/70"
                   }`}
                 >
                   {edit.muted ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}

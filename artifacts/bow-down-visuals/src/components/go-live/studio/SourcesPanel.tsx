@@ -218,7 +218,7 @@ export default function SourcesPanel({
 
       <div className="space-y-1.5">
         {frontFirst.length === 0 && (
-          <p className={`rounded-lg border border-dashed px-3 py-3 text-center text-xs ${isLight ? "border-[#C9A84C]/30 text-[#6B5B36]" : "border-white/15 text-zinc-500"}`}>{t("sourcesPanel.thisSceneIsEmptyAdd")}</p>
+          <p className={`rounded-lg border border-dashed px-3 py-3 text-center text-xs ${isLight ? "border-[#C9A84C]/30 text-[#6B5B36]" : "border-white/15 text-zinc-400"}`}>{t("sourcesPanel.thisSceneIsEmptyAdd")}</p>
         )}
         {frontFirst.map((source) => (
           <div
@@ -354,7 +354,7 @@ export default function SourcesPanel({
                   </option>
                 ))}
               </select>
-              <span className="mt-1 block normal-case text-white/40">{t("sourcesPanel.rendersLiveStreamDataOn")}</span>
+              <span className="mt-1 block normal-case text-white/50">{t("sourcesPanel.rendersLiveStreamDataOn")}</span>
             </label>
           )}
 

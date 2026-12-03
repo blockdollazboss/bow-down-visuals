@@ -215,10 +215,10 @@ export function TikTokPostModal({ open, onClose, videoUrl, accounts }: Props) {
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <TikTokIcon className="h-5 w-5 text-white" /> Send to TikTok drafts
             </h3>
-            <p className="text-xs text-white/40 mt-1">{tiktokPostCost} Visual Bucs · lands in your TikTok inbox — you post it in the app</p>
+            <p className="text-xs text-white/50 mt-1">{tiktokPostCost} Visual Bucs · lands in your TikTok inbox — you post it in the app</p>
           </div>
           {!uploading && (
-            <button onClick={onClose} className="text-white/40 hover:text-white transition-colors" aria-label="Close">
+            <button onClick={onClose} className="text-white/50 hover:text-white transition-colors" aria-label="Close">
               <X className="h-5 w-5" />
             </button>
           )}
@@ -284,7 +284,7 @@ export function TikTokPostModal({ open, onClose, videoUrl, accounts }: Props) {
                     href="/hooks"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] text-white/40 hover:text-primary transition-colors"
+                    className="inline-flex items-center gap-1 text-[11px] text-white/50 hover:text-primary transition-colors"
                   >
                     <Gauge className="h-3 w-3" /> Score it
                   </a>

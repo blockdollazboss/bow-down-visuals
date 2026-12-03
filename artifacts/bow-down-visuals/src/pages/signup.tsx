@@ -292,7 +292,7 @@ export default function Signup() {
               {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t("signup.creatingLabel")}</> : t("signup.createAccountButton")}
             </Button>
           </form>
-          <div className="mt-2 flex items-center justify-center gap-3 text-xs text-white/45 flex-wrap">
+          <div className="mt-2 flex items-center justify-center gap-3 text-xs text-white/50 flex-wrap">
             <label className="flex items-center gap-2 cursor-pointer py-2 -my-1">
               <span className="inline-flex shrink-0 items-center justify-center p-3 -m-3">
                 <Checkbox

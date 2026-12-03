@@ -216,7 +216,7 @@ export default function PlanPublic() {
               <div className="grid gap-2">
                 {days.map((d) => (
                   <div key={d.date} className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-black/40 p-3">
-                    <span className="w-20 shrink-0 text-[11px] font-bold uppercase tracking-widest text-white/40">{d.dayLabel}</span>
+                    <span className="w-20 shrink-0 text-[11px] font-bold uppercase tracking-widest text-white/50">{d.dayLabel}</span>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-white">{d.title}</p>
                       {d.hook && <p className="mt-0.5 text-xs italic text-primary/75">“{d.hook}”</p>}
@@ -229,7 +229,7 @@ export default function PlanPublic() {
         </div>
 
         {payload.includeCredit && (
-          <p className="relative mt-10 text-center text-sm text-white/40">
+          <p className="relative mt-10 text-center text-sm text-white/50">
             {t("planPublic.madeWithStart")}{" "}
             <Link href="/" className="font-bold text-primary hover:underline">Bow Down Visuals</Link>
           </p>

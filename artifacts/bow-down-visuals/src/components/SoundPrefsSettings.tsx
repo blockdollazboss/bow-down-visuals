@@ -136,7 +136,7 @@ export function SoundPrefsSettings() {
         </div>
         <div>
           <h2 className="text-base font-black text-white">{t("settings.sounds.title")}</h2>
-          <p className="text-xs text-white/40 mt-0.5">{t("settings.sounds.subtitle")}</p>
+          <p className="text-xs text-white/50 mt-0.5">{t("settings.sounds.subtitle")}</p>
         </div>
       </div>
       {loadError ? (

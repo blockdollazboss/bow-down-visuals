@@ -291,7 +291,7 @@ function SplitsOverviewBlock({ isLight }: { isLight: boolean }) {
                 ))}
               </div>
             ) : (
-              <p className={`mt-2.5 rounded-lg border border-dashed px-3 py-2.5 text-xs ${isLight ? "border-[#C9A84C]/40 text-[#6B5B36]" : "border-white/15 text-white/45"}`}>
+              <p className={`mt-2.5 rounded-lg border border-dashed px-3 py-2.5 text-xs ${isLight ? "border-[#C9A84C]/40 text-[#6B5B36]" : "border-white/15 text-white/50"}`}>
                 {t("worldCoachMoney.subNoIncomeLinked")}
               </p>
             )}

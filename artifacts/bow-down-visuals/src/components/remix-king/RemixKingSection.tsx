@@ -148,7 +148,7 @@ export default function RemixKingSection() {
         ) : (
           <p className="mt-2 text-sm opacity-70">{t("wave9.remixKingSection.splitsNotPublished")}</p>
         )}
-        <p className={`mt-2 text-xs ${isLight ? "text-[#5c5138]" : "text-white/40"}`}>
+        <p className={`mt-2 text-xs ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>
           {t("wave9.remixKingSection.splitsFrozen")}
         </p>
       </div>

@@ -127,7 +127,7 @@ export default function ScenesPanel({
                 title={stage.scenes.length <= 1 ? t("wave9.scenesPanel.needOneScene") : t("wave9.scenesPanel.deleteScene")}
                 disabled={stage.scenes.length <= 1}
                 onClick={() => stage.deleteScene(scene.id)}
-                className="rounded p-1 text-zinc-400 transition hover:text-red-400 disabled:opacity-30"
+                className="rounded p-1 text-zinc-400 transition hover:text-red-400 disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

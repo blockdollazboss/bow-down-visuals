@@ -150,7 +150,7 @@ export function WorldSettingsPanel(props: WorldSettingsPanelProps) {
       : "border-white/15 text-white/75 hover:text-white"
   }`;
   const noteCls = `text-[11px] leading-tight ${
-    isLight ? "text-[#6B5B36]" : "text-white/40"
+    isLight ? "text-[#6B5B36]" : "text-white/50"
   }`;
 
   return (

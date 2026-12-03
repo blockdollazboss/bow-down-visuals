@@ -153,7 +153,7 @@ export function SecondLifeSettings() {
         </div>
         <div>
           <h2 className="text-base font-black text-white">{t("settings.secondLife.title")}</h2>
-          <p className="text-xs text-white/40 mt-0.5">{t("settings.secondLife.subtitle")}</p>
+          <p className="text-xs text-white/50 mt-0.5">{t("settings.secondLife.subtitle")}</p>
         </div>
       </div>
       {loadError ? (

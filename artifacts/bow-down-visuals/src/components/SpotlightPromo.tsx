@@ -46,7 +46,7 @@ export default function SpotlightPromo() {
           type="button"
           aria-label="Dismiss"
           data-testid="spotlight-dismiss"
-          className="flex h-10 w-10 -my-2 shrink-0 items-center justify-center rounded-full text-white/40 hover:text-white"
+          className="flex h-10 w-10 -my-2 shrink-0 items-center justify-center rounded-full text-white/50 hover:text-white"
           onClick={dismiss}
         >
           <X className="h-3.5 w-3.5" />

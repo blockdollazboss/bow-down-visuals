@@ -589,7 +589,7 @@ export function SongDesk(props: CreateDeskProps) {
         </p>
         {SONG_PRESET_GROUPS.map((group) => (
           <div key={group.id} className="space-y-1.5">
-            <p className={`text-[11px] font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>{group.label}</p>
+            <p className={`text-[11px] font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{group.label}</p>
             <div className="flex flex-wrap gap-1.5">
               {songPresetsByGroup(group.id).map((preset) => (
                 <button
@@ -606,7 +606,7 @@ export function SongDesk(props: CreateDeskProps) {
             </div>
           </div>
         ))}
-        <p className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+        <p className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {t("worldCreateDesk.startersNote")}
         </p>
       </div>
@@ -745,7 +745,7 @@ export function SongDesk(props: CreateDeskProps) {
               {rail.needsProfile ? (
                 <div className="mt-3" data-testid="world-create-profile-gate">
                   <CreatorProfileCreateCard isLight={isLight} compact onCreated={() => rail.profileCreated()} />
-                  <p className={`mt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                  <p className={`mt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                     {t("worldCreateDesk.profileGateNote")}
                   </p>
                 </div>
@@ -753,7 +753,7 @@ export function SongDesk(props: CreateDeskProps) {
               {rail.published ? (
                 <PublishedReward isLight={isLight} title={title} jukeboxSent={rail.jukeboxSent} />
               ) : (
-                <p className={`mt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                <p className={`mt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                   {t("worldCreateDesk.fullPackageNote")}
                 </p>
               )}
@@ -912,7 +912,7 @@ export function SongVideoDesk(props: CreateDeskProps) {
               {rail.needsProfile ? (
                 <div className="mt-3" data-testid="world-create-profile-gate">
                   <CreatorProfileCreateCard isLight={isLight} compact onCreated={() => rail.profileCreated()} />
-                  <p className={`mt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                  <p className={`mt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                     {t("worldCreateDesk.profileGateNote")}
                   </p>
                 </div>
@@ -2461,7 +2461,7 @@ export function ThumbnailDesk(props: CreateDeskProps) {
                   />
                 </div>
               ) : null}
-              <p className={`mt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+              <p className={`mt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                 {t("worldCreateDesk.thumbnailPriceNote", { cost: thumbnailDeskCost().toLocaleString(i18n.language) })}
               </p>
             </div>

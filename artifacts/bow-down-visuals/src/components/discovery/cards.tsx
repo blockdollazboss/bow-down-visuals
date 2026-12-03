@@ -96,7 +96,7 @@ export function SectionHeader({
           <span className="text-[#e8c86a]">{icon}</span>
           {title}
         </h2>
-        {blurb && <p className="mt-1 text-sm text-white/45">{blurb}</p>}
+        {blurb && <p className="mt-1 text-sm text-white/50">{blurb}</p>}
       </div>
       {href && (
         <Link href={href} className="shrink-0 text-sm font-semibold text-[#e8c86a] hover:underline">
@@ -146,7 +146,7 @@ export function CreatorCard({
         </h3>
       </Link>
       <p className="mt-0.5 text-xs text-[#e8c86a]/80">{verticalLabel(creator.vertical)}</p>
-      <div className="mt-3 flex items-center gap-4 text-xs text-white/45">
+      <div className="mt-3 flex items-center gap-4 text-xs text-white/50">
         <span className="flex items-center gap-1">
           <Users className="h-3.5 w-3.5" /> {formatCount(creator.follower_count)}
         </span>
@@ -286,7 +286,7 @@ export function TrackRow({ track, rank, linkPath, kind }: { track: TrackLite; ra
             {track.title}
           </p>
         </Link>
-        <p className="truncate text-xs text-white/40">
+        <p className="truncate text-xs text-white/50">
           {track.display_name ? (
             <Link href={`/artist/${track.slug}`} className="hover:text-[#e8c86a]">
               {track.display_name}
@@ -295,7 +295,7 @@ export function TrackRow({ track, rank, linkPath, kind }: { track: TrackLite; ra
           {track.genre ? ` · ${track.genre}` : ""}
         </p>
       </div>
-      <span className="flex shrink-0 items-center gap-1 text-xs text-white/45">
+      <span className="flex shrink-0 items-center gap-1 text-xs text-white/50">
         <Play className="h-3.5 w-3.5" />
         {formatCount(track.window_plays ?? track.play_count)}
       </span>
@@ -354,7 +354,7 @@ export function VideoCard({ video, rank }: { video: VideoLite; rank?: number }) 
         <Link href={`/watch/${video.id}`}>
           <h3 className="cursor-pointer truncate text-sm font-bold group-hover:text-[#e8c86a]">{video.title}</h3>
         </Link>
-        <p className="mt-0.5 truncate text-xs text-white/40">
+        <p className="mt-0.5 truncate text-xs text-white/50">
           {video.display_name ? (
             video.slug ? (
               <Link href={`/artist/${video.slug}`} className="hover:text-[#e8c86a]">

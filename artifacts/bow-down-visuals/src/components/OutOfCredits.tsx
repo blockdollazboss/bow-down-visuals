@@ -100,7 +100,7 @@ function OutOfCreditsCard({ onClose }: { onClose?: () => void }) {
         <button
           onClick={onClose}
           aria-label={t("outOfCredits.dismissAria")}
-          className="absolute top-2 right-2 p-1.5 rounded-full text-white/40 hover:text-white hover:bg-white/10 transition-colors"
+          className="absolute top-2 right-2 p-1.5 rounded-full text-white/50 hover:text-white hover:bg-white/10 transition-colors"
         >
           <X className="h-4 w-4" />
         </button>

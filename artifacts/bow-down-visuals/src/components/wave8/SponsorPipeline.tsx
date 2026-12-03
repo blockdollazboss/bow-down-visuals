@@ -46,7 +46,7 @@ const FOLLOWUP_CREDITS = getCreditCost("/api/sponsors/pipeline/followup")?.cost 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
-const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40";
+const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50";
 
 const sectionTitle =
   "mb-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary/80";
@@ -443,7 +443,7 @@ export default function SponsorPipeline() {
             </button>
           </div>
         ) : deals.length === 0 && !showForm ? (
-          <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center text-sm text-white/40">
+          <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center text-sm text-white/50">
             {t("wave8.sponsors.empty")}
           </p>
         ) : (
@@ -524,7 +524,7 @@ export default function SponsorPipeline() {
                             ) : (
                               <>
                                 {(deal.contact || deal.notes) && (
-                                  <p className="mt-1.5 line-clamp-3 text-xs text-white/45">
+                                  <p className="mt-1.5 line-clamp-3 text-xs text-white/50">
                                     {deal.contact && <span className="text-white/60">{deal.contact}</span>}
                                     {deal.contact && deal.notes && " · "}
                                     {deal.notes}
@@ -540,7 +540,7 @@ export default function SponsorPipeline() {
                                 onClick={() => moveStage(deal, -1)}
                                 disabled={idx === 0 || moving}
                                 aria-label={t("wave8.sponsors.moveBack")}
-                                className="rounded-lg border border-white/10 p-1.5 text-white/50 transition hover:border-primary/40 hover:text-white disabled:opacity-30"
+                                className="rounded-lg border border-white/10 p-1.5 text-white/50 transition hover:border-primary/40 hover:text-white disabled:opacity-50"
                               >
                                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -548,7 +548,7 @@ export default function SponsorPipeline() {
                                 onClick={() => moveStage(deal, 1)}
                                 disabled={idx === STAGES.length - 1 || moving}
                                 aria-label={t("wave8.sponsors.moveForward")}
-                                className="rounded-lg border border-white/10 p-1.5 text-white/50 transition hover:border-primary/40 hover:text-white disabled:opacity-30"
+                                className="rounded-lg border border-white/10 p-1.5 text-white/50 transition hover:border-primary/40 hover:text-white disabled:opacity-50"
                               >
                                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -631,12 +631,12 @@ export default function SponsorPipeline() {
               </button>
             </div>
             <p className="mt-3 text-sm font-bold text-white">
-              <span className="text-white/40">Subject: </span>{openDraft.subject}
+              <span className="text-white/50">Subject: </span>{openDraft.subject}
             </p>
             <p className="mt-3 max-h-72 overflow-y-auto whitespace-pre-line rounded-xl border border-white/10 bg-black/50 p-4 text-sm leading-relaxed text-white/75">
               {openDraft.body}
             </p>
-            <p className="mt-3 text-xs text-white/40">{t("wave8.sponsors.followupLogged")}</p>
+            <p className="mt-3 text-xs text-white/50">{t("wave8.sponsors.followupLogged")}</p>
             <div className="mt-4 flex gap-2">
               <button
                 onClick={() => openDraftId && copyDraft(openDraftId)}

@@ -118,7 +118,7 @@ function SeoBreadcrumb({
 }) {
   return (
     <nav aria-label="Breadcrumb" className="mb-8">
-      <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/40">
+      <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/50">
         {trail.map((crumb, i) => (
           <li key={crumb.label} className="flex items-center gap-1.5">
             {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-white/50" />}
@@ -342,7 +342,7 @@ export function SeoSiblingNav({
               </h3>
               <ArrowRight className="h-4 w-4 shrink-0 text-white/50 group-hover:text-[#e8c86a] transition-colors" />
             </div>
-            <p className="mt-1.5 text-sm text-white/45">{l.blurb}</p>
+            <p className="mt-1.5 text-sm text-white/50">{l.blurb}</p>
           </Link>
         ))}
       </div>

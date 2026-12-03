@@ -346,7 +346,7 @@ export default function PresaveLanding() {
         </div>
 
         {loading ? (
-          <p className="relative py-20 text-center text-sm text-white/40">
+          <p className="relative py-20 text-center text-sm text-white/50">
             <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-primary" />
             {t("presave.loading")}
           </p>
@@ -394,7 +394,7 @@ export default function PresaveLanding() {
               </div>
             ) : parts ? (
               <div className="mt-6">
-                <p className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/40">
+                <p className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/50">
                   <Timer className="h-3.5 w-3.5 text-primary" />
                   {data.releaseDate
                     ? t("presave.drops", { date: data.releaseDate })
@@ -411,7 +411,7 @@ export default function PresaveLanding() {
                       <p className="font-display text-2xl font-black tabular-nums text-primary md:text-3xl">
                         {String(v).padStart(2, "0")}
                       </p>
-                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-white/40">{l}</p>
+                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-white/50">{l}</p>
                     </div>
                   ))}
                 </div>
@@ -444,7 +444,7 @@ export default function PresaveLanding() {
               if (rows.length === 0) return null;
               return (
                 <div className="mx-auto mt-6 max-w-md text-left">
-                  <p className="mb-2 text-center text-[11px] font-bold uppercase tracking-widest text-white/40">
+                  <p className="mb-2 text-center text-[11px] font-bold uppercase tracking-widest text-white/50">
                     {t("presave.tracklistTitle", { defaultValue: "Tracklist" })}
                   </p>
                   <ol className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
@@ -458,7 +458,7 @@ export default function PresaveLanding() {
                         </span>
                         <span className="min-w-0 flex-1 truncate text-sm text-white/85">{row.title}</span>
                         {row.durationLabel && (
-                          <span className="shrink-0 text-xs tabular-nums text-white/40">{row.durationLabel}</span>
+                          <span className="shrink-0 text-xs tabular-nums text-white/50">{row.durationLabel}</span>
                         )}
                       </li>
                     ))}
@@ -588,7 +588,7 @@ export default function PresaveLanding() {
             {/* ── platform link block ── */}
             {platformEntries.length > 0 ? (
               <div className="mt-6">
-                <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {released ? t("presave.streamNowOn") : t("presave.platformsCta")}
                 </p>
                 <div className="grid gap-2">
@@ -618,7 +618,7 @@ export default function PresaveLanding() {
               </div>
             ) : data.platforms.length > 0 && (
               <div className="mt-6">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {t("presave.platformsTitle")}
                 </p>
                 <div className="flex flex-wrap justify-center gap-1.5">
@@ -635,7 +635,7 @@ export default function PresaveLanding() {
                 This page is the release's home link after release day. ── */}
             {data.landing && (data.landing.videoUrl || data.landing.storeUrl || Object.keys(data.landing.socialLinks ?? {}).length > 0) && (
               <div className="mt-6">
-                <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {released ? t("presave.everything_for_this_release_in_one_place") : t("presave.more_from_this_release")}
                 </p>
                 <div className="grid gap-2">
@@ -720,7 +720,7 @@ export default function PresaveLanding() {
               {t("presave.footer")}
             </p>
             {/* Artist handoff: the release owner can build promo cards for this release. */}
-            <p className="mt-3 text-xs text-white/40">
+            <p className="mt-3 text-xs text-white/50">
               {t("presave.artistCta", { defaultValue: "Are you the artist?" })}{" "}
               <a href="/promote#promo-cards" className="font-bold text-primary underline-offset-2 hover:underline">
                 {t("presave.promoteRelease", { defaultValue: "Promote this release →" })}

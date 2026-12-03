@@ -154,7 +154,7 @@ export default function SoundFitPanel() {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-bold">{item.title}</p>
-          <p className="text-xs text-white/45">
+          <p className="text-xs text-white/50">
             {item.kind === "beat" ? t("soundFit.kindBeat", { defaultValue: "Catalog beat" }) : t("soundFit.kindSong", { defaultValue: "Your song" })}
             {" · "}{item.bpm} BPM · {item.keyLabel ?? "—"} {item.camelot ? `· ${item.camelot}` : ""}
             {item.genre ? ` · ${item.genre}` : ""}
@@ -162,7 +162,7 @@ export default function SoundFitPanel() {
         </div>
         <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-sm font-black text-primary">{item.fit.score}</span>
       </div>
-      <p className="mt-1 text-[11px] text-white/40">
+      <p className="mt-1 text-[11px] text-white/50">
         {ROLE_LABELS[item.role.role]}
         {item.role.matchedTerm ? ` — ${t("soundFit.roleFromListing", { defaultValue: "read from its listing title/tags" })}` : ""}
       </p>
@@ -241,7 +241,7 @@ export default function SoundFitPanel() {
             </select>
           )}
           {mode === "song" && (
-            <p className="mt-1.5 text-xs text-white/40">
+            <p className="mt-1.5 text-xs text-white/50">
               {t("soundFit.songNote", { defaultValue: "Songs need a DJ analysis first (free) — run it in Song Library → DJ Sets if yours has none." })}
             </p>
           )}
@@ -266,7 +266,7 @@ export default function SoundFitPanel() {
           {error && <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
 
           {(fit || stack) && (
-            <p className="mt-4 text-xs text-white/45">
+            <p className="mt-4 text-xs text-white/50">
               {coverageLine((fit ?? stack)!.coverage)} — {t("soundFit.coverageRest", { defaultValue: "the rest are hidden from fit results, not guessed." })}{" "}
               {(fit ?? stack)!.method}
             </p>

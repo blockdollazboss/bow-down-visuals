@@ -245,7 +245,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
     <div className="space-y-4">
       <div>
         <h3 className="text-white font-bold text-base">{t("preProductionSection.title")}</h3>
-        <p className="text-white/45 text-xs mt-0.5">
+        <p className="text-white/50 text-xs mt-0.5">
           {t("preProductionSection.subtitle", { look: activeArtist ? t("preProductionSection.artistLook", { name: activeArtist.artist_name }) : t("preProductionSection.yourArtist") })}
         </p>
       </div>
@@ -339,7 +339,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
           {pp.storyboard.length === 0 ? (
             <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 text-center">
               <Film className="w-8 h-8 text-white/50 mx-auto mb-2" />
-              <p className="text-white/40 text-sm">{t("preProductionSection.emptyStoryboard")}</p>
+              <p className="text-white/50 text-sm">{t("preProductionSection.emptyStoryboard")}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -351,7 +351,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
                         <span className="text-[11px] font-black text-[#C9A84C] bg-[#C9A84C]/15 rounded px-1.5 py-0.5">
                           {t("preProductionSection.shotBadge", { n: shot.shotNumber })}
                         </span>
-                        <span className="text-[11px] text-white/40">{t("preProductionSection.shotMeta", { sec: shot.durationSec, angle: shot.cameraAngle })}</span>
+                        <span className="text-[11px] text-white/50">{t("preProductionSection.shotMeta", { sec: shot.durationSec, angle: shot.cameraAngle })}</span>
                       </div>
                       <p className="text-white/75 text-sm mt-1.5">{shot.description}</p>
                     </div>
@@ -374,7 +374,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
                       ]
                     ).map((f) => (
                       <div key={f.which} className="rounded-lg overflow-hidden border border-white/[0.08] bg-black/40">
-                        <div className="text-[9px] font-black tracking-widest text-white/40 px-2 py-1 bg-white/[0.03]">
+                        <div className="text-[9px] font-black tracking-widest text-white/50 px-2 py-1 bg-white/[0.03]">
                           {f.label}
                         </div>
                         {f.url ? (
@@ -461,7 +461,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
           {pp.assets.length === 0 ? (
             <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 text-center">
               <Package className="w-8 h-8 text-white/50 mx-auto mb-2" />
-              <p className="text-white/40 text-sm">{t("preProductionSection.emptyAssets")}</p>
+              <p className="text-white/50 text-sm">{t("preProductionSection.emptyAssets")}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
@@ -489,9 +489,9 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
                       ) : (
                         <span className="text-xs text-red-300/80">{a.error || t("preProductionSection.errFailed")}</span>
                       )}
-                      <span className="text-[10px] text-white/40 line-clamp-2">{a.prompt}</span>
+                      <span className="text-[10px] text-white/50 line-clamp-2">{a.prompt}</span>
                       {a.status === "error" && (
-                        <button onClick={() => removeAsset(a.id)} className="text-[10px] text-white/40 hover:text-white/70 underline">
+                        <button onClick={() => removeAsset(a.id)} className="text-[10px] text-white/50 hover:text-white/70 underline">
                           {t("preProductionSection.dismiss")}
                         </button>
                       )}

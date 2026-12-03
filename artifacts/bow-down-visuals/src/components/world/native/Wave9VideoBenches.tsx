@@ -185,7 +185,7 @@ export function Wave9BeatsBench({ isLight }: { isLight: boolean }) {
                       : "border-amber-400 bg-amber-400/[0.16] text-amber-200"
                     : isLight
                       ? "border-[#C9A84C]/30 text-[#6B5B36] line-through"
-                      : "border-white/10 text-white/40 line-through"
+                      : "border-white/10 text-white/50 line-through"
                 }`}
               >
                 {wave9FormatClock(b)}

@@ -102,7 +102,7 @@ export default function StreamWidgetsPanel({ streamId }: { streamId: string | nu
       </p>
 
       {!streamId && (
-        <p className="mt-3 text-sm text-white/45" data-testid="widgets-idle">
+        <p className="mt-3 text-sm text-white/50" data-testid="widgets-idle">
           {t("wave9.streamWidgetsPanel.wakeUp")}
         </p>
       )}

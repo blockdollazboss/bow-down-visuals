@@ -226,7 +226,7 @@ export default function FanCollectionPage() {
               {copiedLink ? t("home.copied") : t("harmony.share")}
             </button>
             {collection.visibility === "private" && (
-              <p className="w-full text-[11px] text-white/40">
+              <p className="w-full text-[11px] text-white/50">
                 {t("worldCollection.sharePrivateNote")}
               </p>
             )}

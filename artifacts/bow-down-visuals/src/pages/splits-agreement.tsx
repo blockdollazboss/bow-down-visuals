@@ -81,7 +81,7 @@ export default function SplitsAgreement() {
         </div>
 
         {loading ? (
-          <p className="relative py-20 text-center text-sm text-white/40">
+          <p className="relative py-20 text-center text-sm text-white/50">
             <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-primary" />
             {t("splitsAgreement.loading")}
           </p>
@@ -110,7 +110,7 @@ export default function SplitsAgreement() {
               <h1 className="mt-4 font-display text-3xl font-black md:text-4xl">{data.title}</h1>
               <p className="mt-1 text-sm text-white/55">{data.artistName}</p>
               {data.agreementVersion > 0 && (
-                <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-white/40">
+                <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-white/50">
                   <CalendarDays className="h-3.5 w-3.5" />
                   {t("splitsAgreement.agreementVersion", { version: data.agreementVersion })}
                   {data.effectiveFrom ? ` · ${t("splitsAgreement.effective", { date: data.effectiveFrom.slice(0, 10) })}` : ""}
@@ -128,7 +128,7 @@ export default function SplitsAgreement() {
                   <li key={`${s.name}-${i}`} className="flex items-center justify-between gap-3 px-5 py-4">
                     <div>
                       <p className="font-bold">{s.name}</p>
-                      <p className="text-xs text-white/45">{roleLabel(s.role, roleStrings)}</p>
+                      <p className="text-xs text-white/50">{roleLabel(s.role, roleStrings)}</p>
                     </div>
                     <p className="font-display text-xl font-black text-primary">{s.share}%</p>
                   </li>
@@ -136,7 +136,7 @@ export default function SplitsAgreement() {
               </ul>
             </div>
 
-            <p className="mt-6 text-center text-xs leading-relaxed text-white/40">{data.disclaimer}</p>
+            <p className="mt-6 text-center text-xs leading-relaxed text-white/50">{data.disclaimer}</p>
             <p className="mt-4 text-center text-xs text-white/50">
               {t("splitsAgreement.madeWith")} <span className="font-bold text-primary/70">Bow Down Visuals</span> {t("splitsAgreement.madeWithTagline")}
             </p>

@@ -116,7 +116,7 @@ export default function FanDecoderSection() {
             {comments.map((c, i) => (
               <span key={i} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/75">
                 <span className="truncate max-w-[280px]">“{c}”</span>
-                <button type="button" onClick={() => setComments((prev) => prev.filter((_, idx) => idx !== i))} className="text-white/40 hover:text-white" aria-label="Remove">
+                <button type="button" onClick={() => setComments((prev) => prev.filter((_, idx) => idx !== i))} className="text-white/50 hover:text-white" aria-label="Remove">
                   <X className="h-3 w-3" />
                 </button>
               </span>
@@ -125,7 +125,7 @@ export default function FanDecoderSection() {
         )}
 
         <div className="mb-2">
-          <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("fanDecoder.nicheLabel", { defaultValue: "Your niche (optional)" })}
           </label>
           <input aria-label={t("fanDecoder.nicheLabel", { defaultValue: "Your niche (optional)" })} value={niche} onChange={(e) => setNiche(e.target.value)} className={`${inputClass} mt-1.5`} maxLength={120} />
@@ -154,7 +154,7 @@ export default function FanDecoderSection() {
                   {w.quotes?.length > 0 && (
                     <div className="mt-2 space-y-1">
                       {w.quotes.slice(0, 3).map((q, qi) => (
-                        <p key={qi} className="text-xs text-white/45 italic">“{q}”</p>
+                        <p key={qi} className="text-xs text-white/50 italic">“{q}”</p>
                       ))}
                     </div>
                   )}

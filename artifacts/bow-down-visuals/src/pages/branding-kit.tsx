@@ -83,7 +83,7 @@ export default function BrandingKit() {
             {t("brandingKit.title")}
           </span>
         </h1>
-        <p className="mt-3 text-sm text-white/45 max-w-xl mx-auto">
+        <p className="mt-3 text-sm text-white/50 max-w-xl mx-auto">
           {t("brandingKit.subtitle")}
         </p>
       </div>

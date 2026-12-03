@@ -360,7 +360,7 @@ class RouteErrorBoundary extends Component<
             <p className="text-white font-bold text-lg">
               {appT("delight.errorTitle", "The vault guards tripped.")}
             </p>
-            <p className="text-white/40 text-sm leading-relaxed">
+            <p className="text-white/50 text-sm leading-relaxed">
               {appT("appShell.something_glitched_on_our_side_nothing", "Something glitched on our side — nothing you made was lost. Give it a second and try again, your highness.")}
             </p>
             <button

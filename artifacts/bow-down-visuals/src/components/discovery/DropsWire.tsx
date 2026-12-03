@@ -133,7 +133,7 @@ export function DropsWire() {
                 {forYou ? "On" : t("common.off")}
               </span>
             </p>
-            <p className="mt-0.5 text-[11px] text-white/40">
+            <p className="mt-0.5 text-[11px] text-white/50">
               {forYou
                 ? t("dropsWire.ordered_by_the_creators_you_play_like_and")
                 : t("dropsWire.off_newest_drops_from_the_creators_you")}

@@ -327,7 +327,7 @@ export default function SmsFanDesk() {
               <span className="mb-1 block text-white/60">{t("smsDesk.bodyLabel")}</span>
               <textarea className={inputClass} rows={4} maxLength={1600} value={draftBody} onChange={(e) => setDraftBody(e.target.value)} placeholder={t("smsDesk.bodyPlaceholder")} />
             </label>
-            <p className="mt-1 text-right text-xs text-white/40">{t("smsDesk.charCount", { count: draftBody.length })}</p>
+            <p className="mt-1 text-right text-xs text-white/50">{t("smsDesk.charCount", { count: draftBody.length })}</p>
             {sendNote && <p className="mt-2 text-sm text-amber-200">{sendNote}</p>}
             <button
               className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-amber-500 px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-40"
@@ -363,7 +363,7 @@ export default function SmsFanDesk() {
                         </button>
                       ) : null}
                       {!configured && (c.status === "draft" || c.status === "failed") && (
-                        <span className="text-xs text-white/45">{t("smsDesk.sendDisabledNote")}</span>
+                        <span className="text-xs text-white/50">{t("smsDesk.sendDisabledNote")}</span>
                       )}
                     </div>
                   </li>

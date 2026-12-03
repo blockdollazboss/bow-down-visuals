@@ -60,7 +60,7 @@ export function PhotoLightbox({ photoUrl, artistName, onClose }: PhotoLightboxPr
           </div>
         )}
       </div>
-      <p className="absolute bottom-4 text-xs text-white/40">Click anywhere or press ESC to close</p>
+      <p className="absolute bottom-4 text-xs text-white/50">Click anywhere or press ESC to close</p>
     </div>
   );
 }

@@ -97,7 +97,7 @@ export default function VerticalPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
-      <Link href="/browse" className="mb-4 inline-flex items-center gap-1 text-sm text-white/40 hover:text-[#e8c86a]">
+      <Link href="/browse" className="mb-4 inline-flex items-center gap-1 text-sm text-white/50 hover:text-[#e8c86a]">
         <ChevronLeft className="h-4 w-4" /> {t("worldDiscoveryBrowse.allLanes")}
       </Link>
 

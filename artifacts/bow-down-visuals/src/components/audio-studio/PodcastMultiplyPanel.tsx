@@ -116,7 +116,7 @@ export function PodcastMultiplyPanel(props: {
         <Clapperboard className="h-3.5 w-3.5 text-primary" />
         {t("wave9.podcastMultiplyPanel.title")}
       </h3>
-      <p className="text-xs leading-relaxed text-white/45">
+      <p className="text-xs leading-relaxed text-white/50">
         {t("wave9.podcastMultiplyPanel.blurb")}
       </p>
 
@@ -165,7 +165,7 @@ export function PodcastMultiplyPanel(props: {
                 </span>
               </div>
               {short.quote && (
-                <p className="text-[11px] italic leading-relaxed text-white/45">“{short.quote}”</p>
+                <p className="text-[11px] italic leading-relaxed text-white/50">“{short.quote}”</p>
               )}
               <audio src={short.audioUrl} controls className="w-full" />
               <video

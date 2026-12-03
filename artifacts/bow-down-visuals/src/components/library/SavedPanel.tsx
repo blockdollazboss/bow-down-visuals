@@ -126,7 +126,7 @@ export default function SavedPanel({ onCountChange }: { onCountChange?: (n: numb
   }
 
   const cardCls = isLight ? "border-[#C9A84C]/40 bg-[#FCF7EA]" : "border-white/10 bg-black/40";
-  const subCls = isLight ? "text-black/50" : "text-white/40";
+  const subCls = isLight ? "text-black/50" : "text-white/50";
   const chipCls = (active: boolean) =>
     `shrink-0 rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
       active
@@ -279,7 +279,7 @@ function SavedRow({ item, cardCls, subCls, busy, anyBusy, onUnsave, t }: {
           <span className="block truncate text-sm font-bold">
             {item.post.author?.display_name ?? t("library.savedPostFallback", { defaultValue: "Post" })}
           </span>
-          <span className="block truncate text-xs text-white/45">{item.post.body}</span>
+          <span className="block truncate text-xs text-white/50">{item.post.body}</span>
           <span className={`mt-0.5 block text-[11px] ${subCls}`}>
             {t("library.savedKindPost", { defaultValue: "Post" })}{savedDate ? ` · ${savedDate}` : ""}
           </span>

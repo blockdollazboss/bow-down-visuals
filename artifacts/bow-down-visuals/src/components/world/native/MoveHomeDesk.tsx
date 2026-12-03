@@ -233,7 +233,7 @@ function StoreEditor({ isLight, draft, busy, onSave, onCancel }: EditorProps) {
           </div>
         </div>
       ))}
-      <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+      <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t("worldRemainder.mvhStoreDraftsNote")}
       </p>
     </EditorShell>

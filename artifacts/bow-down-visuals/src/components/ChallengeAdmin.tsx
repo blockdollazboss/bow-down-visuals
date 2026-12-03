@@ -77,7 +77,7 @@ async function railMessage(res: Response): Promise<string | null> {
 
 const inputCls =
   "rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/30";
-const labelCls = "block text-[11px] font-semibold uppercase tracking-wider text-white/40";
+const labelCls = "block text-[11px] font-semibold uppercase tracking-wider text-white/50";
 
 export function ChallengeAdmin({ authHeaders }: { authHeaders: () => Promise<HeadersInit> }) {
   const isLight = useIsLightTheme();
@@ -316,14 +316,14 @@ export function ChallengeAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
     >
       <div className="flex items-center gap-2 mb-1">
         <Trophy className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.challenges.title")}
         </p>
       </div>
       <p className="text-sm text-white/60 mb-4">{t("admin.challenges.description")}</p>
 
       {loading ? (
-        <p className="text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
+        <p className="text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
       ) : loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -342,7 +342,7 @@ export function ChallengeAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
           </button>
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-white/40">{t("admin.challenges.empty")}</p>
+        <p className="text-sm text-white/50">{t("admin.challenges.empty")}</p>
       ) : (
         <>
           <div className="mb-4 flex flex-wrap gap-2">
@@ -385,7 +385,7 @@ export function ChallengeAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
               </div>
 
               {detailLoading ? (
-                <p className="mt-4 text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /> {t("admin.challenges.detailLoading")}</p>
+                <p className="mt-4 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /> {t("admin.challenges.detailLoading")}</p>
               ) : detailError ? (
                 <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/[0.06] p-4">
                   <p className={`font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("admin.challenges.detailErrorTitle")}</p>
@@ -404,7 +404,7 @@ export function ChallengeAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
 
                   {/* ── Prize pool ─────────────────────────────── */}
                   <div className="mt-5">
-                    <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+                    <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
                       {t("admin.challenges.prizesTitle")}
                     </p>
                     {detail.winnersAnnounced ? (
@@ -503,7 +503,7 @@ export function ChallengeAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
 
                   {/* ── Lifecycle ──────────────────────────────── */}
                   <div className="mt-6">
-                    <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+                    <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
                       {t("admin.challenges.lifecycleTitle")}
                     </p>
                     {selected.status === "winners" ? (
@@ -559,7 +559,7 @@ export function ChallengeAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
 
                   {/* ── Judge ──────────────────────────────────── */}
                   <div className="mt-6">
-                    <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+                    <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
                       {t("admin.challenges.judgeTitle")}
                     </p>
                     <p className="mt-1 text-xs text-white/50">{t("admin.challenges.judgeBlurb")}</p>
@@ -644,7 +644,7 @@ export function ChallengeAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
                           <Trophy className="h-3.5 w-3.5" /> {t("admin.challenges.judgeButton")}
                         </button>
                         {detail.entries.length === 0 && (
-                          <p className="mt-2 text-xs text-white/40">{t("admin.challenges.noEntries")}</p>
+                          <p className="mt-2 text-xs text-white/50">{t("admin.challenges.noEntries")}</p>
                         )}
                       </>
                     ) : (

@@ -480,7 +480,7 @@ export function PhotoCanvasEditor() {
         <div className="space-y-4">
           <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <h3 className="mb-3 text-sm font-bold text-white">{t("photoCanvasEditor.layersTitle")}</h3>
-            {doc.layers.length === 0 && <p className="text-sm text-white/40">{t("photoCanvasEditor.layersEmpty")}</p>}
+            {doc.layers.length === 0 && <p className="text-sm text-white/50">{t("photoCanvasEditor.layersEmpty")}</p>}
             <ul className="space-y-1.5">
               {[...doc.layers].reverse().map((layer) => (
                 <li key={layer.id} onContextMenu={(e) => openLayerMenu(e, layer)} className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm ${selectedId === layer.id ? "bg-amber-400/15 text-white" : "text-white/60"}`}>
@@ -566,7 +566,7 @@ export function PhotoCanvasEditor() {
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
           <h3 className="text-sm font-bold text-white">{t("photoCanvasEditor.exportTitle")}</h3>
-          <p className="text-xs text-white/40">{t("photoCanvasEditor.exportDesc")}</p>
+          <p className="text-xs text-white/50">{t("photoCanvasEditor.exportDesc")}</p>
           <Button size="sm" onClick={() => void serverMultiExport()} disabled={busy === "export"} className="bg-gradient-to-r from-[#fbbf24] to-[#d4a017] text-black font-bold">
             {busy === "export" ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}{t("photoCanvasEditor.exportAll")}
           </Button>
@@ -583,7 +583,7 @@ export function PhotoCanvasEditor() {
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
           <h3 className="text-sm font-bold text-white">{t("photoCanvasEditor.batchTitle")}</h3>
-          <p className="text-xs text-white/40">{t("photoCanvasEditor.batchDesc")}</p>
+          <p className="text-xs text-white/50">{t("photoCanvasEditor.batchDesc")}</p>
           <textarea aria-label={t("photoCanvasEditor.batchPlaceholder")} value={batchInput} onChange={(e) => setBatchInput(e.target.value)} rows={4} className="w-full rounded-lg border border-white/10 bg-black/30 p-2 text-xs text-white" placeholder={t("photoCanvasEditor.batchPlaceholder")} />
           <Button size="sm" variant="outline" onClick={() => void runBatch()} disabled={busy === "batch"}>
             {busy === "batch" ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}{t("photoCanvasEditor.syncAll")}
@@ -605,7 +605,7 @@ export function PhotoCanvasEditor() {
               one, before the member has saved anything of their own. */}
           <div className="space-y-2" data-testid="builtin-looks">
             <h4 className="text-xs font-bold uppercase tracking-wide text-white/60">{t("photoCanvasEditor.builtinLooksTitle")}</h4>
-            <p className="text-xs text-white/40">{t("photoCanvasEditor.builtinLooksDesc")}</p>
+            <p className="text-xs text-white/50">{t("photoCanvasEditor.builtinLooksDesc")}</p>
             <div className="grid grid-cols-2 gap-2">
               {PHOTO_DEVELOP_PRESETS.map((p) => {
                 const active = !!activeImage && developMatchesPreset(activeImage.develop, p);
@@ -620,14 +620,14 @@ export function PhotoCanvasEditor() {
                   >
                     <span aria-hidden="true" className="mb-1.5 block h-7 rounded-md" style={{ background: `linear-gradient(135deg, ${p.swatch[0]}, ${p.swatch[1]})` }} />
                     <span className="block text-xs font-bold text-white">{p.name}</span>
-                    <span className="block text-[11px] leading-snug text-white/45">{p.blurb}</span>
+                    <span className="block text-[11px] leading-snug text-white/50">{p.blurb}</span>
                   </button>
                 );
               })}
             </div>
           </div>
           <h4 className="border-t border-white/10 pt-3 text-xs font-bold uppercase tracking-wide text-white/60">{t("photoCanvasEditor.savedPresetsTitle")}</h4>
-          <p className="text-xs text-white/40">{t("photoCanvasEditor.savedPresetsDesc")}</p>
+          <p className="text-xs text-white/50">{t("photoCanvasEditor.savedPresetsDesc")}</p>
           <div className="flex gap-1">
             <Input value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder={t("photoCanvasEditor.presetNamePlaceholder")} className="h-9" />
             <Button size="sm" onClick={() => void savePreset()} disabled={busy === "preset"}>{t("common.save")}</Button>
@@ -662,7 +662,7 @@ export function PhotoCanvasEditor() {
       {/* design files: true-vector SVG + layered PNG set (Gate-1: new section) */}
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
         <h3 className="text-sm font-bold text-white">{t("photoCanvasEditor.designFilesTitle")}</h3>
-        <p className="text-xs text-white/40">
+        <p className="text-xs text-white/50">
           {t("photoCanvasEditor.designFilesDesc")}
         </p>
         <div className="flex flex-wrap gap-2">

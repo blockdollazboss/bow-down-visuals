@@ -154,14 +154,14 @@ export default function Books() {
           <div className={`text-center py-20 border border-dashed rounded-2xl ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/10 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <BookOpen className="h-12 w-12 mx-auto text-[#C9A84C]/50 mb-4" />
             <p className="text-white/60 text-lg font-semibold">{t("books.weCouldnTLoadYour")}</p>
-            <p className="text-white/40 text-sm mt-1 mb-6">{t("books.yourBooksAreSafeThis")}</p>
+            <p className="text-white/50 text-sm mt-1 mb-6">{t("books.yourBooksAreSafeThis")}</p>
             <Button onClick={() => void loadBooks()} className="bg-[#C9A84C] text-black font-bold hover:bg-[#e8c86a]" data-testid="btn-retry-books"> {t("books.tryAgain")} </Button>
           </div>
         ) : books.length === 0 ? (
           <div className={`text-center py-20 border border-dashed rounded-2xl ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/10 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <BookOpen className="h-12 w-12 mx-auto text-[#C9A84C]/50 mb-4" />
             <p className="text-white/60 text-lg font-semibold">{t("books.noBooksYet")}</p>
-            <p className="text-white/40 text-sm mt-1 mb-6">{t("books.startYourFirstBookAI")}</p>
+            <p className="text-white/50 text-sm mt-1 mb-6">{t("books.startYourFirstBookAI")}</p>
             <Button onClick={() => setShowNewBook(true)} className="bg-[#C9A84C] text-black font-bold hover:bg-[#e8c86a]">
               <Plus className="h-4 w-4 mr-2" /> {t("books.createYourFirstBook")} </Button>
           </div>
@@ -199,7 +199,7 @@ export default function Books() {
                   ) : (
                     <button aria-label={t("books.deleteBook")}
                       onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(book.id); }}
-                      className="opacity-0 group-hover:opacity-100 text-white/40 hover:text-red-400 transition-all"
+                      className="opacity-0 group-hover:opacity-100 text-white/50 hover:text-red-400 transition-all"
                       title={t("books.deleteBook")}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -208,7 +208,7 @@ export default function Books() {
                 </div>
                 <h3 className="font-bold text-lg mt-3 truncate">{book.title}</h3>
                 {book.genre && <p className="text-[#C9A84C]/80 text-xs font-semibold uppercase tracking-wider mt-1">{book.genre}</p>}
-                {book.description && <p className="text-white/40 text-sm mt-2 line-clamp-2">{book.description}</p>}
+                {book.description && <p className="text-white/50 text-sm mt-2 line-clamp-2">{book.description}</p>}
                 <p className="text-white/50 text-xs mt-3"> {t("books.updated")} {new Date(book.updatedAt).toLocaleDateString()}
                 </p>
               </div>
@@ -343,7 +343,7 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
       <div className="bg-[#111] border border-[#C9A84C]/30 rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-[#C9A84C]" style={{ fontFamily: "Georgia, serif" }}>{t("books.newBook")}</h2>
-          <button aria-label={t("books.close")} onClick={onClose} className="text-white/40 hover:text-white"><X className="h-5 w-5" /></button>
+          <button aria-label={t("books.close")} onClick={onClose} className="text-white/50 hover:text-white"><X className="h-5 w-5" /></button>
         </div>
         <div className="space-y-4">
           {/* Starter-template shelf — rendered from the registry in
@@ -378,7 +378,7 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
                     </span>
                     <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#C9A84C]/80 mt-1">
                       {tp.genre} · {tp.chapters.length} {t("books.sections")} </span>
-                    <span className="block text-xs text-white/45 mt-1 leading-snug">{tp.blurb}</span>
+                    <span className="block text-xs text-white/50 mt-1 leading-snug">{tp.blurb}</span>
                   </button>
                 );
               })}
@@ -597,7 +597,7 @@ function BookEditor({
           <button aria-label={t("books.back")} onClick={onBack} className="text-white/50 hover:text-white"><ChevronLeft className="h-6 w-6" /></button>
           <div>
             <h1 className="text-xl font-bold text-[#C9A84C]" style={{ fontFamily: "Georgia, serif" }}>{book.title}</h1>
-            <p className="text-white/40 text-xs">{chapters.length} {t("books.chapters")} {totalWords.toLocaleString()} {t("books.words")} {saving && t("books.saving")}</p>
+            <p className="text-white/50 text-xs">{chapters.length} {t("books.chapters")} {totalWords.toLocaleString()} {t("books.words")} {saving && t("books.saving")}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -646,7 +646,7 @@ function BookEditor({
       <div className="flex flex-1 min-h-0">
         {/* Chapter list */}
         <div className="w-64 shrink-0 border-r border-white/10 p-4 overflow-y-auto">
-          <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">{t("books.chapters2")}</p>
+          <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-3">{t("books.chapters2")}</p>
           <div className="space-y-1">
             {chapters.map((c, i) => (
               <div
@@ -749,7 +749,7 @@ function BookEditor({
               <p className="text-white/50 text-xs mt-2">{countWords(content).toLocaleString()} {t("books.wordsInThisChapter")}</p>
             </>
           ) : (
-            <div className="text-center py-20 text-white/40">
+            <div className="text-center py-20 text-white/50">
               <PenLine className="h-10 w-10 mx-auto mb-4 text-[#C9A84C]/40" />
               <p>{t("books.addChapterToStartWriting")}</p>
             </div>
@@ -991,7 +991,7 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
               </div>
               <div className="flex justify-between pt-2 border-t border-white/10">
                 <span className="text-white/60">{t("books.total")}</span>
-                <span className="text-[#C9A84C] font-black text-lg">{totalVb.toLocaleString()} {t("books.vb")} <span className="text-white/40 text-xs font-normal">(${totalUsd.toFixed(2)})</span></span>
+                <span className="text-[#C9A84C] font-black text-lg">{totalVb.toLocaleString()} {t("books.vb")} <span className="text-white/50 text-xs font-normal">(${totalUsd.toFixed(2)})</span></span>
               </div>
             </div>
             <div className="flex gap-2">
@@ -999,7 +999,7 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
               <Button onClick={placeOrder} disabled={ordering} className="flex-1 bg-[#C9A84C] text-black hover:bg-[#b8963e] font-bold">
                 {ordering ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Package className="h-4 w-4 mr-2" />} {t("books.confirmOrder")} {totalVb.toLocaleString()} {t("books.vb")} </Button>
             </div>
-            <p className="text-white/40 text-xs">{t("books.chargedInVisualBucsNow")}</p>
+            <p className="text-white/50 text-xs">{t("books.chargedInVisualBucsNow")}</p>
           </div>
         )}
 

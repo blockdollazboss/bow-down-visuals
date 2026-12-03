@@ -181,7 +181,7 @@ export function GroupProfileSettings({ teamId, myRole }: Props) {
   const cardCls = isLight
     ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]"
     : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]";
-  const labelCls = `block text-xs font-semibold uppercase tracking-wider ${isLight ? "text-[#6B5B36]" : "text-white/40"}`;
+  const labelCls = `block text-xs font-semibold uppercase tracking-wider ${isLight ? "text-[#6B5B36]" : "text-white/50"}`;
   const inputCls = `mt-1 w-full rounded-lg border px-3 py-2 text-sm ${
     isLight
       ? "border-[#C9A84C]/40 bg-white/80 text-[#241C0A]"
@@ -232,7 +232,7 @@ export function GroupProfileSettings({ teamId, myRole }: Props) {
             <ExternalLink className="h-3.5 w-3.5" /> View the public page
           </Link>
         ) : (
-          <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+          <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {group ? "Draft — not public yet" : "Not set up yet"}
           </span>
         )}
@@ -298,7 +298,7 @@ export function GroupProfileSettings({ teamId, myRole }: Props) {
                 <div key={m.userId} className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 ${isLight ? "bg-black/[0.03]" : "bg-white/[0.04]"}`}>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold">{m.displayName}</span>
-                    <span className={`block text-xs capitalize ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{m.role}</span>
+                    <span className={`block text-xs capitalize ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{m.role}</span>
                   </span>
                   <span className="flex items-center gap-1">
                     <input
@@ -312,12 +312,12 @@ export function GroupProfileSettings({ teamId, myRole }: Props) {
                       placeholder="—"
                       aria-label={`Share for ${m.displayName}`}
                     />
-                    <span className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>%</span>
+                    <span className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>%</span>
                   </span>
                 </div>
               ))}
             </div>
-            <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               Leave every share blank for no written terms. When shares are set they must total exactly
               100%, and the team owner must hold one.
             </p>

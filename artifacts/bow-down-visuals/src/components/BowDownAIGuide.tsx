@@ -384,7 +384,7 @@ function PlaylistTracks() {
           <Loader2 className="h-4 w-4 animate-spin" />
         </div>
       ) : tracks.length === 0 && loadError ? (
-        <p className="text-[11px] leading-relaxed text-white/40 py-1">
+        <p className="text-[11px] leading-relaxed text-white/50 py-1">
           {t("bowDownAiGuide.loadFailedLead")}{" "}
           <button
             type="button"
@@ -396,7 +396,7 @@ function PlaylistTracks() {
           </button>
         </p>
       ) : tracks.length === 0 ? (
-        <p className="text-[11px] leading-relaxed text-white/40 py-1">
+        <p className="text-[11px] leading-relaxed text-white/50 py-1">
           {t("bowDownAiGuide.noTracksNote")}
         </p>
       ) : (
@@ -1010,7 +1010,7 @@ export function BowDownAIGuide() {
                   40×40 via an invisible ::after extension. */}
               <button
                 onClick={toggleOpen}
-                className="relative flex items-center justify-center h-8 w-8 rounded-lg border border-white/10 bg-white/[0.04] text-white/40 hover:text-white hover:border-white/20 transition-colors after:absolute after:-inset-2 after:content-['']"
+                className="relative flex items-center justify-center h-8 w-8 rounded-lg border border-white/10 bg-white/[0.04] text-white/50 hover:text-white hover:border-white/20 transition-colors after:absolute after:-inset-2 after:content-['']"
                 aria-label={t("bowDownAiGuide.minimizePlaylistAria")}
               >
                 <Minimize2 className="h-3 w-3" />

@@ -223,7 +223,7 @@ export function VisualVibesSection({ settings, setSettings, bare }: VisualVibesS
                   defaultValue: activeVibe.id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "),
                 })}
               </span>
-              <span className="text-white/40">{t("videoEditor.vibesActive", { defaultValue: "active" })}</span>
+              <span className="text-white/50">{t("videoEditor.vibesActive", { defaultValue: "active" })}</span>
             </span>
           ) : (
             <span>
@@ -237,7 +237,7 @@ export function VisualVibesSection({ settings, setSettings, bare }: VisualVibesS
           type="button"
           onClick={resetVibes}
           disabled={!preVibeSettings}
-          className="flex items-center gap-1.5 text-[11px] font-bold text-white/60 hover:text-white border border-white/15 hover:border-white/30 rounded-lg px-2.5 py-1.5 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 text-[11px] font-bold text-white/60 hover:text-white border border-white/15 hover:border-white/30 rounded-lg px-2.5 py-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           data-testid="vibes-reset"
         >
           <RotateCcw className="h-3.5 w-3.5" />
@@ -277,7 +277,7 @@ export function VisualVibesSection({ settings, setSettings, bare }: VisualVibesS
                     defaultValue: vibe.id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "),
                   })}
                 </div>
-                <div className="text-[9px] text-white/40 mt-0.5 leading-tight">
+                <div className="text-[9px] text-white/50 mt-0.5 leading-tight">
                   {t(`videoEditor.vibe_${vibe.id.replace(/-/g, "_")}_desc`, {
                     defaultValue: vibeDesc(vibe),
                   })}

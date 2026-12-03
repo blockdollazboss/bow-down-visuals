@@ -435,7 +435,7 @@ export default function TemplatesTabPanel({
                 <Clapperboard className="h-4 w-4 text-[#e8c86a]" />
                 {t("videoTemplates.browseTitle")}
               </h3>
-              <p className="text-xs text-white/45 mt-1">{t("videoTemplates.browseSub")}</p>
+              <p className="text-xs text-white/50 mt-1">{t("videoTemplates.browseSub")}</p>
             </div>
             {/* The public library is this tab's front door — same template
                 keys, searchable, shareable. Opens in a new tab so the
@@ -467,7 +467,7 @@ export default function TemplatesTabPanel({
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-black text-[#e8c86a]">{t("videoTemplates.splitScreenTitle")}</p>
-                <p className="text-xs text-white/45 mt-0.5 line-clamp-2">{t("videoTemplates.splitScreenDesc")}</p>
+                <p className="text-xs text-white/50 mt-0.5 line-clamp-2">{t("videoTemplates.splitScreenDesc")}</p>
               </div>
               <span className="shrink-0 rounded-full bg-[#e8c86a] text-black text-[10px] font-black uppercase tracking-wider px-2.5 py-1">
                 {t("videoTemplates.new")}
@@ -517,7 +517,7 @@ export default function TemplatesTabPanel({
                   <p className="mt-3 text-sm font-bold text-white group-hover:text-[#e8c86a] transition-colors">
                     {tpl.name}
                   </p>
-                  <p className="text-[11px] text-white/45 leading-snug mt-0.5 line-clamp-2">{tpl.tagline}</p>
+                  <p className="text-[11px] text-white/50 leading-snug mt-0.5 line-clamp-2">{tpl.tagline}</p>
                   <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-white/50">
                     {t("videoTemplates.slotsLabel", { count: tpl.slots.length })} · ~{Math.round(tpl.outputSeconds)}s
                   </p>
@@ -548,7 +548,7 @@ export default function TemplatesTabPanel({
             </Button>
             <div className="min-w-0">
               <h3 className="text-base font-black text-white truncate">{selected.name}</h3>
-              <p className="text-xs text-white/45 truncate">{selected.tagline}</p>
+              <p className="text-xs text-white/50 truncate">{selected.tagline}</p>
             </div>
           </div>
 
@@ -595,7 +595,7 @@ export default function TemplatesTabPanel({
                       )}
                       <p className="flex-1 min-w-0 text-xs text-white/50 truncate">{slotNames[slot.key] ?? url}</p>
                       <span className="text-[#e8c86a]"><BadgeCheck className="h-5 w-5" /></span>
-                      <Button size="sm" variant="ghost" onClick={() => clearSlot(slot.key)} className="text-white/40 hover:text-white h-8 w-8 p-0">
+                      <Button size="sm" variant="ghost" onClick={() => clearSlot(slot.key)} className="text-white/50 hover:text-white h-8 w-8 p-0">
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
@@ -728,7 +728,7 @@ export default function TemplatesTabPanel({
               <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
                 <Music2 className="h-4 w-4 text-[#e8c86a] shrink-0" />
                 <p className="flex-1 min-w-0 text-xs text-white/60 truncate">{musicBedName || musicBedUrl}</p>
-                <Button size="sm" variant="ghost" onClick={() => { setMusicBedUrl(""); setMusicBedName(""); }} className="text-white/40 hover:text-white h-7 w-7 p-0">
+                <Button size="sm" variant="ghost" onClick={() => { setMusicBedUrl(""); setMusicBedName(""); }} className="text-white/50 hover:text-white h-7 w-7 p-0">
                   <X className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -770,7 +770,7 @@ export default function TemplatesTabPanel({
             />
             <span>
               <span className="block text-sm font-bold text-white">{t("videoTemplates.endCardTitle")}</span>
-              <span className="block text-xs text-white/45 mt-0.5">{t("videoTemplates.endCardDesc")}</span>
+              <span className="block text-xs text-white/50 mt-0.5">{t("videoTemplates.endCardDesc")}</span>
             </span>
           </label>
 
@@ -793,7 +793,7 @@ export default function TemplatesTabPanel({
           <Loader2 className="h-10 w-10 mx-auto text-[#e8c86a] animate-spin" />
           <div>
             <p className="text-sm font-bold text-white">{t("videoTemplates.renderingTitle", { name: selected.name })}</p>
-            <p className="text-xs text-white/45 mt-1 capitalize">{jobStage || "queued"}…</p>
+            <p className="text-xs text-white/50 mt-1 capitalize">{jobStage || "queued"}…</p>
           </div>
           <div className="h-2 rounded-full bg-white/10 overflow-hidden">
             <div
@@ -812,7 +812,7 @@ export default function TemplatesTabPanel({
             <span className="text-[#e8c86a]"><BadgeCheck className="h-5 w-5" /></span>
             <h3 className="text-base font-black text-white">{t("videoTemplates.doneTitle")}</h3>
             {resultDuration != null && (
-              <span className="text-[11px] text-white/40">· {resultDuration.toFixed(1)}s</span>
+              <span className="text-[11px] text-white/50">· {resultDuration.toFixed(1)}s</span>
             )}
           </div>
 

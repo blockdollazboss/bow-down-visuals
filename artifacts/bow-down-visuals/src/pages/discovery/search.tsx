@@ -75,7 +75,7 @@ function PlaylistCard({ playlist }: { playlist: PlaylistLite }) {
         <Link href={`/playlist/${playlist.id}`}>
           <h3 className="cursor-pointer truncate font-bold group-hover:text-[#e8c86a]">{playlist.title}</h3>
         </Link>
-        <p className="truncate text-xs text-white/40">
+        <p className="truncate text-xs text-white/50">
           {playlist.display_name ? (
             <Link href={`/artist/${playlist.slug}`} className="hover:text-[#e8c86a]">{playlist.display_name}</Link>
           ) : "Playlist"}
@@ -220,7 +220,7 @@ export default function Search() {
       <div className="mb-3 flex flex-wrap justify-center gap-2">
         <button
           onClick={() => setVertical("all")}
-          className={`rounded-full px-3 py-1 text-xs font-bold ${vertical === "all" ? "bg-white/15 text-white" : "text-white/40 hover:text-white"}`}
+          className={`rounded-full px-3 py-1 text-xs font-bold ${vertical === "all" ? "bg-white/15 text-white" : "text-white/50 hover:text-white"}`}
         >
           {t("worldDiscoveryBrowse.allLanes")}
         </button>
@@ -229,7 +229,7 @@ export default function Search() {
             key={v}
             onClick={() => setVertical(vertical === v ? "all" : v)}
             className={`rounded-full px-3 py-1 text-xs font-bold ${
-              vertical === v ? "bg-[#e8c86a] text-black" : "text-white/40 hover:text-white"
+              vertical === v ? "bg-[#e8c86a] text-black" : "text-white/50 hover:text-white"
             }`}
           >
             {VERTICAL_META[v].label}
@@ -247,7 +247,7 @@ export default function Search() {
               className={`rounded-full border px-3 py-1 text-xs font-semibold ${
                 genre === g.genre
                   ? "border-[#e8c86a] bg-[#e8c86a]/15 text-[#e8c86a]"
-                  : "border-white/10 text-white/40 hover:border-white/25 hover:text-white"
+                  : "border-white/10 text-white/50 hover:border-white/25 hover:text-white"
               }`}
             >
               {g.genre}
@@ -329,7 +329,7 @@ export default function Search() {
       )}
 
       {committedQ.trim() && vertical !== "all" && (
-        <p className="mt-8 text-center text-sm text-white/40">
+        <p className="mt-8 text-center text-sm text-white/50">
           {t("discoverySearch.browsing_the")} {verticalLabel(vertical)} lane?{" "}
           <Link href={`/vertical/${vertical}`} className="font-bold text-[#e8c86a] hover:underline">
             {t("discoverySearch.open_the")} {VERTICAL_META[vertical].label} {t("discoverySearch.hub")}

@@ -24,7 +24,7 @@ const card = "rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100
 const btn = "inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60";
 const ghost = "inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 transition hover:border-primary/50 hover:text-primary disabled:opacity-60";
 const input = "w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-primary focus:outline-none";
-const label = "text-[11px] font-bold uppercase tracking-widest text-white/40";
+const label = "text-[11px] font-bold uppercase tracking-widest text-white/50";
 const money = (v: string) => `$${v}`;
 
 /* Display keys for the social-link rows: the stored keys stay
@@ -194,14 +194,14 @@ export function ChangeRequestsPanel({ releaseId }: { releaseId: string }) {
         <ul className="mt-4 space-y-2 text-sm">
           {requests.map((r) => (
             <li key={r.id} className="rounded-xl border border-white/10 bg-black/40 p-3">
-              <strong>{r.kind}</strong> — {r.status} <span className="text-white/40">· {r.createdAt ? new Date(r.createdAt).toLocaleString() : ""}</span>
+              <strong>{r.kind}</strong> — {r.status} <span className="text-white/50">· {r.createdAt ? new Date(r.createdAt).toLocaleString() : ""}</span>
               <p className="text-white/60">{r.reason}</p>
-              {r.details && <p className="text-white/40">{r.details}</p>}
+              {r.details && <p className="text-white/50">{r.details}</p>}
             </li>
           ))}
         </ul>
       )}
-      {requests && requests.length === 0 && <p className="mt-3 text-sm text-white/40">{t("distributionLegacyPanels.noRequestsNote")}</p>}
+      {requests && requests.length === 0 && <p className="mt-3 text-sm text-white/50">{t("distributionLegacyPanels.noRequestsNote")}</p>}
     </section>
   );
 }
@@ -234,7 +234,7 @@ export function ReleasePermanencePanel({ releaseId }: { releaseId: string }) {
       <p className="mt-1 text-sm text-white/55">
         {t("distributionLegacyPanels.permanenceDesc")}
       </p>
-      {covers.length > 0 && <ul className="mt-2 list-disc pl-5 text-xs text-white/45">{covers.map((c) => <li key={c}>{c}</li>)}</ul>}
+      {covers.length > 0 && <ul className="mt-2 list-disc pl-5 text-xs text-white/50">{covers.map((c) => <li key={c}>{c}</li>)}</ul>}
       {excludes.length > 0 && <p className="mt-1 text-xs text-white/50">{t("distributionLegacyPanels.notCoveredLabel")}{excludes.join(" ")}</p>}
       {msg && <p className="mt-2 text-sm text-emerald-300">{msg}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -277,7 +277,7 @@ export function SplitStatementsPanel() {
         <button type="button" className={ghost} onClick={load}>{t("distributionLegacyPanels.applyPeriodBtn")}</button>
       </div>
       {err && <p className="mt-2 text-sm text-red-300">{err}</p>}
-      {data && !data.hasData && <p className="mt-3 text-sm text-white/40">{t("distributionLegacyPanels.statementsNoDataNote")}</p>}
+      {data && !data.hasData && <p className="mt-3 text-sm text-white/50">{t("distributionLegacyPanels.statementsNoDataNote")}</p>}
       {data?.statements?.map((s: any) => (
         <div key={`${s.releaseId}-${s.payeeName}`} className="mt-4 rounded-xl border border-white/10 bg-black/40 p-4 text-sm">
           <div className="flex flex-wrap justify-between gap-2"><span><strong>{s.payeeName}</strong> — {s.releaseTitle}</span><span className="font-black text-primary">{money(s.totalAmount)}</span></div>
@@ -433,7 +433,7 @@ export function DistributionConnectionPanel() {
       {msg && <p className="mt-2 text-sm text-emerald-300">{msg}</p>}
       <div className="mt-4">
         {status === null ? (
-          <p className="text-sm text-white/45">{t("distributionLegacyPanels.checkingLabel")}</p>
+          <p className="text-sm text-white/50">{t("distributionLegacyPanels.checkingLabel")}</p>
         ) : !status.configured ? (
           <p className="text-sm text-white/60">{t("distributionLegacyPanels.connectionNotConfiguredNote")}</p>
         ) : status.connected ? (
@@ -509,13 +509,13 @@ export function DeliverySubmissionsPanel() {
       {loadErr && <p className="mt-2 text-sm text-red-300">{loadErr}</p>}
       <div className="mt-4">
         {data === null ? (
-          <p className="text-sm text-white/45">{t("distributionLegacyPanels.checkingLabel")}</p>
+          <p className="text-sm text-white/50">{t("distributionLegacyPanels.checkingLabel")}</p>
         ) : !data.configured ? (
           <p className="text-sm text-white/60">{t("distributionLegacyPanels.deliveryNotConfiguredNote")}</p>
         ) : !data.connected ? (
           <p className="text-sm text-white/60">{t("distributionLegacyPanels.deliveryNotConnectedNote")}</p>
         ) : releases === null ? (
-          <p className="text-sm text-white/45">{t("distributionLegacyPanels.loadingReleasesLabel")}</p>
+          <p className="text-sm text-white/50">{t("distributionLegacyPanels.loadingReleasesLabel")}</p>
         ) : rows.length === 0 ? (
           <p className="text-sm text-white/60">{t("distributionLegacyPanels.noReleasesNote")}</p>
         ) : (
@@ -527,11 +527,11 @@ export function DeliverySubmissionsPanel() {
               return (
                 <div key={r.id} className="rounded-2xl border border-white/10 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm font-black">{r.title}{r.artistName ? <span className="font-bold text-white/45"> · {r.artistName}</span> : null}</p>
+                    <p className="text-sm font-black">{r.title}{r.artistName ? <span className="font-bold text-white/50"> · {r.artistName}</span> : null}</p>
                     {sub?.state === "in_review" && <span className="text-xs font-bold text-emerald-300">{t("distributionLegacyPanels.stateInReview")}</span>}
                     {sub?.state === "submitting" && <span className="text-xs font-bold text-white/60">{t("distributionLegacyPanels.stateSending")}</span>}
                     {sub?.state === "failed" && <span className="text-xs font-bold text-red-300">{t("distributionLegacyPanels.stateFailed")}</span>}
-                    {!sub && <span className="text-xs font-bold text-white/45">{t("distributionLegacyPanels.stateNotSent")}</span>}
+                    {!sub && <span className="text-xs font-bold text-white/50">{t("distributionLegacyPanels.stateNotSent")}</span>}
                   </div>
                   {sub?.state === "failed" && sub.failureReason && <p className="mt-1 text-sm text-red-300">{sub.failureReason}</p>}
                   {rowErr[r.id] && <p className="mt-1 text-sm text-red-300">{rowErr[r.id]}</p>}

@@ -122,14 +122,14 @@ export function StoriesRail() {
             value={mediaUrl}
             onChange={(e) => setMediaUrl(e.target.value)}
             placeholder={t("worldStories.mediaUrlLabel")}
-            className="mb-2 w-full rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
+            className="mb-2 w-full rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-400 focus:border-[#d4af37] focus:outline-none"
           />
           <input aria-label={t("worldStories.captionLabel")}
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
             placeholder={t("worldStories.captionLabel")}
             maxLength={280}
-            className="mb-3 w-full rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
+            className="mb-3 w-full rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-400 focus:border-[#d4af37] focus:outline-none"
           />
           <div className="mb-3 flex overflow-hidden rounded-lg border border-[#2a2a2a] text-xs w-fit">
             <button type="button" onClick={() => setStoryAudience("public")} className={`px-3 py-1.5 ${storyAudience === "public" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`}>{t("worldStories.audienceEveryone")}</button>

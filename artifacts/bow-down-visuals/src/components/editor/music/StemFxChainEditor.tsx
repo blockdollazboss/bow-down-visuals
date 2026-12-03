@@ -55,7 +55,7 @@ export function StemFxChainEditor({
             type="button"
             disabled={atMax}
             onClick={() => onChange(addFxStep(chain, type))}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/[0.04] text-white/65 hover:text-white transition-colors disabled:opacity-30"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/[0.04] text-white/65 hover:text-white transition-colors disabled:opacity-50"
             data-testid={`stem-fx-add-${type}-${stemId}`}
           >
             + {FX_STEP_LABELS[type]}
@@ -123,7 +123,7 @@ export function StemFxChainEditor({
             <div className="space-y-2">
               {(step.bands ?? []).map((band, bi) => (
                 <div key={bi} className="grid grid-cols-[52px_1fr_1fr_1fr_auto] items-center gap-2">
-                  <span className="text-[10px] font-bold text-white/45">{t("stemFxChainEditor.band")} {bi + 1}</span>
+                  <span className="text-[10px] font-bold text-white/50">{t("stemFxChainEditor.band")} {bi + 1}</span>
                   <Field label={t("stemFxChainEditor.freqHz")} hint={String(Math.round(band.freq))}>
                     <Slider
                       value={[Math.log10(band.freq)]}

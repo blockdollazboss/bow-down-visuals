@@ -381,7 +381,7 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold text-white truncate">{t("harmony.title")}</p>
-              <p className="text-xs text-white/40 truncate">{t("harmony.subtitle", { title: src.title })}</p>
+              <p className="text-xs text-white/50 truncate">{t("harmony.subtitle", { title: src.title })}</p>
             </div>
           </div>
           <button
@@ -418,7 +418,7 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
                       </p>
                       <span className="text-[11px] font-bold text-primary whitespace-nowrap">{classicCost} {t("harmony.vb")}</span>
                     </div>
-                    <p className="text-xs text-white/40 mt-1.5 leading-relaxed">{t("harmony.modeClassicBlurb")}</p>
+                    <p className="text-xs text-white/50 mt-1.5 leading-relaxed">{t("harmony.modeClassicBlurb")}</p>
                     <p className="text-[11px] text-emerald-400/90 font-semibold mt-1">{t("harmony.alwaysAvailable")}</p>
                   </button>
                   <button
@@ -437,7 +437,7 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
                       </p>
                       <span className="text-[11px] font-bold text-primary whitespace-nowrap">{aiCost} {t("harmony.vb")}</span>
                     </div>
-                    <p className="text-xs text-white/40 mt-1.5 leading-relaxed">{t("harmony.modeAiBlurb")}</p>
+                    <p className="text-xs text-white/50 mt-1.5 leading-relaxed">{t("harmony.modeAiBlurb")}</p>
                     <p className={`text-[11px] font-semibold mt-1 ${aiModeInfo?.available === false ? "text-amber-400/90" : "text-white/50"}`}>
                       {aiModeInfo?.available === false ? t("harmony.aiNeedsSetup") : t("harmony.aiCheckNote")}
                     </p>
@@ -463,9 +463,9 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
                       {s.label}
                     </button>
                   ))}
-                  {styles.length === 0 && <p className="text-xs text-white/40">{t("harmony.loadingStyles")}</p>}
+                  {styles.length === 0 && <p className="text-xs text-white/50">{t("harmony.loadingStyles")}</p>}
                 </div>
-                {selectedStyle && <p className="text-xs text-white/40 mt-2">{selectedStyle.blurb}</p>}
+                {selectedStyle && <p className="text-xs text-white/50 mt-2">{selectedStyle.blurb}</p>}
                 {selectedStyle && selectedStyle.parts.length > 0 && (
                   <p className="text-[11px] text-white/50 mt-1">
                     {t("harmony.partsLine", { parts: selectedStyle.parts.map((p) => `${p.label} (${p.semitones > 0 ? "+" : ""}${p.semitones})`).join(" · ") })}
@@ -572,7 +572,7 @@ export function HarmonyGeneratorModal({ open, onClose, source, initialLyrics = "
             <div className="py-10 flex flex-col items-center text-center gap-3">
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-white font-semibold">{t("harmony.generating", { title: src.title })}</p>
-              <p className="text-xs text-white/40 max-w-sm">
+              <p className="text-xs text-white/50 max-w-sm">
                 {mode === "ai" ? t("harmony.generatingAiHint") : t("harmony.generatingClassicHint")}
               </p>
             </div>

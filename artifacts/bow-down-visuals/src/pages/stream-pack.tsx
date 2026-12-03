@@ -272,7 +272,7 @@ export function StreamPackTool() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 mb-6">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 mb-6">
           <ArrowLeft className="h-4 w-4" /> {t("streamPack.back")}
         </Link>
 
@@ -282,7 +282,7 @@ export function StreamPackTool() {
           </span>
           <div>
             <h1 className="text-2xl font-black">{t("streamPack.pageTitle")}</h1>
-            <p className="text-sm text-white/45">
+            <p className="text-sm text-white/50">
               {t("streamPack.pageSubtitle", { cost: creditCost })}
             </p>
           </div>
@@ -322,7 +322,7 @@ export function StreamPackTool() {
         {/* ── Setup ── */}
         <div className="mt-6 space-y-6">
           <div>
-            <label htmlFor="sp-channel" className="text-xs font-bold text-white/40 uppercase tracking-wider">
+            <label htmlFor="sp-channel" className="text-xs font-bold text-white/50 uppercase tracking-wider">
               {t("streamPack.channelNameLabel")}
             </label>
             <input
@@ -336,7 +336,7 @@ export function StreamPackTool() {
           </div>
 
           <div data-min-stars="2">
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("streamPack.themeLabel")}</p>
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("streamPack.themeLabel")}</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {themes.map((theme) => (
                 <button
@@ -359,14 +359,14 @@ export function StreamPackTool() {
                     ))}
                   </span>
                   <p className="font-bold text-white text-sm">{streamPackThemeName(theme, t)}</p>
-                  <p className="text-xs text-white/40 mt-0.5">{streamPackThemeBlurb(theme, t)}</p>
+                  <p className="text-xs text-white/50 mt-0.5">{streamPackThemeBlurb(theme, t)}</p>
                 </button>
               ))}
             </div>
           </div>
 
           <div data-min-stars="5">
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">
               {t("streamPack.assetsTitle", { count: selectedAssets.length, cost: totalCost })}
             </p>
             <div className="space-y-4">
@@ -453,7 +453,7 @@ export function StreamPackTool() {
           <div className="mt-10">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-black text-white">
-                {t("streamPack.yourPack")} {activeTheme ? <span className="text-white/40 font-semibold">· {streamPackThemeName(activeTheme, t)}</span> : null}
+                {t("streamPack.yourPack")} {activeTheme ? <span className="text-white/50 font-semibold">· {streamPackThemeName(activeTheme, t)}</span> : null}
               </h2>
               <button
                 onClick={downloadAll}
@@ -512,7 +512,7 @@ export function StreamPackTool() {
         {user && (
           <section className="mt-10" data-testid="stream-pack-library">
             <h2 className="text-lg font-black text-white">{t("streamPack.libraryTitle")}</h2>
-            <p className="mt-1 text-xs leading-relaxed text-white/45">
+            <p className="mt-1 text-xs leading-relaxed text-white/50">
               {t("streamPack.libraryNote")}
             </p>
             {libraryError && (
@@ -528,12 +528,12 @@ export function StreamPackTool() {
               </div>
             )}
             {library === null && !libraryError && (
-              <p className="mt-4 inline-flex items-center gap-2 text-sm text-white/40">
+              <p className="mt-4 inline-flex items-center gap-2 text-sm text-white/50">
                 <Loader2 className="h-4 w-4 animate-spin" /> {t("streamPack.libraryLoading")}
               </p>
             )}
             {library !== null && library.length === 0 && !libraryError && (
-              <p className="mt-4 text-sm text-white/40">{t("streamPack.libraryEmpty")}</p>
+              <p className="mt-4 text-sm text-white/50">{t("streamPack.libraryEmpty")}</p>
             )}
             {library !== null && library.length > 0 && (
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

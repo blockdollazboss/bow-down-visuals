@@ -79,7 +79,7 @@ export function ViralSpikeSettings() {
         </div>
         <div>
           <h2 className={`text-base font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("settings.viralSpike.title")}</h2>
-          <p className={`mt-0.5 text-xs ${isLight ? "text-[#5c5138]" : "text-white/40"}`}>{t("settings.viralSpike.subtitle")}</p>
+          <p className={`mt-0.5 text-xs ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>{t("settings.viralSpike.subtitle")}</p>
         </div>
       </div>
       {loadError ? (

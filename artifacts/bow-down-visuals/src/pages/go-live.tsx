@@ -245,7 +245,7 @@ function GoLiveMain() {
         <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center" aria-hidden="true">
           <div className="h-[240px] w-[520px] rounded-full bg-yellow-600/10 blur-[110px]" />
         </div>
-        <Link href="/dashboard" className="relative inline-flex items-center gap-1.5 text-white/40 hover:text-white text-sm transition-colors">
+        <Link href="/dashboard" className="relative inline-flex items-center gap-1.5 text-white/50 hover:text-white text-sm transition-colors">
           <ArrowLeft className="h-4 w-4" /> {t("goLive.backToDashboard")}
         </Link>
 

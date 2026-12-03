@@ -281,7 +281,7 @@ function CoachNumberField({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-white/40">
+      <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-white/50">
         {label}
       </label>
       <input aria-label={label}
@@ -740,7 +740,7 @@ function ConnectedAccountsTab() {
                   </span>
                   <div>
                     <h3 className="font-display text-lg font-bold leading-tight">{meta.label}</h3>
-                    <p className="max-w-[140px] truncate text-xs text-white/40">{label}</p>
+                    <p className="max-w-[140px] truncate text-xs text-white/50">{label}</p>
                   </div>
                 </div>
                 {spark.length >= 2 && <ConnSparkline points={spark} />}
@@ -748,25 +748,25 @@ function ConnectedAccountsTab() {
 
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className={`rounded-xl p-3 ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/40"}`}>
-                  <p className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-white/40">
+                  <p className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-white/50">
                     <Users className="h-3 w-3" /> {t("analytics.statFollowers")}
                   </p>
                   <p className="mt-1 font-display text-2xl font-black text-primary">{connFmt(s?.followers ?? null)}</p>
                 </div>
                 <div className={`rounded-xl p-3 ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/40"}`}>
-                  <p className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-white/40">
+                  <p className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-white/50">
                     <FileVideo className="h-3 w-3" /> {t("analytics.statPosts")}
                   </p>
                   <p className="mt-1 font-display text-2xl font-black">{connFmt(s?.mediaCount ?? null)}</p>
                 </div>
                 <div className={`rounded-xl p-3 ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/40"}`}>
-                  <p className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-white/40">
+                  <p className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-white/50">
                     <Heart className="h-3 w-3" /> {t("analytics.statTotalLikes")}
                   </p>
                   <p className="mt-1 font-display text-2xl font-black">{connFmt(s?.totalLikes ?? null)}</p>
                 </div>
                 <div className={`rounded-xl p-3 ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/40"}`}>
-                  <p className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-white/40">
+                  <p className="flex items-center gap-1 text-[11px] uppercase tracking-wider text-white/50">
                     <TrendingUp className="h-3 w-3" /> {t("analytics.statFollowing")}
                   </p>
                   <p className="mt-1 font-display text-2xl font-black">{connFmt(s?.following ?? null)}</p>
@@ -775,14 +775,14 @@ function ConnectedAccountsTab() {
 
               {p.topContent.length > 0 && (
                 <div className="mt-4">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-white/40">
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-white/50">
                     {t("analytics.topPosts")}
                   </p>
                   <ul className="space-y-2">
                     {p.topContent.slice(0, 3).map((item) => (
                       <li key={item.id} className="rounded-lg bg-black/30 px-3 py-2">
                         <p className="truncate text-[13px] text-white/75">{item.caption || t("analytics.noCaption")}</p>
-                        <p className="mt-0.5 flex items-center gap-3 text-[11px] text-white/40">
+                        <p className="mt-0.5 flex items-center gap-3 text-[11px] text-white/50">
                           <span className="inline-flex items-center gap-1"><Heart className="h-3 w-3" />{connFmt(item.likes)}</span>
                           <span className="inline-flex items-center gap-1"><MessageCircle className="h-3 w-3" />{connFmt(item.comments)}</span>
                           {item.postedAt && <span>{connTimeAgo(item.postedAt, t)}</span>}
@@ -907,7 +907,7 @@ function ConnectedAccountsTab() {
                 {suggestions.map((s, i) => (
                   <div key={i} className={`rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                     <p className="font-display text-base font-bold">{s.title}</p>
-                    <p className="mt-0.5 text-[11px] uppercase tracking-widest text-white/40">{s.format}</p>
+                    <p className="mt-0.5 text-[11px] uppercase tracking-widest text-white/50">{s.format}</p>
                     <p className="mt-2 text-[13px] text-white/60">{s.why}</p>
                     <p className="mt-2 rounded-lg bg-primary/10 px-3 py-2 text-[13px] font-medium text-primary">
                       {t("analytics.hookLabel", { hook: s.hook })}
@@ -1504,7 +1504,7 @@ export default function AnalyticsHub() {
 <SectionBoundary name="analytics-overview">
                 <div className="relative mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
-            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
               <Users className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t("analyticsHub.totalFollowers")}
             </p>
             <p className="mt-2 font-display text-4xl font-black text-white">
@@ -1513,7 +1513,7 @@ export default function AnalyticsHub() {
             <p className="mt-1 text-xs text-white/50">{t("analyticsHub.acrossPlatforms")}</p>
           </div>
           <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
-            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
               <Eye className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t("analyticsHub.totalViews30d")}
             </p>
             <p className="mt-2 font-display text-4xl font-black text-white">
@@ -1522,7 +1522,7 @@ export default function AnalyticsHub() {
             <p className="mt-1 text-xs text-white/50">{t("analyticsHub.last30Days")}</p>
           </div>
           <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
-            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
               <Crown className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t("analyticsHub.bestEngagement")}
             </p>
             <p className="mt-2 font-display text-4xl font-black text-white">
@@ -1546,7 +1546,7 @@ export default function AnalyticsHub() {
                 <TrendingUp className="h-5 w-5 text-primary" aria-hidden="true" />
                 {t("analyticsHub.chartTitle")}
               </h2>
-              <p className="mt-1 text-sm text-white/45">
+              <p className="mt-1 text-sm text-white/50">
                 {hasData
                   ? t("analyticsHub.chartSubtitleData")
                   : t("analyticsHub.chartSubtitleEmpty")}
@@ -1621,7 +1621,7 @@ export default function AnalyticsHub() {
                       </span>
                       <div>
                         <h3 className="text-lg font-bold">{label}</h3>
-                        <p className="text-xs text-white/40">
+                        <p className="text-xs text-white/50">
                           {data.history.length > 0
                             ? t("analyticsHub.snapshotsSaved", { count: data.history.length })
                             : t("analyticsHub.noDataYet")}
@@ -1703,7 +1703,7 @@ export default function AnalyticsHub() {
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {FIELD_LABELS.map(({ key: field, labelKey, hintKey, isPercent }) => (
                           <div key={field}>
-                            <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+                            <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                               {t(labelKey)}
                             </label>
                             <input aria-label={t(labelKey)}
@@ -1759,7 +1759,7 @@ export default function AnalyticsHub() {
             </span>
             <div>
               <h2 className="text-xl font-bold">{t("analyticsHub.growthPlanTitle")}</h2>
-              <p className="text-sm text-white/45">
+              <p className="text-sm text-white/50">
                 {t("analyticsHub.growthPlanDescription")}
               </p>
             </div>
@@ -1830,7 +1830,7 @@ export default function AnalyticsHub() {
                 </div>
               </div>
 
-              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("analyticsHub.your3Moves")}
               </p>
               <div className="grid gap-3">
@@ -1883,7 +1883,7 @@ export default function AnalyticsHub() {
               <h2 className="text-xl font-bold">
                 {t("analyticsHub.aiCoach.title", { defaultValue: "AI Performance Coach" })}
               </h2>
-              <p className="text-sm text-white/45">
+              <p className="text-sm text-white/50">
                 {t("analyticsHub.aiCoach.subtitle", {
                   defaultValue: "Show the coach your top posts — it tells you why they won or flopped, and what to do next.",
                 })}
@@ -1894,7 +1894,7 @@ export default function AnalyticsHub() {
           {/* platform + niche */}
           <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("analyticsHub.aiCoach.platformLabel", { defaultValue: "Platform" })}
               </label>
               <div className="flex flex-wrap gap-2">
@@ -1921,7 +1921,7 @@ export default function AnalyticsHub() {
               </div>
             </div>
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("analyticsHub.aiCoach.nicheLabel", { defaultValue: "Your niche" })}
               </label>
               <input aria-label={t("analyticsHub.aiCoach.nicheLabel", { defaultValue: "Your niche" })}
@@ -1936,7 +1936,7 @@ export default function AnalyticsHub() {
           </div>
 
           {/* post rows */}
-          <p className="mb-2 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mb-2 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("analyticsHub.aiCoach.postsLabel", { defaultValue: "Your top posts" })}
           </p>
           <div className="space-y-3">
@@ -1990,7 +1990,7 @@ export default function AnalyticsHub() {
                     onChange={(v) => updateCoachPost(i, { watchTimeSec: v })}
                   />
                   <div>
-                    <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-white/40">
+                    <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-white/50">
                       {t("analyticsHub.aiCoach.postedOn", { defaultValue: "Posted on" })}
                     </label>
                     <input aria-label={t("analyticsHub.aiCoach.postedOn", { defaultValue: "Posted on" })}
@@ -2034,7 +2034,7 @@ export default function AnalyticsHub() {
             </button>
           </div>
           {coachPosts.length === 0 && (
-            <p className="mt-3 flex items-center gap-1.5 text-sm text-white/40">
+            <p className="mt-3 flex items-center gap-1.5 text-sm text-white/50">
               <AlertTriangle className="h-4 w-4 text-amber-300/80" aria-hidden="true" />
               {t("analyticsHub.aiCoach.emptyHint", {
                 defaultValue: "Add your best and worst posts — the contrast is what the coach reads.",
@@ -2137,7 +2137,7 @@ export default function AnalyticsHub() {
 
               {coachResult.nextSteps && coachResult.nextSteps.length > 0 && (
                 <>
-                  <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                  <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50">
                     {t("analyticsHub.aiCoach.nextSteps", { defaultValue: "Your next moves" })}
                   </p>
                   <div className="grid gap-3">
@@ -2179,7 +2179,7 @@ export default function AnalyticsHub() {
         </SectionBoundary>
 
         {/* cross-link */}
-        <p className="relative mt-8 text-center text-sm text-white/40">
+        <p className="relative mt-8 text-center text-sm text-white/50">
           {t("analyticsHub.crossLinkPrefix")}{" "}
           <Link href="/hooks" className="font-semibold text-primary hover:underline">
             {t("analyticsHub.hookStudio")}
@@ -2200,14 +2200,14 @@ export default function AnalyticsHub() {
             </span>
             <div>
               <h2 className="text-xl font-bold">{t("analyticsHub.competitor.title")}</h2>
-              <p className="text-sm text-white/45">{t("analyticsHub.competitor.subtitle")}</p>
+              <p className="text-sm text-white/50">{t("analyticsHub.competitor.subtitle")}</p>
             </div>
           </div>
 
           {/* input form */}
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("analyticsHub.competitor.nameLabel")}
               </label>
               <input aria-label={t("analyticsHub.competitor.nameLabel")}
@@ -2219,7 +2219,7 @@ export default function AnalyticsHub() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("analyticsHub.competitor.urlLabel")}
               </label>
               <input aria-label={t("analyticsHub.competitor.urlLabel")}
@@ -2231,7 +2231,7 @@ export default function AnalyticsHub() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("analyticsHub.competitor.nicheLabel")}
               </label>
               <input aria-label={t("analyticsHub.competitor.nicheLabel")}
@@ -2243,7 +2243,7 @@ export default function AnalyticsHub() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("analyticsHub.competitor.notesLabel")}
               </label>
               <input aria-label={t("analyticsHub.competitor.notesLabel")}
@@ -2299,7 +2299,7 @@ export default function AnalyticsHub() {
                   <Swords className="h-3.5 w-3.5" aria-hidden="true" /> {t("analyticsHub.competitor.resultsTitle")}
                 </p>
                 <h3 className="font-display text-2xl font-black text-white">{compResult.competitorName}</h3>
-                {compResult.niche && <p className="mt-1 text-sm text-white/45">{compResult.niche}</p>}
+                {compResult.niche && <p className="mt-1 text-sm text-white/50">{compResult.niche}</p>}
 
                 {/* posting cadence */}
                 {compResult.postingCadence?.assessment && (
@@ -2325,7 +2325,7 @@ export default function AnalyticsHub() {
                 <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                   {compResult.contentPillars && compResult.contentPillars.length > 0 && (
                     <div>
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
                         {t("analyticsHub.competitor.pillarsTitle")}
                       </p>
                       <div className="space-y-2">
@@ -2340,7 +2340,7 @@ export default function AnalyticsHub() {
                   )}
                   {compResult.topFormats && compResult.topFormats.length > 0 && (
                     <div>
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                      <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">
                         {t("analyticsHub.competitor.formatsTitle")}
                       </p>
                       <div className="space-y-2">
@@ -2419,7 +2419,7 @@ export default function AnalyticsHub() {
               )}
 
               {/* takeaways */}
-              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("analyticsHub.competitor.takeawaysTitle")}
               </p>
               <div className="grid gap-3">
@@ -2437,7 +2437,7 @@ export default function AnalyticsHub() {
               </div>
 
               {/* handoff chain → next steps */}
-              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("analyticsHub.competitor.nextStepsTitle")}
               </p>
               <div className="grid gap-2.5 sm:grid-cols-3">
@@ -2455,7 +2455,7 @@ export default function AnalyticsHub() {
                       {a.label}
                       <ArrowRight className="h-4 w-4 text-primary transition group-hover:translate-x-0.5" aria-hidden="true" />
                     </p>
-                    <p className="mt-1 text-xs text-white/45">{a.hint}</p>
+                    <p className="mt-1 text-xs text-white/50">{a.hint}</p>
                   </Link>
                 ))}
               </div>

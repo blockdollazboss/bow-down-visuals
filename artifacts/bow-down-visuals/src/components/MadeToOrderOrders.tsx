@@ -64,7 +64,7 @@ const mtoTitleCls = (isLight: boolean) =>
 const mtoMetaCls = (isLight: boolean) =>
   isLight ? "mt-0.5 text-xs text-[#6B5B36]" : "mt-0.5 text-xs text-white/50";
 const mtoShipCls = (isLight: boolean) =>
-  isLight ? "mt-0.5 text-xs text-[#6B5B36]/80" : "mt-0.5 text-xs text-white/40";
+  isLight ? "mt-0.5 text-xs text-[#6B5B36]/80" : "mt-0.5 text-xs text-white/50";
 const mtoOutlineBtnCls = (isLight: boolean) =>
   isLight
     ? "rounded-lg border border-[#C9A84C]/40 px-3 py-1.5 text-xs font-semibold text-[#6B5B36] hover:bg-white/50 disabled:opacity-50"

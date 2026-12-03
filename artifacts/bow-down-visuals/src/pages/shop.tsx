@@ -676,7 +676,7 @@ export default function ShopStorefront() {
             )}
             {selected.pinned_ad?.video_url && (
               <div className="px-6 pt-5">
-                <p className="text-xs font-bold uppercase tracking-widest text-white/40">{t("shop.watchTheAd", "Watch the ad")}</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-white/50">{t("shop.watchTheAd", "Watch the ad")}</p>
                 <video
                   src={selected.pinned_ad.video_url}
                   controls
@@ -689,7 +689,7 @@ export default function ShopStorefront() {
             <div className="p-6">
               <div className="flex items-start justify-between gap-3">
                 <h2 className={`text-xl font-black ${fontSpec.displayClass}`}>{selected.name}</h2>
-                <button className="text-white/40 hover:text-white" onClick={() => setSelected(null)} aria-label={t("shop.closeLabel")}>
+                <button className="text-white/50 hover:text-white" onClick={() => setSelected(null)} aria-label={t("shop.closeLabel")}>
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -700,7 +700,7 @@ export default function ShopStorefront() {
               {/* #36: a shared product says so — the sellers split
                   this sale's net between them. */}
               {selected.splits && selected.splits.length > 1 && (
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-white/45">
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-white/50">
                   <Users className="h-3.5 w-3.5" style={{ color: accent }} />
                   {t("splits.shopSharedLine", { count: selected.splits.length - 1 })}
                 </p>
@@ -767,8 +767,8 @@ export default function ShopStorefront() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-black">{t("shop.yourCart")} {cartCount > 0 && <span className="text-white/40 font-normal">({cartCount})</span>}</h2>
-              <button className="text-white/40 hover:text-white" onClick={() => setCartOpen(false)} aria-label={t("shop.closeCartLabel")}>
+              <h2 className="text-lg font-black">{t("shop.yourCart")} {cartCount > 0 && <span className="text-white/50 font-normal">({cartCount})</span>}</h2>
+              <button className="text-white/50 hover:text-white" onClick={() => setCartOpen(false)} aria-label={t("shop.closeCartLabel")}>
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -786,7 +786,7 @@ export default function ShopStorefront() {
             <div className="mt-4 flex-1 min-h-0 overflow-y-auto">
               <div className="space-y-3">
               {cartDetailed.length === 0 ? (
-                <p className="text-sm text-white/40 text-center py-12">{t("shop.cartEmpty")}</p>
+                <p className="text-sm text-white/50 text-center py-12">{t("shop.cartEmpty")}</p>
               ) : (
                 cartDetailed.map((l) => (
                   <SectionBoundary key={l.productId} variant="compact" name="shop-cart-line">
@@ -833,7 +833,7 @@ export default function ShopStorefront() {
                               </span>
                             </span>
                             <span className="block truncate text-xs font-semibold text-white/85">{l.product!.bump!.title}</span>
-                            <span className="block text-[11px] text-white/40">
+                            <span className="block text-[11px] text-white/50">
                               {l.product!.bump!.percentOff > 0 ? t("shop.percentoffOffAsAddOn", { percentOff: l.product!.bump!.percentOff }) : ""} {t("shop.addedToThisSameCheckout")} </span>
                           </span>
                         </label>
@@ -970,7 +970,7 @@ export default function ShopStorefront() {
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-2 text-[11px] text-white/45">{t("shop.downloadsInLibrary", { defaultValue: "These stay in your Library under Purchases — find them there any time." })}</p>
+                    <p className="mt-2 text-[11px] text-white/50">{t("shop.downloadsInLibrary", { defaultValue: "These stay in your Library under Purchases — find them there any time." })}</p>
                   </div>
                 )}
                 <button className="mt-3 text-xs font-bold text-white/50 hover:text-white" onClick={() => { setOrderDone(null); setCartOpen(false); }}>
@@ -985,7 +985,7 @@ export default function ShopStorefront() {
       )}
 
       <div className="max-w-6xl mx-auto px-5 md:px-8 pb-6">
-        <Link href="/my-shop" className="inline-flex items-center gap-2 text-sm text-white/40 hover:text-white">
+        <Link href="/my-shop" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white">
           <ArrowLeft className="w-4 h-4" /> {t("shop.openMyShop")}
         </Link>
       </div>

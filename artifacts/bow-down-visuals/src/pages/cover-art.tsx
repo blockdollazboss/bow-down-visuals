@@ -155,7 +155,7 @@ export default function CoverArt() {
   return (
     <div className="min-h-screen bg-black text-white">
       <main className="mx-auto max-w-4xl px-4 py-10">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 mb-6">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 mb-6">
           <ArrowLeft className="h-4 w-4" />{t("cover-art.back")}</Link>
 
         <div className="flex items-center gap-3 mb-2">
@@ -164,7 +164,7 @@ export default function CoverArt() {
           </span>
           <div>
             <h1 className="text-2xl font-black">{t("cover-art.ai_cover_art_generator")}</h1>
-            <p className="text-sm text-white/45">
+            <p className="text-sm text-white/50">
               Release-ready artwork with pro typography direction — {tierInfo.credits} Visual Bucs
             </p>
           </div>
@@ -249,7 +249,7 @@ export default function CoverArt() {
             {mode === "custom" && (
             <>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.song_title")}</label>
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("cover-art.song_title")}</label>
               <input aria-label={t("cover-art.song_title")}
                 value={songTitle}
                 onChange={(e) => setSongTitle(e.target.value)}
@@ -259,7 +259,7 @@ export default function CoverArt() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.artist_name")}</label>
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("cover-art.artist_name")}</label>
               <input aria-label={t("cover-art.artist_name")}
                 value={artistName}
                 onChange={(e) => setArtistName(e.target.value)}
@@ -275,7 +275,7 @@ export default function CoverArt() {
               onChange={(font) => setTitleFont(font.family)}
             />
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.mood_genre")}<span className="normal-case text-white/50">{t("cover-art.optional")}</span>
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("cover-art.mood_genre")}<span className="normal-case text-white/50">{t("cover-art.optional")}</span>
               </label>
               <input aria-label={t("cover-art.mood_genre")}
                 value={mood}
@@ -287,7 +287,7 @@ export default function CoverArt() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.style")}</label>
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("cover-art.style")}</label>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {COVER_ART_STYLES.map((s) => (
                   <button
@@ -301,14 +301,14 @@ export default function CoverArt() {
                   >
                     <span className={`block h-8 rounded-lg bg-gradient-to-br ${s.swatch} mb-1.5`} />
                     <span className="block text-xs font-bold">{s.label}</span>
-                    <span className="block text-[10px] text-white/40">{s.blurb}</span>
+                    <span className="block text-[10px] text-white/50">{s.blurb}</span>
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.format")}</label>
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("cover-art.format")}</label>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {COVER_ART_RATIOS.map((r) => (
                   <button
@@ -321,14 +321,14 @@ export default function CoverArt() {
                     }`}
                   >
                     <span className="block text-xs font-bold">{r.label}</span>
-                    <span className="block text-[10px] text-white/40">{r.blurb}</span>
+                    <span className="block text-[10px] text-white/50">{r.blurb}</span>
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.layout", { defaultValue: "Layout" })}<span className="normal-case text-white/50">{t("cover-art.optional")}</span>
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("cover-art.layout", { defaultValue: "Layout" })}<span className="normal-case text-white/50">{t("cover-art.optional")}</span>
               </label>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {/* Freeform — nothing is sent; the art director free-styles
@@ -343,10 +343,10 @@ export default function CoverArt() {
                   }`}
                 >
                   <span className={`relative block aspect-square overflow-hidden rounded-lg border border-dashed mb-1.5 ${isLight ? "border-[#C9A84C]/50 bg-[#EFE3C2]" : "border-white/20 bg-white/[0.03]"}`}>
-                    <span className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] font-black ${isLight ? "text-[#7A5E1E]" : "text-white/40"}`}>Aa</span>
+                    <span className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] font-black ${isLight ? "text-[#7A5E1E]" : "text-white/50"}`}>Aa</span>
                   </span>
                   <span className="block text-xs font-bold">{t("cover-art.layoutFreeform", { defaultValue: "Freeform" })}</span>
-                  <span className="block text-[10px] text-white/40">{t("cover-art.layoutFreeformBlurb", { defaultValue: "Art director's choice" })}</span>
+                  <span className="block text-[10px] text-white/50">{t("cover-art.layoutFreeformBlurb", { defaultValue: "Art director's choice" })}</span>
                 </button>
                 {COVER_ART_LAYOUTS.map((l) => {
                   const d = coverArtLayoutDiagram(l);
@@ -388,7 +388,7 @@ export default function CoverArt() {
                         )}
                       </span>
                       <span className="block text-xs font-bold">{l.label}</span>
-                      <span className="block text-[10px] text-white/40">{l.blurb}</span>
+                      <span className="block text-[10px] text-white/50">{l.blurb}</span>
                     </button>
                   );
                 })}
@@ -396,7 +396,7 @@ export default function CoverArt() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.detail_level")}</label>
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("cover-art.detail_level")}</label>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {COVER_ART_TIERS.map((tr) => (
                   <button
@@ -411,7 +411,7 @@ export default function CoverArt() {
                     <span className="block text-xs font-bold">
                       {t(`cover-art.tier.${tr.key}.label`, { defaultValue: tr.label })} <span className="text-primary">· {tr.credits} VB</span>
                     </span>
-                    <span className="block text-[10px] text-white/40">{t(`cover-art.tier.${tr.key}.blurb`, { defaultValue: tr.blurb })}</span>
+                    <span className="block text-[10px] text-white/50">{t(`cover-art.tier.${tr.key}.blurb`, { defaultValue: tr.blurb })}</span>
                   </button>
                 ))}
               </div>
@@ -445,8 +445,8 @@ export default function CoverArt() {
           <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             {!result && !generating && (
               <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center">
-                <Disc3 className="h-10 w-10 text-white/15 mb-3" />
-                <p className="text-sm text-white/40 max-w-[220px]">{t("cover-art.your_cover_art_appears_here_ente")}</p>
+                <Disc3 className="h-10 w-10 text-white/50 mb-3" />
+                <p className="text-sm text-white/50 max-w-[220px]">{t("cover-art.your_cover_art_appears_here_ente")}</p>
               </div>
             )}
             {generating && !result && (
@@ -551,7 +551,7 @@ export default function CoverArt() {
         {/* ── Recent generations ── */}
         {history.length > 1 && (
           <div className="mt-8">
-            <h2 className="text-sm font-black uppercase tracking-wider text-white/40 mb-3">{t("cover-art.this_session")}</h2>
+            <h2 className="text-sm font-black uppercase tracking-wider text-white/50 mb-3">{t("cover-art.this_session")}</h2>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
               {history.map((h, i) => (
                 <button

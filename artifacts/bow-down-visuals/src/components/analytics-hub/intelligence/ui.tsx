@@ -11,7 +11,7 @@ export const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 export const labelClass =
-  "mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40";
+  "mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50";
 
 export const goldButton =
   "inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-[#f5d67b] via-primary to-[#8a6d1f] px-8 py-4 text-base font-black text-black shadow-[0_4px_28px_rgba(212,175,55,0.4)] transition hover:scale-[1.03] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100";

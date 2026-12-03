@@ -42,7 +42,7 @@ function SplitTermsBlock({ terms }: { terms: OpenVerseSplitTerm[] }) {
   const { t: translate } = useTranslation();
   return (
     <div className="rounded-lg border border-white/10 bg-black/30 px-3 py-2" data-testid="open-verse-split-terms">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-white/40">{translate("wave9.openVerseDesk.splitTermsHeading")}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-white/50">{translate("wave9.openVerseDesk.splitTermsHeading")}</p>
       <div className="mt-1 space-y-0.5">
         {terms.map((t) => (
           <p key={t.role} className="flex items-center justify-between text-sm">
@@ -51,7 +51,7 @@ function SplitTermsBlock({ terms }: { terms: OpenVerseSplitTerm[] }) {
           </p>
         ))}
       </div>
-      <p className="mt-1 text-[11px] leading-relaxed text-white/40">{translate("wave9.openVerseDesk.termsNote")}</p>
+      <p className="mt-1 text-[11px] leading-relaxed text-white/50">{translate("wave9.openVerseDesk.termsNote")}</p>
     </div>
   );
 }
@@ -248,7 +248,7 @@ export default function OpenVerseDesk() {
           <p className="mt-1 text-sm text-white/55">
             {t("wave9.openVerseDesk.blurb")}
           </p>
-          <p className="mt-1 text-xs text-white/40">{t("wave9.openVerseDesk.moneyNote")}</p>
+          <p className="mt-1 text-xs text-white/50">{t("wave9.openVerseDesk.moneyNote")}</p>
         </div>
         <button
           onClick={() => void load()}
@@ -268,7 +268,7 @@ export default function OpenVerseDesk() {
 
       {/* Post my song with an open verse slot */}
       <div className="mt-5 rounded-xl border border-white/10 bg-black/20 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("wave9.openVerseDesk.postHeading")}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("wave9.openVerseDesk.postHeading")}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-xs text-white/50">{t("wave9.openVerseDesk.yourSong")}</span>
@@ -315,9 +315,9 @@ export default function OpenVerseDesk() {
       {/* Open posts */}
       <div className="mt-5 space-y-3">
         {loading ? (
-          <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-white/40" /></div>
+          <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-white/50" /></div>
         ) : posts.length === 0 && !error ? (
-          <p className="py-6 text-center text-sm text-white/40">{t("wave9.openVerseDesk.noPosts")}</p>
+          <p className="py-6 text-center text-sm text-white/50">{t("wave9.openVerseDesk.noPosts")}</p>
         ) : (
           posts.map((post) => (
             <article key={post.id} className="rounded-xl border border-white/10 bg-black/20 p-4">
@@ -325,10 +325,10 @@ export default function OpenVerseDesk() {
                 <p className="text-sm font-bold">
                   {post.song_title} <span className="ml-1 rounded-full border border-amber-400/30 px-2 py-0.5 text-[11px] font-semibold text-amber-200">{post.slot_label}</span>
                 </p>
-                <p className="text-xs text-white/45">{postStateLabel(post)}</p>
+                <p className="text-xs text-white/50">{postStateLabel(post)}</p>
               </div>
               {post.brief && <p className="mt-1 text-sm text-white/60">{post.brief}</p>}
-              <p className="mt-1 text-xs text-white/40">
+              <p className="mt-1 text-xs text-white/50">
                 {(post.submission_count ?? 0) === 1 ? t("wave9.openVerseDesk.versesInOne", { count: post.submission_count ?? 0 }) : t("wave9.openVerseDesk.versesInMany", { count: post.submission_count ?? 0 })}
                 {post.closes_at ? t("wave9.openVerseDesk.closesOn", { date: new Date(post.closes_at).toLocaleString() }) : ""}
                 {post.is_winner ? t("wave9.openVerseDesk.yourVerseWon") : ""}
@@ -399,14 +399,14 @@ export default function OpenVerseDesk() {
                     </p>
                   )}
                   {submissions.length === 0 ? (
-                    <p className="text-xs text-white/40">{t("wave9.openVerseDesk.noVerses")}</p>
+                    <p className="text-xs text-white/50">{t("wave9.openVerseDesk.noVerses")}</p>
                   ) : (
                     submissions.map((s) => (
                       <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/30 px-3 py-2">
                         <div className="min-w-0">
                           <p className="text-sm font-semibold">
                             {s.submitter_name} {s.status === "winner" && <Crown className="inline h-4 w-4 text-amber-300" />}
-                            <span className="ml-2 text-xs font-normal text-white/40">{s.status}</span>
+                            <span className="ml-2 text-xs font-normal text-white/50">{s.status}</span>
                           </p>
                           {s.note && <p className="truncate text-xs text-white/50">{s.note}</p>}
                           {s.audio_url && (

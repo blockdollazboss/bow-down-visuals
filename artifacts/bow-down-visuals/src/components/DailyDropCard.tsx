@@ -100,7 +100,7 @@ export function DailyDropCard({ inWorld = false }: { inWorld?: boolean } = {}) {
           <h3 className="text-lg md:text-xl font-black text-white mt-1 leading-tight">
             {t(`retention.drops.${drop.key}.title`)}
           </h3>
-          <p className="text-xs md:text-sm text-white/45 mt-1 leading-relaxed max-w-xl">
+          <p className="text-xs md:text-sm text-white/50 mt-1 leading-relaxed max-w-xl">
             {t(`retention.drops.${drop.key}.description`)}
           </p>
         </div>

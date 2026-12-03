@@ -149,7 +149,7 @@ export default function Showcase() {
         </div>
 
         {loading ? (
-          <p className={`text-center py-16 ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>Loading showcase…</p>
+          <p className={`text-center py-16 ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>Loading showcase…</p>
         ) : loadError ? (
           <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
             <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -181,8 +181,8 @@ export default function Showcase() {
                       <h2 className={`font-bold mb-1 transition-colors line-clamp-1 ${isLight ? "group-hover:text-[#7A5A12]" : "group-hover:text-[#e8c86a]"}`}>
                         {item.title}
                       </h2>
-                      <p className={`text-xs mb-3 ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>by {item.creator_name}</p>
-                      <div className={`flex items-center gap-4 text-xs mt-auto ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>
+                      <p className={`text-xs mb-3 ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>by {item.creator_name}</p>
+                      <div className={`flex items-center gap-4 text-xs mt-auto ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>
                         <span className="flex items-center gap-1">
                           <Heart className="h-3.5 w-3.5" /> {item.likes}
                         </span>

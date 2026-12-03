@@ -336,7 +336,7 @@ export function PasskeyManager() {
           </p>
         )}
         {loading ? (
-          <p className="text-white/40 text-sm flex items-center gap-2">
+          <p className="text-white/50 text-sm flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" /> Loading passkeys...
           </p>
         ) : loadError ? (
@@ -352,7 +352,7 @@ export function PasskeyManager() {
             </button>
           </div>
         ) : keys.length === 0 ? (
-          <p className="text-white/40 text-sm">No passkeys yet. Add one below.</p>
+          <p className="text-white/50 text-sm">No passkeys yet. Add one below.</p>
         ) : (
           keys.map((k) => (
             <div
@@ -361,7 +361,7 @@ export function PasskeyManager() {
             >
               <div>
                 <p className="text-sm font-medium">{k.device_name || "Passkey"}</p>
-                <p className="text-white/40 text-xs">
+                <p className="text-white/50 text-xs">
                   Added {new Date(k.created_at).toLocaleDateString()}
                   {k.last_used_at
                     ? ` · Last used ${new Date(k.last_used_at).toLocaleDateString()}`
@@ -372,7 +372,7 @@ export function PasskeyManager() {
                 type="button"
                 onClick={() => remove(k.credential_id)}
                 disabled={deleting === k.credential_id}
-                className="p-2 rounded-lg text-white/40 hover:text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
+                className="p-2 rounded-lg text-white/50 hover:text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
                 title="Remove passkey"
               >
                 {deleting === k.credential_id ? (

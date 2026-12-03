@@ -400,7 +400,7 @@ export default function GuestQuestions({ guestName: prefillGuest }: { guestName?
           <Sparkles className="h-4 w-4 text-primary" />
           {t("podcast.guestQuestions.form.title")}
         </h2>
-        <p className="mb-4 text-xs leading-relaxed text-white/40">
+        <p className="mb-4 text-xs leading-relaxed text-white/50">
           {t("podcast.guestQuestions.form.subtitle")}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -475,7 +475,7 @@ export default function GuestQuestions({ guestName: prefillGuest }: { guestName?
               <h2 className="text-lg font-bold">
                 {t("podcast.guestQuestions.results.forGuest", { guest: result.guestName })}
               </h2>
-              <p className="text-xs text-white/45">
+              <p className="text-xs text-white/50">
                 {t("podcast.guestQuestions.results.aboutTopic", { topic: result.topic })} ·{" "}
                 {t("podcast.guestQuestions.results.questionsCount", { count: result.total })}
               </p>
@@ -547,7 +547,7 @@ export default function GuestQuestions({ guestName: prefillGuest }: { guestName?
             <Wand2 className="h-4 w-4 text-primary" />
             {t("podcast.guestQuestions.chain.title")}
           </h2>
-          <p className="mb-4 text-xs text-white/40">
+          <p className="mb-4 text-xs text-white/50">
             {t("podcast.guestQuestions.chain.subtitle")}
           </p>
 
@@ -560,7 +560,7 @@ export default function GuestQuestions({ guestName: prefillGuest }: { guestName?
               <div className="text-sm font-semibold group-hover:text-primary">
                 {t("podcast.guestQuestions.chain.scriptWriter")}
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-white/40">
+              <p className="mt-1 text-xs leading-relaxed text-white/50">
                 {t("podcast.guestQuestions.chain.scriptWriterBlurb")}
               </p>
             </Link>
@@ -571,7 +571,7 @@ export default function GuestQuestions({ guestName: prefillGuest }: { guestName?
             >
               <Mic className="mb-2 h-5 w-5 text-primary" />
               <div className="text-sm font-semibold">{t("podcast.guestQuestions.chain.generateIntro")}</div>
-              <p className="mt-1 text-xs leading-relaxed text-white/40">
+              <p className="mt-1 text-xs leading-relaxed text-white/50">
                 {t("podcast.guestQuestions.chain.generateIntroBlurb")}
               </p>
             </button>
@@ -582,7 +582,7 @@ export default function GuestQuestions({ guestName: prefillGuest }: { guestName?
             >
               <Scissors className="mb-2 h-5 w-5 text-primary" />
               <div className="text-sm font-semibold">{t("podcast.guestQuestions.chain.afterInterview")}</div>
-              <p className="mt-1 text-xs leading-relaxed text-white/40">
+              <p className="mt-1 text-xs leading-relaxed text-white/50">
                 {t("podcast.guestQuestions.chain.afterInterviewBlurb")}
               </p>
             </button>
@@ -783,7 +783,7 @@ export default function GuestQuestions({ guestName: prefillGuest }: { guestName?
       )}
 
       {!user && (
-        <p className="text-center text-sm text-white/40">
+        <p className="text-center text-sm text-white/50">
           <Link href="/login" className="text-primary underline">{t("podcast.generate.signIn")}</Link>{" "}
           {t("podcast.generate.signInPrompt")}
         </p>

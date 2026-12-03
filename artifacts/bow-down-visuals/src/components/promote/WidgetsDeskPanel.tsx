@@ -277,21 +277,21 @@ export function WidgetsDeskPanel() {
       {mine && (
         <>
           {/* Widget picker */}
-          <label className="mt-7 block text-xs font-bold uppercase tracking-widest text-white/45">
+          <label className="mt-7 block text-xs font-bold uppercase tracking-widest text-white/50">
             {t("promote.widgets.pick", { defaultValue: "Pick a widget" })}
           </label>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
             {KINDS.map((k) => (
               <button key={k.key} onClick={() => setKind(k.key)} className={pill(kind === k.key) + " text-left"}>
                 <div className="font-semibold">{t(k.name)}</div>
-                <div className="mt-0.5 text-xs font-normal text-white/40">{t(k.blurb)}</div>
+                <div className="mt-0.5 text-xs font-normal text-white/50">{t(k.blurb)}</div>
               </button>
             ))}
           </div>
 
           {kind === "product" && mine.products.length > 0 && (
             <>
-              <label className="mt-5 block text-xs font-bold uppercase tracking-widest text-white/45">
+              <label className="mt-5 block text-xs font-bold uppercase tracking-widest text-white/50">
                 {t("promote.widgets.pickProduct", { defaultValue: "Which item?" })}
               </label>
               <select
@@ -311,7 +311,7 @@ export function WidgetsDeskPanel() {
 
           {kind === "track" && mine.tracks.length > 0 && (
             <>
-              <label className="mt-5 block text-xs font-bold uppercase tracking-widest text-white/45">
+              <label className="mt-5 block text-xs font-bold uppercase tracking-widest text-white/50">
                 {t("promote.widgets.pickTrack", { defaultValue: "Which track?" })}
               </label>
               <select
@@ -331,7 +331,7 @@ export function WidgetsDeskPanel() {
 
           {kind === "video" && mine.videos.length > 0 && (
             <>
-              <label className="mt-5 block text-xs font-bold uppercase tracking-widest text-white/45">
+              <label className="mt-5 block text-xs font-bold uppercase tracking-widest text-white/50">
                 {t("promote.widgets.pickVideo", { defaultValue: "Which video?" })}
               </label>
               <select
@@ -352,7 +352,7 @@ export function WidgetsDeskPanel() {
 
           {kind === "playlist" && mine.playlists.length > 0 && (
             <>
-              <label className="mt-5 block text-xs font-bold uppercase tracking-widest text-white/45">
+              <label className="mt-5 block text-xs font-bold uppercase tracking-widest text-white/50">
                 {t("promote.widgets.pickPlaylist", { defaultValue: "Which playlist?" })}
               </label>
               <select
@@ -419,7 +419,7 @@ export function WidgetsDeskPanel() {
           {/* Theme + size */}
           <div className="mt-6 flex flex-wrap items-end gap-6">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-widest text-white/45">
+              <label className="block text-xs font-bold uppercase tracking-widest text-white/50">
                 {t("promote.widgets.theme", { defaultValue: "Look" })}
               </label>
               <div className="mt-2 flex gap-2">
@@ -433,7 +433,7 @@ export function WidgetsDeskPanel() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-widest text-white/45">
+              <label className="block text-xs font-bold uppercase tracking-widest text-white/50">
                 {t("promote.widgets.size", { defaultValue: "Size" })}
               </label>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -457,7 +457,7 @@ export function WidgetsDeskPanel() {
                 const src = embedWidgetSrc(origin, kind, { target, refCode }, theme);
                 return (
                   <div key={sk}>
-                    <div className="mb-1.5 text-xs font-bold uppercase tracking-widest text-white/45">
+                    <div className="mb-1.5 text-xs font-bold uppercase tracking-widest text-white/50">
                       {EMBED_SIZE_LABELS[sk]} · {d.w} × {d.h}
                     </div>
                     <div className="overflow-x-auto pb-1">
@@ -488,7 +488,7 @@ export function WidgetsDeskPanel() {
           {/* The code + one-tap copy */}
           {code && (
             <div className="mt-7">
-              <label className="block text-xs font-bold uppercase tracking-widest text-white/45">
+              <label className="block text-xs font-bold uppercase tracking-widest text-white/50">
                 {t("promote.widgets.codeLabel", { defaultValue: "Your code — paste it where your site goes" })}
               </label>
               <div className="mt-2 flex items-start gap-2">
@@ -510,7 +510,7 @@ export function WidgetsDeskPanel() {
                     : t("promote.widgets.copy", { defaultValue: "Copy code" })}
                 </button>
               </div>
-              <p className="mt-2 text-xs text-white/40">
+              <p className="mt-2 text-xs text-white/50">
                 {t("promote.widgets.codeNote", {
                   defaultValue:
                     t("widgetsDeskPanel.the_size_in_the_code_is_the_size_you_picked"),

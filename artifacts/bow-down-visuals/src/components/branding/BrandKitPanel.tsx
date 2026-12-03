@@ -34,7 +34,7 @@ import i18n from "@/lib/i18n";
 
 const inputCls =
   "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-[#d4af37]/60 focus:outline-none";
-const labelCls = "mb-1.5 block text-[11px] font-black uppercase tracking-widest text-white/40";
+const labelCls = "mb-1.5 block text-[11px] font-black uppercase tracking-widest text-white/50";
 
 export function BrandKitPanel() {
   const { t } = useTranslation();
@@ -296,7 +296,7 @@ export function BrandKitPanel() {
           <button
             type="button"
             aria-label={t("brandKitPanel.removeLine")}
-            className="shrink-0 rounded-lg border border-white/10 p-2 text-white/40 transition hover:border-white/30 hover:text-white"
+            className="shrink-0 rounded-lg border border-white/10 p-2 text-white/50 transition hover:border-white/30 hover:text-white"
             onClick={() => setLines(lines.filter((_, j) => j !== i))}
           >
             <X className="h-4 w-4" />
@@ -355,7 +355,7 @@ export function BrandKitPanel() {
         <h2 className="text-xl font-black text-white">
           {t("brandingKit.brand.title", { defaultValue: "Your brand, in one place" })}
         </h2>
-        <p className="mx-auto mt-1 max-w-xl text-sm text-white/45">
+        <p className="mx-auto mt-1 max-w-xl text-sm text-white/50">
           {t("brandingKit.brand.subtitle", {
             defaultValue:
               "Generate your kit once — logo, colors, fonts, tagline, bio lines and press facts live here, and your editor, intros, press kit and bio page all read from it. No re-uploading, no re-typing.",
@@ -363,7 +363,7 @@ export function BrandKitPanel() {
         </p>
         <span
           className={`mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-widest ${
-            kit ? "border-primary/40 bg-primary/10 text-primary" : "border-white/15 bg-white/[0.03] text-white/40"
+            kit ? "border-primary/40 bg-primary/10 text-primary" : "border-white/15 bg-white/[0.03] text-white/50"
           }`}
         >
           {kit ? <Check className="h-3.5 w-3.5" /> : null}
@@ -486,7 +486,7 @@ export function BrandKitPanel() {
                   type="button"
                   aria-label={t("brandKitPanel.removeColor")}
                   disabled={colors.length <= 1}
-                  className="shrink-0 rounded-lg border border-white/10 p-2 text-white/40 transition hover:border-white/30 hover:text-white disabled:opacity-30"
+                  className="shrink-0 rounded-lg border border-white/10 p-2 text-white/50 transition hover:border-white/30 hover:text-white disabled:opacity-50"
                   onClick={() => setColors(colors.filter((_, j) => j !== i))}
                 >
                   <X className="h-4 w-4" />
@@ -538,7 +538,7 @@ export function BrandKitPanel() {
                   type="button"
                   aria-label={t("brandKitPanel.removeFontPairing")}
                   disabled={fonts.length <= 1}
-                  className="shrink-0 rounded-lg border border-white/10 p-2 text-white/40 transition hover:border-white/30 hover:text-white disabled:opacity-30"
+                  className="shrink-0 rounded-lg border border-white/10 p-2 text-white/50 transition hover:border-white/30 hover:text-white disabled:opacity-50"
                   onClick={() => setFonts(fonts.filter((_, j) => j !== i))}
                 >
                   <X className="h-4 w-4" />
@@ -585,7 +585,7 @@ export function BrandKitPanel() {
             />
           </div>
           {kit.logoPrompt && (
-            <p className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs leading-relaxed text-white/45">
+            <p className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs leading-relaxed text-white/50">
               <span className="font-bold text-white/60">{t("brandingKit.brand.logoConcept", { defaultValue: "Logo concept:" })} </span>
               {kit.logoPrompt}
             </p>
@@ -664,10 +664,10 @@ export function BrandKitPanel() {
           <div className="mt-3 rounded-2xl border border-white/10 p-3">
             {pickerError && <p className="text-xs text-red-300">{pickerError}</p>}
             {!pickerError && libraryImages === null && (
-              <p className="flex items-center gap-2 text-xs text-white/40"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("brandKitPanel.loadingYourLibrary")}</p>
+              <p className="flex items-center gap-2 text-xs text-white/50"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("brandKitPanel.loadingYourLibrary")}</p>
             )}
             {libraryImages !== null && libraryImages.length === 0 && (
-              <p className="text-xs text-white/40">{t("brandingKit.brand.libraryEmpty", { defaultValue: "No images in your library yet — make one in Logo Studio, or paste a URL above." })}</p>
+              <p className="text-xs text-white/50">{t("brandingKit.brand.libraryEmpty", { defaultValue: "No images in your library yet — make one in Logo Studio, or paste a URL above." })}</p>
             )}
             {libraryImages !== null && libraryImages.length > 0 && (
               <div className="flex flex-wrap gap-2">

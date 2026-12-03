@@ -327,7 +327,7 @@ export function GameLinkDesk({ isLight }: { isLight: boolean }) {
                               ? "bg-emerald-500/15 text-emerald-400"
                               : isLight
                                 ? "bg-black/5 text-[#6B5B36]"
-                                : "bg-white/10 text-white/45"
+                                : "bg-white/10 text-white/50"
                           }`}
                         >
                           {link.active ? t("gameLink.activeLabel") : t("gameLink.revokedLabel")}

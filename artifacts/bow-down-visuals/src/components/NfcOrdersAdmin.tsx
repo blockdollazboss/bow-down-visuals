@@ -70,7 +70,7 @@ export function NfcOrdersAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">
           <Nfc className="h-4 w-4 text-primary" />
-          <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+          <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
             NFC card orders
           </p>
         </div>
@@ -96,16 +96,16 @@ export function NfcOrdersAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
       </p>
 
       {loading ? (
-        <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-white/40" /></div>
+        <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-white/50" /></div>
       ) : error ? (
         <p className="text-sm text-red-400">{error}</p>
       ) : orders.length === 0 ? (
-        <p className="text-sm text-white/40">No NFC card orders yet.</p>
+        <p className="text-sm text-white/50">No NFC card orders yet.</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-white/[0.06]">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-white/[0.03] text-left text-xs text-white/40">
+              <tr className="bg-white/[0.03] text-left text-xs text-white/50">
                 <th className="px-3 py-2 font-semibold">Date</th>
                 <th className="px-3 py-2 font-semibold">Customer</th>
                 <th className="px-3 py-2 font-semibold">Style</th>
@@ -121,7 +121,7 @@ export function NfcOrdersAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
                   <td className="px-3 py-2 whitespace-nowrap">{new Date(o.created_at).toLocaleDateString()}</td>
                   <td className="px-3 py-2">
                     <div>{o.full_name}</div>
-                    <div className="text-xs text-white/40">{o.email}</div>
+                    <div className="text-xs text-white/50">{o.email}</div>
                   </td>
                   <td className="px-3 py-2">{nfcStyleByKey(o.card_style)?.label ?? o.card_style}</td>
                   <td className="px-3 py-2">{o.quantity}</td>

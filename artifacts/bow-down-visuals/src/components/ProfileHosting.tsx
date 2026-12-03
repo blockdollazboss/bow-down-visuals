@@ -362,7 +362,7 @@ export default function ProfileHosting({ isLight }: { isLight: boolean }) {
           )}
           <button
             onClick={() => setClientSecret(null)}
-            className="mt-2 w-full text-center text-xs text-white/40 hover:text-white/70"
+            className="mt-2 w-full text-center text-xs text-white/50 hover:text-white/70"
           >
             {t("profileHosting.cancelCheckout")}
           </button>

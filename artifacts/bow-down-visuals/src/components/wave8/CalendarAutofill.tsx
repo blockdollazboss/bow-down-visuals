@@ -236,14 +236,14 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
         </span>
         <div>
           <h2 className="text-xl font-bold">{t("wave8.calendar.panelTitle")}</h2>
-          <p className="text-sm text-white/45">{t("wave8.calendar.panelSub")}</p>
+          <p className="text-sm text-white/50">{t("wave8.calendar.panelSub")}</p>
         </div>
       </div>
 
       {/* controls */}
       <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1fr_auto]">
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-white/40">
+          <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-white/50">
             {t("wave8.calendar.pillarsLabel")}
           </label>
           <input aria-label={t("wave8.calendar.pillarsLabel")}
@@ -256,7 +256,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
           />
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-white/40">
+          <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-white/50">
             {t("wave8.calendar.voiceLabel")}
           </label>
           <input aria-label={t("wave8.calendar.voiceLabel")}
@@ -327,7 +327,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
       {/* week grid */}
       <div className="mt-4">
         {loading ? (
-          <div className="flex items-center justify-center py-10 text-white/40">
+          <div className="flex items-center justify-center py-10 text-white/50">
             <Loader2 className="mr-3 h-5 w-5 animate-spin" aria-hidden="true" />
           </div>
         ) : (
@@ -360,7 +360,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
                       <span className="block text-[11px] font-bold uppercase tracking-widest text-primary/80">
                         {day.label}
                       </span>
-                      <span className="block text-xs text-white/40">{prettyDay(day.date)}</span>
+                      <span className="block text-xs text-white/50">{prettyDay(day.date)}</span>
                     </p>
                     <div className="space-y-2">
                       {daySlots.map((slot) => {                        const bestTime = extractBestTime(slot.notes);
@@ -402,7 +402,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
                               )}
                             </div>
                             {cleanNotes(slot.notes) && (
-                              <p className="mt-1.5 line-clamp-3 pl-5 text-[11px] leading-relaxed text-white/45">
+                              <p className="mt-1.5 line-clamp-3 pl-5 text-[11px] leading-relaxed text-white/50">
                                 {cleanNotes(slot.notes)}
                               </p>
                             )}
@@ -468,7 +468,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
                   <Sparkles className="mr-2 h-5 w-5" aria-hidden="true" />
                   {t("wave8.calendar.planMyWeek")}
                 </Button>
-                <p className="mt-3 text-sm text-white/45">
+                <p className="mt-3 text-sm text-white/50">
                   {t("wave8.calendar.ghostCtaSub")}
                 </p>
               </div>

@@ -270,7 +270,7 @@ export default function Settings() {
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="flex items-center gap-1.5 text-white/40 hover:text-white text-sm transition-colors"
+            className="flex items-center gap-1.5 text-white/50 hover:text-white text-sm transition-colors"
           >
             <ArrowLeft className="h-4 w-4" /> {t("settings.backToDashboard")}
           </Link>

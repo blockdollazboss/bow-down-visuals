@@ -106,12 +106,12 @@ export default function SellerReviewsPanel({
       <h2 className="flex items-center gap-2 text-xl font-black text-white">
         <MessageSquare className="h-5 w-5 text-amber-400" /> {heading}
         {queue && queue.counts.total > 0 && (
-          <span className="text-sm font-bold text-white/40">
+          <span className="text-sm font-bold text-white/50">
             {queue.counts.total} {t("sellerReviewsPanel.total")} {queue.counts.visible} {t("sellerReviewsPanel.live")} {queue.counts.hiddenPendingReview > 0 ? t("sellerReviewsPanel.hiddenpendingreviewHiddenPendingReview", { hiddenPendingReview: queue.counts.hiddenPendingReview }) : ""}
           </span>
         )}
       </h2>
-      <p className="mt-1 max-w-3xl text-xs leading-relaxed text-white/45"> {t("sellerReviewsPanel.everyReviewHereIsFrom")} </p>
+      <p className="mt-1 max-w-3xl text-xs leading-relaxed text-white/50"> {t("sellerReviewsPanel.everyReviewHereIsFrom")} </p>
 
       {loading ? (
         <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-amber-400" /></div>
@@ -160,7 +160,7 @@ export default function SellerReviewsPanel({
 
                 {/* respond */}
                 <div className="mt-4 border-t border-white/10 pt-3">
-                  <label className="text-xs font-black uppercase tracking-wider text-white/45"> {t("sellerReviewsPanel.yourResponse")} {r.sellerResponse ? t("sellerReviewsPanel.liveOnProductPage") : ""}
+                  <label className="text-xs font-black uppercase tracking-wider text-white/50"> {t("sellerReviewsPanel.yourResponse")} {r.sellerResponse ? t("sellerReviewsPanel.liveOnProductPage") : ""}
                   </label>
                   <div className="mt-2 flex flex-wrap items-start gap-2">
                     <textarea
@@ -197,7 +197,7 @@ export default function SellerReviewsPanel({
                     </button>
                   ) : (
                     <div className="flex flex-wrap items-center gap-2">
-                      <Flag className="h-4 w-4 text-white/40" />
+                      <Flag className="h-4 w-4 text-white/50" />
                       <select
                         value={flagReasons[r.id] ?? ""}
                         onChange={(e) => setFlagReasons((p) => ({ ...p, [r.id]: e.target.value }))}

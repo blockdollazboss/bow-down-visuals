@@ -244,7 +244,7 @@ export default function ActionTrackerPanel() {
                 "Not enough data yet. Track income in the Money Tracker or earn on the platform and your real run-rate, goal gap, and pace show up here — computed from your numbers, never invented.",
             })}
           </p>
-          <p className="mt-3 text-xs text-white/40">
+          <p className="mt-3 text-xs text-white/50">
             {t("coachTracker.catalogSoFar", {
               defaultValue: "What your coach can already see: {{songs}} songs · {{releases}} releases · {{products}} store products",
               songs: numbers.platform.songs,
@@ -257,22 +257,22 @@ export default function ActionTrackerPanel() {
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className={cardCls(isLight)}>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("coachTracker.thisMonth", { defaultValue: "This month (tracked)" })}
               </p>
               <p className="mt-2 font-display text-2xl font-black text-emerald-300">{fmtPlanMoney(numbers.currentMonth.incomeCents)}</p>
-              <p className="mt-1 text-xs text-white/45">
+              <p className="mt-1 text-xs text-white/50">
                 {t("coachTracker.netLine", { defaultValue: "Net {{amount}}", amount: fmtPlanMoney(numbers.currentMonth.netCents) })}
               </p>
             </div>
             <div className={cardCls(isLight)}>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("coachTracker.avgMonth", { defaultValue: "Average month" })}
               </p>
               {numbers.trailing.avgMonthlyIncomeCents != null ? (
                 <>
                   <p className="mt-2 font-display text-2xl font-black text-white">{fmtPlanMoney(numbers.trailing.avgMonthlyIncomeCents)}</p>
-                  <p className="mt-1 text-xs text-white/45">
+                  <p className="mt-1 text-xs text-white/50">
                     {t("coachTracker.avgMonthsNote", {
                       defaultValue: "Across your last {{count}} tracked months · net {{amount}}/mo",
                       count: numbers.trailing.monthsCounted,
@@ -287,12 +287,12 @@ export default function ActionTrackerPanel() {
               )}
             </div>
             <div className={cardCls(isLight)}>
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 <PiggyBank className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("coachTracker.platformEarnings", { defaultValue: "Earned on Bow Down Visuals" })}
               </p>
               <p className="mt-2 font-display text-2xl font-black text-primary">{fmtPlanMoney(numbers.platform.earningsCents)}</p>
-              <p className="mt-1 text-xs text-white/45">
+              <p className="mt-1 text-xs text-white/50">
                 {numbers.platform.tipsVb > 0
                   ? t("coachTracker.tipsLine", { defaultValue: "Plus {{vb}} Visual Bucs in stream tips", vb: numbers.platform.tipsVb.toLocaleString("en-US") })
                   : t("coachTracker.allTimeLedger", { defaultValue: "Tracked all-time net: {{amount}}", amount: fmtPlanMoney(numbers.allTimeLedger.netCents) })}
@@ -309,7 +309,7 @@ export default function ActionTrackerPanel() {
             {goal ? (
               <>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-display text-3xl font-black text-white">{fmtPlanMoneyShort(goal.monthlyGoalCents)}<span className="text-base text-white/40">/mo</span></p>
+                  <p className="font-display text-3xl font-black text-white">{fmtPlanMoneyShort(goal.monthlyGoalCents)}<span className="text-base text-white/50">/mo</span></p>
                   {goal.met ? (
                     <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-300">
                       {t("coachTracker.goalMet", { defaultValue: "Your average month already clears it" })}
@@ -412,7 +412,7 @@ export default function ActionTrackerPanel() {
         <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
         {t("coachTracker.itemsTitle", { defaultValue: "Action tracker" })}
         {progress.total > 0 && (
-          <span className="ml-auto text-white/45 normal-case tracking-normal">
+          <span className="ml-auto text-white/50 normal-case tracking-normal">
             {t("coachTracker.progress", { defaultValue: "{{done}} of {{total}} done", done: progress.done, total: progress.total })}
           </span>
         )}
@@ -459,7 +459,7 @@ export default function ActionTrackerPanel() {
                   )}
                 </button>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-semibold ${item.done ? "text-white/40 line-through" : "text-white"}`}>{item.title}</p>
+                  <p className={`text-sm font-semibold ${item.done ? "text-white/50 line-through" : "text-white"}`}>{item.title}</p>
                   <p className="text-[11px] text-white/50">
                     {item.source === "plan"
                       ? t("coachTracker.sourcePlan", { defaultValue: "From your money plan" })
@@ -491,7 +491,7 @@ export default function ActionTrackerPanel() {
                   <button
                     onClick={() => setConfirmDeleteId(item.id)}
                     aria-label={t("coachTracker.deleteItem", { defaultValue: "Remove item" })}
-                    className="shrink-0 rounded-lg border border-white/10 p-1.5 text-white/40 transition hover:border-red-500/50 hover:text-red-300"
+                    className="shrink-0 rounded-lg border border-white/10 p-1.5 text-white/50 transition hover:border-red-500/50 hover:text-red-300"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>

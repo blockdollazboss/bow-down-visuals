@@ -352,10 +352,10 @@ export default function MediaKitBuilder() {
                   {kit.contact ? (
                     <p className="mt-2 text-sm font-semibold text-white">{kit.contact}</p>
                   ) : (
-                    <p className="mt-2 text-xs text-white/40">{t("wave8.mediaKit.contactMissing")}</p>
+                    <p className="mt-2 text-xs text-white/50">{t("wave8.mediaKit.contactMissing")}</p>
                   )}
                   {[kit.stats.genre, kit.stats.artistType, kit.stats.visualStyle].filter(Boolean).length > 0 && (
-                    <p className="mt-2 text-xs text-white/40">
+                    <p className="mt-2 text-xs text-white/50">
                       {[kit.stats.genre, kit.stats.artistType, kit.stats.visualStyle].filter(Boolean).join(" · ")}
                     </p>
                   )}

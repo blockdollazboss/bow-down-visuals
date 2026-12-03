@@ -124,7 +124,7 @@ export default function CatalogImport() {
     "w-full rounded-xl border px-3 py-2 text-sm outline-none transition-colors " +
     (isLight
       ? "border-[#C9A84C]/40 bg-white/70 text-zinc-900 placeholder:text-zinc-400 focus:border-[#C9A84C]"
-      : "border-white/10 bg-white/[0.04] text-white placeholder:text-zinc-500 focus:border-primary/50");
+      : "border-white/10 bg-white/[0.04] text-white placeholder:text-zinc-400 focus:border-primary/50");
   const chip = (tone: "gold" | "dim" | "bad") =>
     "rounded-full border px-2.5 py-0.5 text-[11px] font-bold " +
     (tone === "gold"

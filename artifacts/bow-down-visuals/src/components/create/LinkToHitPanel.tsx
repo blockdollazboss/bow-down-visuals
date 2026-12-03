@@ -174,7 +174,7 @@ export default function LinkToHitPanel() {
 
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("linkToHit.urlLabel", { defaultValue: "Social link (TikTok / IG / YouTube)" })}
             </label>
             <input aria-label={t("linkToHit.urlLabel", { defaultValue: "Social link (TikTok / IG / YouTube)" })} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" className={`${inputClass} mt-1.5`} maxLength={500} />
@@ -183,7 +183,7 @@ export default function LinkToHitPanel() {
             </p>
           </div>
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("linkToHit.uploadLabel", { defaultValue: "Or upload the video (most reliable)" })}
             </label>
             <label className={`mt-1.5 flex cursor-pointer items-center gap-2 rounded-xl border border-dashed px-4 py-3 text-sm transition ${hasUpload ? "border-primary/60 text-primary" : "border-white/15 text-white/55 hover:border-white/30"}`}>
@@ -193,7 +193,7 @@ export default function LinkToHitPanel() {
             </label>
           </div>
           <div className="md:col-span-2">
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("linkToHit.descLabel", { defaultValue: "Describe the video" })}
             </label>
             <textarea aria-label={t("linkToHit.descLabel", { defaultValue: "Describe the video" })} value={description} onChange={(e) => setDescription(e.target.value)}
@@ -201,7 +201,7 @@ export default function LinkToHitPanel() {
               className={`${inputClass} mt-1.5 min-h-[80px] resize-y`} maxLength={1000} />
           </div>
           <div className="md:col-span-2">
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("linkToHit.commentsLabel", { defaultValue: "Paste the comments (the song is written from these)" })}
             </label>
             <div className="flex gap-2 mt-1.5 mb-2">
@@ -219,7 +219,7 @@ export default function LinkToHitPanel() {
                 {comments.map((c, i) => (
                   <span key={i} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/75">
                     <span className="truncate max-w-[280px]">“{c}”</span>
-                    <button type="button" onClick={() => setComments((prev) => prev.filter((_, idx) => idx !== i))} className="text-white/40 hover:text-white" aria-label="Remove">
+                    <button type="button" onClick={() => setComments((prev) => prev.filter((_, idx) => idx !== i))} className="text-white/50 hover:text-white" aria-label="Remove">
                       <X className="h-3 w-3" />
                     </button>
                   </span>
@@ -228,7 +228,7 @@ export default function LinkToHitPanel() {
             )}
           </div>
           <div className="md:col-span-2">
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("linkToHit.genreLabel", { defaultValue: "Song genre — your call" })}
             </label>
             <div className="flex flex-wrap gap-2 mt-1.5">
@@ -264,7 +264,7 @@ export default function LinkToHitPanel() {
               {pkg.source.thumbnail && <img src={pkg.source.thumbnail} alt="" className="h-16 w-16 rounded-xl object-cover" />}
               <div>
                 <p className="text-sm font-bold text-white">{pkg.source.title}</p>
-                {pkg.source.author && <p className="text-xs text-white/45">{pkg.source.author}</p>}
+                {pkg.source.author && <p className="text-xs text-white/50">{pkg.source.author}</p>}
               </div>
             </div>
           )}
@@ -285,7 +285,7 @@ export default function LinkToHitPanel() {
             <div className="space-y-2.5">
               {pkg.segments.map((seg, i) => (
                 <div key={i} className={`rounded-xl border p-4 ${seg.type === "generated" ? (isLight ? "border-[#C9A84C] bg-[#F7ECD2] shadow-[0_0_0_1px_#C9A84C,0_10px_28px_rgba(201,168,76,0.22)]" : "border-primary bg-primary/[0.16] shadow-[0_0_0_1px_rgba(212,175,55,0.55)]") : "border-white/10 bg-black/40"}`}>
-                  <p className={`text-[10px] font-black uppercase tracking-widest mb-1 ${seg.type === "generated" ? "text-primary" : "text-white/45"}`}>
+                  <p className={`text-[10px] font-black uppercase tracking-widest mb-1 ${seg.type === "generated" ? "text-primary" : "text-white/50"}`}>
                     {seg.type === "generated"
                       ? t("linkToHit.segGenerated", { defaultValue: "AI roast insert" })
                       : t("linkToHit.segSource", { defaultValue: "Your clip" })}
@@ -308,7 +308,7 @@ export default function LinkToHitPanel() {
               </button>
             </div>
             <p className="text-lg font-black text-white mb-3">“{pkg.songTitle}”</p>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/40 mb-1">{t("linkToHit.hook", { defaultValue: "Hook" })}</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/50 mb-1">{t("linkToHit.hook", { defaultValue: "Hook" })}</p>
             <p className="text-sm font-bold text-primary mb-4">{pkg.hook}</p>
             <p className="text-sm text-white/80 whitespace-pre-wrap leading-relaxed">{pkg.songLyrics}</p>
             <p className="mt-4 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-[11px] text-white/50 leading-relaxed">

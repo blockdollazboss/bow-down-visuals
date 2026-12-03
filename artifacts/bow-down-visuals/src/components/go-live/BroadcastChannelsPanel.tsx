@@ -117,7 +117,7 @@ export default function BroadcastChannelsPanel() {
       </div>
 
       {channelsState === "loading" && (
-        <div className="flex items-center gap-2 text-sm text-white/40">
+        <div className="flex items-center gap-2 text-sm text-white/50">
           <Loader2 className="h-4 w-4 animate-spin text-amber-400" /> {t("broadcast.loadingChannels")}
         </div>
       )}
@@ -167,7 +167,7 @@ export default function BroadcastChannelsPanel() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="font-bold">{c.name}</p>
-                    <p className="text-xs text-white/40">
+                    <p className="text-xs text-white/50">
                       {t("broadcast.byCreator", { name: c.creator?.displayName ?? t("broadcast.creatorFallback") })} · {c.memberCount} {t(c.memberCount === 1 ? "broadcast.memberOne" : "broadcast.memberOther")}
                       {c.description ? ` · ${c.description}` : ""}
                     </p>
@@ -234,9 +234,9 @@ export default function BroadcastChannelsPanel() {
             {t("broadcast.inboxError")} <button type="button" onClick={() => void loadInbox()} className="font-bold underline">{t("broadcast.tryAgain")}</button>
           </div>
         ) : inboxState === "loading" ? (
-          <p className="mt-3 inline-flex items-center gap-2 text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin text-amber-400" /> {t("broadcast.loadingInbox")}</p>
+          <p className="mt-3 inline-flex items-center gap-2 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin text-amber-400" /> {t("broadcast.loadingInbox")}</p>
         ) : inbox.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 text-sm text-white/40">{t("broadcast.inboxEmpty")}</p>
+          <p className="mt-3 rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 text-sm text-white/50">{t("broadcast.inboxEmpty")}</p>
         ) : (
           <ul className="mt-3 space-y-3">
             {inbox.map((p) => (

@@ -179,7 +179,7 @@ export default function CreditHistory() {
 
         {/* Back + title */}
         <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="flex items-center gap-1.5 text-white/40 hover:text-white text-sm transition-colors">
+          <Link href="/dashboard" className="flex items-center gap-1.5 text-white/50 hover:text-white text-sm transition-colors">
             <ArrowLeft className="h-4 w-4" />{t("credit-history.dashboard")}</Link>
         </div>
 
@@ -283,11 +283,11 @@ export default function CreditHistory() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-white/10 bg-white/[0.03]">
-                        <th className="text-left px-4 py-3 text-white/40 font-medium">{t("credit-history.date")}</th>
-                        <th className="text-left px-4 py-3 text-white/40 font-medium">{t("credit-history.pack")}</th>
-                        <th className="text-left px-4 py-3 text-white/40 font-medium">{t("credit-history.visual_bucs_added")}</th>
-                        <th className="text-left px-4 py-3 text-white/40 font-medium">{t("credit-history.amount_paid")}</th>
-                        <th className="text-left px-4 py-3 text-white/40 font-medium">{t("credit-history.status")}</th>
+                        <th className="text-left px-4 py-3 text-white/50 font-medium">{t("credit-history.date")}</th>
+                        <th className="text-left px-4 py-3 text-white/50 font-medium">{t("credit-history.pack")}</th>
+                        <th className="text-left px-4 py-3 text-white/50 font-medium">{t("credit-history.visual_bucs_added")}</th>
+                        <th className="text-left px-4 py-3 text-white/50 font-medium">{t("credit-history.amount_paid")}</th>
+                        <th className="text-left px-4 py-3 text-white/50 font-medium">{t("credit-history.status")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -334,7 +334,7 @@ export default function CreditHistory() {
               {usage.length === 0 ? (
                 <div className="rounded-xl bg-[#0a0a0a] border border-white/10 p-8 text-center space-y-3">
                   <div className="mx-auto h-14 w-14 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center">
-                    <TrendingDown className="h-7 w-7 text-white/40" aria-hidden />
+                    <TrendingDown className="h-7 w-7 text-white/50" aria-hidden />
                   </div>
                   <p className="text-white font-black text-lg">{t("credit-history.no_visual_buc_activity_yet_start")}</p>
                   <p className="text-white/50 text-sm max-w-xs mx-auto leading-relaxed">
@@ -352,10 +352,10 @@ export default function CreditHistory() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-white/10 bg-white/[0.03]">
-                        <th className="text-left px-4 py-3 text-white/40 font-medium">{t("credit-history.date")}</th>
-                        <th className="text-left px-4 py-3 text-white/40 font-medium">{t("credit-history.action")}</th>
-                        <th className="text-left px-4 py-3 text-white/40 font-medium">{t("credit-history.type")}</th>
-                        <th className="text-left px-4 py-3 text-white/40 font-medium">{t("credit-history.amount")}</th>
+                        <th className="text-left px-4 py-3 text-white/50 font-medium">{t("credit-history.date")}</th>
+                        <th className="text-left px-4 py-3 text-white/50 font-medium">{t("credit-history.action")}</th>
+                        <th className="text-left px-4 py-3 text-white/50 font-medium">{t("credit-history.type")}</th>
+                        <th className="text-left px-4 py-3 text-white/50 font-medium">{t("credit-history.amount")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -378,7 +378,7 @@ export default function CreditHistory() {
                                   d.tone === "credit"
                                     ? "bg-green-500/10 text-green-400 border-green-500/20"
                                     : d.tone === "free"
-                                      ? "bg-white/[0.04] text-white/40 border-white/10"
+                                      ? "bg-white/[0.04] text-white/50 border-white/10"
                                       : "bg-white/[0.04] text-white/60 border-white/10"
                                 }`}
                               >

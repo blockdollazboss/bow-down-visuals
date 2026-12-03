@@ -479,12 +479,12 @@ export default function PressKitBuilder() {
                   }`}
                 >
                   <div className="font-medium text-sm truncate">{k.artist_name}</div>
-                  <div className={`text-xs truncate ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>/press/{k.handle}</div>
+                  <div className={`text-xs truncate ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>/press/{k.handle}</div>
                 </button>
               ))}
               {kitsError && kits.length === 0 ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className={`text-sm ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>{t("press-kit.kitsLoadError", { defaultValue: "Couldn't load your press kits — your kits are safe, this just couldn't reach them." })}</p>
+                  <p className={`text-sm ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>{t("press-kit.kitsLoadError", { defaultValue: "Couldn't load your press kits — your kits are safe, this just couldn't reach them." })}</p>
                   <button
                     type="button"
                     onClick={() => setSourcesRetryNonce((n) => n + 1)}
@@ -581,7 +581,7 @@ export default function PressKitBuilder() {
                       {selectedKit.press_quotes.map((q, i) => (
                         <blockquote key={i} className="border-l-2 border-[#d4af37]/50 pl-4 text-sm">
                           <p className="text-white/80 italic">“{q.quote}”</p>
-                          <cite className="text-white/40 not-italic">— {q.source}</cite>
+                          <cite className="text-white/50 not-italic">— {q.source}</cite>
                         </blockquote>
                       ))}
                     </div>
@@ -635,7 +635,7 @@ export default function PressKitBuilder() {
                     {importingBrand ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Fingerprint className="h-4 w-4 mr-2" />}
                     {t("press-kit.brandKit.import", { defaultValue: "Import from my brand kit" })}
                   </Button>
-                  {brandImportNote && <span className={`text-xs ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>{brandImportNote}</span>}
+                  {brandImportNote && <span className={`text-xs ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>{brandImportNote}</span>}
                   {brandImportNote && brandImportNeedsKit && (
                     <Link
                       href="/branding-kit"
@@ -715,7 +715,7 @@ export default function PressKitBuilder() {
                       <Input value={a} onChange={(e) => setAchievements((l) => l.map((x, j) => (j === i ? e.target.value : x)))}
                              placeholder={t("press-kit.placeholders.achievement")} className={inputCls} />
                       <Button size="sm" variant="ghost" onClick={() => setAchievements((l) => l.filter((_, j) => j !== i))}
-                              className="text-white/40 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>
+                              className="text-white/50 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   ))}
                   <Button size="sm" variant="outline" onClick={() => setAchievements((l) => [...l, ""])}
@@ -733,7 +733,7 @@ export default function PressKitBuilder() {
                              onChange={(e) => setQuotes((l) => l.map((x, j) => (j === i ? { ...x, source: e.target.value } : x)))}
                              className={`${inputCls} max-w-[160px]`} />
                       <Button size="sm" variant="ghost" onClick={() => setQuotes((l) => l.filter((_, j) => j !== i))}
-                              className="text-white/40 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>
+                              className="text-white/50 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   ))}
                   <Button size="sm" variant="outline" onClick={() => setQuotes((l) => [...l, { quote: "", source: "" }])}
@@ -751,7 +751,7 @@ export default function PressKitBuilder() {
                              onChange={(e) => setTracks((l) => l.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))}
                              className={inputCls} />
                       <Button size="sm" variant="ghost" onClick={() => setTracks((l) => l.filter((_, j) => j !== i))}
-                              className="text-white/40 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>
+                              className="text-white/50 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   ))}
                   <Button size="sm" variant="outline" onClick={() => setTracks((l) => [...l, { title: "", url: "" }])}

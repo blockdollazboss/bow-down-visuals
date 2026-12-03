@@ -393,7 +393,7 @@ export function PromoCardsPanel() {
               <span className={`block text-sm font-black ${style === id ? "text-primary" : "text-white/80"}`}>
                 {styleLabel(id)}
               </span>
-              <span className="mt-0.5 block text-[11px] leading-tight text-white/40">
+              <span className="mt-0.5 block text-[11px] leading-tight text-white/50">
                 {t(`hubSpine.promoCards.styleBlurb.${id}`)}
               </span>
             </button>
@@ -463,7 +463,7 @@ export function PromoCardsPanel() {
           {coverArt && (
             <div className="mt-2 flex items-center gap-2">
               <img src={coverArt} alt="" className="h-10 w-10 rounded-lg border border-white/10 object-cover" />
-              <span className="text-xs text-white/40">{t("hubSpine.promoCards.coverPreview")}</span>
+              <span className="text-xs text-white/50">{t("hubSpine.promoCards.coverPreview")}</span>
             </div>
           )}
         </div>
@@ -580,7 +580,7 @@ export function PromoCardsPanel() {
             <History className="h-4 w-4 text-primary" /> {t("hubSpine.promoCards.historyTitle")}
           </p>
           {historyState === "ready" && history.length > 0 && (
-            <span className="text-xs font-bold text-white/40">{history.length}</span>
+            <span className="text-xs font-bold text-white/50">{history.length}</span>
           )}
         </div>
 
@@ -605,7 +605,7 @@ export function PromoCardsPanel() {
         )}
 
         {historyState === "ready" && history.length === 0 && (
-          <p className="rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white/45">
+          <p className="rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white/50">
             {t("hubSpine.promoCards.historyEmpty")}
           </p>
         )}

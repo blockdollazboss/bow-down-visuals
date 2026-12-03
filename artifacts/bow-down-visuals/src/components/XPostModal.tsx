@@ -212,10 +212,10 @@ export function XPostModal({ open, onClose, videoUrl, accounts }: Props) {
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <XIcon className="h-5 w-5 text-white" /> Post to X
             </h3>
-            <p className="text-xs text-white/40 mt-1">{xPostCost} Visual Bucs · {videoUrl ? "posts with your video attached" : "text post to your timeline"}</p>
+            <p className="text-xs text-white/50 mt-1">{xPostCost} Visual Bucs · {videoUrl ? "posts with your video attached" : "text post to your timeline"}</p>
           </div>
           {!publishing && (
-            <button onClick={onClose} className="text-white/40 hover:text-white transition-colors" aria-label="Close">
+            <button onClick={onClose} className="text-white/50 hover:text-white transition-colors" aria-label="Close">
               <CloseIcon className="h-5 w-5" />
             </button>
           )}
@@ -237,7 +237,7 @@ export function XPostModal({ open, onClose, videoUrl, accounts }: Props) {
                 View on X <ExternalLink className="h-3.5 w-3.5" />
               </a>
             ) : (
-              <p className="text-xs text-white/40">Posted — check your X profile.</p>
+              <p className="text-xs text-white/50">Posted — check your X profile.</p>
             )}
             <div>
               <Button onClick={onClose} className="bg-primary hover:bg-primary/90 text-black font-bold">
@@ -273,7 +273,7 @@ export function XPostModal({ open, onClose, videoUrl, accounts }: Props) {
                     href="/hooks"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] text-white/40 hover:text-primary transition-colors"
+                    className="inline-flex items-center gap-1 text-[11px] text-white/50 hover:text-primary transition-colors"
                   >
                     <Gauge className="h-3 w-3" /> Score it
                   </a>

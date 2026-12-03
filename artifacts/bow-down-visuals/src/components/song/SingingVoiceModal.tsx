@@ -259,7 +259,7 @@ export function SingingVoiceModal({ open, onClose, source, onConverted }: Singin
                   {t("singingVoice.costBadge", { defaultValue: "{{cost}} VB", cost: CREDIT_COST })}
                 </span>
               </p>
-              <p className="text-xs text-white/40 truncate">“{source.title}”</p>
+              <p className="text-xs text-white/50 truncate">“{source.title}”</p>
             </div>
           </div>
           <button
@@ -317,11 +317,11 @@ export function SingingVoiceModal({ open, onClose, source, onConverted }: Singin
             <>
               {/* Voice choice */}
               <div>
-                <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">
+                <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">
                   {t("singingVoice.voiceLabel", { defaultValue: "Choose a singing voice" })}
                 </p>
                 {checking ? (
-                  <div className="flex items-center gap-2 text-xs text-white/40">
+                  <div className="flex items-center gap-2 text-xs text-white/50">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     {t("singingVoice.loadingVoices", { defaultValue: "Loading voices…" })}
                   </div>
@@ -339,7 +339,7 @@ export function SingingVoiceModal({ open, onClose, source, onConverted }: Singin
                         }`}
                       >
                         <p className="font-bold text-white text-sm">{v.name}</p>
-                        <p className="text-xs text-white/40 mt-0.5">{v.style}</p>
+                        <p className="text-xs text-white/50 mt-0.5">{v.style}</p>
                       </button>
                     ))}
                   </div>
@@ -349,7 +349,7 @@ export function SingingVoiceModal({ open, onClose, source, onConverted }: Singin
               {/* Strength */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-bold text-white/40 uppercase tracking-wider">
+                  <p className="text-xs font-bold text-white/50 uppercase tracking-wider">
                     {t("singingVoice.strengthLabel", { defaultValue: "Voice strength" })}
                   </p>
                   <span className="text-xs text-white/60 font-mono">{strength}%</span>
@@ -395,7 +395,7 @@ export function SingingVoiceModal({ open, onClose, source, onConverted }: Singin
               <p className="font-bold text-white">
                 {t("singingVoice.working", { defaultValue: "Converting vocals… ({status})", status: jobStatus })}
               </p>
-              <p className="text-sm text-white/40 mt-1">
+              <p className="text-sm text-white/50 mt-1">
                 {t("singingVoice.workingNote", { defaultValue: "This runs on the server — safe to close this window." })}
               </p>
             </div>

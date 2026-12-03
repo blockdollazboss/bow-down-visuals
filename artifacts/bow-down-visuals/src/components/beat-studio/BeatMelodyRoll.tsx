@@ -211,7 +211,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
     ? "border-[#c9a84c]/25 bg-[#8a6d2f]/[0.04]"
     : "border-white/10 bg-black/30";
   const labelCls = isLight ? "text-[#4A3B22]/70" : "text-white/60";
-  const dimCls = isLight ? "text-[#4A3B22]/50" : "text-white/40";
+  const dimCls = isLight ? "text-[#4A3B22]/50" : "text-white/50";
   const tabOff = isLight
     ? "border-[#c9a84c]/30 text-[#4A3B22] hover:border-[#c9a84c]/60"
     : "border-white/15 text-white/60 hover:border-white/30 hover:text-white";

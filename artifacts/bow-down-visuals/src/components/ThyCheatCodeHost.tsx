@@ -165,7 +165,7 @@ export function ThyCheatCodeHost() {
             onClick={dismiss}
             aria-label="Hide Thy Cheat Code's tips for this page"
             title="Hide for this page"
-            className="shrink-0 p-1.5 text-neutral-500 transition hover:bg-white/10 hover:text-white"
+            className="shrink-0 p-1.5 text-neutral-400 transition hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -234,7 +234,7 @@ export function ThyCheatCodeHost() {
               WALK ME THROUGH IT
             </button>
           )}
-          <p className="tcc-accent ml-auto hidden text-xs text-neutral-500 sm:block">
+          <p className="tcc-accent ml-auto hidden text-xs text-neutral-400 sm:block">
             I&apos;M ON EVERY PAGE — I&apos;VE GOT YOU.
           </p>
         </div>

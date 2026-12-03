@@ -566,7 +566,7 @@ export function ScreenRecorderPanel({
       <div className="space-y-4">
         {/* header row: free badge */}
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] text-white/40 leading-relaxed">{tr("subtitle")}</p>
+          <p className="text-[11px] text-white/50 leading-relaxed">{tr("subtitle")}</p>
           <span className="shrink-0 text-[10px] font-black uppercase tracking-widest text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-full px-2.5 py-1">
             {tr("freeBadge")}
           </span>
@@ -744,7 +744,7 @@ export function ScreenRecorderPanel({
 
             {/* mic meter */}
             <div className="flex items-center gap-2">
-              <Mic className="h-3.5 w-3.5 text-white/40 shrink-0" />
+              <Mic className="h-3.5 w-3.5 text-white/50 shrink-0" />
               <div className="h-1.5 flex-1 rounded-full bg-white/10 overflow-hidden">
                 <div ref={meterFillRef} className="h-full rounded-full bg-primary transition-[width] duration-100" style={{ width: "0%" }} />
               </div>
@@ -775,7 +775,7 @@ export function ScreenRecorderPanel({
             <span key={countdown} className="text-6xl font-black text-primary tabular-nums animate-ping" style={{ animationIterationCount: 1, animationDuration: "0.9s" }}>
               {countdown}
             </span>
-            <p className="text-xs text-white/40 font-bold">{tr("getReady")}</p>
+            <p className="text-xs text-white/50 font-bold">{tr("getReady")}</p>
           </div>
         )}
 
@@ -791,7 +791,7 @@ export function ScreenRecorderPanel({
                 <p className="text-2xl font-black text-white tabular-nums">{formatClock(elapsedSec)}</p>
               </div>
               <div className="flex items-center gap-2">
-                <Mic className="h-3.5 w-3.5 text-white/40 shrink-0" />
+                <Mic className="h-3.5 w-3.5 text-white/50 shrink-0" />
                 <div className="h-1.5 w-20 rounded-full bg-white/10 overflow-hidden">
                   <div ref={meterFillRef} className="h-full rounded-full bg-primary transition-[width] duration-100" style={{ width: "0%" }} />
                 </div>
@@ -836,8 +836,8 @@ export function ScreenRecorderPanel({
               <video src={reviewUrl} controls playsInline className="w-full aspect-video" />
             </div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] text-white/40 font-mono truncate">{reviewName}</p>
-              <p className="text-[11px] text-white/40 tabular-nums shrink-0">{formatClock(reviewDuration)}</p>
+              <p className="text-[11px] text-white/50 font-mono truncate">{reviewName}</p>
+              <p className="text-[11px] text-white/50 tabular-nums shrink-0">{formatClock(reviewDuration)}</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -868,7 +868,7 @@ export function ScreenRecorderPanel({
             <button
               type="button"
               onClick={fullReset}
-              className="w-full rounded-xl px-4 py-2 text-xs font-bold text-white/40 hover:text-white transition-colors"
+              className="w-full rounded-xl px-4 py-2 text-xs font-bold text-white/50 hover:text-white transition-colors"
             >
               {tr("recordAgain")}
             </button>

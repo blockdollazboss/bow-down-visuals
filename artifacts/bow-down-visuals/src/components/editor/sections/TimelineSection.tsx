@@ -101,7 +101,7 @@ export function TimelineSection({
   }
 
   const transportButton =
-    "flex items-center justify-center h-7 w-7 rounded-md border border-white/[0.08] bg-white/[0.03] text-white/55 hover:text-white hover:bg-white/5 transition-colors shrink-0 disabled:opacity-30";
+    "flex items-center justify-center h-7 w-7 rounded-md border border-white/[0.08] bg-white/[0.03] text-white/55 hover:text-white hover:bg-white/5 transition-colors shrink-0 disabled:opacity-50";
 
   return (
     <div className="space-y-5">
@@ -136,7 +136,7 @@ export function TimelineSection({
                 type="button"
                 onClick={onTogglePlay}
                 disabled={approvedScenes.length === 0}
-                className="flex items-center justify-center h-8 w-8 rounded-lg bg-primary/20 hover:bg-primary/30 border border-primary/30 transition-colors text-primary disabled:opacity-30 shrink-0"
+                className="flex items-center justify-center h-8 w-8 rounded-lg bg-primary/20 hover:bg-primary/30 border border-primary/30 transition-colors text-primary disabled:opacity-50 shrink-0"
                 title={isPlaying ? t("timelineSection.pauseTitle") : t("timelineSection.playTitle")}
               >
                 {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -148,9 +148,9 @@ export function TimelineSection({
         {approvedScenes.length === 0 ? (
           <div className="py-8 text-center space-y-3">
             <div className="flex justify-center">
-              <Film className="h-8 w-8 text-white/10" />
+              <Film className="h-8 w-8 text-white/50" />
             </div>
-            <p className="text-sm text-white/40">{t("timelineSection.emptyTitle")}</p>
+            <p className="text-sm text-white/50">{t("timelineSection.emptyTitle")}</p>
             <p className="text-[11px] text-white/50">{t("timelineSection.emptyNote")}</p>
             <button
               type="button"
@@ -167,7 +167,7 @@ export function TimelineSection({
             {engineState && (
               <div className="px-1 pt-1 pb-3">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-mono text-white/40 tabular-nums">
+                  <span className="text-[10px] font-mono text-white/50 tabular-nums">
                     {fmtSecs(currentTime)} / {fmtSecs(totalDuration)}
                   </span>
                   <span className={`text-[10px] font-bold ${isPlaying ? "text-primary" : "text-white/50"}`}>
@@ -271,7 +271,7 @@ export function TimelineSection({
                         /* Simple mode: read-only summary — AI already picked
                          * the transition, no tuning controls exposed. */
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] text-white/40 font-mono px-1.5 py-1">
+                          <span className="text-[10px] text-white/50 font-mono px-1.5 py-1">
                             {TRANSITION_LABEL_KEYS[transition] ? t(TRANSITION_LABEL_KEYS[transition]) : transition}
                             {transition !== "Cut" ? ` · ${transitionDuration}s` : ""}
                           </span>
@@ -294,7 +294,7 @@ export function TimelineSection({
                               value={String(transitionDuration)}
                               onChange={e => setClipTransitionDuration(scene.id, Number(e.target.value))}
                               onClick={e => e.stopPropagation()}
-                              className="text-[10px] text-white/40 bg-black/50 border border-white/[0.08] rounded-md px-1.5 py-1 focus:outline-none focus:border-primary/40"
+                              className="text-[10px] text-white/50 bg-black/50 border border-white/[0.08] rounded-md px-1.5 py-1 focus:outline-none focus:border-primary/40"
                             >
                               {["0.5", "1.0", "1.5", "2.0", "2.5", "3.0"].map(v => (
                                 <option key={v} value={v}>{v}s</option>

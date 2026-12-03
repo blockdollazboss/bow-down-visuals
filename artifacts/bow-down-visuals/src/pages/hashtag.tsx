@@ -151,7 +151,7 @@ function MediaTile({ m, kind }: { m: TaggedMedia; kind: "short" | "video" | "tra
       <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-zinc-900">
         {thumb
           ? <img src={thumb} alt={m.title} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
-          : <div className="flex h-full w-full items-center justify-center"><Music2 className="h-8 w-8 text-white/15" /></div>}
+          : <div className="flex h-full w-full items-center justify-center"><Music2 className="h-8 w-8 text-white/50" /></div>}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 pt-6">
           <p className="truncate text-xs font-bold text-white">{m.title}</p>
           <p className="text-[11px] text-primary">@{m.creator.display_name}</p>

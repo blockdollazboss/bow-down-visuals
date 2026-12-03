@@ -104,15 +104,15 @@ function TallyBar({ battle, isLight }: { battle: LiveBattle; isLight: boolean })
           <p className="truncate">{ch?.display_name ?? t("wave9.liveBattlesPanel.challengerFallback")}</p>
           <p className={`text-2xl font-black ${isLight ? "text-[#7A5A12]" : "text-amber-300"}`}>
             {battle.tally.challenger}
-            <span className={`ml-1 text-xs font-bold ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{share.challenger}%</span>
+            <span className={`ml-1 text-xs font-bold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{share.challenger}%</span>
           </p>
         </div>
-        <div className={`self-center text-xs font-black uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{t("wave9.liveBattlesPanel.vsLabel")}</div>
+        <div className={`self-center text-xs font-black uppercase tracking-widest ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{t("wave9.liveBattlesPanel.vsLabel")}</div>
         <div className="min-w-0 flex-1 text-right">
           <p className="truncate">{op?.display_name ?? t("wave9.liveBattlesPanel.opponentFallback")}</p>
           <p className={`text-2xl font-black ${isLight ? "text-[#7A5A12]" : "text-amber-300"}`}>
             {battle.tally.opponent}
-            <span className={`ml-1 text-xs font-bold ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{share.opponent}%</span>
+            <span className={`ml-1 text-xs font-bold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{share.opponent}%</span>
           </p>
         </div>
       </div>
@@ -124,7 +124,7 @@ function TallyBar({ battle, isLight }: { battle: LiveBattle; isLight: boolean })
         <div className="h-full bg-gradient-to-r from-amber-300 to-yellow-600 transition-all duration-500" style={{ width: `${share.challenger}%` }} />
         <div className={`h-full flex-1 ${isLight ? "bg-zinc-700/70" : "bg-white/35"}`} />
       </div>
-      <p className={`mt-1.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+      <p className={`mt-1.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t("wave9.liveBattlesPanel.tallyTotal", { total: battle.tally.total, voteWord: battle.tally.total === 1 ? t("wave9.liveBattlesPanel.voteSingular") : t("wave9.liveBattlesPanel.votePlural") })}
         {battle.status === "live" && battle.current_round ? t("wave9.liveBattlesPanel.roundSuffix", { round: battle.current_round, count: battle.round_count }) : ""}
       </p>

@@ -124,7 +124,7 @@ export default function FanGraphTab() {
 
   const stat = (label: string, value: number) => (
     <div className={cardClass}>
-      <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40">
+      <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/50">
         <Users className="h-3.5 w-3.5" />
         {label}
       </p>
@@ -150,7 +150,7 @@ export default function FanGraphTab() {
         {stat(t("email-list.fan_graph_buyers"), summary.buyers)}
       </div>
       {(summary.totalSpentUsdCents > 0 || summary.totalSpentVb > 0) && (
-        <p className="mt-3 text-center text-xs text-white/40">
+        <p className="mt-3 text-center text-xs text-white/50">
           {t("email-list.fan_graph_spent_label")}: {usd(summary.totalSpentUsdCents)}
           {summary.totalSpentVb > 0 ? ` · ${summary.totalSpentVb.toLocaleString()} Visual Bucs` : ""}
         </p>
@@ -193,7 +193,7 @@ export default function FanGraphTab() {
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : fans.length === 0 ? (
-          <p className="py-8 text-center text-sm text-white/45">{t("email-list.fan_graph_empty")}</p>
+          <p className="py-8 text-center text-sm text-white/50">{t("email-list.fan_graph_empty")}</p>
         ) : (
           <div className="divide-y divide-white/5">
             {fans.map((f) => (
@@ -207,13 +207,13 @@ export default function FanGraphTab() {
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{f.displayName ?? f.email ?? f.id}</p>
-                  {f.displayName && f.email && <p className="truncate text-xs text-white/40">{f.email}</p>}
+                  {f.displayName && f.email && <p className="truncate text-xs text-white/50">{f.email}</p>}
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     {f.follows && badge(t("email-list.fan_graph_follows_badge"), "border-primary/30 bg-primary/10 text-primary")}
                     {f.subscribed &&
                       badge(t("email-list.fan_graph_subscribed_badge"), "border-emerald-400/30 bg-emerald-400/10 text-emerald-300")}
                     {f.unsubscribed &&
-                      badge(t("email-list.fan_graph_unsubscribed_badge"), "border-white/15 bg-white/5 text-white/40")}
+                      badge(t("email-list.fan_graph_unsubscribed_badge"), "border-white/15 bg-white/5 text-white/50")}
                     {f.member &&
                       badge(
                         `${t("email-list.fan_graph_member_badge")}${f.member.tierName ? ` · ${f.member.tierName}` : ""}`,
@@ -229,7 +229,7 @@ export default function FanGraphTab() {
                     </p>
                   )}
                   {f.lastActivityAt && (
-                    <p className="text-xs text-white/40">
+                    <p className="text-xs text-white/50">
                       {t("email-list.fan_graph_last_active")}:{" "}
                       {new Date(f.lastActivityAt).toLocaleDateString(i18n.language)}
                     </p>

@@ -351,7 +351,7 @@ export function VideoCallDock(props: {
 
       {phase.kind === "idle" && props.activeConversationId && props.activeStatus === "inbox" && (
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-          <p className="text-xs text-white/40">{t("videoCallDock.videoIsPeerToPeer")}</p>
+          <p className="text-xs text-white/50">{t("videoCallDock.videoIsPeerToPeer")}</p>
           <button type="button" onClick={() => { void startCall(); }}
             data-testid="video-call-button"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#e8c86a] px-4 py-1.5 text-sm font-bold text-black transition hover:bg-[#f2d67c]">
@@ -360,7 +360,7 @@ export function VideoCallDock(props: {
       )}
       {phase.kind === "idle" && props.activeConversationId && props.activeStatus !== "inbox" && (
         <div className="border-b border-white/10 px-4 py-2.5" data-testid="video-call-gated-note">
-          <p className="text-xs text-white/40">{t("videoCallDock.videoCallsOpenOnceYou")}</p>
+          <p className="text-xs text-white/50">{t("videoCallDock.videoCallsOpenOnceYou")}</p>
         </div>
       )}
 

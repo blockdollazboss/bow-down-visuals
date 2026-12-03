@@ -887,8 +887,8 @@ export default function MyShop() {
                   }`}
                 >
                   <div className="font-bold text-sm">{s.name}</div>
-                  <div className="text-xs text-white/40 font-mono">/shop/{s.handle}</div>
-                  <div className="text-xs text-white/40 mt-1">{t("myShop.productCount", { count: s.product_count ?? 0 })}</div>
+                  <div className="text-xs text-white/50 font-mono">/shop/{s.handle}</div>
+                  <div className="text-xs text-white/50 mt-1">{t("myShop.productCount", { count: s.product_count ?? 0 })}</div>
                 </button>
               ))}
             </aside>
@@ -965,7 +965,7 @@ export default function MyShop() {
                       <div className="mt-1 flex items-center gap-2">
                         <input id="myshop-accent-color" type="color" value={editAccentColor} onChange={(e) => setEditAccentColor(e.target.value)} className="h-10 w-14 rounded-lg border border-white/15 bg-black cursor-pointer" />
                         <span className="font-mono text-xs text-white/50">{editAccentColor}</span>
-                        <button className="text-xs text-white/40 underline" onClick={() => setEditAccentColor("#d4af37")}>{t("myShop.resetGold")}</button>
+                        <button className="text-xs text-white/50 underline" onClick={() => setEditAccentColor("#d4af37")}>{t("myShop.resetGold")}</button>
                       </div>
                     </div>
                   </div>
@@ -980,7 +980,7 @@ export default function MyShop() {
                           <option key={s.id} value={s.id}>{s.name}</option>
                         ))}
                       </select>
-                      <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{SHOP_LAYOUT_SPECS.find((s) => s.id === editLayout)?.blurb}</p>
+                      <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{SHOP_LAYOUT_SPECS.find((s) => s.id === editLayout)?.blurb}</p>
                     </div>
                     <div>
                       <label htmlFor="myshop-font-style" className="text-xs font-semibold text-white/50 flex items-center gap-1.5"><Type className="w-3.5 h-3.5" /> {t("myShop.storefrontType")}</label>
@@ -989,7 +989,7 @@ export default function MyShop() {
                           <option key={s.id} value={s.id}>{s.name}</option>
                         ))}
                       </select>
-                      <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{SHOP_FONT_SPECS.find((s) => s.id === editFont)?.blurb}</p>
+                      <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{SHOP_FONT_SPECS.find((s) => s.id === editFont)?.blurb}</p>
                     </div>
                   </div>
                   {/* Live banner preview — mirrors the live storefront's
@@ -1010,9 +1010,9 @@ export default function MyShop() {
                       data from lib/shop-starters, never JSX literals. */}
                   <div className="mt-6" data-testid="myshop-design-starters">
                     <h3 className="text-sm font-bold flex items-center gap-1.5">
-                      <Palette className="w-4 h-4 text-amber-300" /> {t("myShop.designStarters")} <span className="text-[11px] font-semibold text-white/40">{t("myShop.freeAppliesInstantly")}</span>
+                      <Palette className="w-4 h-4 text-amber-300" /> {t("myShop.designStarters")} <span className="text-[11px] font-semibold text-white/50">{t("myShop.freeAppliesInstantly")}</span>
                     </h3>
-                    <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}> {t("myShop.starterSetsYourBannerAnd")} </p>
+                    <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("myShop.starterSetsYourBannerAnd")} </p>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       {SHOP_DESIGN_STARTERS.map((starter) => {
                         const applied = isStarterApplied(
@@ -1059,9 +1059,9 @@ export default function MyShop() {
                       Cards are data from lib/shop-starters. */}
                   <div className="mt-6" data-testid="myshop-look-starters">
                     <h3 className="text-sm font-bold flex items-center gap-1.5">
-                      <LayoutGrid className="w-4 h-4 text-amber-300" /> {t("myShop.lookStarters")} <span className="text-[11px] font-semibold text-white/40">{t("myShop.freeAppliesInstantly")}</span>
+                      <LayoutGrid className="w-4 h-4 text-amber-300" /> {t("myShop.lookStarters")} <span className="text-[11px] font-semibold text-white/50">{t("myShop.freeAppliesInstantly")}</span>
                     </h3>
-                    <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}> {t("myShop.lookSetsYourStorefrontS")} </p>
+                    <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}> {t("myShop.lookSetsYourStorefrontS")} </p>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                       {SHOP_LOOK_STARTERS.map((look) => {
                         const applied = isLookStarterApplied(
@@ -1141,7 +1141,7 @@ export default function MyShop() {
                 <SectionBoundary name="myshop-products">
                 <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-6">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold">{t("myShop.products")} <span className="text-white/40 text-sm font-normal">({products.length})</span></h2>
+                    <h2 className="text-lg font-bold">{t("myShop.products")} <span className="text-white/50 text-sm font-normal">({products.length})</span></h2>
                     <button className={goldBtn} onClick={openNewProduct}>
                       <Plus className="w-4 h-4" /> {t("myShop.addProduct")} <span className="text-[11px] font-semibold opacity-70">{t("myShop.free")}</span>
                     </button>
@@ -1151,7 +1151,7 @@ export default function MyShop() {
                     <div className={`mt-4 rounded-xl border p-5 ${isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/40" : "border-amber-400/25 bg-black/40"}`}>
                       <div className="flex items-center justify-between">
                         <h3 className="font-bold text-sm">{editingProduct ? t("myShop.editProduct") : t("myShop.newProduct")}</h3>
-                        <button aria-label={t("myShop.close")} className="text-white/40 hover:text-white" onClick={() => setShowProductForm(false)}><X className="w-4 h-4" /></button>
+                        <button aria-label={t("myShop.close")} className="text-white/50 hover:text-white" onClick={() => setShowProductForm(false)}><X className="w-4 h-4" /></button>
                       </div>
                       <div className="mt-3 grid gap-4 md:grid-cols-2">
                         <div>
@@ -1178,7 +1178,7 @@ export default function MyShop() {
                         {pImageUrl ? (
                           <div className="mt-1 flex items-center gap-3">
                             <img src={pImageUrl} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={pName || t("myShop.productFallback")} className="h-16 w-16 rounded-lg object-cover border border-white/15" />
-                            <button className="text-xs text-white/40 underline" onClick={() => setPImageUrl("")}>{t("myShop.removeImage")}</button>
+                            <button className="text-xs text-white/50 underline" onClick={() => setPImageUrl("")}>{t("myShop.removeImage")}</button>
                           </div>
                         ) : (
                           <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -1250,7 +1250,7 @@ export default function MyShop() {
                               onChange={(e) => setPDeliverableUrl(e.target.value)}
                               placeholder={t("myShop.orPasteHostedFileURL")}
                             />
-                            <p className="mt-1 text-[11px] leading-relaxed text-white/40"> {t("myShop.requiredForDigitalProductsFile")} </p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-white/50"> {t("myShop.requiredForDigitalProductsFile")} </p>
                             {pDeliverableMsg && <p className="mt-1.5 text-xs text-amber-200/90">{pDeliverableMsg}</p>}
                             {/* Product pre-orders (Stack 20 item 1): sell it before
                                 release day — charged at order, delivered at release. */}
@@ -1265,7 +1265,7 @@ export default function MyShop() {
                                 />
                                 <span className="text-sm font-semibold">{t("myShop.preorderToggle")}</span>
                               </label>
-                              <p className="mt-1 text-[11px] leading-relaxed text-white/40">{t("myShop.preorderHelp")}</p>
+                              <p className="mt-1 text-[11px] leading-relaxed text-white/50">{t("myShop.preorderHelp")}</p>
                               {pPreorder && (
                                 <div className="mt-3">
                                   <label htmlFor="myshop-preorder-release" className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
@@ -1298,7 +1298,7 @@ export default function MyShop() {
                               />
                               <span className="text-sm font-semibold">{t("myShop.preorderToggle")}</span>
                             </label>
-                            <p className="mt-1 text-[11px] leading-relaxed text-white/40">{t("myShop.preorderProofHelp")}</p>
+                            <p className="mt-1 text-[11px] leading-relaxed text-white/50">{t("myShop.preorderProofHelp")}</p>
                             {pPreorder && (
                               <div className="mt-3 space-y-3">
                                 <label className="flex cursor-pointer items-center gap-3">
@@ -1338,7 +1338,7 @@ export default function MyShop() {
                           />
                           <span className="text-sm font-semibold">{t("myShop.letFansResellThisProduct")}</span>
                         </label>
-                        <p className="mt-1 text-xs text-white/45"> {t("myShop.fansGetShareLinkFrom")} <em>{t("myShop.your")}</em> {t("myShop.cutNeverAddedToBuyer")} {STOREFRONT_PLATFORM_FEE_PCT}{t("myShop.platformFeeDoesnTChange")} </p>
+                        <p className="mt-1 text-xs text-white/50"> {t("myShop.fansGetShareLinkFrom")} <em>{t("myShop.your")}</em> {t("myShop.cutNeverAddedToBuyer")} {STOREFRONT_PLATFORM_FEE_PCT}{t("myShop.platformFeeDoesnTChange")} </p>
                         {pAffiliates && (
                           <div className="mt-3 flex items-center gap-2">
                             <label className="text-xs font-semibold text-white/50">{t("myShop.commissionYouPay")}</label>
@@ -1399,7 +1399,7 @@ export default function MyShop() {
                               <span className="text-xs">{t("myShop.saveAddOn")}</span>
                             </button>
                           </div>
-                          <p className="mt-2 text-[11px] leading-relaxed text-white/40"> {t("myShop.addOnSellsAtIts")} {STOREFRONT_PLATFORM_FEE_PCT}{t("myShop.discountCodeNeverDiscountsAdd")} </p>
+                          <p className="mt-2 text-[11px] leading-relaxed text-white/50"> {t("myShop.addOnSellsAtIts")} {STOREFRONT_PLATFORM_FEE_PCT}{t("myShop.discountCodeNeverDiscountsAdd")} </p>
                           {bumpMsg && <p className="mt-1.5 text-xs text-amber-200/90">{bumpMsg}</p>}
                         </div>
                       )}
@@ -1429,7 +1429,7 @@ export default function MyShop() {
                         <RotateCcw className="h-4 w-4" /> {t("myShop.tryAgain")} </button>
                     </div>
                   ) : products.length === 0 && !showProductForm ? (
-                    <p className="mt-6 text-sm text-white/40 text-center py-8">{t("myShop.noProducts")}</p>
+                    <p className="mt-6 text-sm text-white/50 text-center py-8">{t("myShop.noProducts")}</p>
                   ) : (
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
                       {products.map((p) => (
@@ -1488,7 +1488,7 @@ export default function MyShop() {
           </div>
         )}
 
-        <Link href="/dashboard" className="mt-10 inline-flex items-center gap-2 text-sm text-white/40 hover:text-white">
+        <Link href="/dashboard" className="mt-10 inline-flex items-center gap-2 text-sm text-white/50 hover:text-white">
           <ArrowLeft className="w-4 h-4" /> {t("myShop.backToDashboard")}
         </Link>
       </main>
@@ -1606,7 +1606,7 @@ function DiscountCodesCard({
       <h2 className="flex items-center gap-2 text-lg font-bold">
         <Tag className="h-5 w-5 text-amber-300" /> {t("myShop.discountsTitle")}
       </h2>
-      <p className="mt-1 text-xs text-white/45">{t("myShop.discountsHint")}</p>
+      <p className="mt-1 text-xs text-white/50">{t("myShop.discountsHint")}</p>
 
       <div className="mt-4 flex flex-wrap gap-2">
         <input
@@ -1639,11 +1639,11 @@ function DiscountCodesCard({
       {loadFailed ? (
         <p className="mt-4 text-sm text-red-300">{t("myShop.discountLoadFailed")}</p>
       ) : codes === null ? (
-        <p className="mt-4 flex items-center gap-2 text-sm text-white/40">
+        <p className="mt-4 flex items-center gap-2 text-sm text-white/50">
           <Loader2 className="h-4 w-4 animate-spin" /> …
         </p>
       ) : codes.length === 0 ? (
-        <p className="mt-4 text-sm text-white/40">{t("myShop.discountNone")}</p>
+        <p className="mt-4 text-sm text-white/50">{t("myShop.discountNone")}</p>
       ) : (
         <div className="mt-4 space-y-2">
           {codes.map((c) => (
@@ -1653,7 +1653,7 @@ function DiscountCodesCard({
             >
               <span className="font-mono text-sm font-bold tracking-wide text-amber-200">{c.code}</span>
               <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-300">−{c.percentOff}%</span>
-              <span className="text-xs text-white/45">
+              <span className="text-xs text-white/50">
                 {t("myShop.discountUses", { used: c.usedCount })} · {c.maxUses < 0 ? t("myShop.discountUnlimited") : t("myShop.discountMaxUses", { max: c.maxUses })}
               </span>
               <span className="ml-auto flex items-center gap-2">
@@ -1757,7 +1757,7 @@ function DomainManager({
 
       {!shop.custom_domain ? (
         <div className="mt-3">
-          <p className="text-xs text-white/45">
+          <p className="text-xs text-white/50">
             {t("myShop.domainHint")}
           </p>
           <div className="mt-2 flex gap-2">
@@ -1774,7 +1774,7 @@ function DomainManager({
       ) : shop.domain_verified ? (
         <div className="mt-3 flex items-center justify-between gap-3">
           <p className="font-mono text-sm text-emerald-300">{shop.custom_domain}</p>
-          <button onClick={detach} className="text-xs font-bold text-white/40 hover:text-red-300">{t("myShop.disconnect")}</button>
+          <button onClick={detach} className="text-xs font-bold text-white/50 hover:text-red-300">{t("myShop.disconnect")}</button>
         </div>
       ) : (
         <div className="mt-3 space-y-3 text-sm">
@@ -1790,9 +1790,9 @@ function DomainManager({
             )}
           </div>
           {!token && (
-            <p className="text-xs text-white/40">{t("myShop.tokenHint")}</p>
+            <p className="text-xs text-white/50">{t("myShop.tokenHint")}</p>
           )}
-          <p className="text-xs text-white/45">
+          <p className="text-xs text-white/50">
             {t("myShop.cnamePrefix")} <span className="font-mono text-white/70">@</span> →{" "}
             <span className="font-mono text-white/70">{t("myShop.cnameBowdownvisualsCom")}</span>
           </p>
@@ -1805,7 +1805,7 @@ function DomainManager({
           </div>
         </div>
       )}
-      <p className="mt-3 text-xs text-white/40">
+      <p className="mt-3 text-xs text-white/50">
         {t("myShop.liveAt")} <span className="font-mono text-amber-300/90">/shop/{shop.handle}</span>
       </p>
     </div>
@@ -1848,11 +1848,11 @@ function AnalyticsCard({
 
   return (
     <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-6">
-      <h2 className="text-lg font-bold">{t("myShop.analytics")} <span className="text-white/40 text-sm font-normal">{t("myShop.free")}</span></h2>
+      <h2 className="text-lg font-bold">{t("myShop.analytics")} <span className="text-white/50 text-sm font-normal">{t("myShop.free")}</span></h2>
       {loading ? (
         <div className="py-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-amber-400" /></div>
       ) : !data ? (
-        <p className="mt-3 text-sm text-white/40">{t("myShop.analyticsFailed")}</p>
+        <p className="mt-3 text-sm text-white/50">{t("myShop.analyticsFailed")}</p>
       ) : (
         <>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -1864,14 +1864,14 @@ function AnalyticsCard({
             ].map((s) => (
               <div key={s.label} className={`rounded-xl border p-4 ${isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : "border-white/10 bg-black/40"}`}>
                 <div className={`text-xl font-black ${s.gold ? "text-amber-300" : ""}`}>{s.value}</div>
-                <div className="mt-1 text-[11px] uppercase tracking-wider text-white/40">{s.label}</div>
+                <div className="mt-1 text-[11px] uppercase tracking-wider text-white/50">{s.label}</div>
               </div>
             ))}
           </div>
 
           {data.dailyViews.length > 0 && (
             <div className="mt-5">
-              <div className="text-xs font-bold uppercase tracking-wider text-white/40">{t("myShop.views30Days")}</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-white/50">{t("myShop.views30Days")}</div>
               <div className="mt-2 flex h-20 items-end gap-1">
                 {data.dailyViews.map((d) => (
                   <div
@@ -1886,11 +1886,11 @@ function AnalyticsCard({
           )}
 
           <div className="mt-5">
-            <div className="text-xs font-bold uppercase tracking-wider text-white/40">
+            <div className="text-xs font-bold uppercase tracking-wider text-white/50">
               {t("myShop.recentSales")} <span className="normal-case font-normal">{t("myShop.platformFeeNote", { pct: data.platformFeePct })}</span>
             </div>
             {data.sales.length === 0 ? (
-              <p className="mt-2 text-sm text-white/40">{t("myShop.noSales")}</p>
+              <p className="mt-2 text-sm text-white/50">{t("myShop.noSales")}</p>
             ) : (
               <div className="mt-2 space-y-2">
                 {data.sales.slice(0, 10).map((sale) => (
@@ -1912,7 +1912,7 @@ function AnalyticsCard({
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-white/40">
+                      <div className="text-[11px] text-white/50">
                         {new Date(sale.paid_at ?? sale.created_at).toLocaleDateString()}{sale.buyer_email ? ` · ${sale.buyer_email}` : ""}
                       </div>
                     </div>
@@ -1928,7 +1928,7 @@ function AnalyticsCard({
 
           {(data.pendingSales?.length ?? 0) > 0 && (
             <div className="mt-5">
-              <div className="text-xs font-bold uppercase tracking-wider text-white/40">
+              <div className="text-xs font-bold uppercase tracking-wider text-white/50">
                 {t("myShop.awaitingPayment", { defaultValue: "Awaiting payment" })}
                 <span className="normal-case font-normal"> {t("myShop.awaitingPaymentNote", { defaultValue: "— started at checkout, not paid yet. These are not sales until the payment confirms." })}</span>
               </div>
@@ -1937,7 +1937,7 @@ function AnalyticsCard({
                   <div key={sale.id} className={`flex items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-2.5 text-sm opacity-75 ${isLight ? "bg-[#F7ECD2]/50 border-[#C9A84C]/30" : "border-white/15 bg-black/30"}`}>
                     <div className="min-w-0">
                       <div className="truncate font-bold">{sale.product_name ?? t("myShop.productFallback")}</div>
-                      <div className="text-[11px] text-white/40">{new Date(sale.created_at).toLocaleDateString()}</div>
+                      <div className="text-[11px] text-white/50">{new Date(sale.created_at).toLocaleDateString()}</div>
                     </div>
                     <div className="shrink-0 text-right">
                       <div className="font-bold">{centsToDisplay(sale.amount_cents, i18n.language)}</div>

@@ -74,7 +74,7 @@ export default function LiveNowRail() {
         <div className="rounded-xl border border-dashed border-white/15 bg-[#0d0a02] px-4 py-8 text-center">
           <Radio className="mx-auto mb-2 h-8 w-8 text-[#e8c86a]/50" />
           <p className="text-sm font-bold text-white/70">Nobody's live right now.</p>
-          <p className="mx-auto mt-1 max-w-xs text-xs text-white/40">
+          <p className="mx-auto mt-1 max-w-xs text-xs text-white/50">
             Be the first on air — the studio is in the Go Live hub, and your stream lands right here.
           </p>
           <Link href="/go-live" className="mt-3 inline-block rounded-full bg-[#e8c86a] px-4 py-1.5 text-xs font-bold text-black hover:bg-[#f5d67e]">

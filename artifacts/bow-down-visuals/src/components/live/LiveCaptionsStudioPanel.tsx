@@ -104,7 +104,7 @@ export default function LiveCaptionsStudioPanel({ streamId }: { streamId: string
   const panel = isLight
     ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]"
     : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]";
-  const sub = isLight ? "text-[#6B5B36]" : "text-white/40";
+  const sub = isLight ? "text-[#6B5B36]" : "text-white/50";
   const heading = isLight ? "text-[#7A5A12]" : "text-[#fbbf24]";
   const inputCls = isLight
     ? "rounded-xl border border-[#C9A84C]/40 bg-white/70 px-3 py-2 text-sm text-[#2A1E07] focus:outline-none focus:border-[#C9A84C]"

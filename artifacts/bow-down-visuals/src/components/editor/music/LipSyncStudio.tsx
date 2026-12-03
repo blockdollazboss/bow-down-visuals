@@ -76,7 +76,7 @@ const EXPORT_STATE_LABEL_KEY: Record<RunAllStatus["exportState"], string> = {
 };
 
 const SCENE_STATE_STYLE: Record<RunAllSceneState, string> = {
-  queued: "bg-white/15 text-white/40",
+  queued: "bg-white/15 text-white/50",
   syncing: "bg-blue-500/20 text-blue-300",
   done: "bg-green-500/20 text-green-300",
   skipped: "bg-amber-500/20 text-amber-300",
@@ -101,7 +101,7 @@ function ConceptPill({ label, desc, highlight }: ConceptPillProps) {
       <p className={`text-xs font-black ${highlight ? "text-primary" : "text-white/75"}`}>
         {label}
       </p>
-      <p className="text-[10px] text-white/40 mt-0.5 leading-relaxed">{desc}</p>
+      <p className="text-[10px] text-white/50 mt-0.5 leading-relaxed">{desc}</p>
     </div>
   );
 }
@@ -125,7 +125,7 @@ function ReadyRow({ icon, label, ready, value, hint }: ReadyRowProps) {
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <p className={`text-xs font-bold ${ready ? "text-white/80" : "text-white/40"}`}>
+        <p className={`text-xs font-bold ${ready ? "text-white/80" : "text-white/50"}`}>
           {label}
           {value ? `: ${value}` : ""}
         </p>
@@ -582,7 +582,7 @@ export function LipSyncStudio({
 
       {/* Readiness checklist */}
       <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 space-y-3">
-        <p className="text-[10px] font-black text-white/40 uppercase tracking-wide">
+        <p className="text-[10px] font-black text-white/50 uppercase tracking-wide">
           {i18n.t("lipSyncStudio.readinessHeading")}
         </p>
         <div className="space-y-2.5">
@@ -625,7 +625,7 @@ export function LipSyncStudio({
           <div className="min-w-0">
             <p className="text-sm font-black text-white/90 truncate">{activeArtist.artist_name}</p>
             {(activeArtist.artist_type || activeArtist.genre) && (
-              <p className="text-[10px] text-white/40">
+              <p className="text-[10px] text-white/50">
                 {[activeArtist.artist_type, activeArtist.genre].filter(Boolean).join(" · ")}
               </p>
             )}
@@ -640,7 +640,7 @@ export function LipSyncStudio({
             <User className="h-4 w-4 text-white/50" />
           </div>
           <div>
-            <p className="text-xs font-bold text-white/40">{i18n.t("lipSyncStudio.noArtistTitle")}</p>
+            <p className="text-xs font-bold text-white/50">{i18n.t("lipSyncStudio.noArtistTitle")}</p>
             <p className="text-[10px] text-white/50">
               {i18n.t("lipSyncStudio.noArtistSub")}
             </p>
@@ -748,14 +748,14 @@ export function LipSyncStudio({
           {runId && (
             <div className="rounded-lg border border-white/[0.08] bg-black/30 p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-black text-white/40 uppercase tracking-wide">
+                <p className="text-[10px] font-black text-white/50 uppercase tracking-wide">
                   {i18n.t("lipSyncStudio.runProgress")}
                 </p>
                 {(status?.state === "done" || status?.state === "failed") && (
                   <button
                     type="button"
                     onClick={resetRun}
-                    className="text-[10px] font-bold text-white/40 hover:text-white/70 underline"
+                    className="text-[10px] font-bold text-white/50 hover:text-white/70 underline"
                   >
                     {i18n.t("lipSyncStudio.startNewRun")}
                   </button>
@@ -776,7 +776,7 @@ export function LipSyncStudio({
                             ? "bg-blue-500/20 text-blue-300"
                             : status.exportState === "failed"
                               ? "bg-red-500/20 text-red-300"
-                              : "bg-white/15 text-white/40"
+                              : "bg-white/15 text-white/50"
                       }`}
                     >
                       {status.exportState === "pending"
@@ -848,7 +848,7 @@ export function LipSyncStudio({
               {i18n.t("lipSyncStudio.clipTitle")}
             </p>
             {clipScenesLoading ? (
-              <p className="text-[11px] text-white/40 flex items-center gap-2">
+              <p className="text-[11px] text-white/50 flex items-center gap-2">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 {i18n.t("lipSyncStudio.clipLoading")}
               </p>
@@ -920,7 +920,7 @@ export function LipSyncStudio({
                 )}
               </>
             ) : (
-              <p className="text-[11px] text-white/40 leading-relaxed">
+              <p className="text-[11px] text-white/50 leading-relaxed">
                 {i18n.t("lipSyncStudio.clipNoScenes")}
               </p>
             )}
@@ -1043,7 +1043,7 @@ export function LipSyncStudio({
                     {i18n.t("lipSyncStudio.stillDownload")}
                   </a>
                 ) : (
-                  <p className="text-[11px] text-white/40 leading-relaxed">
+                  <p className="text-[11px] text-white/50 leading-relaxed">
                     {i18n.t("lipSyncStudio.stillProcessingNote")}
                   </p>
                 )}
@@ -1060,7 +1060,7 @@ export function LipSyncStudio({
           <Info className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <p className="text-xs font-black text-white/80">{i18n.t("lipSyncStudio.connectedTitle")}</p>
-            <p className="text-[11px] text-white/45 leading-relaxed">
+            <p className="text-[11px] text-white/50 leading-relaxed">
               {songReady && lyricsReady
                 ? i18n.t("lipSyncStudio.connectedReady")
                 : i18n.t("lipSyncStudio.connectedNotReady")}

@@ -314,7 +314,7 @@ export function WinnersCirclePanel({ isLight, isGuest }: { isLight: boolean; isG
   }
 
   const sub = isLight ? "text-[#6B5B36]" : "text-white/55";
-  const faint = isLight ? "text-[#6B5B36]" : "text-white/40";
+  const faint = isLight ? "text-[#6B5B36]" : "text-white/50";
 
   return (
     <div className="space-y-5" data-testid="world-winners-circle-panel">

@@ -41,7 +41,7 @@ describe("the loads — per-section failures, never a fake $0.00", () => {
   it("each section's error line renders before its empty copy", () => {
     expect(src).toContain('{sectionErrors.payouts ? (');
     const payouts = slice(src, "{sectionErrors.payouts ? (", "{payouts.map((p) => (");
-    expect(payouts).toContain('payouts.length === 0 && <p className="text-sm text-white/45">{t("royalties.payouts.empty")}</p>');
+    expect(payouts).toContain('payouts.length === 0 && <p className="text-sm text-white/50">{t("royalties.payouts.empty")}</p>');
   });
 });
 

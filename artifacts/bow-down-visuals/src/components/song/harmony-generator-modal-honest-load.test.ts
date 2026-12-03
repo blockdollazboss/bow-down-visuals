@@ -30,7 +30,7 @@ describe("the modes probe — documented enhancement", () => {
   it("a failed probe changes nothing; the server re-validates on generate", () => {
     expect(src).toContain("/* modes probe failing is non-fatal — server re-validates on generate */");
     expect(src).toContain("if (!res?.ok || cancelled) return;");
-    expect(src).toContain('{styles.length === 0 && <p className="text-xs text-white/40">{t("harmony.loadingStyles")}</p>}');
+    expect(src).toContain('{styles.length === 0 && <p className="text-xs text-white/50">{t("harmony.loadingStyles")}</p>}');
   });
 });
 

@@ -395,7 +395,7 @@ export function TreasuryQuestDepths({ isLight }: { isLight: boolean }) {
                   ))
                 )}
               </NativeBoard>
-              <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+              <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                 {t("worldRemainder.treLedgerFootnote")}
               </p>
             </>
@@ -457,7 +457,7 @@ export function TreasuryQuestDepths({ isLight }: { isLight: boolean }) {
                       />
                     ))}
                   </NativeBoard>
-                  <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                  <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                     {t("worldRemainder.treDailyFootnote")}
                   </p>
                 </div>
@@ -568,7 +568,7 @@ export function TreasuryQuestDepths({ isLight }: { isLight: boolean }) {
                   highlighted={r.isYou}
                 />
               ))}
-              <p className={`inline-flex items-center gap-1.5 px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+              <p className={`inline-flex items-center gap-1.5 px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                 <Target className="h-3 w-3" /> {t("worldRemainder.treStandingsHonor")}
               </p>
             </NativeBoard>
@@ -622,7 +622,7 @@ export function TreasuryQuestDepths({ isLight }: { isLight: boolean }) {
                     highlighted={r.isYou}
                   />
                 ))}
-                <p className={`inline-flex items-center gap-1.5 px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                <p className={`inline-flex items-center gap-1.5 px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                   <Medal className="h-3 w-3" /> {t("worldRemainder.treMarksHonor")}
                 </p>
               </NativeBoard>

@@ -292,7 +292,7 @@ export function AssetHandoffs({ asset, handoffs, lyricsText, coverUrl, topic, pr
           {copied ? t("hubSpine.handoffs.copied") : t("hubSpine.handoffs.copyShare")}
         </button>
       </div>
-      <p className="text-xs text-white/40 mb-4">{t("hubSpine.handoffs.subtitle")}</p>
+      <p className="text-xs text-white/50 mb-4">{t("hubSpine.handoffs.subtitle")}</p>
 
       {/* Virality: opt-in "Made with Bow Down Visuals" credit for the paid
           visual handoffs (audiogram, meme) — every export is a billboard. */}
@@ -319,7 +319,7 @@ export function AssetHandoffs({ asset, handoffs, lyricsText, coverUrl, topic, pr
                 <span className="text-xs font-bold text-white leading-tight">
                   {t(`hubSpine.handoffs.${meta.costKey}.label`)}
                 </span>
-                <span className="text-[10px] text-white/40 leading-snug">
+                <span className="text-[10px] text-white/50 leading-snug">
                   {t(`hubSpine.handoffs.${meta.costKey}.blurb`)}
                 </span>
               </button>

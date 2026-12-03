@@ -281,7 +281,7 @@ function ResultModal({
               <FileDown className="h-4 w-4" /> PDF
             </Button>
             <button aria-label="Close" onClick={onClose}
-              className="h-8 w-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/5 transition-colors"
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/5 transition-colors"
               data-testid="btn-modal-close">
               <X className="h-4 w-4" />
             </button>
@@ -440,7 +440,7 @@ function ProjectCard({
           >
             {/* Themed placeholder behind videos — shows if clips fail to load */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className={isLight ? "text-[#c9a84c]/40" : "text-white/10"}>
+              <div className={isLight ? "text-[#c9a84c]/40" : "text-white/50"}>
                 <div className="[&>svg]:h-10 [&>svg]:w-10">{icon}</div>
               </div>
             </div>
@@ -483,12 +483,12 @@ function ProjectCard({
             {(project.genre || project.mood) && (
               <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                 {project.genre && (
-                  <span className="text-[11px] bg-white/[0.04] border border-white/[0.07] text-white/40 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] bg-white/[0.04] border border-white/[0.07] text-white/50 px-2 py-0.5 rounded-full">
                     {project.genre}
                   </span>
                 )}
                 {project.mood && (
-                  <span className="text-[11px] bg-white/[0.04] border border-white/[0.07] text-white/40 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] bg-white/[0.04] border border-white/[0.07] text-white/50 px-2 py-0.5 rounded-full">
                     {project.mood}
                   </span>
                 )}
@@ -534,7 +534,7 @@ function ProjectCard({
                   : "border-green-500/30 bg-green-500/10 text-green-400"
                 : truth.state === "export-failed"
                   ? "border-red-400/20 bg-red-400/10 text-red-400"
-                  : "border-white/10 bg-white/5 text-white/40"
+                  : "border-white/10 bg-white/5 text-white/50"
             }`}
           >
             {truth.state === "completed" ? (
@@ -641,7 +641,7 @@ function DraftCard({ draft, onDelete }: { draft: DraftRow; onDelete: (id: string
           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
             <FileEdit className="h-3.5 w-3.5 text-yellow-400/70 shrink-0" />
             <span className="text-[11px] font-semibold text-yellow-400/60">{label}</span>
-            <span className="text-white/15 text-xs">·</span>
+            <span className="text-white/50 text-xs">·</span>
             <Clock className="h-3 w-3 text-white/50 shrink-0" />
             <span className="text-xs text-white/50">{date} {time}</span>
           </div>
@@ -699,7 +699,7 @@ function ClipCard({ clip, onDelete }: { clip: ClipRow; onDelete: (id: string) =>
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-2">
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-white/40 mb-1">{date}</p>
+            <p className="text-xs font-semibold text-white/50 mb-1">{date}</p>
             {clip.title && <p className="text-sm font-bold text-white truncate">{clip.title}</p>}
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -712,7 +712,7 @@ function ClipCard({ clip, onDelete }: { clip: ClipRow; onDelete: (id: string) =>
             )}
             {clip.project_id && (
               <Link href={`/video-editor?project=${clip.project_id}`}>
-                <button className="h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] text-white/40 hover:text-primary hover:bg-primary/5 transition-colors font-semibold">
+                <button className="h-7 px-2 rounded-lg flex items-center gap-1 text-[11px] text-white/50 hover:text-primary hover:bg-primary/5 transition-colors font-semibold">
                   <Play className="h-3 w-3" /> {t("myProjects.editor")}
                 </button>
               </Link>
@@ -730,7 +730,7 @@ function ClipCard({ clip, onDelete }: { clip: ClipRow; onDelete: (id: string) =>
           </button>
         )}
         {showPrompt && clip.prompt && (
-          <p className="text-xs text-white/45 mt-2 leading-relaxed line-clamp-4">{clip.prompt}</p>
+          <p className="text-xs text-white/50 mt-2 leading-relaxed line-clamp-4">{clip.prompt}</p>
         )}
       </div>
     </div>
@@ -980,7 +980,7 @@ export default function MyProjects() {
 
       <div className="relative z-10 max-w-5xl mx-auto px-5 md:px-8 py-10 md:py-14">
 
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors mb-8 group">
+        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group">
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
           {t("myProjects.backToDashboard")}
         </Link>
@@ -1010,7 +1010,7 @@ export default function MyProjects() {
               className={`relative px-4 py-2.5 text-sm font-semibold transition-colors ${
                 tab === tabItem.id
                   ? "text-white after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
-                  : "text-white/40 hover:text-white/70"
+                  : "text-white/50 hover:text-white/70"
               }`}
             >
               {t(tabItem.labelKey)}
@@ -1049,7 +1049,7 @@ export default function MyProjects() {
               <ThemedSharkImage className="h-36 w-36 rounded-3xl object-cover border-2 border-primary/30 shadow-[0_0_40px_rgba(201,168,76,0.25)]" />
               <div className="space-y-2">
                 <h2 className="text-xl font-bold text-white">{t("myProjects.noProjects")}</h2>
-                <p className="text-white/45 max-w-xs">{t("myProjects.noProjectsHint")}</p>
+                <p className="text-white/50 max-w-xs">{t("myProjects.noProjectsHint")}</p>
               </div>
               <Link href="/dashboard">
                 <Button className="gold-glow font-semibold gap-2"><Music className="h-4 w-4" /> {t("myProjects.goToDashboard")}</Button>
@@ -1086,7 +1086,7 @@ export default function MyProjects() {
               <ThemedSharkImage className="h-36 w-36 rounded-3xl object-cover border-2 border-primary/30 shadow-[0_0_40px_rgba(201,168,76,0.25)]" />
               <div className="space-y-2">
                 <h2 className="text-xl font-bold text-white">{t("myProjects.noDrafts")}</h2>
-                <p className="text-white/45 max-w-xs">
+                <p className="text-white/50 max-w-xs">
                   {t("myProjects.noDraftsHint")}
                 </p>
               </div>
@@ -1127,7 +1127,7 @@ export default function MyProjects() {
               <ThemedSharkImage className="h-36 w-36 rounded-3xl object-cover border-2 border-primary/30 shadow-[0_0_40px_rgba(201,168,76,0.25)]" />
               <div className="space-y-2">
                 <h2 className="text-xl font-bold text-white">{t("myProjects.noClips")}</h2>
-                <p className="text-white/45 max-w-xs">
+                <p className="text-white/50 max-w-xs">
                   {t("myProjects.noClipsHint")}
                 </p>
               </div>
@@ -1175,7 +1175,7 @@ export default function MyProjects() {
               </div>
               <div className="space-y-2">
                 <h2 className="text-xl font-bold text-white">{t("myProjects.noWebsites")}</h2>
-                <p className="text-white/45 max-w-xs">
+                <p className="text-white/50 max-w-xs">
                   {t("myProjects.noWebsitesHint")}
                 </p>
               </div>
@@ -1184,7 +1184,7 @@ export default function MyProjects() {
                   <Button className="gold-glow font-semibold gap-2"><Globe className="h-4 w-4" /> {t("myProjects.buildWebsite")}</Button>
                 </Link>
               ) : (
-                <p className="max-w-xs text-sm text-white/45" data-testid="my-projects-builder-opens-at-launch">
+                <p className="max-w-xs text-sm text-white/50" data-testid="my-projects-builder-opens-at-launch">
                   {t("myProjects.builderOpensAtLaunch")}
                 </p>
               )}
@@ -1203,7 +1203,7 @@ export default function MyProjects() {
                     </div>
                     <Globe className="h-5 w-5 shrink-0 text-white/50" />
                   </div>
-                  <p className="mt-2 text-xs text-white/40">
+                  <p className="mt-2 text-xs text-white/50">
                     {t("myProjects.websiteVersionMeta", { version: site.latestVersion, count: site.fileCount })}
                     {" · "}
                     {new Date(site.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
@@ -1251,7 +1251,7 @@ export default function MyProjects() {
               </div>
               <div className="space-y-2">
                 <h2 className="text-xl font-bold text-white">{t("myProjects.noHistory")}</h2>
-                <p className="text-white/45 max-sm:max-w-xs">
+                <p className="text-white/50 max-sm:max-w-xs">
                   {t("myProjects.noHistoryHint")}
                 </p>
               </div>
@@ -1285,7 +1285,7 @@ export default function MyProjects() {
                 const statusColor =
                   row.save_status === "saved"       ? "text-green-400 bg-green-400/10 border-green-400/20" :
                   row.save_status === "save_failed" ? "text-red-400 bg-red-400/10 border-red-400/20"       :
-                  "text-white/40 bg-white/5 border-white/10";
+                  "text-white/50 bg-white/5 border-white/10";
                 const statusLabel =
                   row.save_status === "saved"       ? t("myProjects.statusSaved") :
                   row.save_status === "save_failed" ? t("myProjects.statusSaveFailed") :

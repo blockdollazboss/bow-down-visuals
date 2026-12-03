@@ -375,9 +375,9 @@ export function MultiRatioExportCard({
                       {active && <CheckCircle2 className="h-3 w-3 text-black" />}
                     </span>
                     <span className="text-xs font-black text-white">{cfg.key}</span>
-                    <span className="text-[10px] text-white/45">{cfg.label}</span>
+                    <span className="text-[10px] text-white/50">{cfg.label}</span>
                   </div>
-                  <p className="mt-0.5 text-[10px] font-mono text-white/40">
+                  <p className="mt-0.5 text-[10px] font-mono text-white/50">
                     {cfg.width} × {cfg.height}
                   </p>
                   <p className="text-[10px] text-primary/70 font-semibold">{cfg.platformLabel}</p>
@@ -410,7 +410,7 @@ export function MultiRatioExportCard({
                 } disabled:opacity-50`}
               >
                 <p className="text-xs font-bold text-white">{m.title}</p>
-                <p className="text-[10px] text-white/45 mt-0.5">{m.desc}</p>
+                <p className="text-[10px] text-white/50 mt-0.5">{m.desc}</p>
               </button>
             ))}
           </div>
@@ -430,7 +430,7 @@ export function MultiRatioExportCard({
               <Tag className="h-3.5 w-3.5 text-primary" />
               {t("videoEditor.multiRatio.attributionTitle")}
             </span>
-            <span className="block text-[11px] text-white/45 mt-0.5">
+            <span className="block text-[11px] text-white/50 mt-0.5">
               {t("videoEditor.multiRatio.attributionDesc")}{" "}
               <Link href="/video-editor?tab=upscale&sub=enhance" className="text-primary hover:underline font-semibold">
                 {t("videoEditor.multiRatio.attributionUpsell")}
@@ -470,7 +470,7 @@ export function MultiRatioExportCard({
                     ? t("videoEditor.multiRatio.statusFailed")
                     : t("videoEditor.multiRatio.statusWorking", { progress: job.progress })}
               </p>
-              <p className="text-[10px] font-mono text-white/40">
+              <p className="text-[10px] font-mono text-white/50">
                 {t("videoEditor.multiRatio.modeTag", { mode: job.mode === "pad" ? t("videoEditor.multiRatio.modePadTitle") : t("videoEditor.multiRatio.modeCropTitle") })}
               </p>
             </div>
@@ -510,7 +510,7 @@ export function MultiRatioExportCard({
                           <p className="text-xs font-bold text-white">
                             {r.ratio} · {r.width} × {r.height}
                           </p>
-                          <p className="text-[10px] text-white/40 truncate">{r.platformLabel}</p>
+                          <p className="text-[10px] text-white/50 truncate">{r.platformLabel}</p>
                         </div>
                       </div>
                       <span className="text-[10px] font-mono text-white/50 shrink-0">
@@ -769,7 +769,7 @@ export function ExtractAudioCard({ videoUrl }: { videoUrl: string | null }) {
               <p className="text-xs font-bold text-white">
                 {result.formatLabel} · {result.durationSec}s
                 {result.sizeBytes > 0 && (
-                  <span className="text-white/40 font-normal"> · {(result.sizeBytes / 1024 / 1024).toFixed(1)} MB</span>
+                  <span className="text-white/50 font-normal"> · {(result.sizeBytes / 1024 / 1024).toFixed(1)} MB</span>
                 )}
               </p>
             </div>

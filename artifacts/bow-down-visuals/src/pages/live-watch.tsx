@@ -85,7 +85,7 @@ function OnStageGuests({ streamId }: { streamId: string }) {
   if (names.length === 0) return null;
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="on-stage-guests">
-      <span className="text-xs font-bold uppercase tracking-wider text-white/40">{t("liveWatch.onStage")}</span>
+      <span className="text-xs font-bold uppercase tracking-wider text-white/50">{t("liveWatch.onStage")}</span>
       {names.map((name) => (
         <span
           key={name}
@@ -523,11 +523,11 @@ export default function LiveWatch() {
               <Radio className="h-8 w-8 text-[#C9A84C]/60" />
               <p className="text-sm font-bold text-white/80">{t("liveWatch.thisStreamHasEnded")}</p>
               {replay?.kind === "saving" ? (
-                <p className="max-w-sm text-xs text-white/40" data-testid="replay-saving">{t("liveWatch.replayIsStillSavingIt")}</p>
+                <p className="max-w-sm text-xs text-white/50" data-testid="replay-saving">{t("liveWatch.replayIsStillSavingIt")}</p>
               ) : replay?.kind === "pending" ? (
-                <p className="max-w-sm text-xs text-white/40" data-testid="replay-pending">{t("liveWatch.noReplayYetIfCreator")}</p>
+                <p className="max-w-sm text-xs text-white/50" data-testid="replay-pending">{t("liveWatch.noReplayYetIfCreator")}</p>
               ) : (
-                <p className="max-w-sm text-xs text-white/40">{t("liveWatch.noRecordingWasSavedFor")}</p>
+                <p className="max-w-sm text-xs text-white/50">{t("liveWatch.noRecordingWasSavedFor")}</p>
               )}
             </div>
           )}
@@ -565,7 +565,7 @@ export default function LiveWatch() {
                 )}
                 <span className="text-left">
                   <span className="block font-bold hover:text-[#e8c86a]">{creator.display_name}</span>
-                  <span className="block text-xs text-white/40">{t("liveWatch.viewProfile")}</span>
+                  <span className="block text-xs text-white/50">{t("liveWatch.viewProfile")}</span>
                 </span>
               </Link>
               <FollowButton profileId={creator.id} initialFollowing={followStates[creator.id]} />

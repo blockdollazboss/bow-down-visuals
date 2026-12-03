@@ -50,7 +50,7 @@ export function BeatMidiPanel({
     : "border-white/10 bg-black/30";
   const label = isLight ? "text-[#4A3B22]/70" : "text-white/60";
   const heading = isLight ? "text-[#2A2118]" : "text-white";
-  const dim = isLight ? "text-[#4A3B22]/50" : "text-white/40";
+  const dim = isLight ? "text-[#4A3B22]/50" : "text-white/50";
   const pill = isLight
     ? "border-[#c9a84c]/30 text-[#4A3B22] hover:border-[#c9a84c]/60 hover:text-[#2A2118]"
     : "border-white/15 text-white/60 hover:border-primary/60 hover:text-white";

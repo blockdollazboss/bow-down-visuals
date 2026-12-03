@@ -34,7 +34,7 @@ export function SongCredits({
   const isLight = useIsLightTheme();
   if (!shouldShowCredits(credits)) return null;
 
-  const muted = isLight ? "text-[#6B5B2E]" : "text-white/40";
+  const muted = isLight ? "text-[#6B5B2E]" : "text-white/50";
   const body = isLight ? "text-[#2A2118]" : "text-white/85";
   const sub = isLight ? "text-[#8A7648]" : "text-white/50";
 

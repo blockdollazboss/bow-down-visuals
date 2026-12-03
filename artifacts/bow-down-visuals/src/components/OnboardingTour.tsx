@@ -216,7 +216,7 @@ export function OnboardingTour() {
             type="button"
             onClick={finish}
             aria-label="Skip tour"
-            className="rounded-lg p-1 text-white/40 transition hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-1 text-white/50 transition hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -246,7 +246,7 @@ export function OnboardingTour() {
           <button
             type="button"
             onClick={finish}
-            className="text-xs font-semibold text-white/40 transition hover:text-white/80"
+            className="text-xs font-semibold text-white/50 transition hover:text-white/80"
           >
             Skip tour
           </button>

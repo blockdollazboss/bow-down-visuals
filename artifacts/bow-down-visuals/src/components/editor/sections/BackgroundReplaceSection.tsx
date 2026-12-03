@@ -650,7 +650,7 @@ export function BackgroundReplaceSection({
       <div className="space-y-4">
         {outOfCredits && <OutOfCredits />}
         {!scene || !mediaUrl ? (
-          <p className="text-sm text-white/40">{t(`${ns}.noClip`)}</p>
+          <p className="text-sm text-white/50">{t(`${ns}.noClip`)}</p>
         ) : (
           <>
             {/* ── Background source tabs: presets vs AI generation ── */}
@@ -664,7 +664,7 @@ export function BackgroundReplaceSection({
                   setPhase("idle");
                   setMessage(null);
                 }}
-                className={`px-4 py-2 transition-colors ${bgTab === "presets" ? "bg-[#C9A84C]/20 text-[#e8c96a]" : "text-white/40 hover:text-white/70"}`}
+                className={`px-4 py-2 transition-colors ${bgTab === "presets" ? "bg-[#C9A84C]/20 text-[#e8c96a]" : "text-white/50 hover:text-white/70"}`}
                 data-testid="wave9b-bg-tab-presets"
               >
                 {t(`${ns}.ai.presetsTab`, { defaultValue: "Presets" })}
@@ -678,7 +678,7 @@ export function BackgroundReplaceSection({
                   setPhase("idle");
                   setMessage(null);
                 }}
-                className={`px-4 py-2 inline-flex items-center gap-1.5 transition-colors ${bgTab === "ai" ? "bg-[#C9A84C]/20 text-[#e8c96a]" : "text-white/40 hover:text-white/70"}`}
+                className={`px-4 py-2 inline-flex items-center gap-1.5 transition-colors ${bgTab === "ai" ? "bg-[#C9A84C]/20 text-[#e8c96a]" : "text-white/50 hover:text-white/70"}`}
                 data-testid="wave9b-bg-tab-ai"
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -693,7 +693,7 @@ export function BackgroundReplaceSection({
                 data-testid="wave9b-bg-ai-panel"
               >
                 {aiStatusLoading ? (
-                  <p className="text-xs text-white/40 flex items-center gap-2">
+                  <p className="text-xs text-white/50 flex items-center gap-2">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     {t(`${ns}.ai.checking`, { defaultValue: "Checking AI status…" })}
                   </p>
@@ -705,7 +705,7 @@ export function BackgroundReplaceSection({
                 ) : (
                   <>
                     <div>
-                      <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-1.5">
+                      <p className="text-[11px] font-black text-white/50 uppercase tracking-widest mb-1.5">
                         {t(`${ns}.ai.promptLabel`, { defaultValue: "Describe your background" })}
                       </p>
                       <textarea aria-label={t("wave9.bgReplace.describeYourBackground")}
@@ -721,7 +721,7 @@ export function BackgroundReplaceSection({
                       />
                     </div>
                     <div>
-                      <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-1.5">
+                      <p className="text-[11px] font-black text-white/50 uppercase tracking-widest mb-1.5">
                         {t(`${ns}.ai.styleLabel`, { defaultValue: "Style" })}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -794,7 +794,7 @@ export function BackgroundReplaceSection({
             <>
             {/* ── Preset gallery ── */}
             <div>
-              <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-2">
+              <p className="text-[11px] font-black text-white/50 uppercase tracking-widest mb-2">
                 {t(`${ns}.presetLabel`)}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -855,7 +855,7 @@ export function BackgroundReplaceSection({
             {/* ── Before/after preview ── */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <p className="text-[11px] font-black text-white/40 uppercase tracking-widest">
+                <p className="text-[11px] font-black text-white/50 uppercase tracking-widest">
                   {t(`${ns}.previewLabel`)}
                 </p>
                 {resultUrl && (
@@ -863,14 +863,14 @@ export function BackgroundReplaceSection({
                     <button aria-pressed={!showAfter}
                       type="button"
                       onClick={() => setShowAfter(false)}
-                      className={`px-3 py-1 transition-colors ${!showAfter ? "bg-[#C9A84C]/20 text-[#e8c96a]" : "text-white/40 hover:text-white/70"}`}
+                      className={`px-3 py-1 transition-colors ${!showAfter ? "bg-[#C9A84C]/20 text-[#e8c96a]" : "text-white/50 hover:text-white/70"}`}
                     >
                       {t(`${ns}.before`)}
                     </button>
                     <button aria-pressed={showAfter}
                       type="button"
                       onClick={() => setShowAfter(true)}
-                      className={`px-3 py-1 transition-colors ${showAfter ? "bg-[#C9A84C]/20 text-[#e8c96a]" : "text-white/40 hover:text-white/70"}`}
+                      className={`px-3 py-1 transition-colors ${showAfter ? "bg-[#C9A84C]/20 text-[#e8c96a]" : "text-white/50 hover:text-white/70"}`}
                     >
                       {t(`${ns}.after`)}
                     </button>
@@ -904,7 +904,7 @@ export function BackgroundReplaceSection({
                     style={{ width: `${Math.round(progress * 100)}%` }}
                   />
                 </div>
-                <p className="text-[11px] text-white/40">
+                <p className="text-[11px] text-white/50">
                   {t(`${ns}.workingProgress`, { pct: Math.round(progress * 100) })}
                 </p>
               </div>

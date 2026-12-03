@@ -63,7 +63,7 @@ const PDF_CREDITS = getCreditCost("/api/wave8/splits/pdf")?.cost ?? 50;
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
-const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40";
+const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50";
 
 const sectionTitle =
   "mb-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary/80";
@@ -509,13 +509,13 @@ export default function SplitCalculator() {
                     aria-label={t("wave8.splits.sharePct")}
                     className={`${inputClass} pr-7`}
                   />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/40">%</span>
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/50">%</span>
                 </div>
                 {fRows.length > 1 && (
                   <button
                     onClick={() => removeRow(i)}
                     aria-label={t("wave8.splits.removeRow")}
-                    className="shrink-0 rounded-lg border border-white/10 p-2 text-white/40 transition hover:border-red-500/50 hover:text-red-300"
+                    className="shrink-0 rounded-lg border border-white/10 p-2 text-white/50 transition hover:border-red-500/50 hover:text-red-300"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -534,7 +534,7 @@ export default function SplitCalculator() {
           {/* live total meter */}
           <div className="mt-5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold uppercase tracking-widest text-white/40">{t("wave8.splits.total")}</span>
+              <span className="font-bold uppercase tracking-widest text-white/50">{t("wave8.splits.total")}</span>
               <span className={`font-black ${meterOk ? "text-primary" : "text-red-300"}`}>
                 {Number.isFinite(totalPct) ? totalPct.toFixed(2).replace(/\.?0+$/, "") : "0"}%
               </span>
@@ -584,7 +584,7 @@ export default function SplitCalculator() {
             </button>
           </div>
         ) : sheets.length === 0 ? (
-          <p className="py-8 text-center text-sm text-white/40">{t("wave8.splits.empty")}</p>
+          <p className="py-8 text-center text-sm text-white/50">{t("wave8.splits.empty")}</p>
         ) : (
           <div className="space-y-4">
             {sheets.map((sheet) => {
@@ -595,7 +595,7 @@ export default function SplitCalculator() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="text-base font-black text-white">{sheet.songTitle}</p>
-                      <p className="mt-0.5 text-xs text-white/40">
+                      <p className="mt-0.5 text-xs text-white/50">
                         {t("wave8.splits.createdOn", {
                           date: new Date(sheet.createdAt).toLocaleDateString("en-US", {
                             month: "short", day: "numeric", year: "numeric",
@@ -624,7 +624,7 @@ export default function SplitCalculator() {
                       <button
                         onClick={() => setConfirmDeleteId(sheet.id)}
                         aria-label={t("wave8.splits.deleteSheet")}
-                        className="rounded-lg border border-white/10 p-1.5 text-white/40 transition hover:border-red-500/50 hover:text-red-300"
+                        className="rounded-lg border border-white/10 p-1.5 text-white/50 transition hover:border-red-500/50 hover:text-red-300"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -636,7 +636,7 @@ export default function SplitCalculator() {
                     <div className="overflow-x-auto">
                     <table className="w-full min-w-[420px] text-sm">
                       <thead>
-                        <tr className="bg-white/[0.03] text-left text-[11px] uppercase tracking-widest text-white/40">
+                        <tr className="bg-white/[0.03] text-left text-[11px] uppercase tracking-widest text-white/50">
                           <th className="px-4 py-2 font-bold">{t("wave8.splits.name")}</th>
                           <th className="px-4 py-2 font-bold">{t("wave8.splits.role")}</th>
                           <th className="px-4 py-2 text-right font-bold">{t("wave8.splits.sharePct")}</th>

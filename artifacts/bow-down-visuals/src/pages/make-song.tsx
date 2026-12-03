@@ -310,7 +310,7 @@ export function MakeSongModule() {
   function renderPresetGroups(onPick: (preset: SongPreset) => void) {
     return SONG_PRESET_GROUPS.map((group) => (
       <div key={group.id}>
-        <p className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-2">{group.label}</p>
+        <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-2">{group.label}</p>
         <div className="flex flex-wrap gap-2">
           {songPresetsByGroup(group.id).map((preset) => (
             <button
@@ -635,7 +635,7 @@ export function MakeSongModule() {
                   rows={4}
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 resize-none"
                 />
-                <p className="text-xs text-white/40 mt-2"> {t("makeSong.justDescribeItAIWrites")} </p>
+                <p className="text-xs text-white/50 mt-2"> {t("makeSong.justDescribeItAIWrites")} </p>
               </div>
 
               {/* Song presets — data from lib/song-presets, grouped by
@@ -644,7 +644,7 @@ export function MakeSongModule() {
               <div data-testid="song-presets-simple" className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-white/70 mb-1"> {t("makeSong.songPresets")} </label>
-                  <p className="text-xs text-white/40"> {t("makeSong.freeStartersTapFillsIn")} </p>
+                  <p className="text-xs text-white/50"> {t("makeSong.freeStartersTapFillsIn")} </p>
                 </div>
                 {renderPresetGroups(applySimplePreset)}
               </div>
@@ -667,7 +667,7 @@ export function MakeSongModule() {
             <div data-testid="song-presets-advanced" className="space-y-4 rounded-xl border border-white/[0.08] bg-white/[0.015] p-5">
               <div>
                 <p className="text-sm font-bold text-white">{t("makeSong.songPresets")}</p>
-                <p className="text-xs text-white/40 mt-1"> {t("makeSong.freeStartersTapFillsIn2")} </p>
+                <p className="text-xs text-white/50 mt-1"> {t("makeSong.freeStartersTapFillsIn2")} </p>
               </div>
               {renderPresetGroups(applyFormPreset)}
             </div>
@@ -688,7 +688,7 @@ export function MakeSongModule() {
               />
               {uploadedSongUrl && (
                 <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3">
-                  <p className="text-xs text-white/40 flex-1">
+                  <p className="text-xs text-white/50 flex-1">
                     {t("makeSong.songReady", { name: uploadedSongFile ? uploadedSongFile.name : t("makeSong.yourSong") })}
                     {uploadedLyrics && <> {t("makeSong.lyricsTranscribed")}</>} {t("makeSong.headToStep2")}
                   </p>
@@ -970,7 +970,7 @@ export function MakeSongModule() {
                           >
                             <Timer className="h-4 w-4" />
                             {t("lrcExport.buttonLabel")}
-                            <span className="text-[11px] font-semibold text-white/45">
+                            <span className="text-[11px] font-semibold text-white/50">
                               ({t("lrcExport.buttonSub", { credits: 200 })})
                             </span>
                           </button>
@@ -1026,7 +1026,7 @@ export default function MakeSong() {
       <div className="relative z-10 max-w-4xl mx-auto px-5 md:px-8 py-10 md:py-14">
 
         {/* Breadcrumb */}
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors mb-8 group">
+        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group">
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
           {t("makeSong.backToDashboard")}
         </Link>

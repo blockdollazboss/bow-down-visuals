@@ -85,7 +85,7 @@ function EventCard({ event, example = false }: { event: WallEventWire; example?:
           <p className={`mt-0.5 text-[15px] font-semibold leading-snug ${isLight ? "text-[#2A1E07]" : "text-white/90"}`}>
             {headline}
           </p>
-          <p className={`mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+          <p className={`mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             <span className="inline-flex items-center gap-1 font-semibold text-primary">
               <BadgeCheck className="h-3.5 w-3.5" />
               {t("resultsWall.verified", { defaultValue: "Platform verified" })}

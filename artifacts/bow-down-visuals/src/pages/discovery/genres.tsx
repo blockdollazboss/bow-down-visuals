@@ -110,7 +110,7 @@ export default function Genres() {
             >
               <article className={`group flex h-full cursor-pointer flex-col rounded-2xl border p-5 transition-all hover:-translate-y-0.5 hover:border-[#e8c86a]/50 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <h2 className="text-lg font-black group-hover:text-[#e8c86a]">{g.genre}</h2>
-                <p className="mt-1 text-xs text-white/40">{formatCount(g.items)} {t("discoveryGenres.drops")}</p>
+                <p className="mt-1 text-xs text-white/50">{formatCount(g.items)} {t("discoveryGenres.drops")}</p>
                 <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#e8c86a]">
                   {t("nav.explore")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </span>

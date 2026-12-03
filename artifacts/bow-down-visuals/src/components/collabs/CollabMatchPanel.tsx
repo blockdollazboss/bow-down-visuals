@@ -142,7 +142,7 @@ export function CollabMatchPanel({ authed }: { authed: AuthedFn }) {
                 </div>
                 <div className="text-right">
                   <span className={`text-2xl font-black ${scoreColor(s.score)}`}>{s.score}</span>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                     {suggestionScoreLabel(s.score)}
                   </p>
                 </div>

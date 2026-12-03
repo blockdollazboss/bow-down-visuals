@@ -82,14 +82,14 @@ export function OperatorActionsAdmin({ authHeaders }: { authHeaders: () => Promi
     >
       <div className="flex items-center gap-2 mb-1">
         <Bot className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.operatorActions.title")}
         </p>
       </div>
       <p className="text-sm text-white/60 mb-4">{t("admin.operatorActions.description")}</p>
 
       {loading ? (
-        <p className="text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
+        <p className="text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
       ) : loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -126,7 +126,7 @@ export function OperatorActionsAdmin({ authHeaders }: { authHeaders: () => Promi
             </div>
           )}
           {actions.length === 0 ? (
-            <p className="text-sm text-white/40">{t("admin.operatorActions.empty")}</p>
+            <p className="text-sm text-white/50">{t("admin.operatorActions.empty")}</p>
           ) : (
             <>
               <div className="mb-4 flex flex-wrap gap-2">
@@ -146,7 +146,7 @@ export function OperatorActionsAdmin({ authHeaders }: { authHeaders: () => Promi
                 ))}
               </div>
               {visible.length === 0 ? (
-                <p className="text-sm text-white/40">{t("admin.operatorActions.emptyFilter")}</p>
+                <p className="text-sm text-white/50">{t("admin.operatorActions.emptyFilter")}</p>
               ) : (
                 <div className="space-y-3">
                   {visible.map((a) => (

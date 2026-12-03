@@ -99,11 +99,11 @@ export function AddToPlaylist({
       <div className="relative w-full max-w-sm rounded-2xl bg-[#14110b] border border-[#e8c86a]/30 shadow-[0_20px_60px_rgba(0,0,0,.8)] p-5">
         <div className="flex items-center justify-between mb-1">
           <h2 className="text-base font-bold text-[#e8c86a]">{t("addToPlaylist.save_to_playlist")}</h2>
-          <button onClick={onClose} className="text-white/40 hover:text-white" aria-label={t("common.close")}>
+          <button onClick={onClose} className="text-white/50 hover:text-white" aria-label={t("common.close")}>
             <X className="h-5 w-5" />
           </button>
         </div>
-        <p className="text-xs text-white/45 mb-4 truncate">"{title}{t("addToPlaylist.file_it_where_it_belongs")}</p>
+        <p className="text-xs text-white/50 mb-4 truncate">"{title}{t("addToPlaylist.file_it_where_it_belongs")}</p>
 
         {!user ? (
           <p className="text-sm text-white/50 rounded-xl bg-white/5 border border-white/10 px-4 py-4 text-center">
@@ -138,7 +138,7 @@ export function AddToPlaylist({
             </div>
             <div className="max-h-64 overflow-y-auto space-y-1.5">
               {playlists.length === 0 ? (
-                <p className="text-sm text-white/40 text-center py-4">
+                <p className="text-sm text-white/50 text-center py-4">
                   {t("addToPlaylist.no_playlists_yet_name_one_above_and_claim_it")}
                 </p>
               ) : (

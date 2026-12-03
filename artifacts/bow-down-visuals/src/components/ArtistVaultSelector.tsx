@@ -246,7 +246,7 @@ export function ArtistVaultSelector({ onLoad, loadedVaultId, loadedVault: loaded
     return (
       <div className={`mb-6 p-4 rounded-xl border flex items-center gap-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
         <Archive className="h-4 w-4 text-white/50 shrink-0" />
-        <p className="text-sm text-white/40 flex-1">
+        <p className="text-sm text-white/50 flex-1">
           We couldn&apos;t load your subject profiles — your profiles are safe, this just couldn&apos;t reach them.
         </p>
         <button
@@ -265,7 +265,7 @@ export function ArtistVaultSelector({ onLoad, loadedVaultId, loadedVault: loaded
     return (
       <div className={`mb-6 p-4 rounded-xl border flex items-center gap-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
         <Archive className="h-4 w-4 text-white/50 shrink-0" />
-        <p className="text-sm text-white/40">
+        <p className="text-sm text-white/50">
           No subject profiles yet.{" "}
           <Link href="/artist-vault" className="text-primary hover:underline">
             Create one
@@ -283,7 +283,7 @@ export function ArtistVaultSelector({ onLoad, loadedVaultId, loadedVault: loaded
           <Archive className="h-3.5 w-3.5 text-primary shrink-0" />
         </div>
         <span className="text-xs font-bold text-primary uppercase tracking-[0.18em]">Subject Selection</span>
-        <Link href="/artist-vault" className="ml-auto text-xs text-white/40 hover:text-primary transition-colors font-medium">
+        <Link href="/artist-vault" className="ml-auto text-xs text-white/50 hover:text-primary transition-colors font-medium">
           Manage profiles →
         </Link>
       </div>
@@ -316,10 +316,10 @@ export function ArtistVaultSelector({ onLoad, loadedVaultId, loadedVault: loaded
             <p className="text-sm font-bold text-white truncate tracking-wide">{loaded.artist_name}</p>
             <SubjectBadge type={normalizeSubjectType(loaded.artist_type)} />
           </div>
-          {loaded.genre && <p className="text-xs text-white/40 truncate font-medium">{loaded.genre}</p>}
+          {loaded.genre && <p className="text-xs text-white/50 truncate font-medium">{loaded.genre}</p>}
           <button
             onClick={() => setSelected(loaded.id)}
-            className="ml-auto text-xs text-white/40 hover:text-primary transition-colors shrink-0 font-semibold tracking-wide"
+            className="ml-auto text-xs text-white/50 hover:text-primary transition-colors shrink-0 font-semibold tracking-wide"
           >
             Change
           </button>

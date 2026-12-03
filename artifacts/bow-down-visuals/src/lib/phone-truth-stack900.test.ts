@@ -66,7 +66,7 @@ describe("phone-truth: tap targets hold their size (K2)", () => {
     ["FacebookPostModal", facebookModal],
     ["InstagramPostModal", instagramModal],
   ])("%s close button carries a 44px hit area", (_name, src) => {
-    expect(src).toContain('className="p-3 -m-3 text-white/40 hover:text-white transition-colors" aria-label="Close"');
+    expect(src).toContain('className="p-3 -m-3 text-white/50 hover:text-white transition-colors" aria-label="Close"');
   });
 
   it("SpotlightModal close button carries a 44px hit area", () => {

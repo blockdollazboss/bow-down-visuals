@@ -144,7 +144,7 @@ export function DropDayPanel() {
 
   const cardClass = `rounded-2xl border p-6 md:p-8 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-white/[0.05] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-white/[0.05] to-[#0d0a04]"}`;
   const headingClass = `text-base font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`;
-  const subClass = `mt-0.5 text-xs ${isLight ? "text-[#5c5138]" : "text-white/40"}`;
+  const subClass = `mt-0.5 text-xs ${isLight ? "text-[#5c5138]" : "text-white/50"}`;
   const rowClass = `rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-white/40" : "border-white/10 bg-white/[0.03]"}`;
   const bodyClass = `text-xs ${isLight ? "text-[#5c5138]" : "text-white/55"}`;
   const strongClass = `font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`;
@@ -285,7 +285,7 @@ export function DropDayPanel() {
                   <div className="min-w-0 flex-1">
                     <p className={strongClass}>
                       <span className="text-sm">{release.title}</span>
-                      <span className={`ml-2 text-xs font-semibold ${isLight ? "text-[#5c5138]" : "text-white/45"}`}>
+                      <span className={`ml-2 text-xs font-semibold ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>
                         {release.artistName}
                       </span>
                     </p>
@@ -298,7 +298,7 @@ export function DropDayPanel() {
                   <span className="shrink-0 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-primary">
                     {kit.status ? (STATUS_LABEL_KEYS[kit.status] ? t(STATUS_LABEL_KEYS[kit.status]) : kit.status) : t("wave9.dropDayPanel.noKitYet")}
                   </span>
-                  <ChevronDown className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""} ${isLight ? "text-[#5c5138]" : "text-white/40"}`} />
+                  <ChevronDown className={`h-4 w-4 shrink-0 transition ${open ? "rotate-180" : ""} ${isLight ? "text-[#5c5138]" : "text-white/50"}`} />
                 </button>
 
                 {open && (

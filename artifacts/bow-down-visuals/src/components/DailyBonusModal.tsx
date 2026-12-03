@@ -223,7 +223,7 @@ export function DailyBonusModal() {
  ? "border-[#e8c766] bg-gradient-to-br from-[#c9a84c] to-[#e8c766] text-black shadow-[0_0_14px_rgba(201,168,76,0.6)]"
  : st === "claimable"
  ? (isLight ? "border-[#e8c766] bg-[#c9a84c]/15 text-[#7A5A12] animate-pulse shadow-[0_0_14px_rgba(201,168,76,0.45)]" : "border-[#e8c766] bg-[#c9a84c]/15 text-[#e8c766] animate-pulse shadow-[0_0_14px_rgba(201,168,76,0.45)]")
- : "border-white/15 bg-white/[0.04] text-white/40")
+ : "border-white/15 bg-white/[0.04] text-white/50")
  }
  aria-label={t("retention.dailyBonus.rungDay", { day: d, defaultValue: `Day ${d}` }) + (st === "claimed" ? " — claimed" : st === "claimable" ? " — claimable today" : " — locked")}
  >

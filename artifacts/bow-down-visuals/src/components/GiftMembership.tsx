@@ -184,7 +184,7 @@ export default function GiftMembership({ isLight }: { isLight: boolean }) {
         <>
           <div className="mt-5 flex flex-wrap items-end gap-3">
             <label className="min-w-56 flex-1">
-              <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-white/45">Recipient — @handle or email</span>
+              <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-white/50">Recipient — @handle or email</span>
               <input
                 value={lookup}
                 onChange={(e) => { setLookup(e.target.value); setPreview(null); setClientSecret(null); }}
@@ -193,14 +193,14 @@ export default function GiftMembership({ isLight }: { isLight: boolean }) {
               />
             </label>
             <label>
-              <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-white/45">Tier</span>
+              <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-white/50">Tier</span>
               <select value={tier} onChange={(e) => setTier(e.target.value as "pro" | "elite")} className={`rounded-xl border px-3 py-2.5 text-sm ${inputCls}`}>
                 <option value="pro">Pro — $12/mo</option>
                 <option value="elite">Elite — $29/mo</option>
               </select>
             </label>
             <label>
-              <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-white/45">Months</span>
+              <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-white/50">Months</span>
               <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className={`rounded-xl border px-3 py-2.5 text-sm ${inputCls}`}>
                 {[1, 2, 3, 6, 12].map((m) => (
                   <option key={m} value={m}>{m} month{m === 1 ? "" : "s"} — ${(tier === "elite" ? 29 : 12) * m}</option>
@@ -264,7 +264,7 @@ export default function GiftMembership({ isLight }: { isLight: boolean }) {
                       <span className="text-white/50">{g.displayStatus} · {fmtDate(g.periodStart)} → {fmtDate(g.periodEnd)} · one-time payment, does not auto-renew</span>
                     </li>
                   ))}
-                  {sent.length === 0 && <li className="text-sm text-white/40">No gifts sent yet.</li>}
+                  {sent.length === 0 && <li className="text-sm text-white/50">No gifts sent yet.</li>}
                 </ul>
               </div>
               <div>
@@ -276,7 +276,7 @@ export default function GiftMembership({ isLight }: { isLight: boolean }) {
                       <span className="text-white/50">{g.displayStatus} · {fmtDate(g.periodStart)} → {fmtDate(g.periodEnd)} · when it ends you glide back to Free unless you subscribe — no card is ever charged</span>
                     </li>
                   ))}
-                  {received.length === 0 && <li className="text-sm text-white/40">No gifts received yet.</li>}
+                  {received.length === 0 && <li className="text-sm text-white/50">No gifts received yet.</li>}
                 </ul>
               </div>
             </div>

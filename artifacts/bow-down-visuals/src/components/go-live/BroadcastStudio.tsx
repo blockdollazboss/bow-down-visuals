@@ -1728,7 +1728,7 @@ export default function BroadcastStudio() {
               <span className={`text-[11px] font-black uppercase tracking-widest ${isLight ? "text-[#7A5A12]" : "text-[#fbbf24]"}`}>
                 {t("broadcastStudio.programLabel")}
               </span>
-              <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+              <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                 {t("broadcastStudio.programCaption", { name: stage ? stage.programScene().name : "…" })}
               </span>
             </div>
@@ -1763,7 +1763,7 @@ export default function BroadcastStudio() {
               <span className={`text-[11px] font-black uppercase tracking-widest ${isLight ? "text-[#7A5A12]" : "text-emerald-400"}`}>
                 {t("broadcastStudio.previewLabel")}
               </span>
-              <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+              <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                 {t("broadcastStudio.previewCaption", { name: stage ? stage.previewScene().name : "…" })}
               </span>
             </div>
@@ -1820,7 +1820,7 @@ export default function BroadcastStudio() {
                 <Wand2 className="h-4 w-4" /> {t("broadcastStudio.transition")}
               </Button>
             </div>
-            <p className={`mt-2 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <p className={`mt-2 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {t("broadcastStudio.previewHelp")}
             </p>
             <div aria-live="polite" className="sr-only">{sourceAnnounce}</div>
@@ -1845,7 +1845,7 @@ export default function BroadcastStudio() {
         </div>
 
         {isLivePhase && (
-          <p className={`mt-3 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`} data-testid="stream-health">
+          <p className={`mt-3 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`} data-testid="stream-health">
             {t("broadcastStudio.healthLabel")}{" "}
             {health
               ? [
@@ -2010,12 +2010,12 @@ export default function BroadcastStudio() {
           )}
         </div>
         {phase !== "live" && phase !== "ending" && phase !== "preview" && !screenSharing && (
-          <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+          <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {t("broadcastStudio.goLiveNeedsFeed")}
           </p>
         )}
         {isLivePhase && watchPath && (
-          <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+          <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {t("broadcastStudio.watchingLabel")} <Link href={watchPath} className="font-bold text-amber-400 underline underline-offset-2">{watchPath}</Link> {t("broadcastStudio.watchingSuffix")}
           </p>
         )}
@@ -2100,7 +2100,7 @@ export default function BroadcastStudio() {
             </div>
           )}
           {ticketed && isLivePhase && (
-            <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <p className={`mt-2 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {t("broadcastStudio.doorSetNote")}{" "}
               <span className="font-bold text-amber-400" data-testid="text-tickets-sold">
                 {t(liveTicketsSold === 1 ? "broadcastStudio.ticketsSoldOne" : "broadcastStudio.ticketsSoldOther", { count: liveTicketsSold })}
@@ -2121,12 +2121,12 @@ export default function BroadcastStudio() {
           <div className="mt-2 flex items-center gap-2 text-sm">
             <span className={`inline-block h-2 w-2 rounded-full ${isLivePhase ? "animate-pulse bg-red-500" : "bg-emerald-500"}`} />
             <span className="font-bold">{t("broadcastStudio.yourProfile")}</span>
-            <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {isLivePhase ? t("broadcastStudio.profileLiveLine") : t("broadcastStudio.profileReadyLine")}
             </span>
           </div>
           {transportKind === "own" && (
-            <p className={`mt-1.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <p className={`mt-1.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {t("broadcastStudio.ownTransportNote")}
             </p>
           )}
@@ -2161,7 +2161,7 @@ export default function BroadcastStudio() {
                   <span className="rounded-full border border-current px-1.5 py-px text-[10px] font-bold uppercase tracking-wide">
                     {badge}
                   </span>
-                  <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{p.recordingNote}</span>
+                  <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{p.recordingNote}</span>
                   {liveDest?.status === "error" && liveDest.error_reason && (
                     <span className="w-full text-xs font-bold text-red-400">{liveDest.error_reason}</span>
                   )}
@@ -2169,11 +2169,11 @@ export default function BroadcastStudio() {
               );
             })}
           </div>
-          <p className={`mt-2.5 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+          <p className={`mt-2.5 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {t("broadcastStudio.multistreamNote")}
           </p>
           {transportKind !== "own" && (
-            <p className={`mt-1.5 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <p className={`mt-1.5 text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {t("broadcastStudio.hostedTransportNote")}
             </p>
           )}
@@ -2205,7 +2205,7 @@ export default function BroadcastStudio() {
                 </>
               )}
             </Button>
-            <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <span className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {isLivePhase
                 ? t("broadcastStudio.recordLiveNote")
                 : t("broadcastStudio.recordIdleNote")}
@@ -2288,7 +2288,7 @@ export default function BroadcastStudio() {
         ) : (
           <div className={`rounded-2xl border p-5 md:p-6 ${panel}`}>
             <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">{t("broadcastStudio.streamChatHeading")}</h3>
-            <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {t("broadcastStudio.streamChatBody")}
             </p>
           </div>
@@ -2299,7 +2299,7 @@ export default function BroadcastStudio() {
       <section className={`mb-6 rounded-2xl border p-5 md:p-6 ${panel}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">{t("broadcastStudio.controllerHeading")}</h3>
-          <span className={`flex items-center gap-1.5 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/40"}`} role="status">
+          <span className={`flex items-center gap-1.5 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`} role="status">
             <span className={`inline-block h-2 w-2 rounded-full ${controllerLinkUp ? "bg-emerald-500" : controllerLinkDown ? "bg-red-400" : "bg-white/30"}`} />
             {controllerLinkUp
               ? t("broadcastStudio.phoneLinkReady")
@@ -2308,7 +2308,7 @@ export default function BroadcastStudio() {
                 : t("broadcastStudio.phoneLinkConnecting")}
           </span>
         </div>
-        <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {t("broadcastStudio.controllerBodyStart")}{" "}
           <Link href="/go-live/controller" className="font-bold text-amber-500 underline underline-offset-2">
             {t("broadcastStudio.controllerLinkText")}
@@ -2329,7 +2329,7 @@ export default function BroadcastStudio() {
       {/* ── Behind me ── */}
       <section className={`mb-6 rounded-2xl border p-5 md:p-6 ${panel}`}>
         <h3 className="text-sm font-black uppercase tracking-widest text-[#fbbf24]">{t("broadcastStudio.behindMeHeading")}</h3>
-        <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {t("broadcastStudio.behindMeBody")}
         </p>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("broadcastStudio.backgroundModeLabel")}>
@@ -2391,7 +2391,7 @@ export default function BroadcastStudio() {
             </button>
           ))}
         </div>
-        <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {t("broadcastStudio.qualityBody")}
         </p>
         {phase !== "off" && (
@@ -2477,7 +2477,7 @@ export default function BroadcastStudio() {
               <ImagePlus className="h-5 w-5" />
               <span className="text-[11px] font-bold leading-tight">{t("broadcastStudio.uploadPhoto")}</span>
             </span>
-            <span className={`mt-1 block text-[11px] leading-tight ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <span className={`mt-1 block text-[11px] leading-tight ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {t("broadcastStudio.uploadFormats")}
             </span>
             <input
@@ -2521,7 +2521,7 @@ export default function BroadcastStudio() {
                 {t("broadcastStudio.resetToStandard")}
               </button>
             </div>
-            <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {t("broadcastStudio.fineTuneBody")}
             </p>
             <div className="mt-3 grid gap-x-5 gap-y-3 sm:grid-cols-2">
@@ -2544,7 +2544,7 @@ export default function BroadcastStudio() {
                     className="mt-1 w-full accent-[#C9A84C]"
                     data-testid={`slider-finetune-${s.key}`}
                   />
-                  <span className={`mt-0.5 block text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                  <span className={`mt-0.5 block text-[11px] leading-snug ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                     {t(s.hintKey)}
                   </span>
                 </label>
@@ -2669,7 +2669,7 @@ export default function BroadcastStudio() {
             <li><strong>M</strong> {t("broadcastStudio.hotkeyMute")}</li>
             <li><strong>R</strong> {t("broadcastStudio.hotkeyRecord")}</li>
           </ul>
-          <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-zinc-500"}`}>
+          <p className={`mt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-zinc-400"}`}>
             {t("broadcastStudio.hotkeysNote")}
           </p>
         </div>

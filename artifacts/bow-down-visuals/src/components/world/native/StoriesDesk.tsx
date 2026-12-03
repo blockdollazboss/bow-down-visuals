@@ -283,7 +283,7 @@ function StoriesViewer({
       <button
         aria-label={t("worldStories.previous")}
         onClick={() => idx > 0 && setIdx(idx - 1)}
-        className="bdv-touch-target absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white disabled:opacity-30"
+        className="bdv-touch-target absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-2 text-white disabled:opacity-50"
         disabled={idx === 0}
       >
         <ChevronLeft className="h-5 w-5" />
@@ -397,7 +397,7 @@ export function StoriesDesk({ isLight, isGuest }: { isLight: boolean; isGuest: b
   const cardCls = isLight ? "border-[#C9A84C]/40 bg-white/50" : "border-white/10 bg-white/5";
   const inputCls = isLight
     ? "w-full rounded-lg border border-[#C9A84C]/40 bg-white/60 px-3 py-2 text-sm text-[#2a1e07] placeholder:text-[#6B5B36] focus:border-[#d4af37] focus:outline-none"
-    : "w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#d4af37] focus:outline-none";
+    : "w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-[#d4af37] focus:outline-none";
 
   async function postStory() {
     if (!mediaUrl.trim() || posting) return;

@@ -78,7 +78,7 @@ export default function WishlistPanel({
         <p className="mt-4 font-bold text-white/70">
           {t("wishlist.emptyTitle", { defaultValue: "Nothing saved yet" })}
         </p>
-        <p className="mx-auto mt-2 max-w-md text-sm text-white/40">
+        <p className="mx-auto mt-2 max-w-md text-sm text-white/50">
           {t("wishlist.emptyBody", {
             defaultValue: "Tap the heart on any product in a creator's store or shop to save it here. If its price drops, we'll tell you.",
           })}
@@ -113,7 +113,7 @@ export default function WishlistPanel({
                 onClick={() => remove(entry)}
                 disabled={removingId === entry.id}
                 aria-label={t("wishlist.remove", { defaultValue: "Remove from wishlist" })}
-                className="shrink-0 rounded-lg border border-white/10 p-2 text-white/40 transition hover:border-red-400/40 hover:text-red-300"
+                className="shrink-0 rounded-lg border border-white/10 p-2 text-white/50 transition hover:border-red-400/40 hover:text-red-300"
               >
                 {removingId === entry.id ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -148,7 +148,7 @@ export default function WishlistPanel({
               </p>
             )}
             {!entry.available && entry.currentPriceCents !== null && (
-              <p className="mt-3 text-xs text-white/40">
+              <p className="mt-3 text-xs text-white/50">
                 {t("wishlist.unavailable", { defaultValue: "Not on sale right now — we'll keep it here in case it returns." })}
               </p>
             )}

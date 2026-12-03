@@ -120,7 +120,7 @@ function severityBadge(s: string): string {
 function termIcon(a: string) {
   if (a === "good") return <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />;
   if (a === "concerning") return <XCircle className="h-4 w-4 text-red-400 shrink-0" />;
-  return <MinusCircle className="h-4 w-4 text-white/40 shrink-0" />;
+  return <MinusCircle className="h-4 w-4 text-white/50 shrink-0" />;
 }
 
 export default function Contracts() {
@@ -365,7 +365,7 @@ export default function Contracts() {
               <p className="text-sm text-white/50 mb-6">{t("contracts.gen_intro")}</p>
 
               {/* Contract type — the analyzer's family of 7 */}
-              <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">{t("contracts.what_kind_of_contract_is_it")}</label>
+              <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-3">{t("contracts.what_kind_of_contract_is_it")}</label>
               <div className="flex flex-wrap gap-2 mb-6">
                 {CONTRACT_TYPES.map((ct) => (
                   <button
@@ -386,7 +386,7 @@ export default function Contracts() {
               {/* The two parties — the rail's only required points */}
               <div className="grid md:grid-cols-2 gap-4 mb-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-2">{t("contracts.gen_creator_name")}</label>
+                  <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-2">{t("contracts.gen_creator_name")}</label>
                   <input aria-label={t("contracts.gen_creator_name")}
                     value={genFields.creatorName}
                     onChange={(e) => setGenField("creatorName", e.target.value)}
@@ -395,7 +395,7 @@ export default function Contracts() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-2">{t("contracts.gen_counterparty_name")}</label>
+                  <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-2">{t("contracts.gen_counterparty_name")}</label>
                   <input aria-label={t("contracts.gen_counterparty_name")}
                     value={genFields.counterpartyName}
                     onChange={(e) => setGenField("counterpartyName", e.target.value)}
@@ -417,7 +417,7 @@ export default function Contracts() {
                 ["context", "contracts.gen_context_label", "contracts.gen_context_placeholder"],
               ] as const).map(([field, labelKey, placeholderKey]) => (
                 <div key={field} className="mb-4">
-                  <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-2">{t(labelKey)}</label>
+                  <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-2">{t(labelKey)}</label>
                   <textarea aria-label={t(labelKey)}
                     value={genFields[field]}
                     onChange={(e) => setGenField(field, e.target.value)}
@@ -507,7 +507,7 @@ export default function Contracts() {
               {/* Disclaimer — the rail's own line, verbatim */}
               <div className={`rounded-2xl border p-5 flex gap-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <Gavel className="h-5 w-5 text-white/50 shrink-0 mt-0.5" />
-                <p className="text-xs text-white/40 leading-relaxed">{genResult.disclaimer || genDisclaimer}</p>
+                <p className="text-xs text-white/50 leading-relaxed">{genResult.disclaimer || genDisclaimer}</p>
               </div>
 
               <button
@@ -525,7 +525,7 @@ export default function Contracts() {
                 <FileText className="h-4 w-4 shrink-0 mt-0.5" /> {t("contracts.gen_draft_loaded")}
               </div>
             )}
-            <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">{t("contracts.what_kind_of_contract_is_it")}</label>
+            <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-3">{t("contracts.what_kind_of_contract_is_it")}</label>
             <div className="flex flex-wrap gap-2 mb-6">
               {CONTRACT_TYPES.map((ct) => (
                 <button
@@ -544,7 +544,7 @@ export default function Contracts() {
             </div>
 
             {/* Contract text */}
-            <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">{t("contracts.paste_the_contract_text")}</label>
+            <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-3">{t("contracts.paste_the_contract_text")}</label>
             <textarea aria-label={t("contracts.paste_the_contract_text")}
               value={contractText}
               onChange={(e) => { setContractText(e.target.value); setDraftNotice(false); }}
@@ -560,7 +560,7 @@ export default function Contracts() {
             </div>
 
             {/* Context */}
-            <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">{t("contracts.anything_we_should_know")}<span className="text-white/50 normal-case">{t("contracts.optional")}</span>
+            <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-3">{t("contracts.anything_we_should_know")}<span className="text-white/50 normal-case">{t("contracts.optional")}</span>
             </label>
             <input aria-label={t("contracts.anything_we_should_know")}
               value={context}
@@ -643,7 +643,7 @@ export default function Contracts() {
               <div className="flex flex-col md:flex-row md:items-center gap-6">
                 <div className="text-center shrink-0">
                   <div className={`text-6xl font-black ${riskColor(a.riskLevel)}`}>{a.riskScore}</div>
-                  <div className="text-xs uppercase tracking-widest text-white/40 mt-1">{t("contracts.risk_score")}</div>
+                  <div className="text-xs uppercase tracking-widest text-white/50 mt-1">{t("contracts.risk_score")}</div>
                   <div className={`mt-2 inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest border ${riskRing(a.riskLevel)} ${riskColor(a.riskLevel)}`}>
                     {a.riskLevel} risk
                   </div>
@@ -691,7 +691,7 @@ export default function Contracts() {
                     <div key={i} className="rounded-xl border border-white/10 bg-black/30 p-4 flex gap-3">
                       {termIcon(t.assessment)}
                       <div>
-                        <div className="text-xs font-bold uppercase tracking-widest text-white/40">{t.term}</div>
+                        <div className="text-xs font-bold uppercase tracking-widest text-white/50">{t.term}</div>
                         <div className="text-sm text-white/80 mt-1">{t.value}</div>
                       </div>
                     </div>
@@ -721,7 +721,7 @@ export default function Contracts() {
               {a.missingProtections?.length > 0 && (
                 <section className={`rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                   <h2 className="text-base font-black mb-3 flex items-center gap-2 text-white/80">
-                    <ShieldCheck className="h-4 w-4 text-white/40" />{t("contracts.missing_protections")}</h2>
+                    <ShieldCheck className="h-4 w-4 text-white/50" />{t("contracts.missing_protections")}</h2>
                   <ul className="space-y-2">
                     {a.missingProtections.map((m, i) => (
                       <li key={i} className="text-sm text-white/55 flex gap-2">
@@ -749,7 +749,7 @@ export default function Contracts() {
             {/* Disclaimer */}
             <div className={`rounded-2xl border p-5 flex gap-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
               <Gavel className="h-5 w-5 text-white/50 shrink-0 mt-0.5" />
-              <p className="text-xs text-white/40 leading-relaxed">{disclaimer}</p>
+              <p className="text-xs text-white/50 leading-relaxed">{disclaimer}</p>
             </div>
 
             <button

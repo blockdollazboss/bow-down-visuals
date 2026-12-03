@@ -75,7 +75,7 @@ function AnalysisBadges({ analysis }: { analysis: MelodyAnalysis }) {
           key={it.label}
           className="rounded-lg border border-primary/25 bg-primary/[0.07] px-3 py-1.5 text-xs"
         >
-          <span className="text-white/40 uppercase tracking-wider mr-1.5">{it.label}</span>
+          <span className="text-white/50 uppercase tracking-wider mr-1.5">{it.label}</span>
           <span className="text-primary font-bold">{it.value}</span>
         </div>
       ))}
@@ -448,7 +448,7 @@ export function HumToSong() {
           <Mic className="h-4 w-4 text-primary" />
           <h3 className="font-bold text-white">{t("humToSong.step1Title")}</h3>
         </div>
-        <p className="text-sm text-white/40 mb-4">
+        <p className="text-sm text-white/50 mb-4">
           {t("humToSong.step1Desc")}
         </p>
 
@@ -509,7 +509,7 @@ export function HumToSong() {
         {(phase === "ready" || phase === "generating" || phase === "done") && humObjectUrl && (
           <div className="space-y-4">
             <div className="rounded-xl border border-white/10 bg-black/40 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-              <div className="flex items-center gap-2 text-xs text-white/40 shrink-0">
+              <div className="flex items-center gap-2 text-xs text-white/50 shrink-0">
                 <Music2 className="h-4 w-4 text-primary" />
                 <span className="max-w-[180px] truncate">{humFile?.name ?? t("humToSong.yourHumFallback")}</span>
               </div>
@@ -518,7 +518,7 @@ export function HumToSong() {
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="text-xs text-white/40 hover:text-white underline underline-offset-2 shrink-0"
+                  className="text-xs text-white/50 hover:text-white underline underline-offset-2 shrink-0"
                 >
                   {t("humToSong.reRecordBtn")}
                 </button>
@@ -575,7 +575,7 @@ export function HumToSong() {
           </div>
 
           {mode === "simple" ? (
-            <p className="text-sm text-white/45 mb-5">
+            <p className="text-sm text-white/50 mb-5">
               {t("humToSong.simpleDesc")}
             </p>
           ) : (
@@ -696,7 +696,7 @@ export function HumToSong() {
 
           {/* Handoff chain */}
           <div>
-            <p className="text-xs uppercase tracking-wider text-white/40 font-semibold mb-3">{t("humToSong.takeItFurther")}</p>
+            <p className="text-xs uppercase tracking-wider text-white/50 font-semibold mb-3">{t("humToSong.takeItFurther")}</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Button
                 type="button"
@@ -772,7 +772,7 @@ export function HumToSong() {
               </Button>
               {extendedUrl && (
                 <div className="pt-2">
-                  <p className="text-xs text-white/40 mb-2">{t("humToSong.extendedVersionNote")}</p>
+                  <p className="text-xs text-white/50 mb-2">{t("humToSong.extendedVersionNote")}</p>
                   <audio src={extendedUrl} controls className="w-full h-9" />
                 </div>
               )}
@@ -793,7 +793,7 @@ export function HumToSong() {
           <button
             type="button"
             onClick={resetAll}
-            className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white underline underline-offset-2"
+            className="inline-flex items-center gap-1.5 text-xs text-white/50 hover:text-white underline underline-offset-2"
           >
             <RefreshCw className="h-3 w-3" /> {t("humToSong.startOverBtn")}
           </button>

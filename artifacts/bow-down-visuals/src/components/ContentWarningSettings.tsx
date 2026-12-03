@@ -80,7 +80,7 @@ export function ContentWarningSettings() {
           <h2 className="text-base font-black text-white">
             {t("settings.contentWarnings.title", { defaultValue: "Content warnings" })}
           </h2>
-          <p className={`mt-0.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+          <p className={`mt-0.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {t("settings.contentWarnings.subtitle", {
               defaultValue: "Creators label their own posts. Labelled media stays covered until you tap to reveal it — or hide a label from your feeds completely, for you only.",
             })}

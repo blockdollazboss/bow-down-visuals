@@ -237,7 +237,7 @@ export function PodcastTranscriptEditor() {
     <div className="space-y-4" data-testid="podcast-transcript-editor">
       <div>
         <h3 className="text-base font-black text-white">{t("wave9.podcastTranscriptEditor.title")}</h3>
-        <p className="text-xs text-white/45 leading-relaxed mt-1">
+        <p className="text-xs text-white/50 leading-relaxed mt-1">
           {t("wave9.podcastTranscriptEditor.blurb")}
         </p>
       </div>
@@ -270,7 +270,7 @@ export function PodcastTranscriptEditor() {
             <div className="ml-auto flex gap-2">
               <button type="button" onClick={() => setDeleted(new Set(fillerIdx))} className="text-[11px] font-bold text-amber-300/90 hover:text-amber-200">{t("wave9.podcastTranscriptEditor.cutAllFillers")}</button>
               <button type="button" onClick={() => setSilencesOn(new Set(silenceCuts.map((c) => c.id)))} className="text-[11px] font-bold text-amber-300/90 hover:text-amber-200">{t("wave9.podcastTranscriptEditor.cutAllPauses")}</button>
-              <button type="button" onClick={() => { setDeleted(new Set()); setSilencesOn(new Set()); }} className="text-[11px] font-bold text-white/45 hover:text-white/75">{t("wave9.podcastTranscriptEditor.reset")}</button>
+              <button type="button" onClick={() => { setDeleted(new Set()); setSilencesOn(new Set()); }} className="text-[11px] font-bold text-white/50 hover:text-white/75">{t("wave9.podcastTranscriptEditor.reset")}</button>
             </div>
           </div>
           <div className="rounded-xl border border-white/[0.08] bg-black/25 p-4 leading-[2.1] text-[15px]" data-testid="transcript-flow">
@@ -282,7 +282,7 @@ export function PodcastTranscriptEditor() {
                     key={`s-${item.cut.id}-${i}`}
                     type="button"
                     onClick={() => toggleSilence(item.cut.id)}
-                    className={`mx-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold align-middle transition-colors ${on ? "bg-red-500/25 text-red-200 line-through" : "bg-white/[0.06] text-white/45 hover:text-white/75"}`}
+                    className={`mx-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold align-middle transition-colors ${on ? "bg-red-500/25 text-red-200 line-through" : "bg-white/[0.06] text-white/50 hover:text-white/75"}`}
                     title={on ? t("wave9.podcastTranscriptEditor.silenceCutTitle") : t("wave9.podcastTranscriptEditor.silenceKeepTitle")}
                     data-testid={`silence-chip-${item.cut.id}`}
                   >

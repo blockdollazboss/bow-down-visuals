@@ -196,7 +196,7 @@ export default function StepCalendar({ ctx, onPatchCtx, result, onResult, onAdva
             {postDays.map((d) => (
               <div key={d.date} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold uppercase tracking-widest text-white/40">{d.dayLabel}</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-white/50">{d.dayLabel}</p>
                   <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold capitalize ${PLATFORM_COLORS[d.platform] ?? "border-white/15 text-white/50"}`}>
                     {d.platform}
                   </span>

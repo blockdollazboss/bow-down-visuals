@@ -62,7 +62,7 @@ interface Detection {
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
-const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/40";
+const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-white/50";
 const goldBtn =
   "inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-[#f5d67b] via-primary to-[#8a6d1f] px-5 py-2.5 text-sm font-black text-black shadow-[0_4px_20px_rgba(212,175,55,0.35)] transition hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50";
 const ghostBtn =
@@ -414,7 +414,7 @@ export default function ContentIdMonitor() {
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">{t("contentIdMonitor.freeBadge")}</span>
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-white/65">{t("contentIdMonitor.partnerNote")}</p>
-            <p className="mt-1 text-xs text-white/40">
+            <p className="mt-1 text-xs text-white/50">
               {t("contentIdMonitor.bannerQueuedNote")}
             </p>
           </div>
@@ -471,19 +471,19 @@ export default function ContentIdMonitor() {
           {/* ── STATS ── */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t("contentIdMonitor.statOptedIn")}
               </p>
               <p className="mt-2 font-display text-4xl font-black text-white">{optinsError ? "—" : optedInCount}</p>
             </div>
             <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 <Clock3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t("contentIdMonitor.statPendingPartner")}
               </p>
               <p className="mt-2 font-display text-4xl font-black text-amber-300">{optinsError ? "—" : pendingCount}</p>
             </div>
             <div className={`${isLight ? "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-5" : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-5"}`}>
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 <BadgeCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t("contentIdMonitor.statDetectedUses")}
               </p>
               <p className="mt-2 font-display text-4xl font-black text-white">{detectionsError ? "—" : detections.length}</p>
@@ -548,7 +548,7 @@ export default function ContentIdMonitor() {
                   </button>
                 </div>
               ) : optins.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-white/40">
+                <p className="rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-white/50">
                   {t("contentIdMonitor.noTracksEmpty")}
                 </p>
               ) : (
@@ -564,7 +564,7 @@ export default function ContentIdMonitor() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-white">{o.track_title}</p>
-                      <p className="flex flex-wrap items-center gap-1.5 text-xs text-white/40">
+                      <p className="flex flex-wrap items-center gap-1.5 text-xs text-white/50">
                         {o.artist_name && <span>{o.artist_name} ·</span>}
                         {o.opted_in ? (
                           <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-bold text-amber-300">
@@ -599,7 +599,7 @@ export default function ContentIdMonitor() {
                       <button aria-label={t("contentIdMonitor.remove")}
                         onClick={() => void removeOptin(o)}
                         title={t("contentIdMonitor.remove")}
-                        className="rounded-lg border border-white/10 p-1.5 text-white/40 transition hover:border-red-500/40 hover:text-red-400"
+                        className="rounded-lg border border-white/10 p-1.5 text-white/50 transition hover:border-red-500/40 hover:text-red-400"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -628,7 +628,7 @@ export default function ContentIdMonitor() {
                 {t("contentIdMonitor.logUse")}
               </button>
             </div>
-            <p className="mt-1.5 text-sm text-white/45">
+            <p className="mt-1.5 text-sm text-white/50">
               {t("contentIdMonitor.detectedIntro")}
             </p>
 
@@ -683,7 +683,7 @@ export default function ContentIdMonitor() {
                   </button>
                 </div>
               ) : detections.length === 0 && !showDetForm ? (
-                <p className="rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-white/40">
+                <p className="rounded-2xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-white/50">
                   {t("contentIdMonitor.detectionsEmpty")}
                 </p>
               ) : (
@@ -693,7 +693,7 @@ export default function ContentIdMonitor() {
                     <div key={d.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold text-white">{d.channel_name}</p>
-                        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white/40">
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white/50">
                           {track && <span>🎵 {track.track_title}</span>}
                           {d.detected_at && <span>{d.detected_at}</span>}
                           {d.video_url && (
@@ -714,7 +714,7 @@ export default function ContentIdMonitor() {
                       <button aria-label={t("contentIdMonitor.deleteLabel")}
                         onClick={() => void removeDetection(d)}
                         title={t("contentIdMonitor.deleteLabel")}
-                        className="rounded-lg border border-white/10 p-1.5 text-white/40 transition hover:border-red-500/40 hover:text-red-400"
+                        className="rounded-lg border border-white/10 p-1.5 text-white/50 transition hover:border-red-500/40 hover:text-red-400"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -742,7 +742,7 @@ export default function ContentIdMonitor() {
                 </Link>
               </div>
             </div>
-            <p className="mt-1.5 text-sm text-white/45">
+            <p className="mt-1.5 text-sm text-white/50">
               {t("contentIdMonitor.revenueIntroA")} <span className="font-semibold text-white/75">content_id_income</span> {t("contentIdMonitor.revenueIntroB")}
             </p>
             {revOk && (
@@ -785,7 +785,7 @@ export default function ContentIdMonitor() {
           </div>
 
           {/* ── PARTNERSHIP STATUS FOOTER ── */}
-          <div className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 text-xs leading-relaxed text-white/40">
+          <div className="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 text-xs leading-relaxed text-white/50">
             <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-white/50" aria-hidden="true" />
             <p>
               {t("contentIdMonitor.footerA")} <strong className="text-white/65">{t("contentIdMonitor.footerStrong")}</strong>{" "}

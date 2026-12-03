@@ -150,7 +150,7 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-black text-white">{t("wave9.dropDayPanel.title")}</p>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-white/40">
+          <p className="mt-0.5 text-[11px] leading-relaxed text-white/50">
             {t("wave9.dropDayKitPanel.blurb")}
           </p>
         </div>
@@ -197,7 +197,7 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
                 </a>
               </p>
             ) : (
-              <p className="flex-1 text-xs text-white/40">{t("wave9.dropDayKitPanel.teaserNotAssembled")}</p>
+              <p className="flex-1 text-xs text-white/50">{t("wave9.dropDayKitPanel.teaserNotAssembled")}</p>
             )}
           </div>
           {/* Banners — rendered at assembly from the release's own
@@ -226,7 +226,7 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
                           className="w-full rounded-lg border border-white/10 object-cover"
                           style={{ aspectRatio: `${b.width} / ${b.height}` }}
                         />
-                        <figcaption className="mt-1 flex items-center justify-between gap-1 text-[10px] text-white/45">
+                        <figcaption className="mt-1 flex items-center justify-between gap-1 text-[10px] text-white/50">
                           <span>
                             {b.size} {b.width}×{b.height}
                           </span>
@@ -263,7 +263,7 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
                 )}
               </div>
             ) : (
-              <p className="flex-1 text-xs text-white/40">{t("wave9.dropDayKitPanel.bannerNotAssembled")}</p>
+              <p className="flex-1 text-xs text-white/50">{t("wave9.dropDayKitPanel.bannerNotAssembled")}</p>
             )}
           </div>
           {/* Countdown + heads-up */}
@@ -278,7 +278,7 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
                 {view.kit.countdown.releaseDate ? t("wave9.dropDayKitPanel.countdownTo", { date: view.kit.countdown.releaseDate }) : "."}
               </p>
             ) : (
-              <p className="flex-1 text-xs text-white/40">{t("wave9.dropDayKitPanel.countdownWaiting")}</p>
+              <p className="flex-1 text-xs text-white/50">{t("wave9.dropDayKitPanel.countdownWaiting")}</p>
             )}
           </div>
           <div className="flex items-center gap-3">
@@ -290,7 +290,7 @@ export function DropDayKitPanel(props: { releaseId: string; authFetch: AuthFetch
 
           {view.kit.missing.length > 0 && (
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("wave9.dropDayKitPanel.stillMissing")}</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("wave9.dropDayKitPanel.stillMissing")}</p>
               <ul className="mt-1.5 space-y-1">
                 {view.kit.missing.map((m) => (
                   <li key={m} className="text-xs text-white/55">

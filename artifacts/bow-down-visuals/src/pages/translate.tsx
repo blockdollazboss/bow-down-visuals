@@ -487,7 +487,7 @@ export default function Translate({ embedded }: { embedded?: boolean } = {}) {
             {/* ── Step 2: languages ── */}
             <section className={`mb-6 rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
               <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-amber-200">
-                <Globe className="h-5 w-5" />{t("translate.step2")}<span className="text-xs font-normal text-white/40">
+                <Globe className="h-5 w-5" />{t("translate.step2")}<span className="text-xs font-normal text-white/50">
                   ({selectedLangs.length}/{TRANSLATOR_MAX_LANGUAGES})
                 </span>
               </h2>
@@ -587,11 +587,11 @@ export default function Translate({ embedded }: { embedded?: boolean } = {}) {
                     <span className="font-semibold text-white">{t("translate.languageCount", { n: selectedLangs.length })}</span>
                     {t("translate.perMinuteCost")}
                   </div>
-                  <div className="mt-1 text-xs text-white/40">{t("translate.srtFree")}</div>
+                  <div className="mt-1 text-xs text-white/50">{t("translate.srtFree")}</div>
                 </div>
                 <div className="text-right">
                   <div className="text-3xl font-black text-amber-300">{estimate.credits}</div>
-                  <div className="text-xs uppercase tracking-widest text-white/40">{t("translate.creditsLabel")}</div>
+                  <div className="text-xs uppercase tracking-widest text-white/50">{t("translate.creditsLabel")}</div>
                 </div>
               </div>
               <button onClick={startTranslation} disabled={translating || !videoFile} className={`${goldBtn} mt-4 w-full`}>
@@ -672,7 +672,7 @@ export default function Translate({ embedded }: { embedded?: boolean } = {}) {
                 </div>
 
                 {failedOutputs.length > 0 && doneOutputs.length > 0 && (
-                  <p className="mt-4 text-xs text-white/45">
+                  <p className="mt-4 text-xs text-white/50">
                     {t("translate.partialFail", { count: failedOutputs.length })}
                   </p>
                 )}

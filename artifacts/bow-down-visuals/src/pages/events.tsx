@@ -132,7 +132,7 @@ export default function Events() {
               <textarea aria-label={t("events.hype_it_up")} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
                 placeholder={t("events.hype_it_up")} maxLength={5000} rows={3} className={`${goldInput} sm:col-span-2`} />
             </div>
-            <p className="mt-2 text-xs text-white/40">
+            <p className="mt-2 text-xs text-white/50">
               {t("events.no_store_link_yet")} <Link href="/storefronts/builder" className="text-[#e8c86a] hover:underline">{t("events.build_your_store")}</Link>
             </p>
             {createError && <p className="mt-3 text-sm text-red-300">{createError}</p>}

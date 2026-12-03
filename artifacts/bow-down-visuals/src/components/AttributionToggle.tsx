@@ -35,7 +35,7 @@ export function AttributionToggle({ checked, onChange, disabled, compact }: Attr
           <Tag className="h-3.5 w-3.5 text-primary" />
           Add &ldquo;Made with Bow Down Visuals&rdquo; credit
         </span>
-        <span className={`block ${compact ? "text-[10px]" : "text-[11px]"} text-white/45 mt-0.5`}>
+        <span className={`block ${compact ? "text-[10px]" : "text-[11px]"} text-white/50 mt-0.5`}>
           A small gold credit rides with your export — free promotion for your
           work, and it tells viewers how you made it.{" "}
           <Link href="/video-editor?tab=upscale&sub=enhance" className="text-primary hover:underline font-semibold">

@@ -92,14 +92,14 @@ const STYLE_PRESETS = [
 
 const inputClass = (isLight: boolean) =>
   (isLight
-    ? "h-11 bg-black/[0.04] border-black/10 text-black/80 placeholder:text-black/30 "
+    ? "h-11 bg-black/[0.04] border-black/10 text-black/80 placeholder:text-black/50 "
     : "h-11 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 ") +
   "focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 " +
   "focus-visible:ring-offset-0 transition-colors rounded-xl " +
   (isLight ? "focus:bg-black/[0.06]" : "focus:bg-white/[0.06]");
 const textareaClass = (isLight: boolean) =>
   (isLight
-    ? "bg-black/[0.04] border-black/10 text-black/80 placeholder:text-black/30 "
+    ? "bg-black/[0.04] border-black/10 text-black/80 placeholder:text-black/50 "
     : "bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 ") +
   "focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/25 " +
   "focus-visible:ring-offset-0 transition-colors rounded-xl resize-none " +
@@ -178,7 +178,7 @@ function SSStyledSelect({ name, placeholder, options, value, onChange }: {
         <option value="" disabled>{placeholder}</option>
         {options.map((o) => <option key={o.value} value={o.value}>{t(o.labelKey)}</option>)}
       </select>
-      <ChevronRight className={isLight ? "absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/30 rotate-90 pointer-events-none" : "absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 rotate-90 pointer-events-none"} />
+      <ChevronRight className={isLight ? "absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/50 rotate-90 pointer-events-none" : "absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 rotate-90 pointer-events-none"} />
     </div>
   );
 }
@@ -317,18 +317,18 @@ function SingleShotCoverArt() {
             </div>
           </div>
           <div className="space-y-2" data-min-stars="3">
-            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-featured-text">{t("thumbnail.featuredTextLabel")}<span className={isLight ? "text-black/30 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
+            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-featured-text">{t("thumbnail.featuredTextLabel")}<span className={isLight ? "text-black/50 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
             <Input id="thumbnail-featured-text" {...register("featuredText")} placeholder={t("thumbnail.featuredTextPlaceholder")} className={inputClass(isLight)} />
           </div>
           <div className="space-y-2" data-min-stars="4">
-            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-special-requests">{t("thumbnail.specialRequestsLabel")}<span className={isLight ? "text-black/30 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
+            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-special-requests">{t("thumbnail.specialRequestsLabel")}<span className={isLight ? "text-black/50 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
             <Textarea id="thumbnail-special-requests" {...register("specialRequests")} placeholder={t("thumbnail.specialRequestsPlaceholder")} className={textareaClass(isLight)} style={{ minHeight: "100px" }} />
           </div>
           <div className="pt-2">
             <Button type="submit" size="lg" disabled={loading} className="w-full sm:w-auto gold-glow font-bold text-base px-12 rounded-xl gap-3" style={{ height: "52px" }}>
               {loading ? <><Loader2 className="h-5 w-5 animate-spin" />{t("thumbnail.buildingPack")}</> : <><ImageIcon className="h-5 w-5" />{t("thumbnail.generateButton")}</>}
             </Button>
-            <p className={isLight ? "text-black/25 text-xs mt-3" : "text-white/50 text-xs mt-3"}>{t("thumbnail.costNote")}</p>
+            <p className={isLight ? "text-black/50 text-xs mt-3" : "text-white/50 text-xs mt-3"}>{t("thumbnail.costNote")}</p>
           </div>
         </form>
       </div>
@@ -352,7 +352,7 @@ function SingleShotCoverArt() {
                   <img src={thumb.thumbnail_url} alt={thumb.song_title ?? t("thumbnail.thumbnailFallback")} className="w-44 aspect-video object-cover" loading="lazy" />
                 ) : (
                   <div className="w-44 aspect-video flex items-center justify-center bg-black/40">
-                    <ImageIcon className={isLight ? "h-6 w-6 text-black/15" : "h-6 w-6 text-white/15"} />
+                    <ImageIcon className={isLight ? "h-6 w-6 text-black/50" : "h-6 w-6 text-white/50"} />
                   </div>
                 )}
                 <p className={isLight ? "px-2.5 py-2 text-xs text-black/60 truncate" : "px-2.5 py-2 text-xs text-white/60 truncate"}>{thumb.song_title ?? t("thumbnail.untitled")}</p>
@@ -784,7 +784,7 @@ export function ThumbnailMakerModule() {
                     <p className={isLight ? "text-sm font-bold text-black/80" : "text-sm font-bold text-white"}>{t(s.nameKey)}</p>
                     {stylePreset === s.id && <Check className="h-4 w-4 text-primary" />}
                   </div>
-                  <p className={isLight ? "text-xs text-black/40 mt-1" : "text-xs text-white/40 mt-1"}>{t(s.descriptionKey)}</p>
+                  <p className={isLight ? "text-xs text-black/40 mt-1" : "text-xs text-white/50 mt-1"}>{t(s.descriptionKey)}</p>
                 </button>
               ))}
             </div>
@@ -806,7 +806,7 @@ export function ThumbnailMakerModule() {
                 <MonitorPlay className="h-6 w-6 text-primary shrink-0" />
                 <div className="text-left">
                   <p className={isLight ? "text-sm font-bold text-black/80" : "text-sm font-bold text-white"}>{t("thumbnailMaker.landscapeLabel")}</p>
-                  <p className={isLight ? "text-xs text-black/40" : "text-xs text-white/40"}>{t("thumbnailMaker.landscapeBlurb")}</p>
+                  <p className={isLight ? "text-xs text-black/40" : "text-xs text-white/50"}>{t("thumbnailMaker.landscapeBlurb")}</p>
                 </div>
               </button>
               <button
@@ -821,7 +821,7 @@ export function ThumbnailMakerModule() {
                 <Smartphone className="h-6 w-6 text-primary shrink-0" />
                 <div className="text-left">
                   <p className={isLight ? "text-sm font-bold text-black/80" : "text-sm font-bold text-white"}>{t("thumbnailMaker.portraitLabel")}</p>
-                  <p className={isLight ? "text-xs text-black/40" : "text-xs text-white/40"}>{t("thumbnailMaker.portraitBlurb")}</p>
+                  <p className={isLight ? "text-xs text-black/40" : "text-xs text-white/50"}>{t("thumbnailMaker.portraitBlurb")}</p>
                 </div>
               </button>
             </div>
@@ -831,7 +831,7 @@ export function ThumbnailMakerModule() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
               <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-headline">
-                {t("thumbnailMaker.headlineLabel")} <span className={isLight ? "text-black/25 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnailMaker.optionalNote")}</span>
+                {t("thumbnailMaker.headlineLabel")} <span className={isLight ? "text-black/50 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnailMaker.optionalNote")}</span>
               </Label>
               <Input
                 id="thumbnail-headline"
@@ -841,7 +841,7 @@ export function ThumbnailMakerModule() {
                 className={inputClass(isLight)}
                 maxLength={80}
               />
-              <p className={isLight ? "text-xs text-black/25" : "text-xs text-white/50"}>{t("thumbnailMaker.headlineHint")}</p>
+              <p className={isLight ? "text-xs text-black/50" : "text-xs text-white/50"}>{t("thumbnailMaker.headlineHint")}</p>
               <CreatorFontPicker
                 label={t("thumbnailMaker.headlineFont", { defaultValue: "Headline font" })}
                 value={headlineFont}
@@ -851,7 +851,7 @@ export function ThumbnailMakerModule() {
             </div>
             <div className="space-y-2">
               <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"}>
-                {t("thumbnailMaker.faceLabel")} <span className={isLight ? "text-black/25 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnailMaker.identityLockNote")}</span>
+                {t("thumbnailMaker.faceLabel")} <span className={isLight ? "text-black/50 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnailMaker.identityLockNote")}</span>
               </Label>
               {facePreview ? (
                 <div className="relative inline-block">
@@ -873,7 +873,7 @@ export function ThumbnailMakerModule() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className={isLight ? "w-full h-[68px] rounded-xl border border-dashed border-black/15 bg-black/[0.02] flex items-center justify-center gap-2 text-sm text-black/40 hover:border-primary/40 hover:text-black/70 transition-colors" : "w-full h-[68px] rounded-xl border border-dashed border-white/15 bg-white/[0.02] flex items-center justify-center gap-2 text-sm text-white/40 hover:border-primary/40 hover:text-white/70 transition-colors"}
+                  className={isLight ? "w-full h-[68px] rounded-xl border border-dashed border-black/15 bg-black/[0.02] flex items-center justify-center gap-2 text-sm text-black/40 hover:border-primary/40 hover:text-black/70 transition-colors" : "w-full h-[68px] rounded-xl border border-dashed border-white/15 bg-white/[0.02] flex items-center justify-center gap-2 text-sm text-white/50 hover:border-primary/40 hover:text-white/70 transition-colors"}
                 >
                   <Upload className="h-4 w-4" />{t("thumbnailMaker.uploadFace")}</button>
               )}
@@ -884,7 +884,7 @@ export function ThumbnailMakerModule() {
                 className="hidden"
                 onChange={handleFaceSelect}
               />
-              <p className={isLight ? "text-xs text-black/25" : "text-xs text-white/50"}>{t("thumbnailMaker.faceHint")}</p>
+              <p className={isLight ? "text-xs text-black/50" : "text-xs text-white/50"}>{t("thumbnailMaker.faceHint")}</p>
             </div>
           </div>
 
@@ -911,7 +911,7 @@ export function ThumbnailMakerModule() {
                   <ImageIcon className="h-5 w-5" />{t("thumbnailMaker.generateButton")} <CostBadge cost={200} className="ml-2" /></>
               )}
             </Button>
-            <p className={isLight ? "text-black/25 text-xs mt-3" : "text-white/50 text-xs mt-3"}>{t("thumbnailMaker.costNote")}</p>
+            <p className={isLight ? "text-black/50 text-xs mt-3" : "text-white/50 text-xs mt-3"}>{t("thumbnailMaker.costNote")}</p>
           </div>
           </div>
           )}
@@ -1069,7 +1069,7 @@ export function ThumbnailMakerModule() {
                 </div>
               ) : (
                 <>
-                  <p className={isLight ? "text-sm text-black/40 mt-4" : "text-sm text-white/40 mt-4"}>{t("wave8.thumbnailAb.compareNote")}</p>
+                  <p className={isLight ? "text-sm text-black/40 mt-4" : "text-sm text-white/50 mt-4"}>{t("wave8.thumbnailAb.compareNote")}</p>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                     <div className={isLight ? "rounded-2xl overflow-hidden border-2 border-black/[0.08] bg-black/[0.02]" : "rounded-2xl overflow-hidden border-2 border-white/[0.08] bg-white/[0.02]"}>
                       <img
@@ -1432,7 +1432,7 @@ function ThumbnailAbTester() {
           />
           <Upload className="w-8 h-8 text-primary mx-auto mb-3" />
           <p className={isLight ? "text-black/80 font-medium" : "text-white/80 font-medium"}>{t("thumbnailTest.uploadCta")}</p>
-          <p className={isLight ? "text-black/35 text-sm mt-1" : "text-white/50 text-sm mt-1"}>{t("thumbnailTest.uploadFormats", { uploaded: files.length, max: MAX_FILES })}</p>
+          <p className={isLight ? "text-black/50 text-sm mt-1" : "text-white/50 text-sm mt-1"}>{t("thumbnailTest.uploadFormats", { uploaded: files.length, max: MAX_FILES })}</p>
         </div>
 
         {/* Previews */}
@@ -1463,14 +1463,14 @@ function ThumbnailAbTester() {
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t("thumbnailTest.titlePlaceholder")}
             maxLength={200}
-            className={isLight ? "rounded-xl bg-[#F7F1E3] border border-black/10 px-4 py-3 text-sm text-black/80 placeholder:text-black/25 focus:border-primary/60 focus:outline-none" : "rounded-xl bg-[#0a0a0a] border border-white/10 px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"}
+            className={isLight ? "rounded-xl bg-[#F7F1E3] border border-black/10 px-4 py-3 text-sm text-black/80 placeholder:text-black/50 focus:border-primary/60 focus:outline-none" : "rounded-xl bg-[#0a0a0a] border border-white/10 px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"}
           />
           <input aria-label={t("thumbnailTest.nichePlaceholder")}
             value={niche}
             onChange={(e) => setNiche(e.target.value)}
             placeholder={t("thumbnailTest.nichePlaceholder")}
             maxLength={100}
-            className={isLight ? "rounded-xl bg-[#F7F1E3] border border-black/10 px-4 py-3 text-sm text-black/80 placeholder:text-black/25 focus:border-primary/60 focus:outline-none" : "rounded-xl bg-[#0a0a0a] border border-white/10 px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"}
+            className={isLight ? "rounded-xl bg-[#F7F1E3] border border-black/10 px-4 py-3 text-sm text-black/80 placeholder:text-black/50 focus:border-primary/60 focus:outline-none" : "rounded-xl bg-[#0a0a0a] border border-white/10 px-4 py-3 text-sm text-white placeholder:text-white/50 focus:border-primary/60 focus:outline-none"}
           />
         </div>
 
@@ -1482,7 +1482,7 @@ function ThumbnailAbTester() {
           {testing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
           {testing ? t("thumbnailTest.analyzing") : t("thumbnailTest.runTestButton", { cost: CREDIT_COST })}
         </button>
-        {!user && <p className={isLight ? "text-black/35 text-sm mt-2" : "text-white/50 text-sm mt-2"}>{t("thumbnailTest.signInPrompt")}</p>}
+        {!user && <p className={isLight ? "text-black/50 text-sm mt-2" : "text-white/50 text-sm mt-2"}>{t("thumbnailTest.signInPrompt")}</p>}
 
         {error && (
           <div className="mt-6 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
@@ -1504,7 +1504,7 @@ function ThumbnailAbTester() {
                 </span>
               </div>
               <p className={isLight ? "text-black/75 text-sm" : "text-white/75 text-sm"}>{result.reasoning}</p>
-              <p className={isLight ? "text-black/35 text-xs mt-3 italic" : "text-white/50 text-xs mt-3 italic"}>{result.disclaimer}</p>
+              <p className={isLight ? "text-black/50 text-xs mt-3 italic" : "text-white/50 text-xs mt-3 italic"}>{result.disclaimer}</p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -1598,7 +1598,7 @@ function ThumbnailAbTester() {
 
             <button
               onClick={() => { setResult(null); setImprovedUrls({}); }}
-              className={isLight ? "mt-8 inline-flex items-center gap-2 text-sm text-black/40 hover:text-black/80" : "mt-8 inline-flex items-center gap-2 text-sm text-white/40 hover:text-white"}
+              className={isLight ? "mt-8 inline-flex items-center gap-2 text-sm text-black/40 hover:text-black/80" : "mt-8 inline-flex items-center gap-2 text-sm text-white/50 hover:text-white"}
             >
               <RefreshCw className="w-4 h-4" />{t("thumbnailTest.testDifferent")}</button>
           </section>
@@ -1615,7 +1615,7 @@ function ThumbnailAbTester() {
             <li><span className={isLight ? "text-black/85" : "text-white/85"}>{t("thumbnailTest.scoreContrast")}</span> — {t("thumbnailTest.scoreContrastText")}</li>
             <li><span className={isLight ? "text-black/85" : "text-white/85"}>{t("thumbnailTest.scoreFace")}</span> — {t("thumbnailTest.scoreFaceText")}</li>
           </ul>
-          <p className={isLight ? "text-xs text-black/35 mt-4" : "text-xs text-white/50 mt-4"}>{t("thumbnailTest.costNote")}</p>
+          <p className={isLight ? "text-xs text-black/50 mt-4" : "text-xs text-white/50 mt-4"}>{t("thumbnailTest.costNote")}</p>
         </section>
     </div>
   );
@@ -1738,7 +1738,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
               <ImageIcon className="h-8 w-8 text-primary/60" />
             </div>
             <p className={isLight ? "text-black/60 font-medium mb-2" : "text-white/60 font-medium mb-2"}>{t("thumbnails.emptyTitle")}</p>
-            <p className={isLight ? "text-black/30 text-sm mb-6" : "text-white/50 text-sm mb-6"}>{t("thumbnails.emptyBody")}</p>
+            <p className={isLight ? "text-black/50 text-sm mb-6" : "text-white/50 text-sm mb-6"}>{t("thumbnails.emptyBody")}</p>
             <Button onClick={onGoGenerate} className="gold-glow font-bold rounded-xl">{t("thumbnails.openMaker")}</Button>
           </div>
         )}
@@ -1764,7 +1764,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <ImageIcon className={isLight ? "h-8 w-8 text-black/15" : "h-8 w-8 text-white/15"} />
+                      <ImageIcon className={isLight ? "h-8 w-8 text-black/50" : "h-8 w-8 text-white/50"} />
                     </div>
                   )}
                 </button>
@@ -1772,9 +1772,9 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
                   <p className={isLight ? "text-black/80 font-semibold text-sm truncate" : "text-white font-semibold text-sm truncate"}>
                     {thumb.song_title ?? thumb.action_label ?? t("thumbnails.untitled")}
                   </p>
-                  <p className={isLight ? "text-black/40 text-xs mt-1 flex items-center gap-1.5" : "text-white/40 text-xs mt-1 flex items-center gap-1.5"}>
+                  <p className={isLight ? "text-black/40 text-xs mt-1 flex items-center gap-1.5" : "text-white/50 text-xs mt-1 flex items-center gap-1.5"}>
                     <Calendar className="h-3 w-3" /> {formatDate(thumb.created_at)}
-                    {thumb.artist_name && <span className={isLight ? "text-black/25" : "text-white/50"}>· {thumb.artist_name}</span>}
+                    {thumb.artist_name && <span className={isLight ? "text-black/50" : "text-white/50"}>· {thumb.artist_name}</span>}
                   </p>
                   <div className="flex items-center gap-2 mt-3">
                     {thumb.thumbnail_url && (
@@ -1809,14 +1809,14 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
                         </button>
                         <button
                           onClick={() => setConfirmDeleteId(null)}
-                          className={isLight ? "text-xs text-black/40 hover:text-black/80 px-2 py-1" : "text-xs text-white/40 hover:text-white px-2 py-1"}
+                          className={isLight ? "text-xs text-black/40 hover:text-black/80 px-2 py-1" : "text-xs text-white/50 hover:text-white px-2 py-1"}
                         >{t("thumbnails.keep")}</button>
                       </span>
                     ) : (
                       <button
                         onClick={() => setConfirmDeleteId(thumb.id)}
                         title={t("thumbnails.removeTitle")}
-                        className={isLight ? "ml-auto flex items-center gap-1.5 text-xs text-black/35 hover:text-red-400 transition-colors px-2 py-1.5" : "ml-auto flex items-center gap-1.5 text-xs text-white/50 hover:text-red-400 transition-colors px-2 py-1.5"}
+                        className={isLight ? "ml-auto flex items-center gap-1.5 text-xs text-black/50 hover:text-red-400 transition-colors px-2 py-1.5" : "ml-auto flex items-center gap-1.5 text-xs text-white/50 hover:text-red-400 transition-colors px-2 py-1.5"}
                       >
                         <Trash2 className="h-3.5 w-3.5" />{t("thumbnails.remove")}</button>
                     )}
@@ -1856,7 +1856,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
                 <p className={isLight ? "text-black/80 font-semibold text-sm truncate" : "text-white font-semibold text-sm truncate"}>
                   {lightbox.song_title ?? lightbox.action_label ?? t("thumbnails.untitled")}
                 </p>
-                <p className={isLight ? "text-black/40 text-xs mt-0.5" : "text-white/40 text-xs mt-0.5"}>
+                <p className={isLight ? "text-black/40 text-xs mt-0.5" : "text-white/50 text-xs mt-0.5"}>
                   {formatDate(lightbox.created_at)}
                   {lightbox.artist_name && ` · ${lightbox.artist_name}`}
                 </p>
@@ -1969,7 +1969,7 @@ export default function ThumbnailStudio({ defaultTab, embedded }: { defaultTab?:
         <>
         <Link
           href="/dashboard"
-          className={isLight ? "inline-flex items-center gap-2 text-sm text-black/40 hover:text-black/80 transition-colors mb-8 group" : "inline-flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors mb-8 group"}
+          className={isLight ? "inline-flex items-center gap-2 text-sm text-black/40 hover:text-black/80 transition-colors mb-8 group" : "inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group"}
         >
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />{t("thumbnailMaker.backToDashboard")}</Link>
 

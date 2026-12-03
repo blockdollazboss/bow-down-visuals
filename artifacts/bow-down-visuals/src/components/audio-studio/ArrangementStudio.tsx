@@ -244,7 +244,7 @@ function FxChainEditor({ track, onChange }: { track: ArrangementTrack; onChange:
             <div className="space-y-2">
               {(step.bands ?? []).map((band, bi) => (
                 <div key={bi} className="grid grid-cols-[52px_1fr_1fr_1fr_auto] items-center gap-2">
-                  <span className="text-[10px] font-bold text-white/45">{t("arrangementStudio.bandLabel", { n: bi + 1 })}</span>
+                  <span className="text-[10px] font-bold text-white/50">{t("arrangementStudio.bandLabel", { n: bi + 1 })}</span>
                   <Field label={t("arrangementStudio.freqHz")} hint={String(Math.round(band.freq))}>
                     <Slider value={[Math.log10(band.freq)]} min={Math.log10(20)} max={Math.log10(20000)} step={0.01} onValueChange={([v]) => patchBand(step.id, bi, { freq: Math.round(Math.pow(10, v ?? 3)) })} />
                   </Field>
@@ -524,7 +524,7 @@ function CompEditor({
           <button type="button" onClick={() => onChange({ ...track, comp: [] })} className="ml-auto text-[11px] font-bold text-red-300/80 hover:text-red-200">{t("arrangementStudio.clearComp")}</button>
         )}
       </div>
-      <p className="text-[11px] text-white/40 leading-relaxed">
+      <p className="text-[11px] text-white/50 leading-relaxed">
         {t("arrangementStudio.compIntro")}
         {comp.length > 0 ? t("arrangementStudio.compExistsNote") : ""}
       </p>
@@ -893,7 +893,7 @@ export default function ArrangementStudio() {
           aria-label={t("arrangementStudio.arrangementTitle")}
           data-testid="arr-title"
         />
-        <label className="flex items-center gap-2 text-[11px] font-bold text-white/45">
+        <label className="flex items-center gap-2 text-[11px] font-bold text-white/50">
           BPM
           <input
             type="number" min={30} max={300} value={arrangement.bpm}
@@ -902,7 +902,7 @@ export default function ArrangementStudio() {
             data-testid="arr-bpm"
           />
         </label>
-        <label className="flex items-center gap-2 text-[11px] font-bold text-white/45 ml-auto">
+        <label className="flex items-center gap-2 text-[11px] font-bold text-white/50 ml-auto">
           Zoom
           <div className="w-24"><Slider aria-label={t("arrangementStudio.zoom")} value={[pxPerSec]} min={10} max={110} step={2} onValueChange={([v]) => setPxPerSec(v ?? 36)} /></div>
         </label>
@@ -941,7 +941,7 @@ export default function ArrangementStudio() {
         <div className="rounded-2xl border border-dashed border-white/12 bg-white/[0.02] px-5 py-10 text-center" data-testid="arr-empty">
           <AudioWaveform className="h-8 w-8 text-amber-400/70 mx-auto mb-3" />
           <p className="text-sm font-bold text-white/75">{t("arrangementStudio.emptyTitle")}</p>
-          <p className="text-xs text-white/40 mt-1 max-w-md mx-auto leading-relaxed">
+          <p className="text-xs text-white/50 mt-1 max-w-md mx-auto leading-relaxed">
             {t("arrangementStudio.emptyDesc")}
           </p>
         </div>
@@ -1011,7 +1011,7 @@ export default function ArrangementStudio() {
                     <div className="flex items-center gap-2">
                       <Volume2 className="h-3 w-3 text-white/50 shrink-0" />
                       <div className="flex-1"><Slider aria-label={t("arrangementStudio.trackVolume")} value={[track.volume]} min={0} max={100} step={1} onValueChange={([v]) => updateTrack({ ...track, volume: v ?? 90 })} /></div>
-                      <span className="text-[10px] font-mono text-white/40 w-7 text-right">{track.volume}</span>
+                      <span className="text-[10px] font-mono text-white/50 w-7 text-right">{track.volume}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-[9px] font-black text-white/50 w-3">L</span>
@@ -1141,7 +1141,7 @@ export default function ArrangementStudio() {
                 <Field label={t("arrangementStudio.voiceSensitivity")} hint={`${panelTrack.ducking.sensitivity}`}><Slider value={[panelTrack.ducking.sensitivity]} min={0} max={100} step={1} onValueChange={([v]) => updateTrack({ ...panelTrack, ducking: { ...panelTrack.ducking!, sensitivity: v ?? 50 } })} /></Field>
               </div>
             )}
-            <p className="text-[11px] text-white/40 leading-relaxed">
+            <p className="text-[11px] text-white/50 leading-relaxed">
               {t("arrangementStudio.duckingNote")}
             </p>
           </div>
@@ -1191,7 +1191,7 @@ export default function ArrangementStudio() {
                   </a>
                 </div>
               )}
-              <p className="text-[11px] text-white/40 leading-relaxed">
+              <p className="text-[11px] text-white/50 leading-relaxed">
                 {t("arrangementStudio.exportNote")}
               </p>
             </div>

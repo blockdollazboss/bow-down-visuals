@@ -110,7 +110,7 @@ function WinnerCard({ w, showChallenge }: { w: WinnerItem; showChallenge: boolea
         </Link>
       </div>
       <div className="flex flex-wrap items-center gap-2 border-t border-white/10 px-4 py-2.5">
-        <span className="mr-auto flex items-center gap-1.5 text-[11px] text-white/40">
+        <span className="mr-auto flex items-center gap-1.5 text-[11px] text-white/50">
           <Share2 className="h-3.5 w-3.5" /> {t("winners.share_the_crown")}
         </span>
         {/* Share-to-earn viral loop: tracked shares, ?ref= on the link, quest credit. */}

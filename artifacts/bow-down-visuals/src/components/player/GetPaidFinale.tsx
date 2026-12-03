@@ -83,7 +83,7 @@ export function GetPaidFinale({
           <h2 className="text-lg font-black text-white">
             {isOwner ? t("getPaidFinale.getPaidFromThisDrop") : t("getPaidFinale.howThisDropEarns")}
           </h2>
-          <p className="text-xs text-white/45">
+          <p className="text-xs text-white/50">
             {isOwner
               ? t("getPaidFinale.cheatCodeMoneyPathEdit")
               : t("getPaidFinale.titleArtistNameThisIsHow", { title: title, artistName: artistName ? t("getPaidFinale.byArtistName", { artistName: artistName }) : "" })}

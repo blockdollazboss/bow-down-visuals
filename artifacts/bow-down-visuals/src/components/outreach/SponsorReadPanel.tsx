@@ -310,7 +310,7 @@ export default function SponsorReadPanel() {
               <Plus className="h-4 w-4" />
             </button>
           </div>
-          <p className="mt-2 text-xs text-white/40">{t("outreach.sponsorReadPointsHint")}</p>
+          <p className="mt-2 text-xs text-white/50">{t("outreach.sponsorReadPointsHint")}</p>
           {keyPoints.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {keyPoints.map((p, i) => (
@@ -322,7 +322,7 @@ export default function SponsorReadPanel() {
                   <button
                     type="button"
                     onClick={() => removePoint(i)}
-                    className="text-white/40 transition hover:text-red-400"
+                    className="text-white/50 transition hover:text-red-400"
                     aria-label={`Remove ${p}`}
                   >
                     <X className="h-3 w-3" />
@@ -344,7 +344,7 @@ export default function SponsorReadPanel() {
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
           {loading ? t("outreach.sponsorReadWriting") : t("outreach.sponsorReadGenerate", { cost: READ_COST })}
         </button>
-        {!user && <p className="mt-3 text-xs text-white/40">{t("outreach.signInPrompt")}</p>}
+        {!user && <p className="mt-3 text-xs text-white/50">{t("outreach.signInPrompt")}</p>}
         {error && <p className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
         {notice && <p className="mx-auto mt-4 max-w-md text-sm text-emerald-400">{notice}</p>}
         {outOfCredits && (

@@ -298,7 +298,7 @@ export default function PublishingSplitsPanel() {
             </button>
           </div>
           {amendId ? (
-            <p className="mt-1 text-xs text-white/45">
+            <p className="mt-1 text-xs text-white/50">
               Revising resets every linked writer (except you) to awaiting confirmation and clears any
               dispute — new shares need fresh confirmation. {PUBLISHING_COPY.disputeRule}
             </p>
@@ -355,7 +355,7 @@ export default function PublishingSplitsPanel() {
                 />
                 <button
                   onClick={() => setRows(rows.filter((_, j) => j !== i))}
-                  className="text-white/40 hover:text-red-300"
+                  className="text-white/50 hover:text-red-300"
                   aria-label="Remove songwriter"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -370,7 +370,7 @@ export default function PublishingSplitsPanel() {
             >
               + Add songwriter
             </button>
-            <span className="text-xs text-white/40">
+            <span className="text-xs text-white/50">
               Shares must total exactly 100%. Link a writer's creator profile ID so they can confirm or
               dispute their share — name-only writers are recorded as not on Bow Down Visuals.
             </span>
@@ -385,7 +385,7 @@ export default function PublishingSplitsPanel() {
               {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               {amendId ? "Save revised splits" : "Register splits"}
             </button>
-            <span className="self-center text-[11px] text-white/40">{PUBLISHING_COPY.collectionNotice}</span>
+            <span className="self-center text-[11px] text-white/50">{PUBLISHING_COPY.collectionNotice}</span>
           </div>
         </div>
       )}
@@ -433,7 +433,7 @@ export default function PublishingSplitsPanel() {
           </button>
         </div>
       ) : !data || data.registrations.length === 0 ? (
-        <p className="mt-5 rounded-2xl border border-dashed border-white/15 px-4 py-6 text-center text-sm text-white/45">
+        <p className="mt-5 rounded-2xl border border-dashed border-white/15 px-4 py-6 text-center text-sm text-white/50">
           No songs registered yet. Register a song you wrote on and its songwriter splits live here —
           yours to read back any time, with every writer's confirmation on record.
         </p>
@@ -457,7 +457,7 @@ export default function PublishingSplitsPanel() {
                     {publishingStateLabel(item.state, publishingStrings)}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-white/40">
+                <p className="mt-1 text-[11px] text-white/50">
                   {item.is_owner ? "Registered by you" : "You're a songwriter on this song"}
                   {item.my_share_pct !== null ? ` · your share ${item.my_share_pct}%` : ""} ·{" "}
                   {item.collection_notice}
@@ -470,7 +470,7 @@ export default function PublishingSplitsPanel() {
                     >
                       <b className="text-white">{w.name}</b>
                       <span className="font-black text-primary">{w.share_pct}%</span>
-                      <span className={w.confirmation_status === "disputed" ? "text-red-300" : "text-white/45"}>
+                      <span className={w.confirmation_status === "disputed" ? "text-red-300" : "text-white/50"}>
                         {writerStatusLabel(w.confirmation_status, publishingStrings)}
                       </span>
                     </span>
@@ -486,7 +486,7 @@ export default function PublishingSplitsPanel() {
                           {w.name}: {w.dispute_note}
                         </p>
                       ))}
-                    <p className="text-[11px] text-white/40">{PUBLISHING_COPY.disputeRule}</p>
+                    <p className="text-[11px] text-white/50">{PUBLISHING_COPY.disputeRule}</p>
                   </div>
                 )}
 

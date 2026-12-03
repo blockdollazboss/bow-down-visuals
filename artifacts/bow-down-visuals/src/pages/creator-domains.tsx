@@ -85,11 +85,11 @@ function RecordRow({ kind, host, value }: { kind: "CNAME" | "TXT"; host: string;
       </div>
       <div className="space-y-1 font-mono text-xs">
         <div className="flex flex-wrap gap-x-2">
-          <span className="text-white/40">{t("creatorDomains.nameHost")}</span>
+          <span className="text-white/50">{t("creatorDomains.nameHost")}</span>
           <span className="break-all text-white">{host}</span>
         </div>
         <div className="flex flex-wrap gap-x-2">
-          <span className="text-white/40">{kind === "CNAME" ? t("creatorDomains.pointsTo") : t("creatorDomains.valueLabel")}</span>
+          <span className="text-white/50">{kind === "CNAME" ? t("creatorDomains.pointsTo") : t("creatorDomains.valueLabel")}</span>
           <span className="break-all text-amber-200">{value}</span>
         </div>
       </div>
@@ -120,15 +120,15 @@ function DnsEvidencePanel({ result }: { result: VerifyResult }) {
         <div className="mt-3 space-y-3 text-xs">
           <div className="rounded-lg bg-white/[0.04] p-3">
             <div className="mb-1 font-bold text-white/70">{t("creatorDomains.cnameRecord")}</div>
-            <div className="font-mono"><span className="text-white/40">{t("creatorDomains.expectedArrow")}</span><span className="text-amber-200">{expected.cname_target}</span></div>
-            <div className="font-mono"><span className="text-white/40">{t("creatorDomains.weSeeArrow")}</span>
+            <div className="font-mono"><span className="text-white/50">{t("creatorDomains.expectedArrow")}</span><span className="text-amber-200">{expected.cname_target}</span></div>
+            <div className="font-mono"><span className="text-white/50">{t("creatorDomains.weSeeArrow")}</span>
               <span className="text-white">{cnameFound ?? (cnameErr === "ENOTFOUND" ? t("creatorDomains.noRecordYet") : cnameErr ? t("creatorDomains.lookupWithError", { error: cnameErr }) : t("creatorDomains.lookupFailed"))}</span>
             </div>
           </div>
           <div className="rounded-lg bg-white/[0.04] p-3">
             <div className="mb-1 font-bold text-white/70">{t("creatorDomains.txtProofRecord")}</div>
-            <div className="font-mono"><span className="text-white/40">{t("creatorDomains.expectedAtArrow")}</span><span className="text-amber-200">{expected.txt_host}</span></div>
-            <div className="font-mono"><span className="text-white/40">{t("creatorDomains.weSeeArrow")}</span>
+            <div className="font-mono"><span className="text-white/50">{t("creatorDomains.expectedAtArrow")}</span><span className="text-amber-200">{expected.txt_host}</span></div>
+            <div className="font-mono"><span className="text-white/50">{t("creatorDomains.weSeeArrow")}</span>
               <span className="text-white">
                 {txtCount > 0 ? t(txtCount === 1 ? "creatorDomains.txtNoneMatchOne" : "creatorDomains.txtNoneMatchMany", { count: txtCount }) : (txtErr === "ENOTFOUND" ? t("creatorDomains.noRecordYet") : txtErr ? t("creatorDomains.lookupWithError", { error: txtErr }) : t("creatorDomains.lookupFailed"))}
               </span>
@@ -239,7 +239,7 @@ function DomainCard({
             onClick={remove}
             disabled={deleting}
             title={t("creatorDomains.releaseTitle")}
-            className="rounded-full border border-white/10 p-2 text-white/40 transition hover:border-red-400/50 hover:text-red-300"
+            className="rounded-full border border-white/10 p-2 text-white/50 transition hover:border-red-400/50 hover:text-red-300"
           >
             {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
           </button>
@@ -268,7 +268,7 @@ function DomainCard({
             <div data-min-stars="4" className="overflow-x-auto rounded-xl border border-white/10">
               <table className="w-full font-mono text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-left text-white/40">
+                  <tr className="border-b border-white/10 text-left text-white/50">
                     <th className="p-3 font-bold">{t("creatorDomains.tableType")}</th>
                     <th className="p-3 font-bold">{t("creatorDomains.tableName")}</th>
                     <th className="p-3 font-bold">{t("creatorDomains.tableValue")}</th>
@@ -280,13 +280,13 @@ function DomainCard({
                     <td className="p-3 text-amber-300">CNAME</td>
                     <td className="p-3">{dns.cname.host}</td>
                     <td className="p-3 break-all">{dns.cname.target}</td>
-                    <td className="p-3 text-white/40">{t("creatorDomains.ttlAuto")}</td>
+                    <td className="p-3 text-white/50">{t("creatorDomains.ttlAuto")}</td>
                   </tr>
                   <tr>
                     <td className="p-3 text-amber-300">TXT</td>
                     <td className="p-3">{dns.txt.host}</td>
                     <td className="p-3 break-all">{dns.txt.value}</td>
-                    <td className="p-3 text-white/40">{t("creatorDomains.ttlAuto")}</td>
+                    <td className="p-3 text-white/50">{t("creatorDomains.ttlAuto")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -304,7 +304,7 @@ function DomainCard({
               {checking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
               {checking ? t("creatorDomains.checkingButton") : t("creatorDomains.checkNowButton")}
             </button>
-            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-white/40">
+            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-white/50">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> {dns.ssl_note}
             </p>
           </div>
@@ -459,7 +459,7 @@ export default function CreatorDomainsPage() {
           ))}
 
           {domains.length === 0 && (
-            <p className="text-center text-sm text-white/40">
+            <p className="text-center text-sm text-white/50">
               {t("creatorDomains.noDomainsYet")}
             </p>
           )}

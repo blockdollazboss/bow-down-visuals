@@ -361,7 +361,7 @@ export default function LiveGuest() {
                 <RemoteTile key={peer.peerId} peer={peer} stream={remoteStreams.get(peer.peerId) ?? null} />
               ))}
               {others.length === 0 && (
-                <div className="flex aspect-video items-center justify-center rounded-xl border border-dashed border-white/15 text-xs text-white/40">
+                <div className="flex aspect-video items-center justify-center rounded-xl border border-dashed border-white/15 text-xs text-white/50">
                   {t("liveGuests.waitingHost")}
                 </div>
               )}
@@ -451,7 +451,7 @@ function RemoteTile({ peer, stream }: { peer: BackstagePeer; stream: MediaStream
       {stream ? (
         <div ref={hostRef} className="aspect-video w-full" />
       ) : (
-        <div className="flex aspect-video w-full items-center justify-center text-xs text-white/40">{t("liveGuests.connecting")}</div>
+        <div className="flex aspect-video w-full items-center justify-center text-xs text-white/50">{t("liveGuests.connecting")}</div>
       )}
       <span className="absolute bottom-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-bold">
         {peer.displayName}

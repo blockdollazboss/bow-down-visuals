@@ -274,11 +274,11 @@ export function GuideMe() {
  <span className="text-base"></span> Thy Cheat Code
  </p>
  <div className="flex items-center gap-2">
- <span className="text-[11px] font-bold text-white/40">
+ <span className="text-[11px] font-bold text-white/50">
  Step {currentNum} of {totalSteps}
  </span>
  <button onClick={endTour} aria-label="End tour"
- className="rounded-full p-1 text-white/40 transition hover:bg-white/10 hover:text-white">
+ className="rounded-full p-1 text-white/50 transition hover:bg-white/10 hover:text-white">
  <X className="h-4 w-4" />
  </button>
  </div>
@@ -309,7 +309,7 @@ export function GuideMe() {
  <button
  onClick={goBack}
  disabled={currentNum <= 1}
- className="flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-white/50 transition hover:bg-white/5 hover:text-white disabled:opacity-30"
+ className="flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-white/50 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
  >
  <ChevronLeft className="h-4 w-4" /> Back
  </button>

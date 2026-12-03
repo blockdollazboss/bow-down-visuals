@@ -167,7 +167,7 @@ export default function SplitsOverview() {
             {data.collaboratorTotals.map((c) => (
               <div key={c.name.toLowerCase()} className="rounded-2xl border border-white/10 bg-black/40 p-4">
                 <p className="truncate font-bold text-white">{c.name}</p>
-                <p className="text-xs text-white/45">{roleLabel(c.role, roleStrings)}</p>
+                <p className="text-xs text-white/50">{roleLabel(c.role, roleStrings)}</p>
                 <p className="mt-2 font-display text-2xl font-black text-primary">{fmtMoney(c.totalCents)}</p>
               </div>
             ))}
@@ -183,7 +183,7 @@ export default function SplitsOverview() {
               <p className="flex items-center gap-2 font-display text-lg font-black text-white">
                 <Disc3 className="h-4 w-4 text-primary" aria-hidden="true" /> {r.title}
               </p>
-              <p className="text-xs text-white/45">
+              <p className="text-xs text-white/50">
                 {r.artistName} · {fmtMoney(r.totalIncomeCents)} linked income
               </p>
             </div>
@@ -204,7 +204,7 @@ export default function SplitsOverview() {
                   className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-xs text-white/70"
                 >
                   <b className="text-white">{s.name}</b>
-                  <span className="text-white/45">{roleLabel(s.role, roleStrings)}</span>
+                  <span className="text-white/50">{roleLabel(s.role, roleStrings)}</span>
                   <span className="font-black text-primary">{s.sharePct}%</span>
                 </span>
               ))}
@@ -234,7 +234,7 @@ export default function SplitsOverview() {
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <p className="min-w-0 truncate font-semibold text-white">
                       {e.note || "Income"}
-                      <span className="ml-2 text-[11px] font-normal text-white/40">
+                      <span className="ml-2 text-[11px] font-normal text-white/50">
                         {e.entryDate} · agreement v{e.agreementVersion}
                       </span>
                     </p>
@@ -253,7 +253,7 @@ export default function SplitsOverview() {
               ))}
             </ul>
           ) : (
-            <p className="mt-4 rounded-xl border border-dashed border-white/15 px-4 py-3 text-xs text-white/45">
+            <p className="mt-4 rounded-xl border border-dashed border-white/15 px-4 py-3 text-xs text-white/50">
               No income linked to this release yet. Link income entries from the ledger and
               the splits apply here automatically.
             </p>
@@ -269,7 +269,7 @@ export default function SplitsOverview() {
             {fmtMoney(data.unlinkedIncomeCents)} across {data.unlinkedIncomeCount} income{" "}
             {data.unlinkedIncomeCount === 1 ? "entry" : "entries"} isn't linked to a release.
           </p>
-          <p className="text-xs text-white/45">Link entries from the ledger to apply splits to them.</p>
+          <p className="text-xs text-white/50">Link entries from the ledger to apply splits to them.</p>
         </div>
       )}
     </div>

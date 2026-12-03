@@ -162,7 +162,7 @@ export default function SoundPage() {
                   <Link href={`/shorts?start=${v.id}`} className="block h-full w-full">
                     {v.thumbnail_url
                       ? <img src={v.thumbnail_url} alt={v.title} className="h-full w-full object-cover" loading="lazy" />
-                      : <div className="flex h-full w-full items-center justify-center"><Music2 className="h-8 w-8 text-white/15" /></div>}
+                      : <div className="flex h-full w-full items-center justify-center"><Music2 className="h-8 w-8 text-white/50" /></div>}
                   </Link>
                 </div>
                 <div className="p-2.5">
@@ -179,7 +179,7 @@ export default function SoundPage() {
       <section>
         <h2 className={`mb-3 text-lg font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>Running this sound ({fmt(data.videos.length)})</h2>
         {data.videos.length === 0 ? (
-          <p className={isLight ? "text-[#8A7A56]" : "text-white/40"}>{t("sound.nobody_s_run_with_it_yet_be_the_first_and")}</p>
+          <p className={isLight ? "text-[#8A7A56]" : "text-white/50"}>{t("sound.nobody_s_run_with_it_yet_be_the_first_and")}</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
             {data.videos.map((v) => (
@@ -187,7 +187,7 @@ export default function SoundPage() {
                 <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-zinc-900">
                   {v.thumbnail_url
                     ? <img src={v.thumbnail_url} alt={v.title} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
-                    : <div className="flex h-full w-full items-center justify-center"><Music2 className="h-8 w-8 text-white/15" /></div>}
+                    : <div className="flex h-full w-full items-center justify-center"><Music2 className="h-8 w-8 text-white/50" /></div>}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 pt-6">
                     <p className="truncate text-xs font-bold text-white">{v.title}</p>
                     <Link href={`/artist/${v.creator.slug}`} onClick={(e) => e.stopPropagation()}

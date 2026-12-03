@@ -147,7 +147,7 @@ export default function ProfileLayoutEditor() {
       <div className="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-white/70">
         <LayoutDashboard className="h-4 w-4 text-amber-400" /> {t("press-kit.layout.title")}
       </div>
-      <p className="mb-3 text-xs text-white/40">
+      <p className="mb-3 text-xs text-white/50">
         {t("profileLayoutEditor.your_page_block_by_block_reorder_rename")}
       </p>
 
@@ -166,7 +166,7 @@ export default function ProfileLayoutEditor() {
       )}
 
       {!loadError && blocks === null && (
-        <p className="py-4 text-center text-sm text-white/40">{t("profileLayoutEditor.loading_your_layout")}</p>
+        <p className="py-4 text-center text-sm text-white/50">{t("profileLayoutEditor.loading_your_layout")}</p>
       )}
 
       {blocks !== null && (
@@ -187,7 +187,7 @@ export default function ProfileLayoutEditor() {
                 <span className="w-6 shrink-0 text-center text-[11px] font-black text-amber-300/80">
                   {i + 1}
                 </span>
-                <span className="hidden w-28 shrink-0 truncate text-[11px] font-bold uppercase tracking-wider text-white/40 sm:block">
+                <span className="hidden w-28 shrink-0 truncate text-[11px] font-bold uppercase tracking-wider text-white/50 sm:block">
                   {labelFor(b.type)}
                 </span>
                 <input
@@ -202,7 +202,7 @@ export default function ProfileLayoutEditor() {
                   onClick={() => edit(moveBlock(blocks, b.type, -1))}
                   disabled={i === 0}
                   aria-label={`Move ${b.title || labelFor(b.type)} up`}
-                  className="rounded p-1.5 text-white/60 transition hover:text-amber-300 disabled:opacity-25"
+                  className="rounded p-1.5 text-white/60 transition hover:text-amber-300 disabled:opacity-50"
                 >
                   <ArrowUp className="h-4 w-4" />
                 </button>
@@ -211,7 +211,7 @@ export default function ProfileLayoutEditor() {
                   onClick={() => edit(moveBlock(blocks, b.type, 1))}
                   disabled={i === blocks.length - 1}
                   aria-label={`Move ${b.title || labelFor(b.type)} down`}
-                  className="rounded p-1.5 text-white/60 transition hover:text-amber-300 disabled:opacity-25"
+                  className="rounded p-1.5 text-white/60 transition hover:text-amber-300 disabled:opacity-50"
                 >
                   <ArrowDown className="h-4 w-4" />
                 </button>
@@ -292,13 +292,13 @@ export default function ProfileLayoutEditor() {
         <div className="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-white/70">
           <Palette className="h-4 w-4 text-amber-400" /> {t("profileLayoutEditor.the_look")}
         </div>
-        <p className="mb-3 text-xs text-white/40">
+        <p className="mb-3 text-xs text-white/50">
           {t("profileLayoutEditor.pick_a_colorway_and_your_fonts_royal_gold")}
         </p>
 
         {themeError && <p className="mb-3 text-xs font-semibold text-red-300">{themeError}</p>}
         {!theme && !themeError && (
-          <p className="py-2 text-sm text-white/40">{t("profileLayoutEditor.loading_your_look")}</p>
+          <p className="py-2 text-sm text-white/50">{t("profileLayoutEditor.loading_your_look")}</p>
         )}
 
         {theme && (
@@ -346,7 +346,7 @@ export default function ProfileLayoutEditor() {
             </div>
 
             {theme.colorway === null && (
-              <p className="mt-2 text-xs text-white/40">
+              <p className="mt-2 text-xs text-white/50">
                 {t("profileLayoutEditor.no_designed_colorway_picked_your_page_is")}
               </p>
             )}

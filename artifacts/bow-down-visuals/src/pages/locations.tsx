@@ -146,7 +146,7 @@ export default function LocationsPage({ embedded }: { embedded?: boolean } = {})
 
       {/* Add */}
       <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-4 mb-6">
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold mb-3 flex items-center gap-1.5">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold mb-3 flex items-center gap-1.5">
           <Plus className="h-3.5 w-3.5" /> {t("locations.addLocation")}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -199,7 +199,7 @@ export default function LocationsPage({ embedded }: { embedded?: boolean } = {})
       {/* Gallery */}
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-white/40" />
+          <Loader2 className="h-6 w-6 animate-spin text-white/50" />
         </div>
       ) : loadError && locations.length === 0 ? (
         <div className="rounded-2xl border border-white/10 bg-black/40 p-4 text-sm flex flex-wrap items-center gap-3 text-white/50">
@@ -214,7 +214,7 @@ export default function LocationsPage({ embedded }: { embedded?: boolean } = {})
           </button>
         </div>
       ) : locations.length === 0 ? (
-        <p className="text-sm text-white/40 py-12 text-center">
+        <p className="text-sm text-white/50 py-12 text-center">
           {t("locations.noLocations")}
         </p>
       ) : (

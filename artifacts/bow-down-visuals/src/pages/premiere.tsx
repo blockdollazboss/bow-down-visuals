@@ -190,7 +190,7 @@ export default function PremierePage() {
                   <p className="font-mono text-4xl font-black tabular-nums text-[#e8c86a]">
                     {hh > 0 ? `${hh}:` : ""}{String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
                   </p>
-                  <p className="max-w-sm text-xs text-white/40">
+                  <p className="max-w-sm text-xs text-white/50">
                     {premiere.scheduledAt ? new Date(premiere.scheduledAt).toLocaleString() : ""} — everyone watches together from the first second. The video isn't playable before the start.
                   </p>
                 </div>
@@ -213,7 +213,7 @@ export default function PremierePage() {
           {premiere.chatStreamId ? (
             <LiveChatPanel streamId={premiere.chatStreamId} className="h-[440px] shrink-0 lg:h-auto lg:w-[340px]" />
           ) : (
-            <div className="flex h-[200px] shrink-0 items-center justify-center rounded-2xl border border-white/10 p-4 text-center text-sm text-white/40 lg:w-[340px]">
+            <div className="flex h-[200px] shrink-0 items-center justify-center rounded-2xl border border-white/10 p-4 text-center text-sm text-white/50 lg:w-[340px]">
               {t("premiere.chat_opens_when_the_premiere_starts")}
             </div>
           )}

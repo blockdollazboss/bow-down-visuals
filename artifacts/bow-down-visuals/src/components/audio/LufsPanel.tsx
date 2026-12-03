@@ -238,7 +238,7 @@ function MeterBar({ label, value }: { label: string; value: number | null }) {
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-xs">
-        <span className="font-bold uppercase tracking-wider text-white/45">{label}</span>
+        <span className="font-bold uppercase tracking-wider text-white/50">{label}</span>
         <span className="tabular-nums font-bold text-white/85">{value == null ? "—" : `${value.toFixed(1)} LUFS`}</span>
       </div>
       <div className="h-3 overflow-hidden rounded-full border border-white/10 bg-white/[0.06]">
@@ -254,10 +254,10 @@ function MeterBar({ label, value }: { label: string; value: number | null }) {
 function StatCard({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
     <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-4 text-center">
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/40">{label}</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/50">{label}</p>
       <p className="mt-1 text-2xl font-black tabular-nums text-white">
         {value}
-        {unit && <span className="ml-1 text-sm font-bold text-white/40">{unit}</span>}
+        {unit && <span className="ml-1 text-sm font-bold text-white/50">{unit}</span>}
       </p>
     </div>
   );
@@ -611,7 +611,7 @@ export function LufsPanel() {
         </span>
         <div>
           <h2 className="text-2xl font-black">{t("lufs.title", { defaultValue: "LUFS Loudness Meter" })}</h2>
-          <p className="text-sm text-white/45">
+          <p className="text-sm text-white/50">
             {t("lufs.subtitle", { defaultValue: "Measure true loudness, then normalize to streaming targets — {cost} VB per normalize. Analysis is free.", cost: LUFS_NORMALIZE_CREDIT_COST })}
           </p>
         </div>
@@ -679,7 +679,7 @@ export function LufsPanel() {
             <button
               type="button"
               onClick={() => changeFileInputRef.current?.click()}
-              className="shrink-0 text-xs font-bold text-white/40 hover:text-white transition"
+              className="shrink-0 text-xs font-bold text-white/50 hover:text-white transition"
             >
               {t("lufs.changeFile", { defaultValue: "Change file" })}
             </button>
@@ -712,7 +712,7 @@ export function LufsPanel() {
 
           {analysis.ebur128 && (
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/40 mb-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/50 mb-2.5">
                 {t("lufs.eburLabel", { defaultValue: "Momentary / short-term (server-measured)" })}
               </p>
               <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
@@ -766,7 +766,7 @@ export function LufsPanel() {
           {(
             <div className="space-y-5">
               <div data-min-stars="2">
-                <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">
+                <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">
                   {t("lufs.targetLabel", { defaultValue: "Normalize target" })}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -783,14 +783,14 @@ export function LufsPanel() {
                     >
                       <p className={`font-black tabular-nums ${targetLufs === opt ? "text-primary" : "text-white"}`}>
                         {opt} {t("lufsPanel.lufs")}</p>
-                      <p className="text-[11px] text-white/40 mt-0.5 leading-snug">{TARGET_BLURBS[opt]}</p>
+                      <p className="text-[11px] text-white/50 mt-0.5 leading-snug">{TARGET_BLURBS[opt]}</p>
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">
+                <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">
                   {t("lufs.formatLabel", { defaultValue: "Output format" })}
                 </p>
                 <div className="flex gap-3">
@@ -841,7 +841,7 @@ export function LufsPanel() {
                 ? t("lufs.statusQueued", { defaultValue: "Queued — the job runs on the server, safe to leave this tab." })
                 : t("lufs.statusProcessing", { defaultValue: "Normalizing to {target} LUFS…", target: targetLufs })}
           </p>
-          <p className="text-sm text-white/40 mt-1">
+          <p className="text-sm text-white/50 mt-1">
             {t("lufs.progressNote", { defaultValue: "Two-pass loudnorm: measure, correct, then re-measure the output." })}
           </p>
         </div>
@@ -869,7 +869,7 @@ export function LufsPanel() {
           {/* Before / after measured numbers */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/40 mb-2">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/50 mb-2">
                 {t("lufs.before", { defaultValue: "Before" })}
               </p>
               <p className="text-sm tabular-nums text-white/70">
@@ -956,7 +956,7 @@ export function LufsPanel() {
 
           {/* Handoff: normalized audio → master tab, then distribute. */}
           <div>
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">
               {t("lufs.handoffTitle", { defaultValue: "Next step" })}
             </p>
             <div className="grid gap-3 sm:grid-cols-2">

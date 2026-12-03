@@ -457,7 +457,7 @@ export function SponsorDepthDesk({ isLight }: { isLight: boolean }) {
                         ? "border-[#d4af37] bg-[#d4af37]/15 text-[#d4af37]"
                         : isLight
                           ? "border-[#7A5A12]/25 text-[#6B5B36]"
-                          : "border-white/15 text-white/40"
+                          : "border-white/15 text-white/50"
                     }`}
                   >
                     {i + 1}. {s.replace("_", " ")}

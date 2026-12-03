@@ -91,7 +91,7 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
     <section aria-label={t("shorts.comments")} className="mt-8">
       <h2 className="flex items-center gap-2 text-lg font-bold text-white">
         <MessageCircle className="h-5 w-5 text-[#e8c86a]" />
-        {t("shorts.comments")} <span className="text-sm font-normal text-white/40">{formatCount(comments.length)}</span>
+        {t("shorts.comments")} <span className="text-sm font-normal text-white/50">{formatCount(comments.length)}</span>
       </h2>
 
       {user ? (
@@ -113,7 +113,7 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
           </button>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-white/40 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
+        <p className="mt-4 text-sm text-white/50 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
           {t("commentThread.sign_in_to_join_the_conversation_the_loud")}
         </p>
       )}
@@ -126,9 +126,9 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
 
       <div className="mt-5 space-y-3">
         {loading ? (
-          <p className="text-sm text-white/40">{t("commentThread.loading_comments")}</p>
+          <p className="text-sm text-white/50">{t("commentThread.loading_comments")}</p>
         ) : comments.length === 0 ? (
-          <p className="text-sm text-white/40 rounded-xl border border-dashed border-white/15 px-4 py-6 text-center">
+          <p className="text-sm text-white/50 rounded-xl border border-dashed border-white/15 px-4 py-6 text-center">
             {t("commentThread.no_comments_yet_be_the_first_first_comments")}
           </p>
         ) : (
@@ -176,7 +176,7 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
                     <p className="mt-1 text-xs text-amber-200/80">{c.held_copy ?? HELD_COPY}</p>
                   )}
                   {status === "hidden" && (
-                    <p className="mt-1 text-xs text-white/40">{HIDDEN_COPY}</p>
+                    <p className="mt-1 text-xs text-white/50">{HIDDEN_COPY}</p>
                   )}
                   {viewerIsOwner && (
                     <div className="mt-2 flex flex-wrap gap-1.5">

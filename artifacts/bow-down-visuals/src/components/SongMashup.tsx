@@ -488,7 +488,7 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
               className="w-full h-8"
               onLoadedMetadata={(e) => captureDuration(selected.id, e.currentTarget)}
             />
-            <p className="text-[11px] text-white/40">
+            <p className="text-[11px] text-white/50">
               {selected.title}
               {durations[selected.id] ? ` · ${fmtTime(durations[selected.id]!)}` : ""}
             </p>
@@ -586,13 +586,13 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
                   : "border-white/10 bg-black/40 hover:border-white/25"
               }`}
             >
-              <Icon className={`h-5 w-5 ${style === key ? "text-primary" : "text-white/40"}`} />
+              <Icon className={`h-5 w-5 ${style === key ? "text-primary" : "text-white/50"}`} />
               <span className="text-sm font-bold text-white">
                 {key === "crossfade" ? t("mashup.styleCrossfade")
                   : key === "beat-match" ? t("mashup.styleBeatMatch")
                   : t("mashup.styleInterleave")}
               </span>
-              <span className="text-[11px] text-white/40 leading-snug">
+              <span className="text-[11px] text-white/50 leading-snug">
                 {key === "crossfade" ? t("mashup.styleCrossfadeBlurb")
                   : key === "beat-match" ? t("mashup.styleBeatMatchBlurb")
                   : t("mashup.styleInterleaveBlurb")}
@@ -741,7 +741,7 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
                 {handoffRunning === "lyric" ? <Loader2 className="h-4 w-4 text-primary animate-spin" /> : <Mic2 className="h-4 w-4 text-primary" />}
               </span>
               <span className="text-xs font-bold text-white leading-tight">{t("mashup.handoffLyricVideo")}</span>
-              <span className="text-[10px] text-white/40 leading-snug">{t("mashup.handoffLyricVideoBlurb")}</span>
+              <span className="text-[10px] text-white/50 leading-snug">{t("mashup.handoffLyricVideoBlurb")}</span>
             </button>
             <button
               type="button"
@@ -753,7 +753,7 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
                 {handoffRunning === "cover" ? <Loader2 className="h-4 w-4 text-primary animate-spin" /> : <Palette className="h-4 w-4 text-primary" />}
               </span>
               <span className="text-xs font-bold text-white leading-tight">{t("mashup.handoffCoverArt")}</span>
-              <span className="text-[10px] text-white/40 leading-snug">{t("mashup.handoffCoverArtBlurb")}</span>
+              <span className="text-[10px] text-white/50 leading-snug">{t("mashup.handoffCoverArtBlurb")}</span>
             </button>
             <button
               type="button"
@@ -768,7 +768,7 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
                 {handoffRunning === "album" ? <Loader2 className="h-4 w-4 text-primary animate-spin" /> : <Disc3 className="h-4 w-4 text-primary" />}
               </span>
               <span className="text-xs font-bold text-white leading-tight">{t("mashup.handoffAlbum")}</span>
-              <span className="text-[10px] text-white/40 leading-snug">{t("mashup.handoffAlbumBlurb")}</span>
+              <span className="text-[10px] text-white/50 leading-snug">{t("mashup.handoffAlbumBlurb")}</span>
             </button>
             <button
               type="button"
@@ -782,7 +782,7 @@ export default function SongMashup({ preselectA, preselectB }: SongMashupProps) 
               <span className="text-xs font-bold text-white leading-tight">
                 {copied ? t("mashup.copied") : t("mashup.handoffShare")}
               </span>
-              <span className="text-[10px] text-white/40 leading-snug">{t("mashup.handoffShareBlurb")}</span>
+              <span className="text-[10px] text-white/50 leading-snug">{t("mashup.handoffShareBlurb")}</span>
             </button>
           </div>
 

@@ -432,7 +432,7 @@ export function MotionGraphicsSection({ playheadTimeSec, onAddToTimeline, active
         <button
           type="button"
           onClick={() => setReplayKey((k) => k + 1)}
-          className="text-[11px] text-white/40 hover:text-white flex items-center gap-1"
+          className="text-[11px] text-white/50 hover:text-white flex items-center gap-1"
         >
           <Play className="h-3 w-3" />
           {t("motionGraphics.replay", { defaultValue: "Replay preview" })}

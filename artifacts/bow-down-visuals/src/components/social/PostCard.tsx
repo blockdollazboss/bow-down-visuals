@@ -287,7 +287,7 @@ export function PostCard({
                   {t("postCard.co_post")}
                 </span>
               )}
-            <span className="shrink-0 text-xs text-neutral-500">· {timeAgo(post.created_at)}</span>
+            <span className="shrink-0 text-xs text-neutral-400">· {timeAgo(post.created_at)}</span>
             {post.audience === "followers" && (
               <span className="shrink-0 rounded-full border border-[#2a2a2a] px-2 py-0.5 text-[10px] text-neutral-400">{t("artistSetup.statFollowers")}</span>
             )}
@@ -311,7 +311,7 @@ export function PostCard({
           </div>
 
           {post.why && (
-            <p className="mt-1 text-[11px] text-neutral-500" data-testid="post-why">{post.why.label}</p>
+            <p className="mt-1 text-[11px] text-neutral-400" data-testid="post-why">{post.why.label}</p>
           )}
           {removed && (
             <div className="mt-2 rounded-xl border border-red-400/40 bg-red-400/10 px-3 py-2" data-testid="post-removed-banner">
@@ -405,7 +405,7 @@ export function PostCard({
                   </button>
                 );
               })}
-              <p className="text-[11px] text-neutral-500">{pollTotal} vote{pollTotal === 1 ? "" : "s"}</p>
+              <p className="text-[11px] text-neutral-400">{pollTotal} vote{pollTotal === 1 ? "" : "s"}</p>
             </div>
           )}
 
@@ -451,7 +451,7 @@ export function PostCard({
                 </div>
               </div>
               {totalReactions > (counts["like"] ?? 0) && (
-                <span className="text-xs text-neutral-500">+{totalReactions - (counts["like"] ?? 0)}</span>
+                <span className="text-xs text-neutral-400">+{totalReactions - (counts["like"] ?? 0)}</span>
               )}
 
               <button aria-expanded={showReply} onClick={() => { setShowReply((v) => !v); }} aria-label={t("groupDetail.reply")} className="flex items-center gap-1 rounded-full px-2 py-3 -my-1.5 text-sm text-neutral-400 hover:text-[#d4af37]">
@@ -486,7 +486,7 @@ export function PostCard({
                 targetType={post.kind === "thread_reply" ? "comment" : "post"}
                 targetId={post.id}
               />
-              <button onClick={del} aria-label={t("groupDetail.deletePost")} className="rounded-full p-[13px] -m-[5px] text-neutral-500 hover:text-red-400">
+              <button onClick={del} aria-label={t("groupDetail.deletePost")} className="rounded-full p-[13px] -m-[5px] text-neutral-400 hover:text-red-400">
                 <Trash2 className="h-[16px] w-[16px]" />
               </button>
             </div>
@@ -513,7 +513,7 @@ export function PostCard({
                   setShowReply(false);
                 }}
               />
-              <p className="mt-1 text-[11px] text-neutral-500">{t("postCard.replies_post_as_a_thread_under_this_post")}</p>
+              <p className="mt-1 text-[11px] text-neutral-400">{t("postCard.replies_post_as_a_thread_under_this_post")}</p>
             </div>
           )}
           {!removed && !locked && showQuote && (
@@ -543,7 +543,7 @@ export function PostCard({
               own delete — the moderation state itself is the admin's. */}
           {removed && (
             <div className="mt-3 flex justify-end border-t border-[#1f1f1f] pt-2.5">
-              <button onClick={del} aria-label={t("groupDetail.deletePost")} className="rounded-full p-[13px] -m-[5px] text-neutral-500 hover:text-red-400">
+              <button onClick={del} aria-label={t("groupDetail.deletePost")} className="rounded-full p-[13px] -m-[5px] text-neutral-400 hover:text-red-400">
                 <Trash2 className="h-[16px] w-[16px]" />
               </button>
             </div>

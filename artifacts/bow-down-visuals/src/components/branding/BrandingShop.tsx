@@ -651,7 +651,7 @@ export default function BrandingShop() {
               <p className="text-sm font-bold text-emerald-300">{t("brandingShop.orderReceived")}</p>
               <p className="mt-1 text-sm text-white/60">{orderSuccess}</p>
             </div>
-            <button onClick={() => setOrderSuccess(null)} className="p-1 text-white/40 hover:text-white" aria-label={t("brandingShop.dismissAria")}>
+            <button onClick={() => setOrderSuccess(null)} className="p-1 text-white/50 hover:text-white" aria-label={t("brandingShop.dismissAria")}>
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -834,12 +834,12 @@ export default function BrandingShop() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h3 className="font-bold">{p.label}</h3>
-                        <p className="mt-0.5 text-xs text-white/45">{p.blurb}</p>
+                        <p className="mt-0.5 text-xs text-white/50">{p.blurb}</p>
                       </div>
                       <span className="text-lg font-black text-primary">{money(p.priceCents)}</span>
                     </div>
                     <div className="mt-4 flex items-center gap-2">
-                      <span className="text-xs text-white/40">{t("brandingShop.colorLabel")}</span>
+                      <span className="text-xs text-white/50">{t("brandingShop.colorLabel")}</span>
                       {COLORS.map((c) => (
                         <button aria-label={c.label}
                           key={c.key}
@@ -852,7 +852,7 @@ export default function BrandingShop() {
                       ))}
                     </div>
                     <div className="mt-3 flex items-center gap-2">
-                      <span className="text-xs text-white/40">{t("brandingShop.sizeLabel")}</span>
+                      <span className="text-xs text-white/50">{t("brandingShop.sizeLabel")}</span>
                       <div className="flex flex-wrap gap-1.5">
                         {p.sizes.map((sz) => (
                           <button
@@ -905,7 +905,7 @@ export default function BrandingShop() {
                                 <p className="text-xs font-bold text-primary truncate">
                                   {rugLogos["rug"].fileName}
                                 </p>
-                                <p className="text-[11px] text-white/40">{t("brandingShop.logoReady")}</p>
+                                <p className="text-[11px] text-white/50">{t("brandingShop.logoReady")}</p>
                               </div>
                               <button
                                 onClick={() =>
@@ -915,7 +915,7 @@ export default function BrandingShop() {
                                     return next;
                                   })
                                 }
-                                className="text-xs text-white/40 hover:text-white"
+                                className="text-xs text-white/50 hover:text-white"
                               > {t("brandingShop.change")} </button>
                             </div>
                           ) : (
@@ -965,7 +965,7 @@ export default function BrandingShop() {
               <h2 className="flex items-center gap-2 text-lg font-bold">
                 <Sparkles className="h-5 w-5 text-primary" /> {t("brandingShop.studioTitle")}
               </h2>
-              <p className="mt-1 text-xs text-white/45">
+              <p className="mt-1 text-xs text-white/50">
                 {t("brandingShop.studioSubtitle", { n: DESIGN_COST })}
               </p>
               <div className="mt-5 space-y-4">
@@ -1003,7 +1003,7 @@ export default function BrandingShop() {
                         }`}
                       >
                         <div className={`text-sm font-bold ${style === st.key ? "text-primary" : ""}`}>{st.label}</div>
-                        <div className="mt-0.5 text-xs text-white/40">{st.blurb}</div>
+                        <div className="mt-0.5 text-xs text-white/50">{st.blurb}</div>
                       </button>
                     ))}
                   </div>
@@ -1029,7 +1029,7 @@ export default function BrandingShop() {
                   </div>
                 </div>
                 {!user && (
-                  <p className="text-xs text-white/40">
+                  <p className="text-xs text-white/50">
                     <a href="/login" className="text-primary underline">{t("brandingShop.signIn")}</a> {t("brandingShop.signInToDesign")}
                   </p>
                 )}
@@ -1064,7 +1064,7 @@ export default function BrandingShop() {
                 <div className="flex h-full min-h-[320px] flex-col items-center justify-center rounded-2xl border border-white/10 p-8 text-center">
                   <Loader2 className="mb-3 h-10 w-10 animate-spin text-primary" />
                   <p className="text-sm font-semibold">{t("brandingShop.designingStatus", { n: designProducts.length })}</p>
-                  <p className="mt-1 text-xs text-white/40">{t("brandingShop.designingHint")}</p>
+                  <p className="mt-1 text-xs text-white/50">{t("brandingShop.designingHint")}</p>
                 </div>
               )}
               {design && (
@@ -1077,7 +1077,7 @@ export default function BrandingShop() {
                         className="h-28 w-28 rounded-2xl border border-white/10 object-cover"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs uppercase tracking-widest text-white/40">{t("brandingShop.brandIdentityLabel")}</div>
+                        <div className="text-xs uppercase tracking-widest text-white/50">{t("brandingShop.brandIdentityLabel")}</div>
                         {design.brief.tagline && (
                           <p className="mt-1 text-lg font-bold text-primary">“{design.brief.tagline}”</p>
                         )}
@@ -1170,8 +1170,8 @@ export default function BrandingShop() {
                   <div key={o.id} className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-sm">
-                        <span className="font-mono text-white/40">#{o.id.slice(0, 8)}</span>
-                        <span className="text-white/40">
+                        <span className="font-mono text-white/50">#{o.id.slice(0, 8)}</span>
+                        <span className="text-white/50">
                           {new Date(o.createdAt).toLocaleDateString()}
                         </span>
                         {o.paid && (
@@ -1255,7 +1255,7 @@ export default function BrandingShop() {
                         <EmbeddedSessionCheckout clientSecret={paySecret} />
                         <button
                           onClick={() => { setPaySecret(null); setPaySecretOrderId(null); setPaySecretFrom(null); }}
-                          className="text-xs text-white/40 hover:text-white"
+                          className="text-xs text-white/50 hover:text-white"
                         > {t("brandingShop.closeNothingIsChargedUntil")} </button>
                       </div>
                     )}
@@ -1275,7 +1275,7 @@ export default function BrandingShop() {
         {/* fulfillment honesty banner */}
         <div className={`mt-12 flex items-start gap-3 rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
           <Truck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <p className="text-xs leading-relaxed text-white/45">
+          <p className="text-xs leading-relaxed text-white/50">
             <span className="font-bold text-white/70">{t("brandingShop.fulfillmentTitle")}</span>{" "}
             {t("brandingShop.fulfillmentText", { n: DESIGN_COST })}
           </p>
@@ -1329,13 +1329,13 @@ export default function BrandingShop() {
                   <EmbeddedSessionCheckout clientSecret={paySecret} />
                   <button
                     onClick={() => { setPaySecret(null); setPaySecretOrderId(null); setPaySecretFrom(null); setCartOpen(false); switchTab("orders"); }}
-                    className="text-xs text-white/40 hover:text-white"
+                    className="text-xs text-white/50 hover:text-white"
                   > {t("brandingShop.closeNothingIsChargedUntil")} </button>
                 </div>
               ) : cart.length === 0 ? (
                 <div className="py-16 text-center">
-                  <ShoppingCart className="mx-auto mb-3 h-10 w-10 text-white/15" />
-                  <p className="text-sm text-white/45">{t("brandingShop.cartEmpty")}</p>
+                  <ShoppingCart className="mx-auto mb-3 h-10 w-10 text-white/50" />
+                  <p className="text-sm text-white/50">{t("brandingShop.cartEmpty")}</p>
                   <button onClick={() => { setCartOpen(false); switchTab("shop"); }} className="mt-3 text-sm font-semibold text-primary hover:underline">
                     {t("brandingShop.browseShop")}
                   </button>
@@ -1355,7 +1355,7 @@ export default function BrandingShop() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-sm font-bold">{p.label}</div>
-                          <div className="text-xs text-white/40 capitalize">
+                          <div className="text-xs text-white/50 capitalize">
                             {t(`brandingShop.colors.${item.color}`)} · {item.size}
                           </div>
                           <div className="mt-1 flex items-center gap-2">
@@ -1417,7 +1417,7 @@ export default function BrandingShop() {
                 </p>
                 )}
                 {!user && (
-                  <p className="mt-1 text-center text-xs text-white/40">
+                  <p className="mt-1 text-center text-xs text-white/50">
                     <a href="/login" className="text-primary underline">{t("brandingShop.signIn")}</a> {t("brandingShop.signInToCheckout")}
                   </p>
                 )}
@@ -1674,7 +1674,7 @@ function MerchTab() {
         </span>
         <div>
           <h2 className="text-2xl font-black">{t("merch.title")}</h2>
-          <p className="text-sm text-white/45">{t("merch.subtitle")}</p>
+          <p className="text-sm text-white/50">{t("merch.subtitle")}</p>
           <Link href="/my-shop" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
             <Store className="h-3.5 w-3.5" />{t("merch.myShopLink", { defaultValue: "Sell this in my shop" })} →
           </Link>
@@ -1717,7 +1717,7 @@ function MerchTab() {
         <div className="mt-6 space-y-5">
           {/* Product picker */}
           <div>
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("merch.productLabel")}</p>
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("merch.productLabel")}</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {MERCH_PRODUCTS.map((p) => (
                 <button
@@ -1732,7 +1732,7 @@ function MerchTab() {
                 >
                   <span className="block h-10 rounded-lg mb-2" style={{ background: p.swatch }} />
                   <p className="font-bold text-white text-sm">{t(`merch.products.${p.key}.label`)}</p>
-                  <p className="text-xs text-white/40 mt-0.5">{t(`merch.products.${p.key}.blurb`)}</p>
+                  <p className="text-xs text-white/50 mt-0.5">{t(`merch.products.${p.key}.blurb`)}</p>
                   <p className="text-[11px] text-primary/80 mt-1 font-semibold">{p.baseCost}</p>
                 </button>
               ))}
@@ -1741,7 +1741,7 @@ function MerchTab() {
 
           {/* Style picker */}
           <div>
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("merch.styleLabel")}</p>
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("merch.styleLabel")}</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {MERCH_STYLES.map((s) => (
                 <button
@@ -1756,7 +1756,7 @@ function MerchTab() {
                 >
                   <span className="block h-10 rounded-lg mb-2" style={{ background: s.swatch }} />
                   <p className="font-bold text-white text-sm">{t(`merch.styles.${s.key}.label`)}</p>
-                  <p className="text-xs text-white/40 mt-0.5">{t(`merch.styles.${s.key}.blurb`)}</p>
+                  <p className="text-xs text-white/50 mt-0.5">{t(`merch.styles.${s.key}.blurb`)}</p>
                 </button>
               ))}
             </div>
@@ -1764,7 +1764,7 @@ function MerchTab() {
 
           {/* Title + description */}
           <div>
-            <label className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("merch.designTitleLabel")}</label>
+            <label className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("merch.designTitleLabel")}</label>
             <input aria-label={t("merch.designTitleLabel")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -1774,7 +1774,7 @@ function MerchTab() {
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-white/40 uppercase tracking-wider">
+            <label className="text-xs font-bold text-white/50 uppercase tracking-wider">
               {t("merch.describeLabel")} <span className="text-white/50 normal-case font-normal">{t("merch.describeHint")}</span>
             </label>
             <textarea aria-label={t("merch.describeLabel")}
@@ -1803,7 +1803,7 @@ function MerchTab() {
             <div className={`rounded-2xl border px-6 py-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
               <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
               <p className="font-bold text-white">{t("merch.designing")}</p>
-              <p className="text-sm text-white/40 mt-1">{t("merch.designingDetail")}</p>
+              <p className="text-sm text-white/50 mt-1">{t("merch.designingDetail")}</p>
             </div>
           )}
 
@@ -1879,7 +1879,7 @@ function MerchTab() {
           {storeLoading && (
             <div className="text-center py-10">
               <Loader2 className="h-6 w-6 text-primary animate-spin mx-auto mb-3" />
-              <p className="text-sm text-white/40">{t("merch.loadingStore")}</p>
+              <p className="text-sm text-white/50">{t("merch.loadingStore")}</p>
             </div>
           )}
 
@@ -1887,7 +1887,7 @@ function MerchTab() {
             <div className="rounded-2xl border border-dashed border-white/[0.12] px-6 py-12 text-center">
               <Store className="h-8 w-8 text-white/50 mx-auto mb-3" />
               <p className="font-bold text-white/70">{t("merch.designsLoadError")}</p>
-              <p className="text-sm text-white/40 mt-1">{t("merch.designsLoadErrorBody")}</p>
+              <p className="text-sm text-white/50 mt-1">{t("merch.designsLoadErrorBody")}</p>
               <button
                 type="button"
                 onClick={() => void loadStore()}
@@ -1903,7 +1903,7 @@ function MerchTab() {
             <div className="rounded-2xl border border-dashed border-white/[0.12] px-6 py-12 text-center">
               <Store className="h-8 w-8 text-white/50 mx-auto mb-3" />
               <p className="font-bold text-white/70">{t("merch.noDesigns")}</p>
-              <p className="text-sm text-white/40 mt-1">{t("merch.noDesignsDetail")}</p>
+              <p className="text-sm text-white/50 mt-1">{t("merch.noDesignsDetail")}</p>
               <button
                 onClick={() => setInnerTab("design")}
                 className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-black hover:brightness-110 transition"
@@ -1926,7 +1926,7 @@ function MerchTab() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-bold text-white truncate">{d.title}</p>
-                      <p className="text-xs text-white/40 capitalize mt-0.5">{d.product} · {d.style.replace("-", " ")}</p>
+                      <p className="text-xs text-white/50 capitalize mt-0.5">{d.product} · {d.style.replace("-", " ")}</p>
                     </div>
                     <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${
                       d.status === "listed" ? "bg-green-500/15 text-green-300" : "bg-white/[0.06] text-white/50"
@@ -1938,7 +1938,7 @@ function MerchTab() {
                   {/* Price + margin */}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.03] px-3 py-2">
-                      <Tag className="h-3.5 w-3.5 text-white/40" />
+                      <Tag className="h-3.5 w-3.5 text-white/50" />
                       <input aria-label={t("merch.pricePlaceholder")}
                         value={priceInput}
                         onChange={(e) => setPriceEdits((p) => ({ ...p, [d.id]: e.target.value }))}
@@ -1971,7 +1971,7 @@ function MerchTab() {
                     )}
                     <button
                       onClick={() => void deleteDesign(d.id)}
-                      className="rounded-xl p-2 text-white/40 hover:text-red-300 hover:bg-red-500/10 transition"
+                      className="rounded-xl p-2 text-white/50 hover:text-red-300 hover:bg-red-500/10 transition"
                       aria-label={t("merch.deleteDesign")}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -1980,10 +1980,10 @@ function MerchTab() {
 
                   {/* Margin readout */}
                   <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                    <span className="text-white/40">{t("merch.baseCost")} <span className="text-white/70 font-semibold">{fmtCents(d.base_cost_cents)}</span></span>
+                    <span className="text-white/50">{t("merch.baseCost")} <span className="text-white/70 font-semibold">{fmtCents(d.base_cost_cents)}</span></span>
                     {profit != null && (
                       <>
-                        <span className="text-white/40">{t("merch.platformFee")} <span className="text-white/70 font-semibold">{fmtCents(commission)}</span></span>
+                        <span className="text-white/50">{t("merch.platformFee")} <span className="text-white/70 font-semibold">{fmtCents(commission)}</span></span>
                         <span className={`font-bold ${profit >= 0 ? "text-green-300" : "text-red-300"}`}>
                           {t("merch.yourProfit")} {fmtCents(profit)}{" "}
                           <span className="font-normal opacity-70">

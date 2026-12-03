@@ -174,7 +174,7 @@ export function LyricsToTimeline({ lyrics, songTitle, durationSec }: LyricsToTim
         </div>
         <div className="flex-1 text-left">
           <p className="text-sm font-black text-white">{t("wave9.timeline.title")}</p>
-          <p className="text-[11px] text-white/40">{t("wave9.timeline.subtitle")}</p>
+          <p className="text-[11px] text-white/50">{t("wave9.timeline.subtitle")}</p>
         </div>
         {open ? <ChevronUp className="h-4 w-4 text-white/50 shrink-0" /> : <ChevronDown className="h-4 w-4 text-white/50 shrink-0" />}
       </button>
@@ -182,7 +182,7 @@ export function LyricsToTimeline({ lyrics, songTitle, durationSec }: LyricsToTim
       {open && (
         <div className="px-4 pb-4 space-y-3 border-t border-white/[0.06]">
           <div className="pt-3">
-            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t("wave9.timeline.lyricsLabel")}
             </label>
             <textarea aria-label={t("wave9.timeline.lyricsLabel")}
@@ -194,7 +194,7 @@ export function LyricsToTimeline({ lyrics, songTitle, durationSec }: LyricsToTim
           </div>
 
           <div>
-            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t("wave9.timeline.durationLabel")}
             </label>
             <div className="flex items-center gap-2">
@@ -206,7 +206,7 @@ export function LyricsToTimeline({ lyrics, songTitle, durationSec }: LyricsToTim
                 onChange={(e) => setDuration(Math.max(5, Math.min(3600, Number(e.target.value) || 5)))}
                 className="w-32 rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm text-white outline-none focus:border-primary/60"
               />
-              <span className="text-xs text-white/40">{t("wave9.timeline.seconds")}</span>
+              <span className="text-xs text-white/50">{t("wave9.timeline.seconds")}</span>
             </div>
           </div>
 

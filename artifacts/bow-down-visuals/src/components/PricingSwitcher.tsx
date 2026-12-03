@@ -35,7 +35,7 @@ export function PricingSwitcher({ active }: { active: "credits" | "plans" }) {
           {t("pricingSwitcher.plans", { defaultValue: "Creator Plans" })}
         </Link>
       </nav>
-      <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {active === "credits"
           ? t("pricingSwitcher.creditsCaption", { defaultValue: "Creator Plans add pro analytics and AI boosts — that's the subscription side." })
           : t("pricingSwitcher.plansCaption", { defaultValue: "Need credits right now? Credit Packs top up your Visual Bucs." })}

@@ -687,7 +687,7 @@ export function LibraryTab({
               {coversOpen === row.id && (
                 <div className="mt-2 space-y-2">
                   {coversLoading === row.id ? (
-                    <p className="text-xs text-white/40 flex items-center gap-2">
+                    <p className="text-xs text-white/50 flex items-center gap-2">
                       <Loader2 className="h-3 w-3 animate-spin" /> {t("wave9.audioDeskTabs.coversLoading")}
                     </p>
                   ) : coversError === row.id ? (
@@ -702,7 +702,7 @@ export function LibraryTab({
                       </button>
                     </p>
                   ) : (coversById[row.id] ?? []).length === 0 ? (
-                    <p className="text-xs text-white/40">{t("wave9.audioDeskTabs.coversEmpty")}</p>
+                    <p className="text-xs text-white/50">{t("wave9.audioDeskTabs.coversEmpty")}</p>
                   ) : (
                     (coversById[row.id] ?? []).map((c) => (
                       <div key={c.id} className="rounded-lg bg-black/40 border border-white/10 p-2.5">

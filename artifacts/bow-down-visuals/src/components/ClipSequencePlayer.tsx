@@ -347,7 +347,7 @@ export function ClipSequencePlayer({
                 jumpTo(Math.max(0, idx - 1));
               }}
               disabled={idx === 0}
-              className="text-white/60 hover:text-white disabled:opacity-20 transition-colors"
+              className="text-white/60 hover:text-white disabled:opacity-50 transition-colors"
               data-testid="preview-prev"
               aria-label="Previous clip"
             >
@@ -376,7 +376,7 @@ export function ClipSequencePlayer({
                 jumpTo(Math.min(clips.length - 1, idx + 1));
               }}
               disabled={idx === clips.length - 1}
-              className="text-white/60 hover:text-white disabled:opacity-20 transition-colors"
+              className="text-white/60 hover:text-white disabled:opacity-50 transition-colors"
               data-testid="preview-next"
               aria-label="Next clip"
             >
@@ -401,7 +401,7 @@ export function ClipSequencePlayer({
               ))}
             </div>
 
-            <span className="text-[10px] text-white/40 font-mono shrink-0">
+            <span className="text-[10px] text-white/50 font-mono shrink-0">
               {idx + 1}/{clips.length}
             </span>
           </div>

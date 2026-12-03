@@ -124,9 +124,9 @@ function ProvenanceCard({
         <div className="space-y-2 pt-2 text-left">
           <p className="text-[11px] leading-relaxed text-white/75">
             {record.createdWith.tool}
-            {record.createdWith.model ? <span className="text-white/45"> · {record.createdWith.model}</span> : null}
+            {record.createdWith.model ? <span className="text-white/50"> · {record.createdWith.model}</span> : null}
           </p>
-          <p className="text-[10px] text-white/40">
+          <p className="text-[10px] text-white/50">
             {record.creator.name
               ? tr("madeBy", { defaultValue: "by {{name}}", name: record.creator.name })
               : record.createdWith.platform}
@@ -139,7 +139,7 @@ function ProvenanceCard({
             </span>
           )}
           {record.aiInvolvement === "unknown" && (
-            <span className="inline-flex rounded-md bg-white/[0.07] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-white/45">
+            <span className="inline-flex rounded-md bg-white/[0.07] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-white/50">
               {tr("aiUnknown", { defaultValue: "AI involvement not recorded" })}
             </span>
           )}
@@ -150,7 +150,7 @@ function ProvenanceCard({
               </p>
               <ul className="mt-0.5 space-y-0.5">
                 {record.editHistory.map((line, i) => (
-                  <li key={i} className="text-[10px] leading-snug text-white/45">{line}</li>
+                  <li key={i} className="text-[10px] leading-snug text-white/50">{line}</li>
                 ))}
               </ul>
             </div>
@@ -294,7 +294,7 @@ export function AssetLibraryPanel({
     <Collapsible title={tr("title", { defaultValue: "My Library" })} defaultOpen={false}>
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] leading-relaxed text-white/40">
+          <p className="text-[11px] leading-relaxed text-white/50">
             {tr("subtitle", { defaultValue: "Your own songs, clips and covers — add them without re-uploading. Free: they're already yours." })}
           </p>
           <button
@@ -326,13 +326,13 @@ export function AssetLibraryPanel({
           </div>
         )}
         {!error && assets === null && (
-          <p className="flex items-center gap-2 py-2 text-xs text-white/40">
+          <p className="flex items-center gap-2 py-2 text-xs text-white/50">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             {tr("loading", { defaultValue: "Loading your library…" })}
           </p>
         )}
         {assets !== null && visible.length === 0 && (
-          <p className="py-2 text-xs text-white/40">
+          <p className="py-2 text-xs text-white/50">
             {assets.length === 0
               ? tr("empty", { defaultValue: "Nothing here yet — your generated songs, clips and covers land in your library automatically." })
               : tr("emptyFilter", { defaultValue: "Nothing of this kind in your library yet." })}

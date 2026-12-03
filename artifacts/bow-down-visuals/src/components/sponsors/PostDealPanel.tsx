@@ -30,7 +30,7 @@ const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
 
 const sectionLabel =
-  "mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40";
+  "mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50";
 
 export function PostDealPanel({ onBack }: { onBack: () => void }) {
   const isLight = useIsLightTheme();

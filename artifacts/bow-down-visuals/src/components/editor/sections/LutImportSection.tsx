@@ -317,7 +317,7 @@ export function LutImportSection({
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-center">
           <Film className="h-6 w-6 mx-auto text-white/50 mb-2" />
           <p className="text-sm font-semibold text-white/80">{t("lutImportSection.emptyTitle")}</p>
-          <p className="text-xs text-white/40 mt-1">{t("lutImportSection.emptyText")}</p>
+          <p className="text-xs text-white/50 mt-1">{t("lutImportSection.emptyText")}</p>
         </div>
       </EditorCard>
     );
@@ -389,7 +389,7 @@ export function LutImportSection({
                     ))}
                   </div>
                   <p className="text-xs font-black text-white">{p.name}</p>
-                  <p className="text-[10px] text-white/40 leading-tight mt-0.5 line-clamp-2">{p.description}</p>
+                  <p className="text-[10px] text-white/50 leading-tight mt-0.5 line-clamp-2">{p.description}</p>
                 </button>
               );
             })}
@@ -501,7 +501,7 @@ export function LutImportSection({
             {previewUrl && (
               <div className="rounded-lg overflow-hidden border border-white/10">
                 <img src={previewUrl} alt={t("lutImportSection.previewAlt", { label: sourceLabel })} className="w-full max-h-56 object-contain bg-black" />
-                <p className="text-[10px] text-white/40 px-2 py-1.5 bg-black/60">{t("lutImportSection.previewCaption", { label: sourceLabel })}</p>
+                <p className="text-[10px] text-white/50 px-2 py-1.5 bg-black/60">{t("lutImportSection.previewCaption", { label: sourceLabel })}</p>
               </div>
             )}
           </div>
@@ -553,7 +553,7 @@ export function LutImportSection({
             </div>
             {/* Virality: one-click share */}
             <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.06]">
-              <span className="text-[11px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-1">
+              <span className="text-[11px] font-bold text-white/50 uppercase tracking-wider flex items-center gap-1">
                 <Share2 className="h-3 w-3" /> {t("common.share")}
               </span>
               <button

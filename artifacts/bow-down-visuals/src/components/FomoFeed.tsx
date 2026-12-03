@@ -202,7 +202,7 @@ export default function FomoFeed({ getToken }: { getToken: () => Promise<string 
       {!collapsed && (
         <ul className="mt-4 space-y-2.5 max-h-72 overflow-y-auto pr-1">
           {feed.items.length === 0 && (
-            <li className="text-xs text-white/40 italic">
+            <li className="text-xs text-white/50 italic">
               {t("fomoFeed.empty", { defaultValue: "Quiet right now — be the first to create something today." })}
             </li>
           )}

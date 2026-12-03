@@ -102,7 +102,7 @@ export default function FanArtReviewDesk() {
           </span>
         )}
       </h3>
-      <p className="mb-3 text-xs text-white/40">
+      <p className="mb-3 text-xs text-white/50">
         {t("wave9.fanArtReviewDesk.blurb")}
       </p>
 

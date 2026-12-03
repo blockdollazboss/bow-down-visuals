@@ -290,7 +290,7 @@ export default function TeamPage() {
   const roleIcon = (role: string) =>
     role === "owner" ? <Crown className="h-3.5 w-3.5 text-[#C9A84C]" /> :
     role === "admin" ? <Shield className="h-3.5 w-3.5 text-blue-400" /> :
-    <UserIcon className="h-3.5 w-3.5 text-white/40" />;
+    <UserIcon className="h-3.5 w-3.5 text-white/50" />;
 
   if (loading) {
     return (
@@ -328,7 +328,7 @@ export default function TeamPage() {
               <div key={inv.id} className="flex items-center justify-between rounded-lg bg-white/[0.04] px-4 py-3">
                 <div>
                   <p className="text-white font-semibold">{inv.team?.name ?? t("team.teamFallbackName")}</p>
-                  <p className="text-xs text-white/40">{t("team.invitedAs", { role: inv.role })}</p>
+                  <p className="text-xs text-white/50">{t("team.invitedAs", { role: inv.role })}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" onClick={() => void handleAccept(inv.teamId)} className="bg-[#C9A84C] text-black hover:bg-[#C9A84C]/90 font-bold">
@@ -381,11 +381,11 @@ export default function TeamPage() {
           <SectionBoundary name="team-pool"><Card className="p-6 bg-gradient-to-br from-[#C9A84C]/15 to-transparent border-[#C9A84C]/30">
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div>
-                <p className="text-xs uppercase tracking-wider text-white/40 font-semibold">{t("team.teamPool")}</p>
+                <p className="text-xs uppercase tracking-wider text-white/50 font-semibold">{t("team.teamPool")}</p>
                 <p className="text-4xl font-black text-[#C9A84C] flex items-center gap-2">
                   <VisualBucsIcon className="h-7 w-7" /> {activeTeam.credits.toLocaleString()}
                 </p>
-                <p className="text-xs text-white/40 mt-1">{t("team.poolHint")}</p>
+                <p className="text-xs text-white/50 mt-1">{t("team.poolHint")}</p>
               </div>
               {(activeTeam.myRole === "owner" || activeTeam.myRole === "admin") && (
                 <div className="flex gap-2 items-center">
@@ -407,7 +407,7 @@ export default function TeamPage() {
               <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between gap-3 flex-wrap">
                 <div>
                   <p className="text-sm font-semibold text-white">{t("team.fallbackTitle")}</p>
-                  <p className="text-xs text-white/40">
+                  <p className="text-xs text-white/50">
                     {activeTeam.allowPersonalFallback
                       ? t("team.fallbackOnHint")
                       : t("team.fallbackOffHint")}
@@ -456,7 +456,7 @@ export default function TeamPage() {
           {/* Members */}
           <SectionBoundary name="team-members"><Card className="p-5 bg-white/[0.03] border-white/10">
             <h2 className="font-bold text-white mb-3">
-              {t("team.membersTitle")} <span className="text-white/40 font-normal">({members.length})</span>
+              {t("team.membersTitle")} <span className="text-white/50 font-normal">({members.length})</span>
             </h2>
             <div className="space-y-2">
               {members.map((m) => (
@@ -465,7 +465,7 @@ export default function TeamPage() {
                     {roleIcon(m.role)}
                     <div>
                       <p className="text-white text-sm font-semibold">{m.email}</p>
-                      <p className="text-xs text-white/40 capitalize">
+                      <p className="text-xs text-white/50 capitalize">
                         {m.role}{m.status === "invited" ? t("team.invitePendingSuffix") : ""}
                       </p>
                     </div>
@@ -511,7 +511,7 @@ export default function TeamPage() {
               <div className="space-y-1.5">
                 {spending.map((s, i) => (
                   <div key={i} className="flex items-center justify-between text-sm rounded bg-white/[0.03] px-3 py-2">
-                    <span className="text-white/70">{s.email ?? s.userId.slice(0, 8)} · <span className="text-white/40">{s.action}</span></span>
+                    <span className="text-white/70">{s.email ?? s.userId.slice(0, 8)} · <span className="text-white/50">{s.action}</span></span>
                     <span className="text-[#C9A84C] font-bold">{t("team.spendingAmount", { amount: s.total.toLocaleString() })}</span>
                   </div>
                 ))}

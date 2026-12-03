@@ -991,32 +991,32 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <>
  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
  <div className={cardClass}>
- <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40"><Users className="h-3.5 w-3.5" />{t("email-list.active_subscribers")}</p>
+ <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/50"><Users className="h-3.5 w-3.5" />{t("email-list.active_subscribers")}</p>
  <p className="mt-2 font-display text-3xl font-black text-primary">{stats?.active ?? 0}</p>
- <p className="mt-1 text-xs text-white/40">of {stats?.freeLimit ?? 1000} {t("myShop.free")}</p>
+ <p className="mt-1 text-xs text-white/50">of {stats?.freeLimit ?? 1000} {t("myShop.free")}</p>
  </div>
  <div className={cardClass}>
- <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40"><TrendingUp className="h-3.5 w-3.5" />{t("email-list.total_signups")}</p>
+ <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/50"><TrendingUp className="h-3.5 w-3.5" />{t("email-list.total_signups")}</p>
  <p className="mt-2 font-display text-3xl font-black">{stats?.total ?? 0}</p>
- <p className="mt-1 text-xs text-white/40">{stats?.unsubscribed ?? 0} {t("email-list.unsubscribed")}</p>
+ <p className="mt-1 text-xs text-white/50">{stats?.unsubscribed ?? 0} {t("email-list.unsubscribed")}</p>
  </div>
  <div className={cardClass}>
- <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40"><Mail className="h-3.5 w-3.5" />{t("email-list.avg_opens_subscriber")}</p>
+ <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/50"><Mail className="h-3.5 w-3.5" />{t("email-list.avg_opens_subscriber")}</p>
  {stats && !stats.opensTracked ? (
  <>
  <p className="mt-2 font-display text-3xl font-black">{t("email-list.opens_not_tracked")}</p>
- <p className="mt-1 text-xs text-white/40">{t("email-list.opens_not_tracked_note")}</p>
+ <p className="mt-1 text-xs text-white/50">{t("email-list.opens_not_tracked_note")}</p>
  </>
  ) : (
  <>
  <p className="mt-2 font-display text-3xl font-black">{stats ? Math.round((stats.openRate ?? 0) * 10) / 10 : 0}%</p>
- <p className="mt-1 text-xs text-white/40">{stats?.totalOpens ?? 0} {t("email-list.opens_total")} · {stats?.totalClicks ?? 0} {t("email-list.clicks_total")}</p>
- <p className="mt-1 text-xs text-white/40">{t("email-list.best_effort_pixel_tracking")}</p>
+ <p className="mt-1 text-xs text-white/50">{stats?.totalOpens ?? 0} {t("email-list.opens_total")} · {stats?.totalClicks ?? 0} {t("email-list.clicks_total")}</p>
+ <p className="mt-1 text-xs text-white/50">{t("email-list.best_effort_pixel_tracking")}</p>
  </>
  )}
  </div>
  <div className={cardClass}>
- <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/40"><Download className="h-3.5 w-3.5" />{t("email-list.export")}</p>
+ <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/50"><Download className="h-3.5 w-3.5" />{t("email-list.export")}</p>
  <button
  type="button"
  onClick={downloadCsv}
@@ -1024,14 +1024,14 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  className="mt-3 inline-flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
  >
  {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}{t("email-list.csv_free")}</button>
- <p className="mt-1 text-xs text-white/40">{t("email-list.your_data_yours_to_keep")}</p>
+ <p className="mt-1 text-xs text-white/50">{t("email-list.your_data_yours_to_keep")}</p>
  </div>
  </div>
 
  <div className={`${cardClass} mt-4`}>
  <h3 className="font-semibold">{t("email-list.recent_subscribers")}</h3>
  {subscribers.length === 0 ? (
- <p className="mt-2 text-sm text-white/45">{t("email-list.nobody_here_yet_share_your_landi")}</p>
+ <p className="mt-2 text-sm text-white/50">{t("email-list.nobody_here_yet_share_your_landi")}</p>
  ) : (
  <div className="mt-3 divide-y divide-white/5">
  {subscribers.slice(0, 10).map((s) => (
@@ -1039,9 +1039,9 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <div className="flex items-center justify-between">
  <div>
  <p className="font-medium">{s.name || s.email}</p>
- {s.name && <p className="text-xs text-white/40">{s.email}</p>}
+ {s.name && <p className="text-xs text-white/50">{s.email}</p>}
  </div>
- <div className="flex items-center gap-3 text-xs text-white/40">
+ <div className="flex items-center gap-3 text-xs text-white/50">
  <span className="rounded-full border border-white/10 px-2 py-0.5">{s.source}</span>
  {s.unsubscribedAt && <span className="text-red-300/70">{t("email-list.unsubscribed")}</span>}
  <span>{new Date(s.subscribedAt).toLocaleDateString()}</span>
@@ -1070,7 +1070,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  )}
  {editingTagsFor === s.id && (
  <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/40 p-3">
- {emailTags.length === 0 && <span className="text-xs text-white/40">{t("email-list.add_tag")} ↓</span>}
+ {emailTags.length === 0 && <span className="text-xs text-white/50">{t("email-list.add_tag")} ↓</span>}
  {emailTags.map((tg) => (
  <label key={tg.id} className="flex items-center gap-1.5 text-xs text-white/70">
  <input
@@ -1127,7 +1127,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <div key={seg.id} className="flex items-center justify-between py-2 text-sm">
  <div>
  <p className="font-medium">{seg.name}</p>
- <p className="text-xs text-white/40">
+ <p className="text-xs text-white/50">
  {seg.criteria.tags.join(", ")}
  {seg.criteria.autoTags.length > 0 && ` · ${seg.criteria.autoTags.map((a) => t(`email-list.at_${a}`)).join(", ")}`}
  {seg.criteria.sources.length > 0 && ` · ${seg.criteria.sources.join(", ")}`}
@@ -1152,7 +1152,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  value={segName}
  onChange={(e) => setSegName(e.target.value)}
  />
- <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.manual_tags_all")}</p>
+ <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.manual_tags_all")}</p>
  <div className="mt-1.5 flex flex-wrap gap-2">
  {emailTags.map((tg) => (
  <label key={tg.id} className="flex items-center gap-1.5 text-xs text-white/70">
@@ -1166,7 +1166,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  ))}
  {emailTags.length === 0 && <span className="text-xs text-white/50">—</span>}
  </div>
- <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.automatic_tags_all")}</p>
+ <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.automatic_tags_all")}</p>
  <div className="mt-1.5 flex flex-wrap gap-2">
  {AUTO_TAG_KEYS.map((k) => (
  <label key={k} className="flex items-center gap-1.5 text-xs text-white/70">
@@ -1181,7 +1181,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </div>
  <div className="mt-3 grid gap-3 sm:grid-cols-2">
  <div>
- <p className="text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.sources_any")}</p>
+ <p className="text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.sources_any")}</p>
  <div className="mt-1.5 flex flex-wrap gap-2">
  {SOURCE_KEYS.map((k) => (
  <label key={k} className="flex items-center gap-1.5 text-xs capitalize text-white/70">
@@ -1196,7 +1196,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </div>
  </div>
  <div>
- <p className="text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.engagement_label")}</p>
+ <p className="text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.engagement_label")}</p>
  <select aria-label={t("email-list.engagement_label")}
  value={segEngagement}
  onChange={(e) => setSegEngagement(e.target.value)}
@@ -1237,7 +1237,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <input aria-label={t("email-list.list_name_e_g_fin_fam")} className={inputClass} placeholder={t("email-list.list_name_e_g_fin_fam")} value={newName} maxLength={120} onChange={(e) => setNewName(e.target.value)} />
  <div>
  <div className="flex items-center">
- <span className="rounded-l-xl border border-r-0 border-white/10 bg-white/5 px-3 py-3 text-sm text-white/40">{t("email-list.join_2")}</span>
+ <span className="rounded-l-xl border border-r-0 border-white/10 bg-white/5 px-3 py-3 text-sm text-white/50">{t("email-list.join_2")}</span>
  <input aria-label={t("email-list.your_handle")} className={inputClass + " rounded-l-none"} placeholder={t("email-list.your_handle")} value={newHandle} onChange={(e) => setNewHandle(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} />
  </div>
  <p className="mt-1 text-xs text-white/50">{t("email-list.lowercase_letters_numbers_hyphen")}</p>
@@ -1300,7 +1300,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  ))}
  </div>
  {lists.length === 0 && !showNewList && !loadError && (
- <p className="mt-6 text-center text-sm text-white/45">{t("email-list.no_lists_yet_hit_new_list_to_cre")}</p>
+ <p className="mt-6 text-center text-sm text-white/50">{t("email-list.no_lists_yet_hit_new_list_to_cre")}</p>
  )}
 
  {/* list-details settings for the selected list — name + the offer
@@ -1362,7 +1362,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  { n: 3, subject: w3Subject, setSubject: setW3Subject, body: w3Body, setBody: setW3Body },
  ] as const).map((s) => (
  <div key={s.n} className="mt-4 rounded-xl border border-white/10 bg-black/40 p-4">
- <p className="text-xs font-semibold uppercase tracking-widest text-white/40">{t("email-list.step")} {s.n}{s.n === 1 ? " — on signup" : s.n === 2 ? " — +24 hours" : " — +72 hours after step 2"}</p>
+ <p className="text-xs font-semibold uppercase tracking-widest text-white/50">{t("email-list.step")} {s.n}{s.n === 1 ? " — on signup" : s.n === 2 ? " — +24 hours" : " — +72 hours after step 2"}</p>
  <input aria-label={`Step ${s.n} subject`} className={inputClass + " mt-2"} placeholder={`Step ${s.n} subject`} value={s.subject} maxLength={200} onChange={(e) => s.setSubject(e.target.value)} />
  <textarea aria-label={`Step ${s.n} body — write it like you'd text a friend. Line breaks are kept.`} className={inputClass + " mt-2"} rows={5} placeholder={`Step ${s.n} body — write it like you'd text a friend. Line breaks are kept.`} value={s.body} maxLength={20000} onChange={(e) => s.setBody(e.target.value)} />
  </div>
@@ -1395,7 +1395,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  className={`rounded-xl border p-3 text-left transition ${nlTone === tone.key ? "border-primary/60 bg-primary/10" : "border-white/10 bg-white/[0.02] hover:border-white/25"}`}
  >
  <p className="text-sm font-semibold">{t(tone.label)}</p>
- <p className="text-xs text-white/40">{t(tone.blurb)}</p>
+ <p className="text-xs text-white/50">{t(tone.blurb)}</p>
  </button>
  ))}
  </div>
@@ -1412,7 +1412,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <div className={`${cardClass} mt-4`}>
  <div className="flex items-start justify-between gap-3">
  <div>
- <p className="text-xs uppercase tracking-widest text-white/40">{t("email-list.subject")}</p>
+ <p className="text-xs uppercase tracking-widest text-white/50">{t("email-list.subject")}</p>
  <p className="mt-1 font-semibold text-primary">{nlDraft.subject}</p>
  </div>
  <button onClick={() => copyText("subject", nlDraft.subject)} className="rounded-lg border border-white/10 p-2 text-white/50 hover:text-white" title={t("email-list.copy_subject")}>
@@ -1420,7 +1420,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </button>
  </div>
  <div className="mt-4 flex items-start justify-between gap-3">
- <p className="text-xs uppercase tracking-widest text-white/40">{t("email-list.body")}</p>
+ <p className="text-xs uppercase tracking-widest text-white/50">{t("email-list.body")}</p>
  <button onClick={() => copyText("body", nlDraft.body)} className="rounded-lg border border-white/10 p-2 text-white/50 hover:text-white" title={t("email-list.copy_body")}>
  {copied === "body" ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
  </button>
@@ -1498,14 +1498,14 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <button type="button" className="font-bold underline" onClick={() => setEngagementNonce((n) => n + 1)}>{t("shop.retryLoad")}</button>
  </p>
  ) : campaigns.length === 0 ? (
- <p className="mt-2 text-sm text-white/45">{t("email-list.no_campaigns_yet")}</p>
+ <p className="mt-2 text-sm text-white/50">{t("email-list.no_campaigns_yet")}</p>
  ) : (
  <div className="mt-3 divide-y divide-white/5">
  {campaigns.map((c) => (
  <div key={c.id} className="flex items-center justify-between py-2.5 text-sm">
  <div>
  <p className="font-medium">{c.subject}</p>
- <p className="text-xs text-white/40">{new Date(c.sentAt ?? c.createdAt).toLocaleDateString()}</p>
+ <p className="text-xs text-white/50">{new Date(c.sentAt ?? c.createdAt).toLocaleDateString()}</p>
  </div>
  <div className="flex items-center gap-3 text-xs text-white/50">
  <span className={`rounded-full border px-2 py-0.5 font-semibold ${c.status === "sent" ? "border-emerald-400/40 text-emerald-300" : c.status === "failed" ? "border-red-400/40 text-red-300" : "border-white/15 text-white/50"}`}>{c.status}</span>
@@ -1529,7 +1529,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  <button type="button" className="font-bold underline" onClick={() => setEngagementNonce((n) => n + 1)}>{t("shop.retryLoad")}</button>
  </p>
  ) : automations.length === 0 ? (
- <p className="mt-2 text-sm text-white/45">{t("email-list.automations_loading")}</p>
+ <p className="mt-2 text-sm text-white/50">{t("email-list.automations_loading")}</p>
  ) : (
  <div className="mt-3 space-y-4">
  {automations.map((a) => {
@@ -1548,7 +1548,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {autoSaving === a.kind ? <Loader2 className="h-3 w-3 animate-spin" /> : a.enabled ? t("email-list.automation_on") : t("email-list.automation_off")}
  </button>
  </div>
- <p className="mt-1 text-xs leading-relaxed text-white/40">{a.triggerNote}</p>
+ <p className="mt-1 text-xs leading-relaxed text-white/50">{a.triggerNote}</p>
  {a.enabled ? (
  <p className="mt-2 text-xs text-white/50">
  {t("email-list.automations_last_checked")}{a.lastRunAt ? new Date(a.lastRunAt).toLocaleString() : t("email-list.automations_never_checked")}
@@ -1557,7 +1557,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {a.noProvider > 0 && <> · {a.noProvider} {t("email-list.automations_no_provider_word")}</>}
  </p>
  ) : (
- <p className="mt-2 text-xs text-white/40">{t("email-list.automation_off_note")}{a.sent > 0 && <> · {a.sent} {t("email-list.automations_sent_word")}</>}</p>
+ <p className="mt-2 text-xs text-white/50">{t("email-list.automation_off_note")}{a.sent > 0 && <> · {a.sent} {t("email-list.automations_sent_word")}</>}</p>
  )}
  <input aria-label={t("email-list.subject")}
  className={inputClass + " mt-3"}
@@ -1611,7 +1611,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  ) : (
  <>
  {kwRules.length === 0 ? (
- <p className="mt-2 text-sm text-white/45">{t("email-list.kw_empty")}</p>
+ <p className="mt-2 text-sm text-white/50">{t("email-list.kw_empty")}</p>
  ) : (
  <div className="mt-3 space-y-4">
  {kwRules.map((r) => (
@@ -1640,7 +1640,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </div>
  </div>
  <p className="mt-2 text-sm text-white/60">{r.dmBody}</p>
- <p className="mt-2 text-xs text-white/40">
+ <p className="mt-2 text-xs text-white/50">
  {r.surfaces.map((s) => t(`email-list.kw_surface_${s}`)).join(" · ")}
  {r.captureEmail && <> · {t("email-list.kw_capture_on")}</>}
  {" · "}{r.sent} {t("email-list.kw_sent_word")} · {r.captured} {t("email-list.kw_captured_word")}
@@ -1711,9 +1711,9 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </button>
  </div>
  <div className="mt-4">
- <p className="text-xs font-semibold uppercase tracking-wide text-white/40">{t("email-list.kw_activity")}</p>
+ <p className="text-xs font-semibold uppercase tracking-wide text-white/50">{t("email-list.kw_activity")}</p>
  {kwEvents.length === 0 ? (
- <p className="mt-1 text-sm text-white/45">{t("email-list.kw_activity_empty")}</p>
+ <p className="mt-1 text-sm text-white/50">{t("email-list.kw_activity_empty")}</p>
  ) : (
  <ul className="mt-2 space-y-1.5">
  {kwEvents.map((e) => (
@@ -1798,7 +1798,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  {tab === "texts" && <SmsFanDesk />}
 
  {/* honesty footer */}
- <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-xs leading-relaxed text-white/40">
+ <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-xs leading-relaxed text-white/50">
  <p className="flex items-start gap-2">
  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-primary/70" />
  <span>
@@ -1806,7 +1806,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  </p>
  </div>
 
- <p className="relative mt-8 text-center text-sm text-white/40">{t("email-list.list_built_ask")}<span className="font-semibold text-primary">{t("email-list.thy_cheat_code")}</span>{t("email-list.in_the_chat_bubble_for_newslette")}</p>
+ <p className="relative mt-8 text-center text-sm text-white/50">{t("email-list.list_built_ask")}<span className="font-semibold text-primary">{t("email-list.thy_cheat_code")}</span>{t("email-list.in_the_chat_bubble_for_newslette")}</p>
  </main>
 
 

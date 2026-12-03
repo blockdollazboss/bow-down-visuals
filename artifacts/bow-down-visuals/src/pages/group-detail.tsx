@@ -532,7 +532,7 @@ export default function GroupDetail() {
             <div className="flex items-center justify-between">
               <p className="flex items-center gap-2 font-semibold text-[#e8c86a]">
                 <Settings2 className="h-4 w-4" /> {t("groupDetail.groupSettings")}
-                <span className="text-xs font-normal text-white/40">{t("groupDetail.ownerAdminsNote")}</span>
+                <span className="text-xs font-normal text-white/50">{t("groupDetail.ownerAdminsNote")}</span>
               </p>
               <button aria-expanded={showSettings} type="button" onClick={() => (showSettings ? setShowSettings(false) : openSettings())} className={ghostButton}>
                 {showSettings ? t("groupDetail.hide") : t("groupDetail.edit")}
@@ -585,7 +585,7 @@ export default function GroupDetail() {
                       {p.author
                         ? <Link href={profileLink(p.author.slug)} className="text-sm font-semibold text-[#e8c86a] hover:underline">{p.author.displayName}</Link>
                         : <span className="text-sm font-semibold text-white/70">{t("groupDetail.aMember")}</span>}
-                      <p className="text-xs text-white/40">{timeAgo(p.created_at)}</p>
+                      <p className="text-xs text-white/50">{timeAgo(p.created_at)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
@@ -597,7 +597,7 @@ export default function GroupDetail() {
                     )}
                     {p.can_delete && (
                       <button aria-label={t("groupDetail.deletePost")} type="button" onClick={() => deletePost(p.id)} data-min-stars={isMod && p.author_user_id !== user?.id ? "4" : "1"}
-                        className="text-white/40 hover:text-red-400" title={t("groupDetail.deletePost")}>
+                        className="text-white/50 hover:text-red-400" title={t("groupDetail.deletePost")}>
                         <Trash2 className="h-4 w-4" />
                       </button>
                     )}
@@ -606,7 +606,7 @@ export default function GroupDetail() {
                 <p className="mt-2 whitespace-pre-wrap text-white/85">{p.body}</p>
               </div>
             ))}
-            {posts.length === 0 && <p className="py-8 text-center text-white/40">{t("groupDetail.feedEmpty")}</p>}
+            {posts.length === 0 && <p className="py-8 text-center text-white/50">{t("groupDetail.feedEmpty")}</p>}
             </>)}
           </div>
         )}
@@ -647,13 +647,13 @@ export default function GroupDetail() {
                         </>
                       )}
                       {openThread.thread.can_delete && (
-                        <button aria-label={t("groupDetail.deleteThread")} type="button" onClick={() => deleteThread(openThread.thread.id)} className="text-white/40 hover:text-red-400" title={t("groupDetail.deleteThread")}>
+                        <button aria-label={t("groupDetail.deleteThread")} type="button" onClick={() => deleteThread(openThread.thread.id)} className="text-white/50 hover:text-red-400" title={t("groupDetail.deleteThread")}>
                           <Trash2 className="h-4 w-4" />
                         </button>
                       )}
                     </div>
                   </div>
-                  <p className="mt-1 text-xs text-white/40">
+                  <p className="mt-1 text-xs text-white/50">
                     {openThread.thread.author
                       ? <Link href={profileLink(openThread.thread.author.slug)} className="text-[#e8c86a] hover:underline">{openThread.thread.author.displayName}</Link>
                       : t("groupDetail.aMember")} · {timeAgo(openThread.thread.created_at)}
@@ -678,7 +678,7 @@ export default function GroupDetail() {
                             {r.author
                               ? <Link href={profileLink(r.author.slug)} className="text-sm font-semibold text-[#e8c86a] hover:underline">{r.author.displayName}</Link>
                               : <span className="text-sm font-semibold text-white/70">{t("groupDetail.aMember")}</span>}
-                            <p className="text-xs text-white/40">{timeAgo(r.created_at)}</p>
+                            <p className="text-xs text-white/50">{timeAgo(r.created_at)}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
@@ -688,7 +688,7 @@ export default function GroupDetail() {
                             <ReportButton targetType="comment" targetId={r.id} variant="icon" />
                           )}
                           {r.can_delete && (
-                            <button aria-label={t("groupDetail.deleteReply")} type="button" onClick={() => deleteReply(openThread.thread.id, r.id)} className="text-white/40 hover:text-red-400" title={t("groupDetail.deleteReply")}>
+                            <button aria-label={t("groupDetail.deleteReply")} type="button" onClick={() => deleteReply(openThread.thread.id, r.id)} className="text-white/50 hover:text-red-400" title={t("groupDetail.deleteReply")}>
                               <Trash2 className="h-4 w-4" />
                             </button>
                           )}
@@ -698,7 +698,7 @@ export default function GroupDetail() {
                     </div>
                   ))}
                   {openThread.replies.length === 0 && (
-                    <p className="py-6 text-center text-white/40">{t("groupDetail.noRepliesYet")}</p>
+                    <p className="py-6 text-center text-white/50">{t("groupDetail.noRepliesYet")}</p>
                   )}
                 </div>
 
@@ -748,7 +748,7 @@ export default function GroupDetail() {
                         ))}
                       </select>
                       {gateOptions.length === 0 && (
-                        <p className="mt-2 text-xs text-white/40">
+                        <p className="mt-2 text-xs text-white/50">
                           {t("groupDetail.gateSetupNoteA")}<Link href="/memberships" className="text-[#e8c86a] hover:underline">{t("groupDetail.membershipsPage")}</Link>{t("groupDetail.gateSetupNoteB")}
                         </p>
                       )}
@@ -760,7 +760,7 @@ export default function GroupDetail() {
                     </div>
                   )}
                   {channels.length === 0 && (
-                    <p className="rounded-xl border border-white/10 bg-[#0d0a02] p-4 text-sm text-white/40">
+                    <p className="rounded-xl border border-white/10 bg-[#0d0a02] p-4 text-sm text-white/50">
                       {t("groupDetail.noChannelsYet")}
                       {forumCaps.can_manage_channels
                         ? t("groupDetail.openFirstChannelNote")
@@ -774,15 +774,15 @@ export default function GroupDetail() {
                         <Hash className="h-4 w-4 shrink-0 text-[#e8c86a]" />
                         <span className="min-w-0">
                           <span className="block truncate font-semibold">{c.name}</span>
-                          {c.description && <span className="block truncate text-xs text-white/40">{c.description}</span>}
+                          {c.description && <span className="block truncate text-xs text-white/50">{c.description}</span>}
                           {c.gate && (
                             <span className="mt-0.5 flex items-center gap-1 text-xs text-[#e8c86a]">
                               <Lock className="h-3 w-3" /> {c.gate.tier_name ? t("groupDetail.tierAndUp", { tier: c.gate.tier_name }) : t("groupDetail.membersOnly")}
-                              {!c.gate.viewer_has_access && <span className="text-white/40">{t("groupDetail.lockedForYou")}</span>}
+                              {!c.gate.viewer_has_access && <span className="text-white/50">{t("groupDetail.lockedForYou")}</span>}
                             </span>
                           )}
                         </span>
-                        <span className="ml-auto shrink-0 text-xs text-white/40">{t("groupDetail.threadsLine", { count: c.thread_count })}</span>
+                        <span className="ml-auto shrink-0 text-xs text-white/50">{t("groupDetail.threadsLine", { count: c.thread_count })}</span>
                       </button>
                       {forumCaps.can_manage_channels && (
                         <button aria-label={t("groupDetail.closeChannel")} type="button" onClick={() => closeChannel(c.id)} className="shrink-0 text-white/50 hover:text-red-400" title={t("groupDetail.closeChannel")}>
@@ -803,7 +803,7 @@ export default function GroupDetail() {
                       <h3 className="mt-2 text-lg font-bold">{knock.channel.name}</h3>
                       {knock.channel.description && <p className="mt-1 text-sm text-white/50">{knock.channel.description}</p>}
                       <p className="mx-auto mt-3 max-w-md text-sm text-white/80">{knock.message}</p>
-                      <p className="mx-auto mt-2 max-w-md text-xs text-white/40">{knock.history_note}</p>
+                      <p className="mx-auto mt-2 max-w-md text-xs text-white/50">{knock.history_note}</p>
                       {knock.join_url ? (
                         <Link href={knock.join_url} className={`${goldButton} mt-4 inline-block`}>
                           {knock.viewer_status === "paused" ? t("groupDetail.resumeMembership") : knock.viewer_status === "lapsed" ? t("groupDetail.rejoinFanClub") : knock.viewer_status === "below_tier" ? t("groupDetail.upgradeMembership") : t("groupDetail.joinFanClub")}
@@ -835,7 +835,7 @@ export default function GroupDetail() {
                         ))}
                       </select>
                       {gateOptions.length === 0 && (
-                        <span className="text-xs text-white/40">
+                        <span className="text-xs text-white/50">
                           {t("groupDetail.gateRoomNoteA")}<Link href="/memberships" className="text-[#e8c86a] hover:underline">{t("groupDetail.membershipsPage")}</Link>{t("groupDetail.gateRoomNoteB")}
                         </span>
                       )}
@@ -890,13 +890,13 @@ export default function GroupDetail() {
                             </>
                           )}
                           {th.can_delete && (
-                            <button aria-label={t("groupDetail.deleteThread")} type="button" onClick={() => deleteThread(th.id)} className="text-white/40 hover:text-red-400" title={t("groupDetail.deleteThread")}>
+                            <button aria-label={t("groupDetail.deleteThread")} type="button" onClick={() => deleteThread(th.id)} className="text-white/50 hover:text-red-400" title={t("groupDetail.deleteThread")}>
                               <Trash2 className="h-4 w-4" />
                             </button>
                           )}
                         </div>
                       </div>
-                      <p className="mt-1 text-xs text-white/40">
+                      <p className="mt-1 text-xs text-white/50">
                         {th.author
                           ? <Link href={profileLink(th.author.slug)} className="text-[#e8c86a] hover:underline">{th.author.displayName}</Link>
                           : t("groupDetail.aMember")} · {timeAgo(th.last_reply_at ?? th.created_at)} ·{" "}
@@ -913,12 +913,12 @@ export default function GroupDetail() {
                     </div>
                   ))}
                   {channelId && threads.length === 0 && (
-                    <p className="py-8 text-center text-white/40">
+                    <p className="py-8 text-center text-white/50">
                       {t("groupDetail.noThreadsYet")}{forumCaps.can_post ? t("groupDetail.startFirstThreadNote") : ""}
                     </p>
                   )}
                   {!channelId && channels.length > 0 && (
-                    <p className="py-8 text-center text-white/40">{t("groupDetail.pickChannel")}</p>
+                    <p className="py-8 text-center text-white/50">{t("groupDetail.pickChannel")}</p>
                   )}
                   </>)}
                 </div>
@@ -938,7 +938,7 @@ export default function GroupDetail() {
                       {m.profile
                         ? <Link href={profileLink(m.profile.slug)} className="font-semibold hover:text-[#e8c86a]">{m.profile.displayName}</Link>
                         : <span className="font-semibold text-white/70">{t("groupDetail.memberFallback")}</span>}
-                      <p className="flex items-center gap-1 text-xs text-white/40">
+                      <p className="flex items-center gap-1 text-xs text-white/50">
                         {m.role === "owner" && <Crown className="h-3 w-3 text-[#e8c86a]" />}
                         {m.role}
                       </p>
@@ -953,13 +953,13 @@ export default function GroupDetail() {
                     )}
                     {m.can_remove && (
                       <button type="button" onClick={() => removeMember(m.user_id)} data-min-stars="4"
-                        className="text-xs text-white/40 hover:text-red-400" title={t("groupDetail.removeMember")}>
+                        className="text-xs text-white/50 hover:text-red-400" title={t("groupDetail.removeMember")}>
                         {t("groupDetail.remove")}
                       </button>
                     )}
                     {m.can_ban && (
                       <button type="button" onClick={() => banMember(m.user_id)} data-min-stars="4"
-                        className="inline-flex items-center gap-1 text-xs text-white/40 hover:text-red-400" title={t("groupDetail.banTitle")}>
+                        className="inline-flex items-center gap-1 text-xs text-white/50 hover:text-red-400" title={t("groupDetail.banTitle")}>
                         <Ban className="h-3 w-3" /> {t("groupDetail.ban")}
                       </button>
                     )}
@@ -973,13 +973,13 @@ export default function GroupDetail() {
                 <p className="flex items-center gap-2 font-semibold text-white/80">
                   <Ban className="h-4 w-4 text-red-400" /> {t("groupDetail.bannedHeading")}
                 </p>
-                <p className="mt-1 text-xs text-white/40">
+                <p className="mt-1 text-xs text-white/50">
                   {t("groupDetail.bannedExplainer")}
                 </p>
                 {!bansLoaded ? (
-                  <p className="mt-3 text-sm text-white/40">{t("groupDetail.loadingBannedList")}</p>
+                  <p className="mt-3 text-sm text-white/50">{t("groupDetail.loadingBannedList")}</p>
                 ) : bans.length === 0 ? (
-                  <p className="mt-3 text-sm text-white/40">{t("groupDetail.nobodyBanned")}</p>
+                  <p className="mt-3 text-sm text-white/50">{t("groupDetail.nobodyBanned")}</p>
                 ) : (
                   <div className="mt-3 space-y-2">
                     {bans.map((b) => (
@@ -990,7 +990,7 @@ export default function GroupDetail() {
                             {b.profile
                               ? <Link href={profileLink(b.profile.slug)} className="font-semibold hover:text-[#e8c86a]">{b.profile.displayName}</Link>
                               : <span className="font-semibold text-white/70">{t("groupDetail.formerMember")}</span>}
-                            <p className="truncate text-xs text-white/40">
+                            <p className="truncate text-xs text-white/50">
                               {t("groupDetail.bannedLine", { when: timeAgo(b.created_at) })}
                               {b.banned_by_profile ? <>{t("groupDetail.bannedBySuffix", { name: b.banned_by_profile.displayName })}</> : null}
                               {b.reason ? <>{t("groupDetail.bannedReasonSuffix", { reason: b.reason })}</> : null}
@@ -998,7 +998,7 @@ export default function GroupDetail() {
                           </div>
                         </div>
                         <button type="button" onClick={() => unban(b.user_id)} data-min-stars="4"
-                          className="shrink-0 text-xs text-white/40 hover:text-[#e8c86a]" title={t("groupDetail.unbanTitle")}>
+                          className="shrink-0 text-xs text-white/50 hover:text-[#e8c86a]" title={t("groupDetail.unbanTitle")}>
                           {t("groupDetail.unban")}
                         </button>
                       </div>
@@ -1012,7 +1012,7 @@ export default function GroupDetail() {
               <div className="mt-6 rounded-xl border border-[#e8c86a]/25 bg-[#0d0a02] p-4" data-min-stars="5">
                 <div className="flex items-center justify-between">
                   <p className="flex items-center gap-2 font-semibold text-[#e8c86a]">
-                    <Megaphone className="h-4 w-4" /> {t("groupDetail.broadcastDm")} <span className="text-xs font-normal text-white/40">{t("groupDetail.powerToolNote")}</span>
+                    <Megaphone className="h-4 w-4" /> {t("groupDetail.broadcastDm")} <span className="text-xs font-normal text-white/50">{t("groupDetail.powerToolNote")}</span>
                   </p>
                   <button aria-expanded={showBroadcast} type="button" onClick={() => setShowBroadcast(!showBroadcast)} className={ghostButton}>
                     {showBroadcast ? t("groupDetail.hide") : t("groupDetail.compose")}
@@ -1033,7 +1033,7 @@ export default function GroupDetail() {
             )}
 
             {isMod && (
-              <p className="mt-4 flex items-center gap-2 text-xs text-white/40" data-min-stars="4">
+              <p className="mt-4 flex items-center gap-2 text-xs text-white/50" data-min-stars="4">
                 <ShieldAlert className="h-3.5 w-3.5" /> {t("groupDetail.moderationNote")}
               </p>
             )}

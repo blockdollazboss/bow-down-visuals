@@ -97,35 +97,35 @@ export function AudienceRoomPanel() {
     <div className="mx-auto grid max-w-5xl gap-4">
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-          <p className="text-xs font-bold uppercase tracking-widest text-white/40">
+          <p className="text-xs font-bold uppercase tracking-widest text-white/50">
             {t("wave9.audienceRoomPanel.playsWindow", { days: room.windowDays })}
           </p>
           <p className="mt-1 text-3xl font-black text-white">{room.totalPlays.toLocaleString("en-US")}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/40">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/50">
             <Clock3 className="h-3.5 w-3.5" /> {t("wave9.audienceRoomPanel.peakHour")}
           </p>
           <p className="mt-1 text-3xl font-black text-white">
             {room.peak ? room.peak.label.split("–")[0]?.trim() : "—"}
           </p>
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-white/50">
             {room.peak ? t("wave9.audienceRoomPanel.peakPlays", { plays: room.peak.plays.toLocaleString("en-US") }) : t("wave9.audienceRoomPanel.noPlaysWindow")}
           </p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/40">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/50">
             <MousePointerClick className="h-3.5 w-3.5" /> {t("wave9.audienceRoomPanel.withKnownSource")}
           </p>
           <p className="mt-1 text-3xl font-black text-white">{room.trackedPlays.toLocaleString("en-US")}</p>
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-white/50">
             {t("wave9.audienceRoomPanel.untrackedNote", { count: room.untrackedPlays.toLocaleString("en-US") })}
           </p>
         </div>
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-        <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/40">
+        <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/50">
           {t("wave9.audienceRoomPanel.whenListens")}
         </p>
         {room.totalPlays === 0 ? (
@@ -154,7 +154,7 @@ export function AudienceRoomPanel() {
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-        <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/40">
+        <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/50">
           {t("wave9.audienceRoomPanel.whereFrom")}
         </p>
         {room.sources.length === 0 ? (
@@ -179,7 +179,7 @@ export function AudienceRoomPanel() {
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/40">
+        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/50">
           <MapPinOff className="h-3.5 w-3.5" /> {t("wave9.audienceRoomPanel.fanCities")}
         </p>
         <p className="mt-2 text-sm text-white/60">{room.fanCity.reason}</p>

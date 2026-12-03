@@ -43,7 +43,7 @@ export function NativeEmptyState({
     <div data-testid="world-native-empty" className="px-1 py-3">
       <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/55"}`}>{message}</p>
       {detail ? (
-        <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{detail}</p>
+        <p className={`mt-1 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{detail}</p>
       ) : null}
     </div>
   );

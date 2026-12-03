@@ -151,7 +151,7 @@ export function FanLinksPanel() {
 
       {!loading && forMe && (
         <div className="lux-card mb-6 p-5">
-          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/45">
+          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/50">
             {t("fanLinksPanel.fans_sharing_your_work")}
           </p>
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -163,7 +163,7 @@ export function FanLinksPanel() {
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-center">
                 <p className="text-xl font-black text-white">{s.value.toLocaleString("en-US")}</p>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{s.label}</p>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{s.label}</p>
               </div>
             ))}
           </div>
@@ -177,9 +177,9 @@ export function FanLinksPanel() {
                 <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/30 px-4 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold text-white">
-                      {l.fanDisplayName} <span className="font-normal text-white/40">· {fanLinkContentLabel(l.contentType, l.contentId)}</span>
+                      {l.fanDisplayName} <span className="font-normal text-white/50">· {fanLinkContentLabel(l.contentType, l.contentId)}</span>
                     </p>
-                    <p className="text-xs text-white/45">{fanLinkStatsLine(l.stats)}</p>
+                    <p className="text-xs text-white/50">{fanLinkStatsLine(l.stats)}</p>
                   </div>
                   <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-bold text-primary">/f/{l.code}</span>
                 </li>
@@ -187,7 +187,7 @@ export function FanLinksPanel() {
             </ul>
           )}
           {forMe.topFans.length > 0 && (
-            <p className="mt-4 text-xs text-white/40">
+            <p className="mt-4 text-xs text-white/50">
               {t("fanLinksPanel.top_fan")} {forMe.topFans[0]?.displayName} — {fanLinkStatsLine({
                 linkId: "",
                 clicks: forMe.topFans[0]?.clicks ?? 0,
@@ -202,7 +202,7 @@ export function FanLinksPanel() {
 
       {!loading && mine && (
         <div className="lux-card p-5">
-          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/45">
+          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-white/50">
             {t("fanLinksPanel.my_fan_links")}
           </p>
           {mine.links.length === 0 ? (
@@ -218,7 +218,7 @@ export function FanLinksPanel() {
                       {fanLinkContentLabel(l.contentType, l.contentId)}
                       <span className="ml-2 rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-bold text-primary">/f/{l.code}</span>
                     </p>
-                    <p className="text-xs text-white/45">{fanLinkStatsLine(l.stats)}</p>
+                    <p className="text-xs text-white/50">{fanLinkStatsLine(l.stats)}</p>
                   </div>
                   <button onClick={() => copy(l.path, l.code)} className={ghostBtn}>
                     {copiedCode === l.code ? <CheckCircle2 className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}

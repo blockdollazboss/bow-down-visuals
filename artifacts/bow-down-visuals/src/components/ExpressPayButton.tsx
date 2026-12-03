@@ -216,7 +216,7 @@ function ExpressPayInner({
   if (checking) {
     return (
       <div className="flex items-center justify-center py-2">
-        <Loader2 className="h-4 w-4 animate-spin text-white/40" />
+        <Loader2 className="h-4 w-4 animate-spin text-white/50" />
       </div>
     );
   }

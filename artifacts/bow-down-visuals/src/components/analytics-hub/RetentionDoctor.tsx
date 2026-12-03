@@ -292,7 +292,7 @@ export default function RetentionDoctor() {
                         <button
                           onClick={() => removeRow(i)}
                           aria-label={t("retentionDoctor.removeRow", { n: i + 1 })}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 text-white/40 transition hover:border-red-500/50 hover:text-red-400"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 text-white/50 transition hover:border-red-500/50 hover:text-red-400"
                         >
                           <X className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -382,13 +382,13 @@ export default function RetentionDoctor() {
           <div className="mt-5">
             {/* ── report card ── */}
             <div className="rounded-2xl border border-primary/25 bg-gradient-to-b from-primary/[0.08] to-transparent p-6 text-center">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("retentionDoctor.reportCard")}
               </p>
               <p className={`mt-2 font-display text-6xl font-black ${gradeColor(result.reportCard.grade)}`}>
                 {result.reportCard.grade}
               </p>
-              <p className="mt-1 text-sm text-white/40">
+              <p className="mt-1 text-sm text-white/50">
                 {result.reportCard.score}
                 <span className="text-white/50">/100</span>
               </p>
@@ -399,7 +399,7 @@ export default function RetentionDoctor() {
             </div>
 
             {/* ── diagnoses ── */}
-            <p className="mb-4 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <p className="mb-4 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("retentionDoctor.diagnosesTitle")}
             </p>
             <div className="grid gap-4">

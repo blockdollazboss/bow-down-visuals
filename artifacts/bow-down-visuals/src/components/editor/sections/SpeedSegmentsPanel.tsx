@@ -211,7 +211,7 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
       </div>
       {!segments && !curve ? (
         <>
-          <p className="text-[11px] text-white/40">
+          <p className="text-[11px] text-white/50">
             {t("speedSegmentsPanel.intro")}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -264,18 +264,18 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
                 className="cursor-grab" />
             ))}
           </svg>
-          <p className="text-[11px] text-white/40">
+          <p className="text-[11px] text-white/50">
             {t("speedSegmentsPanel.graphHint", { max: MAX_CUSTOM_CURVE_POINTS })}
           </p>
           {selPoint && selIdx !== null && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-mono text-white/40 w-24 shrink-0">
+              <span className="text-[11px] font-mono text-white/50 w-24 shrink-0">
                 {t("speedSegmentsPanel.pointLabel", { pct: Math.round(selPoint.t * 100), n: selIdx + 1, total: curve.length })}
               </span>
               <input aria-label={t("speedSegmentsPanel.pointSpeedLabel")} type="range" min={SPEED_CURVE_MIN} max={SPEED_CURVE_MAX} step={0.05} value={selPoint.speed}
                 onChange={(e) => patchCurve(curve.map((p, i) => (i === selIdx ? { ...p, speed: Number(e.target.value) } : p)))}
                 className="flex-1 h-1 min-w-24 cursor-pointer" style={{ accentColor: "#C9A84C" }} />
-              <span className="text-[10px] font-mono text-white/40 w-10">{selPoint.speed.toFixed(2)}×</span>
+              <span className="text-[10px] font-mono text-white/50 w-10">{selPoint.speed.toFixed(2)}×</span>
               <button type="button" title={t("speedSegmentsPanel.removePointTitle")} onClick={removeSelectedPoint}
                 className="inline-flex items-center gap-1 text-[10px] font-bold text-white/50 hover:text-red-300 border border-white/10 rounded px-1.5 py-1">
                 <Trash2 className="h-3 w-3" /> {t("speedSegmentsPanel.pointBtn")}
@@ -302,13 +302,13 @@ export function SpeedSegmentsPanel({ pt, patchProTools }: {
           <div className="space-y-2">
             {segments.map((s, i) => (
               <div key={s.id} className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-mono text-white/40 w-24 shrink-0">
+                <span className="text-[11px] font-mono text-white/50 w-24 shrink-0">
                   {Math.round(s.startT * 100)}%–{Math.round(s.endT * 100)}%
                 </span>
                 <input aria-label={t("speedSegmentsPanel.segmentSpeedLabel")} type="range" min={0.25} max={4} step={0.05} value={s.speed}
                   onChange={(e) => patchSegments(segments.map((x) => x.id === s.id ? { ...x, speed: Number(e.target.value) } : x))}
                   className="flex-1 h-1 min-w-24 cursor-pointer" style={{ accentColor: "#C9A84C" }} />
-                <span className="text-[10px] font-mono text-white/40 w-10">{s.speed.toFixed(2)}×</span>
+                <span className="text-[10px] font-mono text-white/50 w-10">{s.speed.toFixed(2)}×</span>
                 <button type="button" title={t("speedSegmentsPanel.splitTitle")}
                   onClick={() => patchSegments(splitSpeedSegment(segments, s.id, (s.startT + s.endT) / 2))}
                   className="inline-flex items-center gap-1 text-[10px] font-bold text-white/50 hover:text-white border border-white/10 rounded px-1.5 py-1">

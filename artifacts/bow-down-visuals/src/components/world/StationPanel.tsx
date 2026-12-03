@@ -414,7 +414,7 @@ function GuestPitch({ station, isLight }: { station: PalaceStation; isLight: boo
       >
         <LogIn className="h-4 w-4" /> {t("worldStationPanel.panel.guestSignIn")}
       </Link>
-      <p className={`max-w-sm text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`max-w-sm text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t("worldStationPanel.panel.guestSignInNote")}
       </p>
     </div>
@@ -480,7 +480,7 @@ function KingdomBoard({
             {here ? (
               <span className="text-[11px] font-black uppercase tracking-wide text-[#e8c86a]">{t("worldStationPanel.panel.boardYoureHereBadge")}</span>
             ) : r.members.length > 0 ? (
-              <span className={`max-w-[280px] truncate text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+              <span className={`max-w-[280px] truncate text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                 {r.members.slice(0, 4).join(", ")}
                 {r.count > 4 ? t("worldStationPanel.panel.boardMore", { count: r.count - 4 }) : ""}
               </span>
@@ -508,7 +508,7 @@ function KingdomBoard({
           </div>
         );
       })}
-      <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`px-1 pt-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t(onEnterRoom ? "worldStationPanel.panel.boardFooterWalk" : "worldStationPanel.panel.boardFooterNoWalk")}
       </p>
       <DeskDoor isLight={isLight}><KingdomBoardBlocks directory={directory} isLight={isLight} isGuest={isGuest} kingLine={kingLine} onJoinPartyTable={onJoinPartyTable} currentRoomId={currentRoomId} onEnterRoom={onEnterRoom} onOpenStation={onOpenStation} /></DeskDoor>
@@ -632,7 +632,7 @@ function FrontRowGallery({
           </button>
         ))}
       </div>
-      <p className={`px-1 pt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`px-1 pt-2 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t("worldStationPanel.panel.galleryFooter")}
       </p>
     </div>

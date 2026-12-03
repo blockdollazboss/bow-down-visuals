@@ -426,7 +426,7 @@ export function AICopilotPanel(props: Props) {
                       </Button>
                     )}
                     {s.action.kind === "note" && (
-                      <span className={`text-[11px] italic ${isLight ? "text-[#4A3B22]/60" : "text-white/40"}`}>
+                      <span className={`text-[11px] italic ${isLight ? "text-[#4A3B22]/60" : "text-white/50"}`}>
                         <AlertTriangle className="h-3 w-3 inline mr-1" />
                         {t("aiCopilotPanel.manualStep")}
                       </span>
@@ -449,7 +449,7 @@ export function AICopilotPanel(props: Props) {
                       </button>
                     )}
                     {applied && (
-                      <span className={`ml-auto flex items-center gap-1 text-[11px] ${isLight ? "text-[#4A3B22]/50" : "text-white/40"}`}>
+                      <span className={`ml-auto flex items-center gap-1 text-[11px] ${isLight ? "text-[#4A3B22]/50" : "text-white/50"}`}>
                         <Undo2 className="h-3 w-3" /> {t("aiCopilotPanel.undoInToolbar")}
                       </span>
                     )}

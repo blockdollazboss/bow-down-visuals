@@ -90,7 +90,7 @@ export default function RemixPage() {
               <div className="flex items-center justify-between">
                 <div className="flex gap-1">
                   {p.platform.map((pl) => (
-                    <span key={pl} className="rounded bg-white/[0.05] px-1.5 py-0.5 text-[10px] font-bold text-white/40">
+                    <span key={pl} className="rounded bg-white/[0.05] px-1.5 py-0.5 text-[10px] font-bold text-white/50">
                       {pl}
                     </span>
                   ))}
@@ -107,7 +107,7 @@ export default function RemixPage() {
       </div>
 
       {presets.length === 0 && (
-        <p className="py-12 text-center text-sm text-white/40">{t("worldRemixDesk.empty")}</p>
+        <p className="py-12 text-center text-sm text-white/50">{t("worldRemixDesk.empty")}</p>
       )}
     </div>
   );

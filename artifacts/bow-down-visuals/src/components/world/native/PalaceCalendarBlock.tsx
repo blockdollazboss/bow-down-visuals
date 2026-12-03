@@ -192,7 +192,7 @@ export function PalaceCalendarBlock({
     return undefined;
   };
 
-  const muted = isLight ? "text-[#6B5B36]" : "text-white/40";
+  const muted = isLight ? "text-[#6B5B36]" : "text-white/50";
 
   return (
     <>

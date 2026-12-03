@@ -108,7 +108,7 @@ export function SeasonMarksWall({ isLight }: { isLight: boolean }) {
         isLight={isLight}
         title={t("worldBoards.smRunningTitle", { name: seasonDisplayName(current) })}
         headline={
-          <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+          <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {t("worldBoards.smRunningHeadline", {
               turn: seasonTurnLabel(current.endsAt, i18n.language, {
                 turn: (date) => t("worldBoards.smTurnsOn", { date }),
@@ -135,7 +135,7 @@ export function SeasonMarksWall({ isLight }: { isLight: boolean }) {
           title={t("worldBoards.smSettledTitle", { name: seasonDisplayName(season) })}
           headline={
             season.standings.length > 0 ? (
-              <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+              <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                 {t("worldBoards.smSettledHeadline")}
               </p>
             ) : undefined
@@ -154,11 +154,11 @@ export function SeasonMarksWall({ isLight }: { isLight: boolean }) {
       ))}
 
       {seasons.length === 0 && (
-        <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {t("worldBoards.smNoSettled", { name: current.name })}
         </p>
       )}
-      <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t("worldBoards.smHonorNote")}
       </p>
 

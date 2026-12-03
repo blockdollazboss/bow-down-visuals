@@ -212,13 +212,13 @@ export function ConnectedAccounts() {
     <section className={`rounded-2xl border p-6 space-y-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div>
         <h2 className="text-lg font-bold text-white">Connected Accounts</h2>
-        <p className="text-sm text-white/40 mt-1">
+        <p className="text-sm text-white/50 mt-1">
           Post your exports straight to Instagram Reels, TikTok drafts, Facebook Pages, and X — {socialPostCost} Visual Bucs per post.
         </p>
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-white/40 text-sm py-4">
+        <div className="flex items-center gap-2 text-white/50 text-sm py-4">
           <Loader2 className="h-4 w-4 animate-spin" /> Checking connections…
         </div>
       ) : unavailable ? (
@@ -260,7 +260,7 @@ export function ConnectedAccounts() {
                       <AlertTriangle className="h-3 w-3" /> Connection expired — reconnect to keep posting.
                     </p>
                   ) : (
-                    <p className="text-xs text-white/40 mt-0.5">{cfg.readyBlurb}</p>
+                    <p className="text-xs text-white/50 mt-0.5">{cfg.readyBlurb}</p>
                   )}
                 </div>
                 {account.expired ? (
@@ -293,7 +293,7 @@ export function ConnectedAccounts() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-bold text-white">{cfg.name}</p>
-                  <p className="text-xs text-white/40 mt-0.5">{cfg.connectBlurb}</p>
+                  <p className="text-xs text-white/50 mt-0.5">{cfg.connectBlurb}</p>
                 </div>
                 <Button
                   onClick={() => connect(cfg)}

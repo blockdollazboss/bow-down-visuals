@@ -129,13 +129,13 @@ function VoicePicker({
     <div>
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">{label}</h3>
       {loading ? (
-        <div className="flex items-center gap-2 text-sm text-white/40">
+        <div className="flex items-center gap-2 text-sm text-white/50">
           <Loader2 className="h-4 w-4 animate-spin" /> {t("podcast.voicePicker.loading")}
         </div>
       ) : voices.length === 0 && loadFailed ? (
         <p className="text-sm text-red-300">{t("podcast.voicePicker.error")}</p>
       ) : voices.length === 0 ? (
-        <p className="text-sm text-white/40">{t("podcast.voicePicker.empty")}</p>
+        <p className="text-sm text-white/50">{t("podcast.voicePicker.empty")}</p>
       ) : (
         <div className="grid max-h-56 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
           {voices.map((v) => (
@@ -561,13 +561,13 @@ export default function PodcastStudio() {
                       }`}
                     >
                       <div className="text-sm font-semibold">{template.name}</div>
-                      <div className="mt-0.5 text-xs text-white/40">{template.tagline}</div>
+                      <div className="mt-0.5 text-xs text-white/50">{template.tagline}</div>
                       <div className="mt-1.5 text-[11px] font-medium text-white/55">
                         {podcastTemplateSummary(template)}
                       </div>
                       <ul className="mt-2.5 flex-1 space-y-1.5">
                         {template.segments.map((segment) => (
-                          <li key={segment.title} className="text-[11px] leading-snug text-white/40">
+                          <li key={segment.title} className="text-[11px] leading-snug text-white/50">
                             <span className="font-semibold text-white/60">
                               {PODCAST_SEGMENT_KIND_LABELS[segment.kind]} · {segment.title} · {segment.minutes} min
                             </span>{" "}
@@ -642,7 +642,7 @@ export default function PodcastStudio() {
 
               {mode === "script" && (
                 <>
-                  <div className="mb-2 flex items-center justify-end gap-4 text-xs text-white/45">
+                  <div className="mb-2 flex items-center justify-end gap-4 text-xs text-white/50">
                     <span className="flex items-center gap-1">
                       <FileText className="h-3.5 w-3.5" />
                       {t("podcast.script.wordsCount", { count: estimate.wordCount })}
@@ -710,7 +710,7 @@ export default function PodcastStudio() {
                   </div>
                 ) : (
                   <>
-                    <div className="mb-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-white/45">
+                    <div className="mb-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-white/50">
                       <span className="flex items-center gap-1">
                         <FileText className="h-3.5 w-3.5" />
                         {t("podcast.script.wordsCount", { count: dialogueEstimate.wordCount })}
@@ -774,7 +774,7 @@ export default function PodcastStudio() {
                   </div>
                 </div>
                 {!user ? (
-                  <p className="text-sm text-white/40">
+                  <p className="text-sm text-white/50">
                     <Link href="/login" className="text-primary underline">{t("podcast.hosts.signIn")}</Link>{" "}{t("podcast.hosts.signInPrompt")}
                   </p>
                 ) : (
@@ -816,11 +816,11 @@ export default function PodcastStudio() {
                   {t("podcast.dialogue.speakersTitle")}
                 </h2>
                 {!user ? (
-                  <p className="text-sm text-white/40">
+                  <p className="text-sm text-white/50">
                     <Link href="/login" className="text-primary underline">{t("podcast.hosts.signIn")}</Link>{" "}{t("podcast.hosts.signInPrompt")}
                   </p>
                 ) : dialogueSpeakers.length === 0 ? (
-                  <p className="text-sm text-white/40">{t("podcast.dialogue.noSpeakersYet")}</p>
+                  <p className="text-sm text-white/50">{t("podcast.dialogue.noSpeakersYet")}</p>
                 ) : (
                   <>
                     {dialogueSpeakers.map((name) => (
@@ -886,7 +886,7 @@ export default function PodcastStudio() {
               )}
             </button>
             {!user && (
-              <p className="text-center text-sm text-white/40">
+              <p className="text-center text-sm text-white/50">
                 <Link href="/login" className="text-primary underline">{t("podcast.generate.signIn")}</Link>{" "}{t("podcast.generate.signInPrompt")}
               </p>
             )}
@@ -900,7 +900,7 @@ export default function PodcastStudio() {
               </h2>
               {!result ? (
                 <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 text-center">
-                  <PodcastIcon className="h-10 w-10 text-white/15" />
+                  <PodcastIcon className="h-10 w-10 text-white/50" />
                   <p className="max-w-[220px] text-sm text-white/50">
                     {t("podcast.result.empty")}
                   </p>
@@ -977,7 +977,7 @@ export default function PodcastStudio() {
                       <Rss className="h-3.5 w-3.5 text-primary" />
                       {t("podcast.result.publishFeed")}
                     </h3>
-                    <p className="mb-3 text-xs leading-relaxed text-white/40">
+                    <p className="mb-3 text-xs leading-relaxed text-white/50">
                       {t("podcast.result.submitFeedBefore")} <span className="text-white/60">{t("podcast.result.spotify")}</span> {t("podcast.result.submitFeedAnd")}{" "}
                       <span className="text-white/60">{t("podcast.result.apple")}</span> {t("podcast.result.submitFeedAfter")}
                     </p>

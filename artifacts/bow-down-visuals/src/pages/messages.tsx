@@ -489,7 +489,7 @@ export default function Messages() {
                 className="w-full rounded-full border border-white/15 bg-[#0d0a02] py-2 pl-9 pr-8 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none" />
               {convQuery && (
                 <button aria-label={t("videoTemplatesPage.clearSearch")} type="button" onClick={() => setConvQuery("")} title="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white">
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white">
                   <X className="h-4 w-4" />
                 </button>
               )}
@@ -500,12 +500,12 @@ export default function Messages() {
               ) : (<>
               {visibleList.map(convRow)}
               {list.length === 0 && (
-                <p className="py-8 text-center text-sm text-white/40">
+                <p className="py-8 text-center text-sm text-white/50">
                   {tab === "inbox" ? t("worldSocialDesk.dmEmptyInbox") : t("worldSocialDesk.dmEmptyRequests")}
                 </p>
               )}
               {list.length > 0 && visibleList.length === 0 && (
-                <p className="py-8 text-center text-sm text-white/40">{t("worldSocialDesk.dmEmptySearch")}</p>
+                <p className="py-8 text-center text-sm text-white/50">{t("worldSocialDesk.dmEmptySearch")}</p>
               )}
               </>)}
             </div>
@@ -513,7 +513,7 @@ export default function Messages() {
 
           <div className="flex min-h-[60vh] flex-col rounded-xl border border-white/10 bg-[#0d0a02]">
             {!active ? (
-              <div className="flex flex-1 items-center justify-center p-10 text-center text-white/40">
+              <div className="flex flex-1 items-center justify-center p-10 text-center text-white/50">
                 <p>Pick a conversation — or start a new one.<br />Mutual followers land straight in the inbox; everyone else goes to requests.</p>
               </div>
             ) : (
@@ -526,7 +526,7 @@ export default function Messages() {
                       {other?.profile
                         ? <Link href={profileLink(other.profile.slug)} className="font-bold text-[#e8c86a] hover:underline">{other.profile.displayName}</Link>
                         : <span className="font-bold text-white/70">{t("splits.creatorFallback")}</span>}
-                      <p className="text-xs text-white/40">{status === "request" ? "Message request" : "Inbox"}</p>
+                      <p className="text-xs text-white/50">{status === "request" ? "Message request" : "Inbox"}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -540,7 +540,7 @@ export default function Messages() {
                         </Link>
                       </>
                     )}
-                    <button aria-label={t("worldSocialDesk.dmBlockButton")} type="button" onClick={block} className="text-white/40 hover:text-red-400" title="Block">
+                    <button aria-label={t("worldSocialDesk.dmBlockButton")} type="button" onClick={block} className="text-white/50 hover:text-red-400" title="Block">
                       <Ban className="h-4 w-4" />
                     </button>
                   </div>
@@ -558,13 +558,13 @@ export default function Messages() {
                       className="w-full rounded-full border border-white/15 bg-black/40 py-1.5 pl-9 pr-8 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none" />
                     {threadQuery && (
                       <button aria-label={t("videoTemplatesPage.clearSearch")} type="button" onClick={() => setThreadQuery("")} title="Clear search"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white">
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white">
                         <X className="h-4 w-4" />
                       </button>
                     )}
                   </div>
                   {threadQuery.trim() && !threadLoading && !threadError && (
-                    <p className="mt-1.5 text-[11px] text-white/40" data-testid="dm-thread-search-scope">
+                    <p className="mt-1.5 text-[11px] text-white/50" data-testid="dm-thread-search-scope">
                       {visibleMsgs.length} of {msgs.length} {t("messages.loaded_messages_match_search_covers_the")}
                     </p>
                   )}
@@ -595,7 +595,7 @@ export default function Messages() {
                   {threadLoading ? <Loading label={t("messages.loading_thread")} /> : threadError ? (
                     <ErrorBox message={threadError} onRetry={() => activeId && loadThread(activeId)} />
                   ) : threadQuery.trim() && visibleMsgs.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-white/40">{t("worldSocialDesk.dmThreadSearchEmpty")}</p>
+                    <p className="py-8 text-center text-sm text-white/50">{t("worldSocialDesk.dmThreadSearchEmpty")}</p>
                   ) : threadItems.map((item) => {
                     if (item.kind === "call") {
                       return (
@@ -619,7 +619,7 @@ export default function Messages() {
                               <HighlightedBody body={m.body} query={threadQuery} mine={mine} />
                             </p>
                           )}
-                          <p className={`mt-1 text-[10px] ${mine ? "text-black/50" : "text-white/40"}`}>{timeAgo(m.created_at)}</p>
+                          <p className={`mt-1 text-[10px] ${mine ? "text-black/50" : "text-white/50"}`}>{timeAgo(m.created_at)}</p>
                         </div>
                       </div>
                     );
@@ -694,7 +694,7 @@ export default function Messages() {
                     </div>
                   </div>
                 ) : status === "request" && active.requested_by_me ? (
-                  <p className="border-t border-white/10 p-4 text-center text-sm text-white/40">
+                  <p className="border-t border-white/10 p-4 text-center text-sm text-white/50">
                     {t("messages.request_sent_they_ll_see_it_in_their")}
                   </p>
                 ) : null}

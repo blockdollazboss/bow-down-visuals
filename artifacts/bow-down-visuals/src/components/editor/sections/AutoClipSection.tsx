@@ -303,17 +303,17 @@ export function AutoClipSection({
           {t("autoClipSection.badge")}
         </span>
       </div>
-      <p className="text-white/45 text-xs mb-3">
+      <p className="text-white/50 text-xs mb-3">
         {t("autoClipSection.intro")}
       </p>
 
       {!hasContent ? (
-        <p className="text-white/40 text-xs">{t("autoClipSection.emptyNote")}</p>
+        <p className="text-white/50 text-xs">{t("autoClipSection.emptyNote")}</p>
       ) : (
         <>
           <div className="flex flex-wrap gap-3 mb-3">
             <div>
-              <span className="text-[11px] text-white/45 font-medium block mb-1.5">{t("autoClipSection.countLabel")}</span>
+              <span className="text-[11px] text-white/50 font-medium block mb-1.5">{t("autoClipSection.countLabel")}</span>
               <div className="flex gap-1.5">
                 {[3, 5, 10].map((n) => (
                   <button aria-pressed={clipCount === n}
@@ -332,7 +332,7 @@ export function AutoClipSection({
               </div>
             </div>
             <div>
-              <span className="text-[11px] text-white/45 font-medium block mb-1.5">{t("autoClipSection.lengthLabel")}</span>
+              <span className="text-[11px] text-white/50 font-medium block mb-1.5">{t("autoClipSection.lengthLabel")}</span>
               <div className="flex gap-1.5">
                 {[15, 30, 60].map((n) => (
                   <button aria-pressed={clipLen === n}
@@ -340,7 +340,7 @@ export function AutoClipSection({
                     onClick={() => setClipLen(n)}
                     disabled={isRunning || n > projectDurationSec}
                     title={n > projectDurationSec ? t("autoClipSection.longerThanVideo") : undefined}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-30 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 ${
                       clipLen === n
                         ? "bg-[#C9A84C]/20 text-[#C9A84C] border border-[#C9A84C]/40"
                         : "bg-white/[0.04] text-white/50 border border-white/[0.08] hover:text-white/75"
@@ -386,7 +386,7 @@ export function AutoClipSection({
                   className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08]"
                 >
                   <span className="text-white/70 text-xs">{j.label}</span>
-                  {j.status === "pending" && <span className="text-white/40 text-[11px]">{t("autoClipSection.queued")}</span>}
+                  {j.status === "pending" && <span className="text-white/50 text-[11px]">{t("autoClipSection.queued")}</span>}
                   {j.status === "rendering" && (
                     <span className="text-[#C9A84C] text-[11px] flex items-center gap-1">
                       <Loader2 className="w-3 h-3 animate-spin" /> {t("autoClipSection.cutting")}

@@ -168,7 +168,7 @@ export default function StepNiche({ ctx, onPatchCtx, result, onResult, onAdvance
         <div className="mt-5">
           <div className="grid gap-3 md:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("contentIntelligence.competitionLevel")}
               </p>
               <div className="mt-2 flex items-center gap-3">
@@ -187,7 +187,7 @@ export default function StepNiche({ ctx, onPatchCtx, result, onResult, onAdvance
               </div>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("contentIntelligence.audienceTitle")}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-white/75">{result.audienceProfile.demographics}</p>
@@ -203,7 +203,7 @@ export default function StepNiche({ ctx, onPatchCtx, result, onResult, onAdvance
 
           {result.contentGaps.length > 0 && (
             <>
-              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("contentIntelligence.underservedAngles")}
               </p>
               <div className="grid gap-2.5">
@@ -219,7 +219,7 @@ export default function StepNiche({ ctx, onPatchCtx, result, onResult, onAdvance
 
           {result.monetizationPaths.length > 0 && (
             <>
-              <p className="mb-3 mt-6 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 mt-6 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 <Coins className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 {t("contentIntelligence.moneyPaths")}
               </p>
@@ -237,7 +237,7 @@ export default function StepNiche({ ctx, onPatchCtx, result, onResult, onAdvance
             </>
           )}
 
-          <p className="mt-4 text-sm italic leading-relaxed text-white/45">{result.summary}</p>
+          <p className="mt-4 text-sm italic leading-relaxed text-white/50">{result.summary}</p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button onClick={onBack} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-5 py-2.5 text-sm font-bold text-white/60 transition hover:border-white/40 hover:text-white">

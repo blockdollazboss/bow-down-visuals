@@ -109,7 +109,7 @@ function PackBlock({
           {icon} {title}
         </h4>
         {isSample && (
-          <span className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-widest ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36]" : "border-white/15 text-white/40"}`}>
+          <span className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-widest ${isLight ? "border-[#7A5A12]/30 text-[#6B5B36]" : "border-white/15 text-white/50"}`}>
             {t("worldDeskRemainder.gamSampleBadge")}
           </span>
         )}

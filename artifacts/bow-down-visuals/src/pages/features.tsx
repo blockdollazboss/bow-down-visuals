@@ -124,7 +124,7 @@ export default function Features() {
         {results.length === 0 ? (
           <div className={`rounded-2xl border p-16 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <p className="text-lg font-semibold text-white/80">{t("features.noMatches", { query })}</p>
-            <p className="mt-2 text-sm text-white/40">
+            <p className="mt-2 text-sm text-white/50">
               Try a different search — or{" "}
               <button onClick={() => { setQuery(""); setFilter("all"); }} className="text-primary underline underline-offset-4">{t("features.reset_the_filters")}</button>
               .

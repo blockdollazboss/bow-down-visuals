@@ -225,7 +225,7 @@ export function RemixChain({ songId, songTitle, songAudioUrl }: RemixChainProps)
           )}
 
           {loading ? (
-            <p className="text-xs text-white/40 flex items-center gap-2 py-2">
+            <p className="text-xs text-white/50 flex items-center gap-2 py-2">
               <Loader2 className="h-3 w-3 animate-spin" /> {t("wave9.remix.loading")}
             </p>
           ) : loadError && versions.length === 0 ? (
@@ -275,7 +275,7 @@ export function RemixChain({ songId, songTitle, songAudioUrl }: RemixChainProps)
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    {v.notes && <p className="mt-1 text-[11px] text-white/45 leading-snug whitespace-pre-wrap">{v.notes}</p>}
+                    {v.notes && <p className="mt-1 text-[11px] text-white/50 leading-snug whitespace-pre-wrap">{v.notes}</p>}
                     {(v.audio_url || songAudioUrl) && (
                       <audio controls src={v.audio_url || songAudioUrl} className="w-full h-7 mt-1.5" />
                     )}
@@ -329,7 +329,7 @@ export function RemixChain({ songId, songTitle, songAudioUrl }: RemixChainProps)
                       {v ? (
                         <>
                           <p className="text-xs font-black text-white truncate">{v.label}</p>
-                          {v.notes && <p className="mt-1 text-[10px] text-white/40 leading-snug line-clamp-3">{v.notes}</p>}
+                          {v.notes && <p className="mt-1 text-[10px] text-white/50 leading-snug line-clamp-3">{v.notes}</p>}
                           {(v.audio_url || songAudioUrl) && (
                             <audio controls src={v.audio_url || songAudioUrl} className="w-full h-7 mt-1.5" />
                           )}
@@ -349,7 +349,7 @@ export function RemixChain({ songId, songTitle, songAudioUrl }: RemixChainProps)
             <div className="rounded-lg border border-primary/25 bg-primary/[0.04] p-2.5 space-y-2">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-black uppercase tracking-widest text-white/60">{t("wave9.remix.newHeading")}</p>
-                <button type="button" aria-label="Close" onClick={() => setFormOpen(false)} className="text-white/40 hover:text-white">
+                <button type="button" aria-label="Close" onClick={() => setFormOpen(false)} className="text-white/50 hover:text-white">
                   <X className="h-4 w-4" />
                 </button>
               </div>

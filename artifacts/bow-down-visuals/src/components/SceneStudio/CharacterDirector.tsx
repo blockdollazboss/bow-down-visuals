@@ -329,18 +329,18 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
         <span className="text-[10px] font-black text-primary/80 uppercase tracking-widest border border-primary/30 bg-primary/10 rounded-full px-2.5 py-1 shrink-0">
           {t(`${ns}.planCost`, { cost: PLAN_CREDITS })}
         </span>
-        {expanded ? <ChevronUp className="h-4 w-4 text-white/40" /> : <ChevronDown className="h-4 w-4 text-white/40" />}
+        {expanded ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
       </button>
 
       {expanded && (
         <div className="px-5 py-4 space-y-5 border-t border-white/[0.06]">
           {/* ── Cast ── */}
           <div>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest flex items-center gap-1.5 mb-2">
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-widest flex items-center gap-1.5 mb-2">
               <Users className="h-3 w-3" /> {t(`${ns}.castHeading`)}
             </p>
             {loadingVaults ? (
-              <Loader2 className="h-5 w-5 animate-spin text-white/40" />
+              <Loader2 className="h-5 w-5 animate-spin text-white/50" />
             ) : vaultsError && vaults.length === 0 ? (
               <p className="flex flex-wrap items-center gap-2 text-xs text-red-300" data-testid="director-vaults-load-error">
                 {t(`${ns}.vaultsLoadError`)}
@@ -350,7 +350,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
                 </button>
               </p>
             ) : vaults.length === 0 ? (
-              <p className="text-xs text-white/40">
+              <p className="text-xs text-white/50">
                 {t(`${ns}.noVaults`)}{" "}
                 <a href="/artist-vault" className="text-primary hover:underline font-bold">
                   {t(`${ns}.noVaultsCta`)}
@@ -396,7 +396,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-white/40 mt-1.5">
+                <p className="text-[11px] text-white/50 mt-1.5">
                   {castVaults.length > 0
                     ? t(`${ns}.castSelected`, { names: castNames.join(", ") })
                     : t(`${ns}.castHint`)}
@@ -408,7 +408,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
           {/* ── Shots ── */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">
                 {t(`${ns}.shotsHeading`)}
               </p>
               <Button
@@ -431,13 +431,13 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
                     <span className="h-6 w-6 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-black text-primary shrink-0">
                       {i + 1}
                     </span>
-                    <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">
+                    <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">
                       {t(`${ns}.shotLabel`, { n: i + 1 })}
                     </span>
                     <button aria-label={t(`${ns}.removeShot`)}
                       onClick={() => removeShot(shot.id)}
                       disabled={shots.length <= 1}
-                      className="ml-auto text-white/50 hover:text-red-400 transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
+                      className="ml-auto text-white/50 hover:text-red-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       title={t(`${ns}.removeShot`)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -456,7 +456,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
                             className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-colors ${
                               on
                                 ? "border-primary/60 bg-primary/15 text-primary"
-                                : "border-white/10 bg-white/5 text-white/40 hover:text-white/70"
+                                : "border-white/10 bg-white/5 text-white/50 hover:text-white/70"
                             }`}
                           >
                             {on && <CheckCircle2 className="h-3 w-3 inline mr-1 -mt-0.5" />}
@@ -480,7 +480,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
                     value={shot.cameraNote}
                     onChange={(e) => updateShot(shot.id, { cameraNote: e.target.value })}
                     placeholder={t(`${ns}.cameraNotePlaceholder`)}
-                    className="w-full bg-white/[0.02] border border-white/[0.06] rounded-xl px-3 py-2 text-xs text-white/60 focus:outline-none focus:border-white/20 transition-colors placeholder:text-white/15"
+                    className="w-full bg-white/[0.02] border border-white/[0.06] rounded-xl px-3 py-2 text-xs text-white/60 focus:outline-none focus:border-white/20 transition-colors placeholder:text-white/50"
                     data-testid={`shot-camera-${i}`}
                   />
                 </div>
@@ -544,11 +544,11 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
           {/* ── Saved plans ── */}
           {showSaved && (
             <div className={`rounded-xl border p-3 space-y-1.5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">
                 {t(`${ns}.savedPlansHeading`)}
               </p>
               {savedPlans.length === 0 ? (
-                <p className="text-xs text-white/40">{t(`${ns}.noSavedPlans`)}</p>
+                <p className="text-xs text-white/50">{t(`${ns}.noSavedPlans`)}</p>
               ) : (
                 savedPlans.map((p) => (
                   <button
@@ -569,7 +569,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
           {/* ── Results ── */}
           {result && (
             <div className="space-y-2.5">
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">
                 {t(`${ns}.resultsHeading`)}
               </p>
               {result.shots.map((s, i) => (

@@ -160,7 +160,7 @@ export function ThreeSecondLabSection({ openingHint, bare, onApplyOpening }: Thr
             />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-white truncate">{clipName}</p>
-              <p className="text-[10px] text-white/40 mt-0.5">
+              <p className="text-[10px] text-white/50 mt-0.5">
                 {t("videoEditor.labClipActive", { defaultValue: "Describe this clip below — the lab scores openings for it." })}
               </p>
             </div>
@@ -214,7 +214,7 @@ export function ThreeSecondLabSection({ openingHint, bare, onApplyOpening }: Thr
       </div>
 
       <div>
-        <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+        <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
           {clipUrl
             ? t("videoEditor.labVideoLabelClip", { defaultValue: "Describe your uploaded clip *" })
             : t("videoEditor.labVideoLabel", { defaultValue: "What is the video about? *" })}
@@ -228,7 +228,7 @@ export function ThreeSecondLabSection({ openingHint, bare, onApplyOpening }: Thr
         />
       </div>
       <div>
-        <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+        <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
           {t("videoEditor.labNiche", { defaultValue: "Niche (optional)" })}
         </label>
         <input aria-label={t("videoEditor.labNiche", { defaultValue: "Niche (optional)" })} value={niche} onChange={(e) => setNiche(e.target.value)} className={`${inputClass} mt-1`} maxLength={120} />

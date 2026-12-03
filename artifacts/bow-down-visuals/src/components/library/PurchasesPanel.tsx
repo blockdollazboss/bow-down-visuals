@@ -164,7 +164,7 @@ export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: 
           </div>
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-bold">{p.productName || p.fileName || t("library.purchasesDigitalProduct", { defaultValue: "Digital product" })}</div>
-            <div className={`mt-0.5 truncate text-[11px] ${isLight ? "text-black/50" : "text-white/40"}`}>
+            <div className={`mt-0.5 truncate text-[11px] ${isLight ? "text-black/50" : "text-white/50"}`}>
               {p.fileName ? <span className="mr-2">{p.fileName}</span> : null}
               <span>{new Date(p.deliveredAt).toLocaleDateString()}</span>
               <span className="ml-2 font-mono">{t("library.purchasesOrder", { defaultValue: "Order" })} {p.orderId.slice(0, 8)}</span>
@@ -187,7 +187,7 @@ export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: 
           ) : p.deliveryMissing ? (
             <span
               className={`inline-flex shrink-0 items-center rounded-full px-3 py-2 text-[11px] font-bold ${
-                isLight ? "bg-black/5 text-black/50" : "bg-white/5 text-white/40"
+                isLight ? "bg-black/5 text-black/50" : "bg-white/5 text-white/50"
               }`}
             >
               {p.productType === "digital"

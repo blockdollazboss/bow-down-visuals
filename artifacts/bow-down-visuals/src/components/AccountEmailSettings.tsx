@@ -81,7 +81,7 @@ export function AccountEmailSettings() {
       </div>
 
       <div className="mt-5">
-        <p className={`text-xs font-semibold uppercase tracking-wider ${isLight ? "text-[#8a6d2f]" : "text-white/40"}`}>
+        <p className={`text-xs font-semibold uppercase tracking-wider ${isLight ? "text-[#8a6d2f]" : "text-white/50"}`}>
           {t("settings.emailCurrentLabel", { defaultValue: "Current email" })}
         </p>
         <p data-testid="account-email-current" className={`mt-1 text-sm font-semibold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>

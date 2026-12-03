@@ -301,7 +301,7 @@ export default function ControllerMapPanel({
 
         <p
           className={`mx-auto mt-2 max-w-[980px] text-[11px] font-semibold ${
-            isLight ? "text-[#6B5B36]" : "text-white/40"
+            isLight ? "text-[#6B5B36]" : "text-white/50"
           }`}
         >
           {t("wave9.controllerMapPanel.footer", { notUsed: NOT_USED_IN_WORLD, mute: profile.family === "playstation" && profile.displayName.includes("DualSense") ? t("wave9.controllerMapPanel.muteNote") : "" })}

@@ -348,7 +348,7 @@ export function VocalTunePanel() {
         </span>
         <div>
           <h2 className="text-2xl font-black">{t("vocalTune.title", { defaultValue: "Vocal Tuning" })}</h2>
-          <p className="text-sm text-white/45">{t("vocalTune.subtitle", { cost: VOCAL_TUNE_CREDIT_COST, defaultValue: `Pitch correction, two flavors — ${VOCAL_TUNE_CREDIT_COST} Visual Bucs` })}</p>
+          <p className="text-sm text-white/50">{t("vocalTune.subtitle", { cost: VOCAL_TUNE_CREDIT_COST, defaultValue: `Pitch correction, two flavors — ${VOCAL_TUNE_CREDIT_COST} Visual Bucs` })}</p>
         </div>
       </div>
 
@@ -391,7 +391,7 @@ export function VocalTunePanel() {
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
-                <p className="text-xs text-white/40 mt-1">{t("vocalTune.fileSizeChange", { size: (file.size / 1024 / 1024).toFixed(1), defaultValue: `${(file.size / 1024 / 1024).toFixed(1)} MB — tap to change` })}</p>
+                <p className="text-xs text-white/50 mt-1">{t("vocalTune.fileSizeChange", { size: (file.size / 1024 / 1024).toFixed(1), defaultValue: `${(file.size / 1024 / 1024).toFixed(1)} MB — tap to change` })}</p>
               </div>
             ) : (
               <div>
@@ -410,7 +410,7 @@ export function VocalTunePanel() {
 
           {/* Style picker */}
           <div>
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("vocalTune.styleLabel", { defaultValue: "Tuning style" })}</p>
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("vocalTune.styleLabel", { defaultValue: "Tuning style" })}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {TUNE_STYLES.map((s) => {
                 const Icon = s.icon;
@@ -425,9 +425,9 @@ export function VocalTunePanel() {
                         : "border-white/[0.08] bg-white/[0.02] hover:border-white/20"
                     }`}
                   >
-                    <Icon className={`h-5 w-5 mb-2 ${style === s.key ? "text-primary" : "text-white/40"}`} />
+                    <Icon className={`h-5 w-5 mb-2 ${style === s.key ? "text-primary" : "text-white/50"}`} />
                     <p className="font-bold text-white text-sm">{t(s.labelKey, { defaultValue: s.key })}</p>
-                    <p className="text-xs text-white/40 mt-1 leading-relaxed">{t(s.blurbKey, { defaultValue: "" })}</p>
+                    <p className="text-xs text-white/50 mt-1 leading-relaxed">{t(s.blurbKey, { defaultValue: "" })}</p>
                   </button>
                 );
               })}
@@ -437,7 +437,7 @@ export function VocalTunePanel() {
           {/* Key shift (advanced) */}
           <div data-min-stars="3">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("vocalTune.keyShiftLabel", { defaultValue: "Key shift" })}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("vocalTune.keyShiftLabel", { defaultValue: "Key shift" })}</p>
               <p className="text-xs font-bold text-primary">{keyShift > 0 ? `+${keyShift}` : keyShift} {t("vocalTune.semitones", { defaultValue: "st" })}</p>
             </div>
             <input
@@ -477,7 +477,7 @@ export function VocalTunePanel() {
                 ? t("vocalTune.statusQueued", { defaultValue: "In the tuning queue…" })
                 : t("vocalTune.statusTuning", { style: styleLabel, defaultValue: `Tuning — ${styleLabel}…` })}
           </p>
-          <p className="text-sm text-white/40 mt-1">
+          <p className="text-sm text-white/50 mt-1">
             {t("vocalTune.progressNote", { defaultValue: "This runs on our servers — feel free to close this tab, your tuned vocal will be waiting." })}
           </p>
         </div>

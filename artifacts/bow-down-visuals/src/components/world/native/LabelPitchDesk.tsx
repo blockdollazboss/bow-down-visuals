@@ -1181,7 +1181,7 @@ export function LabelPitchDesk({ isLight, isGuest }: { isLight: boolean; isGuest
         <button type="button" role="tab" aria-selected={mode === "playlists"} className={chipBtn(isLight, mode === "playlists")} onClick={() => setMode("playlists")}>
           <ListMusic className="h-3.5 w-3.5" /> {t("worldSponsorPress.lpTabPlaylists")}
         </button>
-        <span className={`inline-flex items-center gap-1.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+        <span className={`inline-flex items-center gap-1.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           <Disc3 className="h-3.5 w-3.5 text-[#d4af37]" /> {t("worldSponsorPress.lpTagline")}
         </span>
       </div>

@@ -1314,7 +1314,7 @@ export function TimelineDock({
             <button
               type="button"
               onClick={() => setFreezeResult(null)}
-              className="p-1 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-colors"
+              className="p-1 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition-colors"
               aria-label={t("videoEditor.dismiss")}
               data-testid="timeline-dock-freeze-dismiss"
             >
@@ -1383,26 +1383,26 @@ export function TimelineDock({
 
         <button type="button" onClick={doSplit} disabled={!canSplit}
           data-testid="timeline-dock-split" title={timelineLocked ? timelineLockedMessage() : t("timelineDock.splitBtnTitle")}
-          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-muted-foreground border border-border hover:text-foreground hover:bg-foreground/5 disabled:opacity-25 disabled:pointer-events-none transition-colors ml-1">
+          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-muted-foreground border border-border hover:text-foreground hover:bg-foreground/5 disabled:opacity-50 disabled:pointer-events-none transition-colors ml-1">
           <Scissors className="h-3 w-3" /> {t("timelineDock.splitBtnLabel")}
         </button>
 
         <button type="button" onClick={doDuplicateBatch} disabled={batchIdxs.length === 0 || !setScenes || timelineLocked}
           data-testid="timeline-dock-duplicate" title={timelineLocked ? timelineLockedMessage() : t("timelineDock.duplicateBtnTitle")}
-          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-muted-foreground border border-border hover:text-foreground hover:bg-foreground/5 disabled:opacity-25 disabled:pointer-events-none transition-colors">
+          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-muted-foreground border border-border hover:text-foreground hover:bg-foreground/5 disabled:opacity-50 disabled:pointer-events-none transition-colors">
           <Copy className="h-3 w-3" /> {t("timelineDock.duplicateBtnLabel")}{batchIdxs.length > 1 ? t("timelineDock.countSuffix", { count: batchIdxs.length }) : ""}
         </button>
 
         <button type="button" onClick={doDeleteBatch} disabled={batchIdxs.length === 0 || !setScenes || timelineLocked}
           data-testid="timeline-dock-delete" title={timelineLocked ? timelineLockedMessage() : t("timelineDock.deleteBtnTitle")}
-          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors disabled:opacity-25 disabled:pointer-events-none
+          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors disabled:opacity-50 disabled:pointer-events-none
             text-red-400/90 border-red-500/30 bg-red-500/10 hover:bg-red-500/20 hover:text-red-300">
           <Trash2 className="h-3 w-3" /> {t("timelineDock.deleteBtnLabel")}{batchIdxs.length > 1 ? t("timelineDock.countSuffix", { count: batchIdxs.length }) : ""}
         </button>
 
         <button type="button" onClick={doFreeze} disabled={!canFreeze}
           data-testid="timeline-dock-freeze" title={t("videoEditor.freezeTitle")}
-          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors disabled:opacity-25 disabled:pointer-events-none
+          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors disabled:opacity-50 disabled:pointer-events-none
             text-[#C9A84C] border-[#C9A84C]/40 bg-[#C9A84C]/10 hover:bg-[#C9A84C]/20">
           {freezeBusy
             ? <Loader2 className="h-3 w-3 animate-spin" />
@@ -1446,7 +1446,7 @@ export function TimelineDock({
           disabled={!audioUrl}
           data-testid="timeline-dock-crop-toggle"
           title={t("timelineDock.cropSongTitle")}
-          className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors disabled:opacity-25 disabled:pointer-events-none ${
+          className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors disabled:opacity-50 disabled:pointer-events-none ${
             songCrop.enabled ? "text-cyan-300 border-cyan-400/30 bg-cyan-400/10" : "text-muted-foreground/70 border-border"
           }`}>
           {t("timelineDock.cropSongLabel")}
@@ -1475,12 +1475,12 @@ export function TimelineDock({
 
         <div className="flex items-center gap-1">
           <button type="button" aria-label={t("timelineDock.zoomOutAria")} onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1}
-            className="p-1 rounded text-muted-foreground/70 hover:text-foreground hover:bg-foreground/5 disabled:opacity-20 transition-colors">
+            className="p-1 rounded text-muted-foreground/70 hover:text-foreground hover:bg-foreground/5 disabled:opacity-50 transition-colors">
             <ZoomOut className="h-3 w-3" />
           </button>
           <span className="text-[9px] font-mono text-muted-foreground w-7 text-center">{zoom}×</span>
           <button type="button" aria-label={t("timelineDock.zoomInAria")} onClick={() => setZoom((z) => Math.min(8, z + 0.5))} disabled={zoom >= 8}
-            className="p-1 rounded text-muted-foreground/70 hover:text-foreground hover:bg-foreground/5 disabled:opacity-20 transition-colors">
+            className="p-1 rounded text-muted-foreground/70 hover:text-foreground hover:bg-foreground/5 disabled:opacity-50 transition-colors">
             <ZoomIn className="h-3 w-3" />
           </button>
         </div>

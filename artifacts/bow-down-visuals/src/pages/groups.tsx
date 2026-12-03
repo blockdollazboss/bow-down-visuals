@@ -110,7 +110,7 @@ export default function Groups() {
 
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px]">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
             <input aria-label={t("worldSocialDesk.groupsSearchPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search groups…"
               className={`${goldInput} pl-9`} />
           </div>
@@ -152,7 +152,7 @@ export default function Groups() {
         )}
 
         {!loading && !error && myIdsError && user && (
-          <p className="mb-4 text-sm text-white/40">{t("groups.your_crew_badges_couldn_t_load_just_now_the")}</p>
+          <p className="mb-4 text-sm text-white/50">{t("groups.your_crew_badges_couldn_t_load_just_now_the")}</p>
         )}
 
         {loading ? <Loading label={t("groups.finding_crews")} /> : error ? <ErrorBox message={error} onRetry={load} /> : (
@@ -163,8 +163,8 @@ export default function Groups() {
                 <div className="flex items-start justify-between gap-2">
                   <Link href={`/groups/${g.slug}`} className="text-lg font-bold hover:text-[#e8c86a]">{g.name}</Link>
                   {g.is_public
-                    ? <Globe className="h-4 w-4 shrink-0 text-white/40" />
-                    : <Lock className="h-4 w-4 shrink-0 text-white/40" />}
+                    ? <Globe className="h-4 w-4 shrink-0 text-white/50" />
+                    : <Lock className="h-4 w-4 shrink-0 text-white/50" />}
                 </div>
                 <p className="mt-1 line-clamp-2 text-sm text-white/60">{g.description || "No description yet — the vibe speaks for itself."}</p>
                 <div className="mt-4 flex items-center justify-between">

@@ -148,7 +148,7 @@ export function AdLibGenerator({ lyrics, songTitle, artistName, vaultVoice }: Ad
         </div>
         <div className="flex-1 text-left">
           <p className="text-sm font-black text-white">{t("wave8.adlib.title")}</p>
-          <p className="text-[11px] text-white/40">{t("wave8.adlib.subtitle")}</p>
+          <p className="text-[11px] text-white/50">{t("wave8.adlib.subtitle")}</p>
         </div>
         {open ? (
           <ChevronUp className="h-4 w-4 text-white/50 shrink-0" />
@@ -161,7 +161,7 @@ export function AdLibGenerator({ lyrics, songTitle, artistName, vaultVoice }: Ad
         <div className="px-4 pb-4 space-y-3 border-t border-white/[0.06]">
           <div className="pt-3 grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+              <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
                 {t("wave8.adlib.titleLabel")}
               </label>
               <input aria-label={t("wave8.adlib.titleLabel")}
@@ -172,7 +172,7 @@ export function AdLibGenerator({ lyrics, songTitle, artistName, vaultVoice }: Ad
               />
             </div>
             <div>
-              <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+              <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
                 {t("wave8.adlib.energyLabel")}
               </label>
               <div className="flex gap-2">
@@ -195,7 +195,7 @@ export function AdLibGenerator({ lyrics, songTitle, artistName, vaultVoice }: Ad
           </div>
 
           <div>
-            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t("wave8.adlib.lyricsLabel")}
               {lyrics && lyricsText.trim().length > 10 && (
                 <span className="ml-2 text-primary/70 normal-case tracking-normal">
@@ -212,7 +212,7 @@ export function AdLibGenerator({ lyrics, songTitle, artistName, vaultVoice }: Ad
           </div>
 
           <div>
-            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t("wave8.adlib.vaultVoiceLabel")}
               {vaultVoice && voiceText.trim() === vaultVoice.trim() && (
                 <span className="ml-2 text-primary/70 normal-case tracking-normal">
@@ -262,7 +262,7 @@ export function AdLibGenerator({ lyrics, songTitle, artistName, vaultVoice }: Ad
                     className={`flex-1 h-10 rounded-lg text-xs font-black uppercase tracking-widest transition-colors border ${
                       activeTake === tk
                         ? "bg-primary/15 text-primary border-primary/30"
-                        : "text-white/40 hover:text-white/70 border-transparent"
+                        : "text-white/50 hover:text-white/70 border-transparent"
                     }`}
                     data-testid={`adlib-take-${tk}`}
                   >

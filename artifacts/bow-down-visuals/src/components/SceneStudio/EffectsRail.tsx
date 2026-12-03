@@ -176,9 +176,9 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
   if (loadFailed) {
     return (
       <div className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.08]" data-testid="effects-rail-unavailable">
-        <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-1.5">
+        <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider flex items-center gap-1.5">
           <Zap className="h-3 w-3" /> {t("effectsRail.viralEffects")} </p>
-        <p className="text-[10px] text-white/40 mt-1"> {t("effectsRail.effectsLibraryCouldnTLoad")} </p>
+        <p className="text-[10px] text-white/50 mt-1"> {t("effectsRail.effectsLibraryCouldnTLoad")} </p>
       </div>
     );
   }
@@ -186,7 +186,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
   if (!payload) {
     return (
       <div className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.08]" data-testid="effects-rail-loading">
-        <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-1.5">
+        <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider flex items-center gap-1.5">
           <Loader2 className="h-3 w-3 animate-spin" /> {t("effectsRail.loadingViralEffects")} </p>
       </div>
     );
@@ -195,7 +195,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
   return (
     <div className="px-3 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.08] space-y-2.5" data-testid="effects-rail">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider flex items-center gap-1.5">
+        <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider flex items-center gap-1.5">
           <Zap className="h-3 w-3 text-primary" /> {t("effectsRail.viralEffects")} <span className="normal-case tracking-normal font-semibold text-white/50"> {t("effectsRail.wovenIntoThisGenerationStack")} {maxStack} {t("effectsRail.noExtraCharge")} </span>
         </p>
         <button
@@ -227,7 +227,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
                       <span>{p.trendReason}</span>
                     </p>
                   )}
-                  <p className="text-[10px] text-white/45 leading-snug">{p.fitReason}</p>
+                  <p className="text-[10px] text-white/50 leading-snug">{p.fitReason}</p>
                 </div>
                 <button
                   type="button"
@@ -273,7 +273,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
                   className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-colors ${
                     picked
                       ? "border-primary/60 bg-primary/15 text-primary"
-                      : "border-white/10 bg-white/5 text-white/40 hover:text-white/70"
+                      : "border-white/10 bg-white/5 text-white/50 hover:text-white/70"
                   }`}
                 >
                   {r.name}
@@ -293,7 +293,7 @@ export function EffectsRail({ scene, pickedIds, onChange, getAccessToken }: Effe
       {pickedRecipes.map((r) => {
         const needs = effectNeedsLabel(r.needs);
         return (
-          <p key={r.id} className="text-[10px] text-white/45 leading-snug">
+          <p key={r.id} className="text-[10px] text-white/50 leading-snug">
             <span className="text-primary/90 font-semibold">{r.name}:</span> {r.bestFor}
             {needs && <span className="text-white/60"> {needs}.</span>}
           </p>

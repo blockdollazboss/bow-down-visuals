@@ -187,7 +187,7 @@ export default function StepValidateIdea({ ctx, onPatchCtx, result, onResult, on
 
           {result.pivots.length > 0 && (
             <>
-              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("contentIntelligence.pickFinalIdea")}
               </p>
               <div className="grid gap-2.5">
@@ -210,7 +210,7 @@ export default function StepValidateIdea({ ctx, onPatchCtx, result, onResult, on
           )}
 
           <div className="mt-6 text-center">
-            <p className="mb-3 text-xs text-white/40">
+            <p className="mb-3 text-xs text-white/50">
               {t("contentIntelligence.lockedIdea")}: <span className="font-semibold text-white/70">“{ctx.idea || "—"}”</span>
             </p>
             <button onClick={onAdvance} className={ghostButton}>

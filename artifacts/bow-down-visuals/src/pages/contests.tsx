@@ -337,7 +337,7 @@ export default function Contests() {
   return (
     <div className="min-h-screen bg-black text-white">
       <main className="mx-auto max-w-5xl px-4 py-10">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 mb-6">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 mb-6">
           <ArrowLeft className="h-4 w-4" />{t("contests.back")}</Link>
 
         <div className="flex items-center gap-3 mb-2">
@@ -346,7 +346,7 @@ export default function Contests() {
           </span>
           <div>
             <h1 className="text-2xl font-black">{t("contests.fan_contests")}</h1>
-            <p className="text-sm text-white/45">{t("contests.giveaways_with_provably_fair_win")}</p>
+            <p className="text-sm text-white/50">{t("contests.giveaways_with_provably_fair_win")}</p>
           </div>
           <Link href="/winners" className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-white/70 transition hover:border-primary/40 hover:text-primary">
             <Crown className="h-4 w-4" />{t("contests.winnersCircle", { defaultValue: "Winners' Circle" })}
@@ -410,7 +410,7 @@ export default function Contests() {
               <div className={`mt-4 rounded-2xl border p-6 space-y-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="ct-title" className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("contests.contest_title")}</label>
+                    <label htmlFor="ct-title" className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("contests.contest_title")}</label>
                     <input
                       id="ct-title"
                       value={title}
@@ -421,7 +421,7 @@ export default function Contests() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="ct-prize" className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("contests.prize")}</label>
+                    <label htmlFor="ct-prize" className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("contests.prize")}</label>
                     <input
                       id="ct-prize"
                       value={prize}
@@ -433,7 +433,7 @@ export default function Contests() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="ct-desc" className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("contests.description")}</label>
+                  <label htmlFor="ct-desc" className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("contests.description")}</label>
                   <textarea
                     id="ct-desc"
                     value={description}
@@ -444,7 +444,7 @@ export default function Contests() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="ct-rules" className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("contests.rules")}</label>
+                  <label htmlFor="ct-rules" className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("contests.rules")}</label>
                   <textarea
                     id="ct-rules"
                     value={rules}
@@ -455,7 +455,7 @@ export default function Contests() {
                   />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("contests.entry_methods")}</p>
+                  <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("contests.entry_methods")}</p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {ENTRY_METHOD_CATALOG.map((m) => (
                       <button
@@ -468,14 +468,14 @@ export default function Contests() {
                         }`}
                       >
                         <p className="text-sm font-bold">{m.label}</p>
-                        <p className="text-[11px] text-white/45">{m.blurb}</p>
+                        <p className="text-[11px] text-white/50">{m.blurb}</p>
                       </button>
                     ))}
                   </div>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="ct-start" className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("contests.starts_optional")}</label>
+                    <label htmlFor="ct-start" className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("contests.starts_optional")}</label>
                     <input
                       id="ct-start"
                       type="datetime-local"
@@ -485,7 +485,7 @@ export default function Contests() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="ct-end" className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("contests.ends_optional")}</label>
+                    <label htmlFor="ct-end" className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("contests.ends_optional")}</label>
                     <input
                       id="ct-end"
                       type="datetime-local"
@@ -534,7 +534,7 @@ export default function Contests() {
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-primary/90">🏆 {c.prize}</p>
-                    <div className="mt-3 flex items-center gap-4 text-xs text-white/45">
+                    <div className="mt-3 flex items-center gap-4 text-xs text-white/50">
                       <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {c.entryCount} {t("contests.entries")}</span>
                       <span>{c.entryMethods.length} {t("contests.entry_methods_2")}</span>
                     </div>
@@ -546,7 +546,7 @@ export default function Contests() {
         ) : (
           /* ── Detail view ── */
           <div className="mt-6">
-            <button onClick={backToList} className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 mb-4">
+            <button onClick={backToList} className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 mb-4">
               <ArrowLeft className="h-4 w-4" />{t("contests.all_contests")}</button>
             {detailLoading || !detail ? (
               <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
@@ -565,7 +565,7 @@ export default function Contests() {
                   </div>
                   {detail.rules && (
                     <div className="mt-4 rounded-xl bg-black/40 border border-white/[0.06] p-4">
-                      <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-1">{t("contests.rules")}</p>
+                      <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-1">{t("contests.rules")}</p>
                       <p className="text-sm text-white/65 whitespace-pre-wrap">{detail.rules}</p>
                     </div>
                   )}
@@ -573,15 +573,15 @@ export default function Contests() {
                     <div className="mt-4 grid grid-cols-3 gap-3">
                       <div className="rounded-xl border border-white/[0.08] p-3 text-center">
                         <p className="text-xl font-black text-primary">{stats.total}</p>
-                        <p className="text-[11px] text-white/45">{t("contests.total_entries")}</p>
+                        <p className="text-[11px] text-white/50">{t("contests.total_entries")}</p>
                       </div>
                       <div className="rounded-xl border border-white/[0.08] p-3 text-center">
                         <p className="text-xl font-black text-emerald-400">{stats.verified}</p>
-                        <p className="text-[11px] text-white/45">{t("contests.verified")}</p>
+                        <p className="text-[11px] text-white/50">{t("contests.verified")}</p>
                       </div>
                       <div className="rounded-xl border border-white/[0.08] p-3 text-center">
                         <p className="text-xl font-black">{detail.entryMethods.length}</p>
-                        <p className="text-[11px] text-white/45">{t("contests.entry_methods")}</p>
+                        <p className="text-[11px] text-white/50">{t("contests.entry_methods")}</p>
                       </div>
                     </div>
                   )}
@@ -600,7 +600,7 @@ export default function Contests() {
                 {detail.status !== "ended" && (
                   <div className={`rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                     <h3 className="font-bold mb-1">{t("contests.track_entries")}</h3>
-                    <p className="text-xs text-white/45 mb-4">{t("contests.log_entries_as_they_come_in_veri")}</p>
+                    <p className="text-xs text-white/50 mb-4">{t("contests.log_entries_as_they_come_in_veri")}</p>
                     <div className="flex flex-col sm:flex-row gap-2">
                       <input aria-label={t("contests.handle_or_email")}
                         value={entryHandle}
@@ -633,7 +633,7 @@ export default function Contests() {
                         {entries.map((e) => (
                           <div key={e.id} className="flex items-center gap-3 py-2.5">
                             <span className="text-sm font-semibold flex-1 truncate">{e.handle}</span>
-                            <span className="text-[11px] text-white/40 rounded-full border border-white/10 px-2 py-0.5">
+                            <span className="text-[11px] text-white/50 rounded-full border border-white/10 px-2 py-0.5">
                               {ENTRY_METHOD_CATALOG.find((c) => c.key === e.entry_method)?.label ?? e.entry_method}
                             </span>
                             <button
@@ -641,7 +641,7 @@ export default function Contests() {
                               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${
                                 e.is_verified
                                   ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                                  : "border-white/15 text-white/45 hover:border-white/30"
+                                  : "border-white/15 text-white/50 hover:border-white/30"
                               }`}
                               title={e.is_verified ? t("contests.verified_click_to_unverify") : t("contests.click_to_verify_fraud_check_passed")}
                             >
@@ -668,7 +668,7 @@ export default function Contests() {
                       </div>
                       {detail.drawAudit && (
                         <div className="rounded-xl bg-black/40 border border-white/[0.06] p-4 space-y-2">
-                          <p className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("contests.provably_fair_audit_log")}</p>
+                          <p className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("contests.provably_fair_audit_log")}</p>
                           <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
                             <p className="text-white/50">{t("contests.algorithm")}<span className="text-white/85 font-mono">{detail.drawAudit.algorithm ?? "—"}</span></p>
                             <p className="text-white/50">{t("contests.entries_in_draw")}<span className="text-white/85 font-bold">{detail.drawAudit.entryCount ?? "—"}</span></p>
@@ -700,7 +700,7 @@ export default function Contests() {
                         {t("contests.draw_winner_free")}
                       </button>
                       {(stats?.verified ?? 0) === 0 && (
-                        <p className="mt-2 text-xs text-white/40">{t("contests.verify_at_least_one_entry_first")}</p>
+                        <p className="mt-2 text-xs text-white/50">{t("contests.verify_at_least_one_entry_first")}</p>
                       )}
                     </div>
                   )}
@@ -710,7 +710,7 @@ export default function Contests() {
                 {detail.winnerEntryId && (
                   <div className={`rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                     <h3 className="font-bold flex items-center gap-2"><ImageIcon className="h-4 w-4 text-primary" />{t("contests.winner_announcement")}</h3>
-                    <p className="text-xs text-white/45 mt-1 mb-4">{t("contests.ai_generated_gold_black_announce")}</p>
+                    <p className="text-xs text-white/50 mt-1 mb-4">{t("contests.ai_generated_gold_black_announce")}</p>
                     {announceUrl ? (
                       <div>
                         <img src={announceUrl} alt={t("contests.winner_announcement")} className="rounded-xl w-full max-w-md border border-white/10" />

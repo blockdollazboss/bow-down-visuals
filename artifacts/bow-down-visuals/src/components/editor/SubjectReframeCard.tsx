@@ -244,7 +244,7 @@ export function SubjectReframeCard({
               </button>
             ))}
             {options.length === 0 && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-white/40">
+              <span className="inline-flex items-center gap-1.5 text-xs text-white/50">
                 <Film className="h-3.5 w-3.5" />
                 {t("videoEditor.subjectReframe.noClips")}
               </span>
@@ -293,11 +293,11 @@ export function SubjectReframeCard({
                   </div>
                   <p className="mt-2 text-xs font-black text-white">
                     {spec.key}{" "}
-                    <span className="text-[10px] font-semibold text-white/45">
+                    <span className="text-[10px] font-semibold text-white/50">
                       {t(ASPECT_NAME_KEYS[spec.key])}
                     </span>
                   </p>
-                  <p className="mt-0.5 text-[10px] font-mono text-white/40">
+                  <p className="mt-0.5 text-[10px] font-mono text-white/50">
                     {spec.width} × {spec.height}
                   </p>
                   <p className="text-[10px] text-primary/70 font-semibold">
@@ -310,7 +310,7 @@ export function SubjectReframeCard({
         </div>
 
         {/* How it works — including the honest fallback promise */}
-        <p className="text-[11px] leading-relaxed text-white/40">
+        <p className="text-[11px] leading-relaxed text-white/50">
           {t("videoEditor.subjectReframe.trackingNote")}
         </p>
 
@@ -336,7 +336,7 @@ export function SubjectReframeCard({
           </p>
         </div>
         {working && (
-          <p className="text-[11px] text-white/40 -mt-1">
+          <p className="text-[11px] text-white/50 -mt-1">
             {t("videoEditor.subjectReframe.workingHint")}
           </p>
         )}
@@ -362,7 +362,7 @@ export function SubjectReframeCard({
                     {subjectReframeAspectSpec(result.aspect).height}
                   </p>
                 </div>
-                <p className="mt-1 text-[11px] text-white/45">
+                <p className="mt-1 text-[11px] text-white/50">
                   {t("videoEditor.subjectReframe.doneTrackedDesc")}
                   {result.reframe.samples > 0 && (
                     <>
@@ -385,7 +385,7 @@ export function SubjectReframeCard({
                     {subjectReframeAspectSpec(result.aspect).height}
                   </p>
                 </div>
-                <p className="mt-1 text-[11px] text-white/45">
+                <p className="mt-1 text-[11px] text-white/50">
                   {t("videoEditor.subjectReframe.centreDesc")}
                   {reasonKey && (
                     <> {t(`videoEditor.subjectReframe.${reasonKey}`)}</>

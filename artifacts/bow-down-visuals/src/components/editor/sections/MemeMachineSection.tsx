@@ -196,7 +196,7 @@ export function MemeMachineSection({ settings, setSettings, bare }: MemeMachineS
             />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-white truncate">{templateName}</p>
-              <p className="text-[10px] text-white/40 mt-0.5">
+              <p className="text-[10px] text-white/50 mt-0.5">
                 {t("videoEditor.memeMachineCustomActive", { defaultValue: "Custom format selected — pick it below or keep a preset." })}
               </p>
             </div>
@@ -250,7 +250,7 @@ export function MemeMachineSection({ settings, setSettings, bare }: MemeMachineS
       </div>
 
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-widest text-white/40 mb-1.5">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-white/50 mb-1.5">
           {t("videoEditor.memeMachineFormat", { defaultValue: "Meme format" })}
         </p>
         <div className="grid grid-cols-2 gap-2">
@@ -271,14 +271,14 @@ export function MemeMachineSection({ settings, setSettings, bare }: MemeMachineS
                     : t(`videoEditor.memeFormat_${f.id}`, { defaultValue: f.hint })}
                 </p>
               </span>
-              <p className="text-[10px] text-white/40 mt-0.5">~{f.clipSecs}{t("memeMachineSection.s")} {f.captionStyle}</p>
+              <p className="text-[10px] text-white/50 mt-0.5">~{f.clipSecs}{t("memeMachineSection.s")} {f.captionStyle}</p>
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+        <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
           {t("videoEditor.memeMachineContext", { defaultValue: "Describe the clip moment *" })}
         </label>
         <textarea aria-label={t("videoEditor.memeMachineContext", { defaultValue: "Describe the clip moment *" })}

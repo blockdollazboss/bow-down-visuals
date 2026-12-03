@@ -112,7 +112,7 @@ export function RemixDesk({
                     <span
                       key={pl}
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                        isLight ? "bg-[#C9A84C]/15 text-[#6B5B36]" : "bg-white/[0.05] text-white/40"
+                        isLight ? "bg-[#C9A84C]/15 text-[#6B5B36]" : "bg-white/[0.05] text-white/50"
                       }`}
                     >
                       {pl}

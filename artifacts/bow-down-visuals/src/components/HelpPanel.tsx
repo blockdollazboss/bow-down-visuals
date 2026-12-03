@@ -298,7 +298,7 @@ export function HelpPanel() {
                       </div>
                       <div>
                         <p className="text-sm font-bold text-white/80 leading-tight">{step.title}</p>
-                        <p className="text-xs text-white/40 mt-1 leading-relaxed">{step.desc}</p>
+                        <p className="text-xs text-white/50 mt-1 leading-relaxed">{step.desc}</p>
                       </div>
                     </div>
                   ))}

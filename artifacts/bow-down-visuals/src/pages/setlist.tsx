@@ -244,7 +244,7 @@ export default function SetlistBuilder() {
       </div>
 
       <div className="mx-auto max-w-6xl px-5 md:px-8 py-10 md:py-14">
-        <Link href="/dashboard" className="no-print inline-flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors mb-8">
+        <Link href="/dashboard" className="no-print inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8">
           {t("setlist.backToDashboard")}
         </Link>
 
@@ -383,7 +383,7 @@ export default function SetlistBuilder() {
               <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-white/80 mb-2">
                 <Sparkles className="h-4 w-4 text-primary" /> {t("setlist.aiFlowDirectorTitle")}
               </h2>
-              <p className="text-xs text-white/45 mb-4">
+              <p className="text-xs text-white/50 mb-4">
                 {t("setlist.aiFlowDirectorDesc", { cost: CREDIT_COST })}
               </p>
               <textarea aria-label={t("setlist.showContextPlaceholder")}
@@ -427,7 +427,7 @@ export default function SetlistBuilder() {
 
             {songs.length === 0 ? (
               <div className={`no-print rounded-2xl border border-dashed p-12 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <ListMusic className="h-10 w-10 text-white/15 mx-auto mb-4" />
+                <ListMusic className="h-10 w-10 text-white/50 mx-auto mb-4" />
                 <p className="text-white/50 font-semibold mb-1">{t("setlist.emptyTitle")}</p>
                 <p className="text-white/50 text-sm">{t("setlist.emptyDesc")}</p>
               </div>
@@ -473,7 +473,7 @@ export default function SetlistBuilder() {
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold text-white truncate">
                           {s.title}
-                          {s.artist && <span className="text-white/40 font-normal"> — {s.artist}</span>}
+                          {s.artist && <span className="text-white/50 font-normal"> — {s.artist}</span>}
                         </p>
                         <div className="mt-1 flex flex-wrap items-center gap-2">
                           {s.slot && SLOT_LABELS[s.slot] && (
@@ -482,11 +482,11 @@ export default function SetlistBuilder() {
                             </span>
                           )}
                           {s.energy > 0 && (
-                            <span className="text-[11px] text-white/40">
+                            <span className="text-[11px] text-white/50">
                               Energy {s.energy}/5 · {ENERGY_LABELS[s.energy]}
                             </span>
                           )}
-                          <span className="text-[11px] text-white/40">{formatDuration(s.durationSec)}</span>
+                          <span className="text-[11px] text-white/50">{formatDuration(s.durationSec)}</span>
                         </div>
                         {s.aiNote && (
                           <p className="mt-1.5 text-xs text-white/55 italic leading-relaxed">🎙 {s.aiNote}</p>
@@ -511,7 +511,7 @@ export default function SetlistBuilder() {
                         <button aria-label={t("setlist.moveUp")}
                           onClick={() => handleMove(i, i - 1)}
                           disabled={i === 0}
-                          className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition disabled:opacity-20"
+                          className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition disabled:opacity-50"
                           title={t("setlist.moveUp")}
                         >
                           <ChevronUp className="h-4 w-4" />
@@ -519,7 +519,7 @@ export default function SetlistBuilder() {
                         <button aria-label={t("setlist.moveDown")}
                           onClick={() => handleMove(i, i + 1)}
                           disabled={i === songs.length - 1}
-                          className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition disabled:opacity-20"
+                          className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition disabled:opacity-50"
                           title={t("setlist.moveDown")}
                         >
                           <ChevronDown className="h-4 w-4" />
@@ -651,7 +651,7 @@ export default function SetlistBuilder() {
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold">{t("setlist.yourSongsTitle")}</h2>
-              <button aria-label="Close" onClick={() => setLibraryOpen(false)} className="rounded-lg p-1.5 text-white/40 hover:text-white hover:bg-white/10">
+              <button aria-label="Close" onClick={() => setLibraryOpen(false)} className="rounded-lg p-1.5 text-white/50 hover:text-white hover:bg-white/10">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -663,7 +663,7 @@ export default function SetlistBuilder() {
               <p className="text-sm text-red-300">{libraryError}</p>
             ) : librarySongs.length === 0 ? (
               <div className="py-8 text-center">
-                <Music2 className="h-8 w-8 text-white/15 mx-auto mb-3" />
+                <Music2 className="h-8 w-8 text-white/50 mx-auto mb-3" />
                 <p className="text-white/50 text-sm">{t("setlist.noMoreSongs")}</p>
                 <Link href="/songs" className="text-primary text-sm font-semibold hover:underline mt-2 inline-block">
                   {t("setlist.manageLibrary")}

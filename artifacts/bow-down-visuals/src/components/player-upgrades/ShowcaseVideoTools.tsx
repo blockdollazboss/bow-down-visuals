@@ -234,17 +234,17 @@ export function ShowcaseVideoTools({ itemId }: { itemId: string }) {
                 <div className="rounded-xl border border-white/10 p-3">
                   <p className="text-xs font-bold text-white/50 mb-1">{t("wave9.showcaseVideoTools.coverA")} {duel.winner === "a" ? "👑" : ""}</p>
                   <p className="text-white">{t("wave9.showcaseVideoTools.viewsClicks", { views: results.viewsA, clicks: results.clicksA })}</p>
-                  <p className="text-white/40 text-xs">{t("wave9.showcaseVideoTools.clickRate", { rate: results.clickRateA })}</p>
+                  <p className="text-white/50 text-xs">{t("wave9.showcaseVideoTools.clickRate", { rate: results.clickRateA })}</p>
                 </div>
                 <div className="rounded-xl border border-white/10 p-3">
                   <p className="text-xs font-bold text-white/50 mb-1">{t("wave9.showcaseVideoTools.coverB")} {duel.winner === "b" ? "👑" : ""}</p>
                   <p className="text-white">{t("wave9.showcaseVideoTools.viewsClicks", { views: results.viewsB, clicks: results.clicksB })}</p>
-                  <p className="text-white/40 text-xs">{t("wave9.showcaseVideoTools.clickRate", { rate: results.clickRateB })}</p>
+                  <p className="text-white/50 text-xs">{t("wave9.showcaseVideoTools.clickRate", { rate: results.clickRateB })}</p>
                 </div>
               </div>
             )}
             {results && duel.status === "running" && (
-              <p className="text-xs text-white/40">{t("wave9.showcaseVideoTools.viewsSoFar", { total: results.totalViews, target: results.targetViews })}</p>
+              <p className="text-xs text-white/50">{t("wave9.showcaseVideoTools.viewsSoFar", { total: results.totalViews, target: results.targetViews })}</p>
             )}
             {duel.status === "running" && (
               <Button size="sm" variant="outline" disabled={busy === "cancel"} onClick={() => void act("cancel", `/api/showcase-items/${itemId}/duel/cancel`, { method: "POST" }, t("wave9.showcaseVideoTools.duelCancelled"))} className="border-white/15 text-white/70 text-xs">

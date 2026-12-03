@@ -157,7 +157,7 @@ export default function TrendJackerSection() {
 
         {watchlist.length > 0 && (
           <div className="mb-5">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/40 mb-2">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/50 mb-2">
               {t("trendJacker.fromWatchlist", { defaultValue: "From your trend watchlist" })}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -177,19 +177,19 @@ export default function TrendJackerSection() {
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("trendJacker.trendLabel", { defaultValue: "The trend / sound / format" })}
             </label>
             <input aria-label={t("trendJacker.trendLabel", { defaultValue: "The trend / sound / format" })} value={trend} onChange={(e) => setTrend(e.target.value)} placeholder={t("trendJacker.trendPh", { defaultValue: "e.g. Sped-up phonk edits, GRWM voiceovers…" })} className={`${inputClass} mt-1.5`} maxLength={200} />
           </div>
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("trendJacker.nicheLabel", { defaultValue: "Your niche" })}
             </label>
             <input aria-label={t("trendJacker.nicheLabel", { defaultValue: "Your niche" })} value={niche} onChange={(e) => setNiche(e.target.value)} className={`${inputClass} mt-1.5`} maxLength={120} />
           </div>
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("trendJacker.styleLabel", { defaultValue: "Your style (optional)" })}
             </label>
             <input aria-label={t("trendJacker.styleLabel", { defaultValue: "Your style (optional)" })} value={styleNotes} onChange={(e) => setStyleNotes(e.target.value)} placeholder={t("trendJacker.stylePh", { defaultValue: "e.g. high-energy, luxury aesthetic…" })} className={`${inputClass} mt-1.5`} maxLength={500} />

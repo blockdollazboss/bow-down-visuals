@@ -202,7 +202,7 @@ function AdvancedPanel({ days, setDays }: { days: number | null; setDays: (d: nu
   return (
     <div className={`w-full max-w-3xl rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-white/40">{t("charts.lookback")}</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-white/50">{t("charts.lookback")}</span>
         {[null, ...DAY_PRESETS].map((d) => (
           <button
             key={String(d)}
@@ -245,7 +245,7 @@ function AdvancedPanel({ days, setDays }: { days: number | null; setDays: (d: nu
                   {creator ? (
                     <Link href={`/artist/${creator.slug}`} className="min-w-0 flex-1 truncate text-sm hover:text-[#e8c86a]">
                       <span className="font-semibold">{creator.display_name}</span>
-                      <span className="ml-2 text-xs text-white/40">
+                      <span className="ml-2 text-xs text-white/50">
                         {formatCount(creator.total_plays)} {t("command.content_plays")}
                       </span>
                     </Link>
@@ -433,7 +433,7 @@ export default function Charts() {
       <div className="mb-4 flex justify-center">
         <VerticalSwitcher value={vertical} onChange={setVertical} />
       </div>
-      <p className="mb-6 text-center text-sm text-white/40">{verticalBlurb}</p>
+      <p className="mb-6 text-center text-sm text-white/50">{verticalBlurb}</p>
 
       {/* Local Scenes (Stack-200 N10) dock: cities appear ONLY when real
           creators declared them — an empty directory renders nothing
@@ -446,7 +446,7 @@ export default function Charts() {
           {advanced && (
             <button aria-expanded={showAdvanced}
               onClick={() => setShowAdvanced((x) => !x)}
-              className="flex items-center gap-1.5 text-xs font-bold text-white/40 hover:text-[#e8c86a] min-h-[40px] px-2"
+              className="flex items-center gap-1.5 text-xs font-bold text-white/50 hover:text-[#e8c86a] min-h-[40px] px-2"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               {showAdvanced ? t("charts.hide_advanced_filters") : t("charts.advanced_filters_4")}
@@ -704,7 +704,7 @@ export default function Charts() {
                     <span className="mt-2 block text-xs font-black text-[#e8c86a]">{t("charts.see_price_inquire")}</span>
                   </button>
                 </div>
-                <p className={`mt-4 text-center text-xs ${isLightBrands ? "text-[#6B5B36]" : "text-white/40"}`}>{t("worldLivePromo.ugcBriefsMoneyNote")}</p>
+                <p className={`mt-4 text-center text-xs ${isLightBrands ? "text-[#6B5B36]" : "text-white/50"}`}>{t("worldLivePromo.ugcBriefsMoneyNote")}</p>
               </div>
               <SpotlightModal open={spotlightOpen} onClose={() => setSpotlightOpen(false)} />
               <LoadingScreenModal open={loadingScreenOpen} onClose={() => setLoadingScreenOpen(false)} />
@@ -715,7 +715,7 @@ export default function Charts() {
 
       {/* Browse more */}
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-sm">
-        <span className="text-white/40">{t("charts.keep_digging")}</span>
+        <span className="text-white/50">{t("charts.keep_digging")}</span>
         <Link href="/browse" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">{t("charts.browse_verticals")}</Link>
         <span className="text-white/50">·</span>
         <Link href="/genres" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">{t("charts.browse_genres")}</Link>

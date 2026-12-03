@@ -305,7 +305,7 @@ export default function PitchFixPage() {
           <button type="button" onClick={() => void loadBoard()} className="mt-2 rounded-lg border border-[#d4a017]/50 px-3 py-1.5 text-xs font-bold text-[#d4a017]">{t("pitchFix.retry")}</button>
         </div>
       ) : !board ? (
-        <p className="mt-10 flex items-center gap-2 text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin" />{t("pitchFix.loading")}</p>
+        <p className="mt-10 flex items-center gap-2 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin" />{t("pitchFix.loading")}</p>
       ) : (
         <section className="mt-10 grid items-start gap-6 lg:grid-cols-2">
           <SectionBoundary name="pitch-fix-pitch-board">

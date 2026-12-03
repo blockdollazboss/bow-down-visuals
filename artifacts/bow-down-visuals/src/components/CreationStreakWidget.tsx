@@ -132,7 +132,7 @@ export default function CreationStreakWidget({
     return (
       <section className={`rounded-2xl border px-4 py-3 flex items-center gap-3 opacity-70 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
         <Flame className="h-5 w-5 text-white/50 shrink-0" />
-        <span className="flex-1 text-xs font-bold text-white/40 uppercase tracking-wide">{t("retention.streak_title")}</span>
+        <span className="flex-1 text-xs font-bold text-white/50 uppercase tracking-wide">{t("retention.streak_title")}</span>
         {toggle}
       </section>
     );
@@ -224,7 +224,7 @@ export default function CreationStreakWidget({
           </div>
 
           <div className="mt-4 flex items-center justify-between">
-            <p className="text-[11px] text-white/40">{t("retention.streak_create_today")}</p>
+            <p className="text-[11px] text-white/50">{t("retention.streak_create_today")}</p>
             {toggle}
           </div>
         </div>

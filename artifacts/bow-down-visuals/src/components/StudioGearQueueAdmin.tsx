@@ -199,14 +199,14 @@ export function StudioGearQueueAdmin({ authHeaders }: { authHeaders: () => Promi
     >
       <div className="flex items-center gap-2 mb-1">
         <Package className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.gearQueue.title")}
         </p>
       </div>
       <p className="text-sm text-white/60 mb-4">{t("admin.gearQueue.description")}</p>
 
       {loading ? (
-        <p className="text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
+        <p className="text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
       ) : loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -225,7 +225,7 @@ export function StudioGearQueueAdmin({ authHeaders }: { authHeaders: () => Promi
           </button>
         </div>
       ) : orders.length === 0 ? (
-        <p className="text-sm text-white/40">{t("admin.gearQueue.empty")}</p>
+        <p className="text-sm text-white/50">{t("admin.gearQueue.empty")}</p>
       ) : (
         <>
           {waiting > 0 && (
@@ -250,7 +250,7 @@ export function StudioGearQueueAdmin({ authHeaders }: { authHeaders: () => Promi
             ))}
           </div>
           {visible.length === 0 ? (
-            <p className="text-sm text-white/40">{t("admin.gearQueue.emptyFilter")}</p>
+            <p className="text-sm text-white/50">{t("admin.gearQueue.emptyFilter")}</p>
           ) : (
             <div className="space-y-3">
               {visible.map((o) => {
@@ -430,10 +430,10 @@ export function StudioGearQueueAdmin({ authHeaders }: { authHeaders: () => Promi
                           ))}
                         </div>
                         {shipBlock === "unpaid" && (
-                          <p className="mt-1.5 text-xs text-white/40">{t("admin.gearQueue.shipNeedsPaid")}</p>
+                          <p className="mt-1.5 text-xs text-white/50">{t("admin.gearQueue.shipNeedsPaid")}</p>
                         )}
                         {shipBlock === "proof_open" && (
-                          <p className="mt-1.5 text-xs text-white/40">{t("admin.gearQueue.shipNeedsProof")}</p>
+                          <p className="mt-1.5 text-xs text-white/50">{t("admin.gearQueue.shipNeedsProof")}</p>
                         )}
                       </div>
                     )}

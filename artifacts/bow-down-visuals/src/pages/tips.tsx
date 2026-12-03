@@ -288,7 +288,7 @@ export default function Tips() {
                   <div>
                     <label className="mb-1 block text-xs font-medium text-white/50">{t("tips.handleLabel")}</label>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-white/40">/tips/</span>
+                      <span className="text-sm text-white/50">/tips/</span>
                       <input aria-label={t("tips.handleLabel")} value={handle} onChange={(e) => setHandle(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))}
                         placeholder={t("tips.handlePlaceholder")} className={inputClass} maxLength={30} />
                     </div>
@@ -364,15 +364,15 @@ export default function Tips() {
                     <div className="mt-4 grid grid-cols-3 gap-3">
                       <div className="rounded-xl border border-white/10 bg-black/40 p-4 text-center">
                         <div className="text-2xl font-extrabold text-primary">${dashboard.total.toFixed(2)}</div>
-                        <div className="mt-1 text-[11px] uppercase tracking-wider text-white/40">{t("tips.tippedLabel")}</div>
+                        <div className="mt-1 text-[11px] uppercase tracking-wider text-white/50">{t("tips.tippedLabel")}</div>
                       </div>
                       <div className="rounded-xl border border-white/10 bg-black/40 p-4 text-center">
                         <div className="flex items-center justify-center gap-1 text-2xl font-extrabold"><Users className="h-5 w-5 text-primary" />{dashboard.count}</div>
-                        <div className="mt-1 text-[11px] uppercase tracking-wider text-white/40">{t("tips.tipsLabel")}</div>
+                        <div className="mt-1 text-[11px] uppercase tracking-wider text-white/50">{t("tips.tipsLabel")}</div>
                       </div>
                       <div className="rounded-xl border border-white/10 bg-black/40 p-4 text-center">
                         <div className="flex items-center justify-center gap-1 text-2xl font-extrabold"><TrendingUp className="h-5 w-5 text-primary" />${dashboard.average.toFixed(2)}</div>
-                        <div className="mt-1 text-[11px] uppercase tracking-wider text-white/40">{t("tips.averageLabel")}</div>
+                        <div className="mt-1 text-[11px] uppercase tracking-wider text-white/50">{t("tips.averageLabel")}</div>
                       </div>
                     </div>
                     {dashboard.goal != null && (
@@ -429,7 +429,7 @@ export default function Tips() {
                       <MessageCircleHeart className="h-4 w-4 text-primary" />{t("tips.recentTips")}</h3>
                     <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
                       {dashboard.feed.length === 0 && (
-                        <p className="text-sm text-white/40">{t("tips.noTipsYet")}</p>
+                        <p className="text-sm text-white/50">{t("tips.noTipsYet")}</p>
                       )}
                       {dashboard.feed.map((tip) => (
                         <div key={tip.id} className="rounded-xl border border-white/10 bg-black/40 p-3">

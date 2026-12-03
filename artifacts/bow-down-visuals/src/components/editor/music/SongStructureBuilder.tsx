@@ -264,7 +264,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
         </div>
         <div className="flex-1 text-left">
           <p className="text-sm font-black text-white">{t("wave9.structure.title")}</p>
-          <p className="text-[11px] text-white/40">{t("wave9.structure.subtitle")}</p>
+          <p className="text-[11px] text-white/50">{t("wave9.structure.subtitle")}</p>
         </div>
         {open ? <ChevronUp className="h-4 w-4 text-white/50 shrink-0" /> : <ChevronDown className="h-4 w-4 text-white/50 shrink-0" />}
       </button>
@@ -307,7 +307,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
                 <GripVertical className="h-4 w-4 text-white/50 cursor-grab shrink-0" />
                 <span className="text-[10px] font-black text-white/50 w-5 shrink-0">{i + 1}</span>
                 <span className="text-[13px] font-black text-white flex-1 truncate">{s.type}</span>
-                <label className="flex items-center gap-1.5 text-[11px] text-white/45 shrink-0">
+                <label className="flex items-center gap-1.5 text-[11px] text-white/50 shrink-0">
                   {t("wave9.structure.bars")}
                   <input
                     type="number"
@@ -322,7 +322,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
                   type="button"
                   onClick={() => removeSection(s.key)}
                   disabled={sections.length <= 1}
-                  className="text-white/50 hover:text-red-300 disabled:opacity-20 transition shrink-0"
+                  className="text-white/50 hover:text-red-300 disabled:opacity-50 transition shrink-0"
                   aria-label={t("wave9.structure.remove")}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -337,7 +337,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
 
           {/* Vibe + lyrics */}
           <div>
-            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t("wave9.structure.vibeLabel")}
             </label>
             <input aria-label={t("wave9.structure.vibeLabel")}
@@ -348,7 +348,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
             />
           </div>
           <div>
-            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+            <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
               {t("wave9.structure.lyricsLabel")}
             </label>
             <textarea aria-label={t("wave9.structure.lyricsLabel")}
@@ -399,7 +399,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
                 </div>
               ))}
               {result.notes && (
-                <p className="text-xs text-white/45 leading-relaxed rounded-xl border border-primary/20 bg-primary/[0.04] p-3">
+                <p className="text-xs text-white/50 leading-relaxed rounded-xl border border-primary/20 bg-primary/[0.04] p-3">
                   {result.notes}
                 </p>
               )}
@@ -426,7 +426,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
               </button>
             </div>
             {savedLoading ? (
-              <p className="text-xs text-white/40 flex items-center gap-2">
+              <p className="text-xs text-white/50 flex items-center gap-2">
                 <Loader2 className="h-3 w-3 animate-spin" /> {t("wave9.structure.loading")}
               </p>
             ) : savedLoadError ? (

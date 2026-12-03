@@ -265,7 +265,7 @@ function JewelryOrderFlow({
                         ? "bg-[#d4af37]/30 text-[#b8912f]"
                         : isLight
                           ? "bg-black/10 text-[#6B5B36]"
-                          : "bg-white/10 text-white/40"
+                          : "bg-white/10 text-white/50"
                   }`}
                 >
                   {i + 1}
@@ -449,7 +449,7 @@ function JewelryOrderFlow({
               type="button"
               onClick={() => setStep(JEWELRY_ORDER_PREV[step])}
               disabled={step === "piece"}
-              className={`inline-flex items-center gap-1 text-sm font-semibold disabled:opacity-30 bdv-touch-target ${muted}`}
+              className={`inline-flex items-center gap-1 text-sm font-semibold disabled:opacity-50 bdv-touch-target ${muted}`}
             >
               <ChevronLeft className="h-4 w-4" /> {t("jewelryShop.back")}
             </button>

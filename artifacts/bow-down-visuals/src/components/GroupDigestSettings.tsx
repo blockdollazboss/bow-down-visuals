@@ -105,7 +105,7 @@ export function GroupDigestSettings() {
         </div>
         <div>
           <h2 className="text-base font-black text-white">{t("settings.groupDigest.title")}</h2>
-          <p className="text-xs text-white/40 mt-0.5">{t("settings.groupDigest.subtitle")}</p>
+          <p className="text-xs text-white/50 mt-0.5">{t("settings.groupDigest.subtitle")}</p>
         </div>
       </div>
       {loadError ? (

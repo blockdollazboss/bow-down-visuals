@@ -275,7 +275,7 @@ export function VocalPolishModal({ open, onClose, source, onPolished }: VocalPol
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold text-white truncate">{t("vocalPolish.title")}</p>
-              <p className="text-xs text-white/40 truncate">“{source.title}” · {t("vocalPolish.buttonCost")}</p>
+              <p className="text-xs text-white/50 truncate">“{source.title}” · {t("vocalPolish.buttonCost")}</p>
             </div>
           </div>
           <button
@@ -340,7 +340,7 @@ export function VocalPolishModal({ open, onClose, source, onPolished }: VocalPol
               <div data-min-stars="2">
                 <label className="flex items-center justify-between text-sm font-medium text-white/70 mb-1.5">
                   <span className="inline-flex items-center gap-1.5">
-                    <Music4 className="h-4 w-4 text-white/40" /> {t("vocalPolish.keyShiftLabel")}
+                    <Music4 className="h-4 w-4 text-white/50" /> {t("vocalPolish.keyShiftLabel")}
                   </span>
                   <span className="text-primary font-bold">{t("vocalPolish.keyShiftValue", { n: keyLabel })}</span>
                 </label>
@@ -365,7 +365,7 @@ export function VocalPolishModal({ open, onClose, source, onPolished }: VocalPol
               <div data-min-stars="2">
                 <label className="flex items-center justify-between text-sm font-medium text-white/70 mb-1.5">
                   <span className="inline-flex items-center gap-1.5">
-                    <ArrowUpDown className="h-4 w-4 text-white/40" /> {t("vocalPolish.tempoLabel")}
+                    <ArrowUpDown className="h-4 w-4 text-white/50" /> {t("vocalPolish.tempoLabel")}
                   </span>
                   <span className="text-primary font-bold">{t("vocalPolish.tempoValue", { n: tempoPct })}</span>
                 </label>
@@ -406,7 +406,7 @@ export function VocalPolishModal({ open, onClose, source, onPolished }: VocalPol
               <p className="text-white font-semibold">
                 {jobStatus === "queued" ? t("vocalPolish.statusQueued") : t("vocalPolish.statusProcessing")}
               </p>
-              <p className="text-xs text-white/40 max-w-sm">{t("vocalPolish.progressNote")}</p>
+              <p className="text-xs text-white/50 max-w-sm">{t("vocalPolish.progressNote")}</p>
             </div>
           )}
 
@@ -416,7 +416,7 @@ export function VocalPolishModal({ open, onClose, source, onPolished }: VocalPol
                 <CheckCircle2 className="h-5 w-5 text-green-400 shrink-0" />
                 <div>
                   <p className="text-sm font-semibold text-white/80">{t("vocalPolish.completeTitle")}</p>
-                  <p className="text-xs text-white/45 mt-0.5">
+                  <p className="text-xs text-white/50 mt-0.5">
                     {tuningSkipped
                       ? t("vocalPolish.tuningSkipped")
                       : detectedCents != null && Math.abs(appliedCents) >= 0.5

@@ -141,7 +141,7 @@ export function GameLinksSettings() {
                   <p className={`truncate text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
                     {t("gameLink.installFallbackName")} · {link.installId}
                   </p>
-                  <p className={`mt-0.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+                  <p className={`mt-0.5 text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                     {t("gameLink.linkedLabel", { date: formatDate(link.createdAt) })}
                     {" · "}
                     {link.lastUsedAt
@@ -156,7 +156,7 @@ export function GameLinksSettings() {
                         ? "bg-emerald-500/15 text-emerald-400"
                         : isLight
                           ? "bg-black/5 text-[#6B5B36]"
-                          : "bg-white/10 text-white/45"
+                          : "bg-white/10 text-white/50"
                     }`}
                   >
                     {link.active ? t("gameLink.activeLabel") : t("gameLink.revokedLabel")}

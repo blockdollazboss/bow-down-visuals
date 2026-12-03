@@ -600,7 +600,7 @@ function ShortCard({
             <p>{t("shorts.feedScore")} <b className="text-white">{item.score.toFixed(2)}</b></p>
             <p>{t("shorts.statsLine", { views: fmt(item.view_count), likes: fmt(item.like_count), comments: fmt(item.comment_count) })}</p>
             {item.viewer_following && <p className="text-primary">{t("shorts.followBoost")}</p>}
-            <p className="text-white/40">{t("shorts.freshClimbs")}</p>
+            <p className="text-white/50">{t("shorts.freshClimbs")}</p>
           </div>
         </div>
       )}
@@ -659,7 +659,7 @@ function ShortCard({
               {item.duets_enabled ? t("shorts.duetsOn") : t("shorts.duetsOff")}
             </button>
             {!item.duets_enabled && (
-              <span className="text-white/40">{t("shorts.duetsOffNote")}</span>
+              <span className="text-white/50">{t("shorts.duetsOffNote")}</span>
             )}
           </div>
         )}
@@ -760,8 +760,8 @@ function LinkageList({ videoId, kind }: { videoId: string; kind: "duet" | "stitc
     })();
     return () => { cancelled = true; };
   }, [videoId, kind]);
-  if (loading) return <p className="mt-1 text-xs text-white/40">{t("shorts.loading")}</p>;
-  if (!kids.length) return <p className="mt-1 text-xs text-white/40">{t("shorts.noneYet")}</p>;
+  if (loading) return <p className="mt-1 text-xs text-white/50">{t("shorts.loading")}</p>;
+  if (!kids.length) return <p className="mt-1 text-xs text-white/50">{t("shorts.noneYet")}</p>;
   return (
     <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
       {kids.map((k) => (
@@ -846,7 +846,7 @@ function CommentsDrawer({ item, onClose, authHeaders, isAuthed, onCount }: {
         <div className="mb-3 flex-1 space-y-3 overflow-y-auto">
           {loading && <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />}
           {!loading && !comments.length && (
-            <p className="py-6 text-center text-sm text-white/40">{t("shorts.noCommentsYet")}</p>
+            <p className="py-6 text-center text-sm text-white/50">{t("shorts.noCommentsYet")}</p>
           )}
           {comments.map((c) => (
             <div key={c.id} className="rounded-xl bg-white/5 p-3">
@@ -1068,7 +1068,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                               </p>
                             )}
                             {!candidatesLoading && !candidatesFailed && candidates.length === 0 && (
-                              <p className="text-xs text-white/40">{t("shorts.noDuetsYet")}</p>
+                              <p className="text-xs text-white/50">{t("shorts.noDuetsYet")}</p>
                             )}
                             {!candidatesLoading && !candidatesFailed && candidates.map((d) => (
                               <div key={d.id} className="flex items-center gap-2 rounded-lg bg-black/30 p-2">
@@ -1108,7 +1108,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                         )}
                       </div>
                     )) : (
-                      <p className="py-4 text-sm text-white/40">{t("shorts.noClipOpened")}</p>
+                      <p className="py-4 text-sm text-white/50">{t("shorts.noClipOpened")}</p>
                     )}
                   </div>
                   <div>
@@ -1144,7 +1144,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
                         </div>
                       </div>
                     )) : (
-                      <p className="py-4 text-sm text-white/40">{t("shorts.noPickYet")}</p>
+                      <p className="py-4 text-sm text-white/50">{t("shorts.noPickYet")}</p>
                     )}
                   </div>
                 </>
@@ -1234,7 +1234,7 @@ function ShortsMenu() {
                       )}
                     </div>
                   );
-                }) : challengesFailed ? <p className="py-8 text-center text-sm text-red-300" data-testid="shorts-menu-challenges-error">{t("shorts.challengesError")}</p> : <p className="py-8 text-center text-sm text-white/40">{t("shorts.noChallengesYet")}</p>
+                }) : challengesFailed ? <p className="py-8 text-center text-sm text-red-300" data-testid="shorts-menu-challenges-error">{t("shorts.challengesError")}</p> : <p className="py-8 text-center text-sm text-white/50">{t("shorts.noChallengesYet")}</p>
               )}
               {!loading && tab === "sounds" && (
                 sounds.length ? sounds.map((s) => (
@@ -1247,11 +1247,11 @@ function ShortsMenu() {
                         {s.is_earning && <span className="ml-1 font-bold text-primary">{t("shorts.earningSuffix")}</span>}</p>
                     </div>
                   </Link>
-                )) : soundsFailed ? <p className="py-8 text-center text-sm text-red-300" data-testid="shorts-menu-sounds-error">{t("shorts.soundsError")}</p> : <p className="py-8 text-center text-sm text-white/40">{t("shorts.noSoundsYet")}</p>
+                )) : soundsFailed ? <p className="py-8 text-center text-sm text-red-300" data-testid="shorts-menu-sounds-error">{t("shorts.soundsError")}</p> : <p className="py-8 text-center text-sm text-white/50">{t("shorts.noSoundsYet")}</p>
               )}
             </div>
             <div data-min-stars="3" className="mt-3 border-t border-white/10 pt-3">
-              <p className="text-xs text-white/40">{t("shorts.menuNote")}</p>
+              <p className="text-xs text-white/50">{t("shorts.menuNote")}</p>
             </div>
           </div>
         </div>

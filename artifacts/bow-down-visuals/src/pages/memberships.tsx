@@ -240,7 +240,7 @@ function FanClubJoin({
               <div className="font-black text-lg">{tier.name}</div>
               <div className="text-primary font-bold">
                 {tier.priceCents === 0 ? t("memberships.free") : `${fmt$(price)}`}
-                {tier.priceCents > 0 && <span className="text-white/40 text-sm font-normal">/{period === "annual" ? "yr" : "mo"}</span>}
+                {tier.priceCents > 0 && <span className="text-white/50 text-sm font-normal">/{period === "annual" ? "yr" : "mo"}</span>}
               </div>
               {period === "annual" && tier.annualDiscountPct > 0 && (
                 <div className="text-xs text-emerald-300/80">{t("memberships.save")} {tier.annualDiscountPct}{t("memberships.vsMonthly")}</div>
@@ -876,7 +876,7 @@ export default function Memberships() {
                         <div className="flex items-center justify-between gap-3">
                           <div>
                             <div className="font-bold text-sm">{m.tierName ?? t("memberships.membership")}{m.isGift && <span className="ml-2 text-xs text-primary">{t("memberships.giftedToYou")}</span>}</div>
-                            <div className="text-xs text-white/40">
+                            <div className="text-xs text-white/50">
                               {fmt$(m.priceDollars)} · {m.billingPeriod} {t("memberships.memberSince")} {new Date(m.joinedAt).toLocaleDateString()}
                               {m.status === "trialing" && m.trialEndsAt && <> {t("memberships.trialEnds")} {new Date(m.trialEndsAt).toLocaleDateString()}</>}
                               {m.status !== "trialing" && m.status !== "past_due" && m.status !== "paused" && m.currentPeriodEnd && <> · {m.status === "expired" ? "ended" : "renews"} {new Date(m.currentPeriodEnd).toLocaleDateString()}</>}
@@ -1002,7 +1002,7 @@ export default function Memberships() {
                   </div>
                 ) : null}
                 {user && mine && (
-                  <p className="mt-3 text-xs text-white/40"> {t("memberships.fansJoinYourClubAt")} <span className="text-primary/80">/memberships?creator={user.id}</span> {t("memberships.shareThatLinkAnywhere")} </p>
+                  <p className="mt-3 text-xs text-white/50"> {t("memberships.fansJoinYourClubAt")} <span className="text-primary/80">/memberships?creator={user.id}</span> {t("memberships.shareThatLinkAnywhere")} </p>
                 )}
               </section>
             )}
@@ -1025,25 +1025,25 @@ export default function Memberships() {
                 </h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className={CARD}>
-                    <div className="text-xs uppercase tracking-widest text-white/40 mb-1">{t("memberships.activeMembers")}</div>
+                    <div className="text-xs uppercase tracking-widest text-white/50 mb-1">{t("memberships.activeMembers")}</div>
                     <div className="text-3xl font-black text-primary">{dashboard.activeMembers}</div>
                   </div>
                   <div className={CARD}>
-                    <div className="text-xs uppercase tracking-widest text-white/40 mb-1">{t("memberships.monthlyRevenue")}</div>
+                    <div className="text-xs uppercase tracking-widest text-white/50 mb-1">{t("memberships.monthlyRevenue")}</div>
                     <div className="text-3xl font-black">{fmt$(dashboard.mrrDollars)}</div>
-                    <div className="text-xs text-white/40 mt-1 flex items-center gap-1">
+                    <div className="text-xs text-white/50 mt-1 flex items-center gap-1">
                       <BadgePercent className="h-3 w-3" />
                       {t("memberships.afterFee", { amount: fmt$(dashboard.netMrrCents / 100) })}
                     </div>
                   </div>
                   <div className={CARD}>
-                    <div className="text-xs uppercase tracking-widest text-white/40 mb-1">{t("memberships.churn")}</div>
+                    <div className="text-xs uppercase tracking-widest text-white/50 mb-1">{t("memberships.churn")}</div>
                     <div className="text-3xl font-black flex items-center gap-2">
                       <TrendingDown className="h-6 w-6 text-amber-400" />{dashboard.churnPct}%
                     </div>
                   </div>
                   <div className={CARD}>
-                    <div className="text-xs uppercase tracking-widest text-white/40 mb-1">{t("memberships.pastDue")}</div>
+                    <div className="text-xs uppercase tracking-widest text-white/50 mb-1">{t("memberships.pastDue")}</div>
                     <div className="text-3xl font-black text-amber-400">{dashboard.pastDueMembers}</div>
                   </div>
                 </div>
@@ -1090,8 +1090,8 @@ export default function Memberships() {
                     {recovery.members.map(({ member: m, recovery: r }) => (
                       <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-1 border-b border-white/5 last:border-0">
                         <div>
-                          <div className="font-bold text-sm">{m.fanLabel} <span className="text-white/40 font-normal">· {m.tierName ?? t("memberships.unknownTier")}</span></div>
-                          <div className="text-xs text-white/40">
+                          <div className="font-bold text-sm">{m.fanLabel} <span className="text-white/50 font-normal">· {m.tierName ?? t("memberships.unknownTier")}</span></div>
+                          <div className="text-xs text-white/50">
                             {r.pastDueSince && <>{t("memberships.paymentFailed2")} {new Date(r.pastDueSince).toLocaleDateString()}</>}
                             {r.state === "in_grace" && r.graceEndsAt && <> {t("memberships.accessPauses")} {new Date(r.graceEndsAt).toLocaleDateString()}{r.daysLeft != null && <> ({r.daysLeft} {r.daysLeft === 1 ? "day" : "days"} {t("memberships.left2")}</>}</>}
                             {" "}{t("memberships.recoveryEmailsSent")} {r.stepsSent} {t("memberships.of")} {r.stepCount}
@@ -1144,7 +1144,7 @@ export default function Memberships() {
                       checked={trialEnabled}
                       onChange={(e) => setTrialEnabled(e.target.checked)}
                       className="h-4 w-4 accent-[#C9A84C]"
-                    /> {t("memberships.offer7DayFreeTrial")} <span className="text-xs text-white/40">{t("memberships.noChargeDuringTrial")}</span>
+                    /> {t("memberships.offer7DayFreeTrial")} <span className="text-xs text-white/50">{t("memberships.noChargeDuringTrial")}</span>
                   </label>
                   <label className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white/70 cursor-pointer">
                     <input
@@ -1152,7 +1152,7 @@ export default function Memberships() {
                       checked={pauseOfferEnabled}
                       onChange={(e) => setPauseOfferEnabled(e.target.checked)}
                       className="h-4 w-4 accent-[#C9A84C]"
-                    /> {t("memberships.letMembersPause13")} <span className="text-xs text-white/40">{t("memberships.restInsteadOfCancellingAccess")}</span>
+                    /> {t("memberships.letMembersPause13")} <span className="text-xs text-white/50">{t("memberships.restInsteadOfCancellingAccess")}</span>
                   </label>
                   <div>
                     <div className="relative">
@@ -1199,7 +1199,7 @@ export default function Memberships() {
                       <span key={i} className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs">
                         <Check className="h-3 w-3 text-primary" />{p}
                         <button onClick={() => setPerks(perks.filter((_, j) => j !== i))} aria-label={t("memberships.removePerk")}>
-                          <X className="h-3 w-3 text-white/40 hover:text-white" />
+                          <X className="h-3 w-3 text-white/50 hover:text-white" />
                         </button>
                       </span>
                     ))}
@@ -1233,7 +1233,7 @@ export default function Memberships() {
                               </span>
                             )}
                           </div>
-                          <div className="text-primary font-bold">{fmt$(tier.priceDollars)}<span className="text-white/40 text-sm font-normal">{t("memberships.perMonth")}</span></div>
+                          <div className="text-primary font-bold">{fmt$(tier.priceDollars)}<span className="text-white/50 text-sm font-normal">{t("memberships.perMonth")}</span></div>
                           {tier.annualDiscountPct > 0 && (
                             <div className="text-xs text-white/50">{fmt$(tier.annualPriceDollars)}{t("memberships.yrSave")} {tier.annualDiscountPct}%</div>
                           )}
@@ -1265,7 +1265,7 @@ export default function Memberships() {
                         </div>
                       </div>
                       {!tier.isActive && (
-                        <p className="text-xs text-white/40 mt-2">{t("memberships.tierPausedNote")}</p>
+                        <p className="text-xs text-white/50 mt-2">{t("memberships.tierPausedNote")}</p>
                       )}
                       {tier.description && <p className="text-sm text-white/50 mt-2">{tier.description}</p>}
                       <ul className="mt-3 space-y-1.5">
@@ -1321,7 +1321,7 @@ export default function Memberships() {
                     {suggestions.map((s, i) => (
                       <div key={i} className={`rounded-2xl border border-primary/20 p-5 ${isLight ? "bg-[#F7ECD2]/70" : "bg-black/40"}`}>
                         <div className="font-black">{s.name}</div>
-                        <div className="text-primary font-bold">{fmt$(s.priceDollars)}<span className="text-white/40 text-sm font-normal">{t("memberships.perMonth")}</span></div>
+                        <div className="text-primary font-bold">{fmt$(s.priceDollars)}<span className="text-white/50 text-sm font-normal">{t("memberships.perMonth")}</span></div>
                         <ul className="mt-2 space-y-1">
                           {s.perks.map((p, j) => (
                             <li key={j} className="text-xs text-white/60 flex gap-1.5">
@@ -1350,7 +1350,7 @@ export default function Memberships() {
                 <Users className="h-6 w-6 text-primary" /> {t("memberships.membersTitle")}
               </h2>
               <div className={CARD + " space-y-4"}>
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-white/50">
                   {t("memberships.membersNote")}
                 </p>
                 {membersError && sectionLoadError}
@@ -1386,7 +1386,7 @@ export default function Memberships() {
                       <div key={m.id} className="py-3 flex items-center justify-between gap-3">
                         <div>
                           <div className="font-bold text-sm">{m.fanLabel}</div>
-                          <div className="text-xs text-white/40">
+                          <div className="text-xs text-white/50">
                             {t("memberships.memberMeta", { tier: m.tierName, price: fmt$(m.priceDollars), date: new Date(m.joinedAt).toLocaleDateString() })}
                             {m.isGift && <span className="ml-1 text-primary/80">{t("memberships.gifted")}</span>}
                             {m.status === "trialing" && m.trialEndsAt && (
@@ -1422,7 +1422,7 @@ export default function Memberships() {
                     ))}
                   </div>
                 ) : !membersError ? (
-                  <p className="text-sm text-white/40">{t("memberships.noMembers")}</p>
+                  <p className="text-sm text-white/50">{t("memberships.noMembers")}</p>
                 ) : null}
               </div>
             </section>

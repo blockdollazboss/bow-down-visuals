@@ -54,7 +54,7 @@ function roleBadgeClass(role: string) {
     case "owner": return "border-primary/50 bg-primary/15 text-primary";
     case "manager": return "border-amber-500/40 bg-amber-500/10 text-amber-300";
     case "collaborator": return "border-white/20 bg-white/5 text-white/70";
-    default: return "border-white/10 bg-white/[0.03] text-white/40";
+    default: return "border-white/10 bg-white/[0.03] text-white/50";
   }
 }
 
@@ -230,7 +230,7 @@ export function TeamSeats() {
         </div>
         <div>
           <h2 className="text-xl font-bold tracking-tight">{t("settings.teamTitle")}</h2>
-          <p className="text-white/40 text-sm">{t("settings.teamSubtitle")}</p>
+          <p className="text-white/50 text-sm">{t("settings.teamSubtitle")}</p>
         </div>
         <span className="ml-auto rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
           {t("settings.teamFreeBadge")}
@@ -339,7 +339,7 @@ export function TeamSeats() {
       {/* Seat list */}
       <div className="space-y-2">
         {loading && (
-          <div className="flex items-center justify-center py-8 text-white/40">
+          <div className="flex items-center justify-center py-8 text-white/50">
             <Loader2 className="h-5 w-5 animate-spin mr-2" />
             {t("settings.teamLoading")}
           </div>
@@ -353,7 +353,7 @@ export function TeamSeats() {
           </div>
         )}
         {!loading && !loadError && seats.length === 0 && (
-          <p className="text-sm text-white/40 py-4 text-center">{t("settings.teamEmpty")}</p>
+          <p className="text-sm text-white/50 py-4 text-center">{t("settings.teamEmpty")}</p>
         )}
         {!loading &&
           !loadError &&
@@ -366,8 +366,8 @@ export function TeamSeats() {
                 <div className="font-semibold text-sm truncate">
                   {seat.displayName || seat.email}
                 </div>
-                {seat.displayName && <div className="text-xs text-white/40 truncate">{seat.email}</div>}
-                <div className="text-xs text-white/40 mt-0.5">
+                {seat.displayName && <div className="text-xs text-white/50 truncate">{seat.email}</div>}
+                <div className="text-xs text-white/50 mt-0.5">
                   {seat.status === "invited" ? (
                     <span className="text-amber-300/80">{t("settings.teamStatusInvited")}</span>
                   ) : (
@@ -393,7 +393,7 @@ export function TeamSeats() {
                 size="sm"
                 onClick={() => revoke(seat)}
                 disabled={revokingId === seat.id}
-                className="text-white/40 hover:text-red-300 hover:bg-red-500/10"
+                className="text-white/50 hover:text-red-300 hover:bg-red-500/10"
               >
                 {revokingId === seat.id ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -408,7 +408,7 @@ export function TeamSeats() {
           ))}
       </div>
 
-      <div className="flex items-start gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs text-white/40">
+      <div className="flex items-start gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs text-white/50">
         <ShieldCheck className="h-4 w-4 shrink-0 text-primary/70 mt-0.5" />
         <span>{t("settings.teamAuthGapNote")}</span>
       </div>

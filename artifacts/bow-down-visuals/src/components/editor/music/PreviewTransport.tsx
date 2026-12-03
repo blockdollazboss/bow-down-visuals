@@ -46,7 +46,7 @@ export function PreviewTransport({
         </span>
       </div>
 
-      <p className="text-[11px] text-white/40 leading-relaxed"> {t("previewTransport.thisIsBrowserPreviewFor")} </p>
+      <p className="text-[11px] text-white/50 leading-relaxed"> {t("previewTransport.thisIsBrowserPreviewFor")} </p>
 
       <div className="flex items-center gap-2">
         <button
@@ -64,7 +64,7 @@ export function PreviewTransport({
           onClick={() => preview.stop()}
           disabled={!hasStems || playState === "stopped"}
           data-testid="btn-preview-stop"
-          className="h-10 w-10 flex items-center justify-center rounded-lg border border-white/12 bg-white/[0.03] text-white/70 hover:text-white hover:bg-white/[0.06] transition-colors disabled:opacity-30"
+          className="h-10 w-10 flex items-center justify-center rounded-lg border border-white/12 bg-white/[0.03] text-white/70 hover:text-white hover:bg-white/[0.06] transition-colors disabled:opacity-50"
           aria-label={t("previewTransport.stop")}
           title={t("previewTransport.stop")}
         >
@@ -92,7 +92,7 @@ export function PreviewTransport({
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-white/85">{t("previewTransport.hearTrueRender")}</p>
-            <p className="text-[11px] text-white/40 leading-relaxed"> {t("previewTransport.rendersReal12sClipThrough")} </p>
+            <p className="text-[11px] text-white/50 leading-relaxed"> {t("previewTransport.rendersReal12sClipThrough")} </p>
           </div>
           <button
             type="button"
@@ -117,7 +117,7 @@ export function PreviewTransport({
           <div className="space-y-2 rounded-lg border border-primary/25 bg-primary/[0.05] p-2.5" data-testid="true-preview-result">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/20 text-[10px] font-black uppercase tracking-wide text-primary"> {t("previewTransport.trueRender")} </span>
-              <span className="text-[10px] text-white/40">{renderedPreview.seconds}{t("previewTransport.sClipOfActualExport")}</span>
+              <span className="text-[10px] text-white/50">{renderedPreview.seconds}{t("previewTransport.sClipOfActualExport")}</span>
             </div>
             <audio controls src={renderedPreview.url} className="w-full" data-testid="true-preview-audio" />
             {renderedPreview.warnings.length > 0 && (

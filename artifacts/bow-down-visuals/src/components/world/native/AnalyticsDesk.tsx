@@ -116,7 +116,7 @@ function mutedCls(isLight: boolean): string {
   return isLight ? "text-[#6B5B36]" : "text-white/55";
 }
 function faintCls(isLight: boolean): string {
-  return isLight ? "text-[#6B5B36]/80" : "text-white/40";
+  return isLight ? "text-[#6B5B36]/80" : "text-white/50";
 }
 
 function goldButtonCls(disabled: boolean): string {

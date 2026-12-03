@@ -74,7 +74,7 @@ export function ViralSpikeKitPanel() {
 
   const cardClass = `rounded-2xl border p-6 md:p-8 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-white/[0.05] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-white/[0.05] to-[#0d0a04]"}`;
   const headingClass = `text-base font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`;
-  const subClass = `mt-0.5 text-xs ${isLight ? "text-[#5c5138]" : "text-white/40"}`;
+  const subClass = `mt-0.5 text-xs ${isLight ? "text-[#5c5138]" : "text-white/50"}`;
 
   return (
     <section className={cardClass} data-testid="viral-spike-kit-panel">
@@ -101,7 +101,7 @@ export function ViralSpikeKitPanel() {
           </button>
         </div>
       ) : result === null ? (
-        <p className={`mt-4 text-sm ${isLight ? "text-[#5c5138]" : "text-white/45"}`}>
+        <p className={`mt-4 text-sm ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>
           {t("promote.viralSpike.loading")}
         </p>
       ) : result.status === "disabled" ? (
@@ -109,7 +109,7 @@ export function ViralSpikeKitPanel() {
           <p className={`text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
             {t("promote.viralSpike.disabledTitle")}
           </p>
-          <p className={`mt-1 text-xs leading-relaxed ${isLight ? "text-[#5c5138]" : "text-white/40"}`}>
+          <p className={`mt-1 text-xs leading-relaxed ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>
             {t("promote.viralSpike.disabledDesc")}
           </p>
           <Link
@@ -130,7 +130,7 @@ export function ViralSpikeKitPanel() {
                   : "promote.viralSpike.quietTitle",
             )}
           </p>
-          <p className={`mt-1 text-xs leading-relaxed ${isLight ? "text-[#5c5138]" : "text-white/40"}`}>
+          <p className={`mt-1 text-xs leading-relaxed ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>
             {t(
               result.sampled === 0
                 ? "promote.viralSpike.noContentDesc"
@@ -168,7 +168,7 @@ export function ViralSpikeKitPanel() {
                           <span className={`block text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
                             {step.title}
                           </span>
-                          <span className={`block text-xs leading-relaxed ${isLight ? "text-[#5c5138]" : "text-white/45"}`}>
+                          <span className={`block text-xs leading-relaxed ${isLight ? "text-[#5c5138]" : "text-white/50"}`}>
                             {step.detail} · {step.tool}
                           </span>
                         </span>

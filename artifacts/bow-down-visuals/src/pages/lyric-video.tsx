@@ -315,7 +315,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
               <span className="text-sm font-semibold">
                 {audioFile ? audioFile.name : t("lyricVideo.uploadAudio")}
               </span>
-              <span className="text-xs text-white/40">{t("lyricVideo.dragDropHint")}</span>
+              <span className="text-xs text-white/50">{t("lyricVideo.dragDropHint")}</span>
               <input
                 type="file"
                 accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac"
@@ -337,7 +337,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
                 <ListMusic className="h-4 w-4 text-primary" /> {t("lyricVideo.fromLibrary")}
               </div>
               {songsLoading ? (
-                <div className="flex items-center gap-2 text-xs text-white/40">
+                <div className="flex items-center gap-2 text-xs text-white/50">
                   <Loader2 className="h-4 w-4 animate-spin" /> {t("lyricVideo.loadingSongs")}
                 </div>
               ) : songsError ? (
@@ -353,7 +353,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
                   </button>
                 </div>
               ) : songs.length === 0 ? (
-                <p className="text-xs text-white/40">{t("lyricVideo.noSongs")}</p>
+                <p className="text-xs text-white/50">{t("lyricVideo.noSongs")}</p>
               ) : (
                 <select aria-label="Song"
                   value={selectedSongId}
@@ -394,7 +394,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
             {aligning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             {aligning ? t("lyricVideo.listening") : t("lyricVideo.alignLyrics", { credits: ALIGN_CREDITS })}
           </button>
-          <p className="mt-2 text-xs text-white/40">
+          <p className="mt-2 text-xs text-white/50">
             {t("lyricVideo.alignHint")}
           </p>
         </section>
@@ -404,7 +404,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
           <section id="lyric-timing" data-min-stars="3" className={`mb-6 rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <h2 className="mb-2 flex items-center gap-2 text-lg font-bold">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/20 text-xs font-black text-primary">3</span>
-              {t("lyricVideo.step3Title")} <span className="text-xs font-normal text-white/40">{t("lyricVideo.freeBadge")}</span>
+              {t("lyricVideo.step3Title")} <span className="text-xs font-normal text-white/50">{t("lyricVideo.freeBadge")}</span>
             </h2>
             {matchPct != null && (
               <p className="mb-4 text-sm text-white/55">
@@ -510,7 +510,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
                       {style === key && <Check className="h-3.5 w-3.5 text-primary" />}
                       {STYLE_META[key].label}
                     </div>
-                    <div className="mt-0.5 text-[11px] leading-snug text-white/45">{STYLE_META[key].blurb}</div>
+                    <div className="mt-0.5 text-[11px] leading-snug text-white/50">{STYLE_META[key].blurb}</div>
                   </div>
                 </button>
               ))}
@@ -543,7 +543,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
               {rendering ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
               {rendering ? t("lyricVideo.rendering") : t("lyricVideo.renderButton", { credits: RENDER_CREDITS })}
             </button>
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-white/40">
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-white/50">
               <SlidersHorizontal className="h-3.5 w-3.5" />
               {t("lyricVideo.renderHint")}
             </p>
@@ -597,7 +597,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
         )}
 
         {!user && (
-          <p className="text-center text-sm text-white/40">
+          <p className="text-center text-sm text-white/50">
             <Type className="mr-1 inline h-4 w-4" /> {t("lyricVideo.signInPrompt")}
           </p>
         )}

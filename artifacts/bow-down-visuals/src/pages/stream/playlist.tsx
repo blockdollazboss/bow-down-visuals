@@ -341,7 +341,7 @@ export default function StreamPlaylistPage() {
         )}
         <div className="min-w-0 flex-1">
           <p className={`text-sm truncate ${isCurrentAudio ? "text-[#e8c86a] font-semibold" : "text-white/85"}`}>{item.title}</p>
-          <p className="text-xs text-white/40 flex items-center gap-2">
+          <p className="text-xs text-white/50 flex items-center gap-2">
             {item.kind === "video" ? (
               <><Clapperboard className="h-3 w-3" /> {t("playlist.rowVideoViews", { count: formatCount(item.plays) })}</>
             ) : (
@@ -352,7 +352,7 @@ export default function StreamPlaylistPage() {
               <span className="rounded-full bg-[#e8c86a] text-black px-1.5 py-px text-[10px] font-bold uppercase tracking-wide">{t("paidSeries.freePreviewBadge")}</span>
             )}
             {item.locked && (
-              <span className="inline-flex items-center gap-1 text-white/40"><Lock className="h-3 w-3" /> {t("paidSeries.lockedWord")}</span>
+              <span className="inline-flex items-center gap-1 text-white/50"><Lock className="h-3 w-3" /> {t("paidSeries.lockedWord")}</span>
             )}
           </p>
         </div>
@@ -400,7 +400,7 @@ export default function StreamPlaylistPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <p className="text-white/40">{t("playlist.loading")}</p>
+        <p className="text-white/50">{t("playlist.loading")}</p>
       </div>
     );
   }
@@ -411,7 +411,7 @@ export default function StreamPlaylistPage() {
         <div className="text-center max-w-sm">
           <ListMusic className="h-12 w-12 text-[#e8c86a]/40 mx-auto mb-4" />
           <p className="text-xl font-bold mb-2">{t("playlist.notFoundTitle")}</p>
-          <p className="text-white/40 text-sm mb-6">{t("playlist.notFoundBody")}</p>
+          <p className="text-white/50 text-sm mb-6">{t("playlist.notFoundBody")}</p>
           <Link href="/showcase"><span className="text-[#e8c86a] underline text-sm">{t("playlist.backToShowcase")}</span></Link>
         </div>
       </div>
@@ -433,7 +433,7 @@ export default function StreamPlaylistPage() {
     <div className="min-h-screen bg-black text-white">
       <JsonLd data={jsonLd} />
       <div className="mx-auto max-w-4xl px-4 md:px-6 py-8">
-        <Link href="/showcase" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-[#e8c86a] mb-6">
+        <Link href="/showcase" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-[#e8c86a] mb-6">
           <ArrowLeft className="h-4 w-4" /> {t("playlist.back")}
         </Link>
 
@@ -454,7 +454,7 @@ export default function StreamPlaylistPage() {
                 {isSeries ? t("paidSeries.kindSeries") : t("playlist.kindPlaylist")}
               </span>
               {!playlist.is_public && (
-                <span className="text-xs text-white/40 border border-white/15 rounded-full px-2 py-0.5">{t("playlist.privateBadge")}</span>
+                <span className="text-xs text-white/50 border border-white/15 rounded-full px-2 py-0.5">{t("playlist.privateBadge")}</span>
               )}
               {isPaidSeries && seriesPrice && (
                 <span className="text-xs font-bold text-black bg-[#e8c86a] rounded-full px-2 py-0.5">{t("paidSeries.priceUnlockBadge", { price: seriesPrice })}</span>
@@ -462,7 +462,7 @@ export default function StreamPlaylistPage() {
             </div>
             <h1 className="text-3xl md:text-4xl font-black leading-tight">{playlist.title}</h1>
             {playlist.description && <p className="mt-2 text-white/55 text-sm leading-relaxed">{playlist.description}</p>}
-            <p className="mt-3 text-sm text-white/45">
+            <p className="mt-3 text-sm text-white/50">
               {t("playlist.byWord")} {owner?.slug ? (
                 <Link href={`/artist/${owner.slug}`} className="text-[#e8c86a] hover:underline font-semibold">{ownerName}</Link>
               ) : (
@@ -495,7 +495,7 @@ export default function StreamPlaylistPage() {
                 }`}
               >
                 {following ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
-                {following ? t("playlist.following") : t("playlist.follow")} <span className="text-white/40">({formatCount(followers)})</span>
+                {following ? t("playlist.following") : t("playlist.follow")} <span className="text-white/50">({formatCount(followers)})</span>
               </button>
               <div className="relative">
                 <button aria-expanded={shareOpen}
@@ -534,7 +534,7 @@ export default function StreamPlaylistPage() {
               </p>
             )}
             {audioItems.length === 0 && items.length > 0 && (
-              <p className="mt-3 text-xs text-white/40">
+              <p className="mt-3 text-xs text-white/50">
                 {t("playlist.allVideoNote")}
               </p>
             )}
@@ -555,9 +555,9 @@ export default function StreamPlaylistPage() {
 
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               <label className="block">
-                <span className="text-xs font-bold uppercase tracking-wider text-white/40">{t("paidSeries.priceLabel")}</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-white/50">{t("paidSeries.priceLabel")}</span>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <span className="text-white/40">$</span>
+                  <span className="text-white/50">$</span>
                   <input
                     value={priceDollars}
                     onChange={(e) => setPriceDollars(e.target.value)}
@@ -571,7 +571,7 @@ export default function StreamPlaylistPage() {
                 </span>
               </label>
               <label className="block">
-                <span className="text-xs font-bold uppercase tracking-wider text-white/40">{t("paidSeries.previewLabel")}</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-white/50">{t("paidSeries.previewLabel")}</span>
                 <select
                   value={previewKey}
                   onChange={(e) => setPreviewKey(e.target.value)}
@@ -609,13 +609,13 @@ export default function StreamPlaylistPage() {
 
             {assistDraft && (
               <div className="mt-5 space-y-5 rounded-xl border border-white/10 bg-black/30 p-4">
-                <p className="text-xs text-white/45">{assistDraft.note}</p>
+                <p className="text-xs text-white/50">{assistDraft.note}</p>
                 <p className="text-xs text-white/55">
                   <span className="font-bold text-white/75">{t("paidSeries.priceReadLabel")}</span>{" "}
                   {t("paidSeries.priceReadRange", { low: `$${(assistDraft.price_advice.low_cents / 100).toFixed(2)}`, high: `$${(assistDraft.price_advice.high_cents / 100).toFixed(2)}`, smart: `$${(assistDraft.price_advice.smart_cents / 100).toFixed(2)}` })} {assistDraft.price_advice.label}
                 </p>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-white/40">{t("paidSeries.suggestedOrder")}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-white/50">{t("paidSeries.suggestedOrder")}</p>
                   <ol className="mt-2 space-y-1 text-sm text-white/75">
                     {assistDraft.suggested_order.map((k, i) => (
                       <li key={k} className="flex gap-2">
@@ -632,7 +632,7 @@ export default function StreamPlaylistPage() {
                   </button>
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-white/40">{t("paidSeries.salesCopyDraft")}</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-white/50">{t("paidSeries.salesCopyDraft")}</p>
                   <p className="mt-2 text-sm font-bold text-white/90">{assistDraft.sales_copy.headline}</p>
                   <p className="mt-1 text-sm text-white/60 leading-relaxed">{assistDraft.sales_copy.description}</p>
                   <div className="mt-2 flex gap-2">
@@ -654,7 +654,7 @@ export default function StreamPlaylistPage() {
                 </div>
                 {assistDraft.trailer_shot_list.length > 0 && (
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-white/40">{t("paidSeries.trailerShotList")}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-white/50">{t("paidSeries.trailerShotList")}</p>
                     <ul className="mt-2 space-y-1.5 text-sm text-white/70">
                       {assistDraft.trailer_shot_list.map((s, i) => (
                         <li key={i} className="flex gap-2">
@@ -674,10 +674,10 @@ export default function StreamPlaylistPage() {
             <div className="mt-6 border-t border-white/10 pt-5">
               <h3 className="text-sm font-bold text-white/85">
                 {t("paidSeries.buyerListTitle")}
-                {buyerTotals && <span className="ml-2 text-white/40 font-normal">{t("paidSeries.buyerTotals", { buyers: buyerTotals.buyers, gross: buyerTotals.gross })}</span>}
+                {buyerTotals && <span className="ml-2 text-white/50 font-normal">{t("paidSeries.buyerTotals", { buyers: buyerTotals.buyers, gross: buyerTotals.gross })}</span>}
               </h3>
               {buyers.length === 0 ? (
-                <p className="mt-2 text-sm text-white/45">
+                <p className="mt-2 text-sm text-white/50">
                   {t("paidSeries.noSalesYet")}
                 </p>
               ) : (
@@ -715,7 +715,7 @@ export default function StreamPlaylistPage() {
             <div className={`rounded-2xl border border-dashed px-6 py-12 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
               <ListMusic className="h-10 w-10 text-[#e8c86a]/40 mx-auto mb-3" />
               <p className="text-white/70 font-semibold">{t("playlist.emptyTitle")}</p>
-              <p className="text-sm text-white/40 mt-1">{t("playlist.emptyBody")}</p>
+              <p className="text-sm text-white/50 mt-1">{t("playlist.emptyBody")}</p>
               <p className="text-xs text-white/50 mt-3">{t("playlist.emptyYours")} <Link href="/publish"><span className="text-[#e8c86a] hover:underline">{t("playlist.uploadFirstDrop")}</span></Link></p>
             </div>
           ) : seasons ? (

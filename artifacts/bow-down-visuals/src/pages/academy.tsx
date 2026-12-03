@@ -384,7 +384,7 @@ function AcademyMain() {
  {t("academy.pathDescription")}
  </p>
 
- <p className="mb-2 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("academy.goalLabel")}</p>
+ <p className="mb-2 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("academy.goalLabel")}</p>
  <input aria-label={t("academy.goalPlaceholder")}
  value={goals}
  onChange={(e) => setGoals(e.target.value)}
@@ -395,7 +395,7 @@ function AcademyMain() {
 
  <div className="mt-5 grid gap-5 sm:grid-cols-2">
  <div>
- <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("academy.nicheLabel")}</p>
+ <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("academy.nicheLabel")}</p>
  <input aria-label={t("academy.nichePlaceholder")}
  value={niche}
  onChange={(e) => setNiche(e.target.value)}
@@ -405,7 +405,7 @@ function AcademyMain() {
  />
  </div>
  <div data-min-stars="3">
- <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("academy.hoursLabel")}</p>
+ <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("academy.hoursLabel")}</p>
  <input aria-label={t("academy.hoursPlaceholder")}
  value={hours}
  onChange={(e) => setHours(e.target.value.replace(/[^0-9]/g, "").slice(0, 2))}
@@ -416,7 +416,7 @@ function AcademyMain() {
  </div>
  </div>
 
- <p data-min-stars="2" className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("academy.levelLabel")}</p>
+ <p data-min-stars="2" className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("academy.levelLabel")}</p>
  <div data-min-stars="2" className="grid gap-2.5 sm:grid-cols-3">
  {LEVEL_OPTS.map((l) => {
  const selected = level === l.key;
@@ -437,7 +437,7 @@ function AcademyMain() {
  })}
  </div>
 
- <p className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("academy.platformsLabel")}</p>
+ <p className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("academy.platformsLabel")}</p>
  <div className="flex flex-wrap gap-2">
  {PLATFORM_OPTS.map((p) => {
  const selected = platforms.includes(p.key);
@@ -524,7 +524,7 @@ function AcademyMain() {
  <div className="grid gap-2.5 sm:grid-cols-2">
  {learningPath.weeklyPlan.map((w, i) => (
  <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
- <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("academy.week", { n: i + 1 })}</p>
+ <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("academy.week", { n: i + 1 })}</p>
  <p className="mt-1 text-sm leading-relaxed text-white/85">{w}</p>
  </div>
  ))}
@@ -594,7 +594,7 @@ function AcademyMain() {
  style={{ width: `${pct}%` }}
  />
  </div>
- <p className="mt-1.5 text-[11px] text-white/40">
+ <p className="mt-1.5 text-[11px] text-white/50">
  {t("academy.lessonsComplete", { done: prog.done, total: prog.total })}
  </p>
  </div>
@@ -716,7 +716,7 @@ function CourseDetail(props: CourseDetailProps) {
  <span className="text-white/50">{String(i + 1).padStart(2, "0")}</span>
  {lesson.title}
  </p>
- <p className="mt-0.5 truncate text-sm text-white/45">{lesson.summary}</p>
+ <p className="mt-0.5 truncate text-sm text-white/50">{lesson.summary}</p>
  </button>
  <span className="hidden shrink-0 text-[11px] text-white/50 sm:block">{t("academy.lessonMinutes", { minutes: lesson.minutes })}</span>
  <button
@@ -748,7 +748,7 @@ function CourseDetail(props: CourseDetailProps) {
  ))}
  {activeLesson.takeaways.length > 0 && (
  <div className={`mt-6 rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
- <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
  <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" /> {t("academy.keyTakeaways")}
  </p>
  <ul className="mt-2.5 space-y-1.5">
@@ -772,7 +772,7 @@ function CourseDetail(props: CourseDetailProps) {
  <div className="mt-5 flex items-center justify-between">
  <button
  onClick={onCloseLesson}
- className="text-sm font-semibold text-white/40 transition hover:text-white"
+ className="text-sm font-semibold text-white/50 transition hover:text-white"
  >
  {t("academy.closeLesson")}
  </button>
@@ -827,7 +827,7 @@ function CourseDetail(props: CourseDetailProps) {
  </div>
  ))}
  {coachLoading && (
- <p className="flex items-center gap-2 text-sm text-white/40">
+ <p className="flex items-center gap-2 text-sm text-white/50">
  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t("academy.coachThinking")}
  </p>
  )}
@@ -857,7 +857,7 @@ function CourseDetail(props: CourseDetailProps) {
  </button>
  </div>
  {!user && (
- <p className="mt-3 text-sm text-white/40">
+ <p className="mt-3 text-sm text-white/50">
  <Link href="/login" className="font-semibold text-primary hover:underline">{t("academy.signIn")}</Link>
  {" "}{t("academy.signInToAsk")}.
  </p>

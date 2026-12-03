@@ -132,7 +132,7 @@ export function DailyDropSlate() {
   if (state === "loading") {
     return (
       <section className={shell} data-testid="website-daily-drop-catalog">
-        <p className="text-sm text-white/45 font-medium">{t("retention.dropCatalog.loading")}</p>
+        <p className="text-sm text-white/50 font-medium">{t("retention.dropCatalog.loading")}</p>
       </section>
     );
   }
@@ -140,7 +140,7 @@ export function DailyDropSlate() {
     return (
       <section className={shell} data-testid="website-daily-drop-catalog">
         <h3 className="text-lg font-black text-white leading-tight">{t("retention.dropCatalog.failedTitle")}</h3>
-        <p className="text-xs md:text-sm text-white/45 mt-1 leading-relaxed">{t("retention.dropCatalog.failedBody")}</p>
+        <p className="text-xs md:text-sm text-white/50 mt-1 leading-relaxed">{t("retention.dropCatalog.failedBody")}</p>
         <button
           type="button"
           onClick={() => void load()}
@@ -179,7 +179,7 @@ export function DailyDropSlate() {
         <h4 className="text-base font-black text-white leading-tight">
           {t(`retention.drops.${entry.key}.title`)}
         </h4>
-        <p className="text-xs text-white/45 mt-0.5 leading-relaxed max-w-xl">
+        <p className="text-xs text-white/50 mt-0.5 leading-relaxed max-w-xl">
           {t(`retention.drops.${entry.key}.description`)}
         </p>
       </div>
@@ -222,11 +222,11 @@ export function DailyDropSlate() {
       <h3 className="text-lg md:text-xl font-black text-white leading-tight">
         {t("retention.dropCatalog.title")}
       </h3>
-      <p className="text-xs md:text-sm text-white/45 mt-1 leading-relaxed max-w-2xl">
+      <p className="text-xs md:text-sm text-white/50 mt-1 leading-relaxed max-w-2xl">
         {t("retention.dropCatalog.blurb")}
       </p>
       {active.length === 0 ? (
-        <p className="text-sm text-white/45 font-medium mt-4">
+        <p className="text-sm text-white/50 font-medium mt-4">
           {t(catalog.drops.length === 0 ? "retention.dropCatalog.emptyAll" : "retention.dropCatalog.emptyArchived")}
         </p>
       ) : (

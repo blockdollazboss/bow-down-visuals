@@ -78,7 +78,7 @@ function SliderRow({
         style={{ accentColor: "#C9A84C" }}
         data-testid={`pro-slider-${label.toLowerCase().replace(/\s+/g, "-")}`}
       />
-      <span className="text-[10px] font-mono text-white/40 w-10 text-right shrink-0">
+      <span className="text-[10px] font-mono text-white/50 w-10 text-right shrink-0">
         {value > 0 ? `+${value}` : value}
       </span>
     </div>
@@ -305,7 +305,7 @@ export function ProToolsSection({
   if (!activeScene) {
     return (
       <EditorCard title={t("proToolsSection.cardProToolsTitle")} subtitle={t("proToolsSection.cardProToolsSubtitle")} icon={<SlidersHorizontal className="h-4 w-4" />}>
-        <p className="text-white/40 text-sm">{t("proToolsSection.emptyText")}</p>
+        <p className="text-white/50 text-sm">{t("proToolsSection.emptyText")}</p>
       </EditorCard>
     );
   }
@@ -330,7 +330,7 @@ export function ProToolsSection({
         {proToolsActive(pt) && (
           <button
             type="button" onClick={resetAll}
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white/40 hover:text-white/70 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white/50 hover:text-white/70 transition-colors"
             data-testid="pro-tools-reset"
           >
             <RefreshCw className="h-3.5 w-3.5" /> {t("proToolsSection.resetClip")}
@@ -366,7 +366,7 @@ export function ProToolsSection({
             data-testid="pro-look-input"
           />
           <div>
-            <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-2">{t("proToolsSection.gradePresetsLabel")}</p>
+            <p className="text-[11px] font-black text-white/50 uppercase tracking-widest mb-2">{t("proToolsSection.gradePresetsLabel")}</p>
             <div className="flex flex-wrap gap-1.5">
               {Object.keys(GRADE_PRESET_CORRECTIONS).map((name) => (
                 <Chip
@@ -531,7 +531,7 @@ export function ProToolsSection({
               })}
             </div>
             {pt.speedCurve && (
-              <p className="text-[11px] text-white/40 mt-1.5">
+              <p className="text-[11px] text-white/50 mt-1.5">
                 {t("proToolsSection.curveActiveNote")}
               </p>
             )}
@@ -547,7 +547,7 @@ export function ProToolsSection({
                   className="flex-1 h-1 cursor-pointer" style={{ accentColor: "#C9A84C" }}
                   data-testid="pro-speed-slider"
                 />
-                <span className="text-[10px] font-mono text-white/40 w-12 text-right">{pt.speed.toFixed(2)}×</span>
+                <span className="text-[10px] font-mono text-white/50 w-12 text-right">{pt.speed.toFixed(2)}×</span>
               </div>
               <label className="inline-flex items-center gap-2 text-xs font-bold text-white/60 cursor-pointer">
                 <input
@@ -567,7 +567,7 @@ export function ProToolsSection({
               {t("proToolsSection.slowMoHeading")}
               <span className="font-normal text-white/50">{t("proToolsSection.slowMoPrice")}</span>
             </p>
-            <p className="text-[11px] text-white/40 mb-2">
+            <p className="text-[11px] text-white/50 mb-2">
               {t("proToolsSection.slowMoBody", { factor: slowFactor })}
             </p>
             <div className="flex flex-wrap gap-1.5 mb-2">
@@ -654,7 +654,7 @@ export function ProToolsSection({
       >
         <div className="space-y-4">
           <div>
-            <p className="text-[11px] font-black text-white/40 uppercase tracking-widest mb-2">
+            <p className="text-[11px] font-black text-white/50 uppercase tracking-widest mb-2">
               {t("proToolsSection.smartReframeLabel")}
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -704,7 +704,7 @@ export function ProToolsSection({
                     className="flex-1 h-1 cursor-pointer" style={{ accentColor: "#C9A84C" }}
                     data-testid={`pro-crop-${k}`}
                   />
-                  <span className="text-[10px] font-mono text-white/40 w-10 text-right">
+                  <span className="text-[10px] font-mono text-white/50 w-10 text-right">
                     {Math.round(pt.crop[k] * 100)}%
                   </span>
                 </div>

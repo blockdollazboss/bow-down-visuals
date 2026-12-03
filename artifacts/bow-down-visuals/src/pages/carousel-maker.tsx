@@ -295,7 +295,7 @@ export default function CarouselMaker() {
                     Aa
                   </div>
                   <p className="text-sm font-bold">{t(tpl.nameKey)}</p>
-                  <p className="text-[11px] text-white/40 mt-1 line-clamp-2">{t(tpl.descKey)}</p>
+                  <p className="text-[11px] text-white/50 mt-1 line-clamp-2">{t(tpl.descKey)}</p>
                 </button>
               ))}
             </div>
@@ -375,7 +375,7 @@ export default function CarouselMaker() {
                   <div
                     key={s.id}
                     className={`shrink-0 w-16 h-16 rounded-xl border flex flex-col items-center justify-center text-[10px] font-bold cursor-pointer transition ${
-                      i === activeIdx ? "border-primary bg-primary/10 text-primary" : "border-white/10 bg-white/[0.03] text-white/40 hover:border-white/25"
+                      i === activeIdx ? "border-primary bg-primary/10 text-primary" : "border-white/10 bg-white/[0.03] text-white/50 hover:border-white/25"
                     }`}
                     onClick={() => setActiveIdx(i)}
                     role="button"
@@ -403,7 +403,7 @@ export default function CarouselMaker() {
                 {slides.length < 10 && (
                   <button
                     onClick={addSlide}
-                    className="shrink-0 w-16 h-16 rounded-xl border border-dashed border-white/15 text-white/40 hover:text-primary hover:border-primary/40 flex items-center justify-center"
+                    className="shrink-0 w-16 h-16 rounded-xl border border-dashed border-white/15 text-white/50 hover:text-primary hover:border-primary/40 flex items-center justify-center"
                     aria-label={t("carouselMaker.addSlide")}
                   >
                     <Plus className="h-5 w-5" />
@@ -604,7 +604,7 @@ function SlidePreview({ slide, bgStyle, accent, numberStyle, index, total, font,
           </span>
         )}
         {numberStyle === "corner" && (
-          <span className={`absolute top-4 right-5 text-xl font-serif font-bold ${isPaper ? "text-black/30" : ""}`} style={isPaper ? undefined : { color: accent }}>
+          <span className={`absolute top-4 right-5 text-xl font-serif font-bold ${isPaper ? "text-black/50" : ""}`} style={isPaper ? undefined : { color: accent }}>
             {String(index + 1).padStart(2, "0")}
           </span>
         )}

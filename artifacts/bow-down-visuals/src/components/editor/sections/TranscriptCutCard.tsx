@@ -387,7 +387,7 @@ export function TranscriptCutCard({
         icon={<FileText className="h-4 w-4" />}
         data-testid="pro-card-transcript"
       >
-        <p className="text-white/40 text-sm">{t("transcriptCutCard.emptyText")}</p>
+        <p className="text-white/50 text-sm">{t("transcriptCutCard.emptyText")}</p>
       </EditorCard>
     );
   }
@@ -432,7 +432,7 @@ export function TranscriptCutCard({
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-6 py-10 text-center">
             <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
             <p className="font-bold text-white">{t(ANALYZE_STAGE_LABELS[analyzeStage] ?? "transcriptCutCard.stageWorking")}</p>
-            <p className="text-sm text-white/40 mt-1">{t("transcriptCutCard.serverNote")}</p>
+            <p className="text-sm text-white/50 mt-1">{t("transcriptCutCard.serverNote")}</p>
           </div>
         )}
 
@@ -465,7 +465,7 @@ export function TranscriptCutCard({
                 <button
                   type="button"
                   onClick={() => { setDeleted(new Set()); setSilencesOn(new Set()); setAccepted(new Set()); }}
-                  className="text-[11px] font-bold text-white/45 hover:text-white/75"
+                  className="text-[11px] font-bold text-white/50 hover:text-white/75"
                   data-testid="transcript-clear-marks"
                 >
                   {t("transcriptCutCard.clearMarks")}
@@ -473,7 +473,7 @@ export function TranscriptCutCard({
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="text-[11px] font-bold text-white/45 hover:text-white/75"
+                  className="text-[11px] font-bold text-white/50 hover:text-white/75"
                   data-testid="transcript-start-over"
                 >
                   {t("transcriptCutCard.startOver")}
@@ -551,7 +551,7 @@ export function TranscriptCutCard({
                           ? "bg-red-500/25 text-red-200 line-through"
                           : suggested
                             ? "bg-sky-500/10 text-sky-200 border border-dashed border-sky-400/50 hover:text-white"
-                            : "bg-white/[0.06] text-white/45 hover:text-white/75"
+                            : "bg-white/[0.06] text-white/50 hover:text-white/75"
                       }`}
                       title={on ? t("transcriptCutCard.pauseTitleCut") : suggested ? t("transcriptCutCard.pauseTitleSuggested") : t("transcriptCutCard.pauseTitleDefault")}
                       data-testid={`tsilence-${item.cut.id}`}
@@ -601,7 +601,7 @@ export function TranscriptCutCard({
                   <Scissors className="h-4 w-4" />
                   {t("transcriptCutCard.renderBtn", { count: renderCuts.length, cutUnit: t(renderCuts.length === 1 ? "transcriptCutCard.cutSingular" : "transcriptCutCard.cutPlural") })}
                 </button>
-                <span className="inline-flex items-center gap-1.5 text-xs text-white/45">
+                <span className="inline-flex items-center gap-1.5 text-xs text-white/50">
                   <Clock3 className="h-3.5 w-3.5 text-[#C9A84C]" /> {t("transcriptCutCard.savesOnly", { time: fmtTime(timeSaved) })}
                 </span>
               </div>
@@ -613,7 +613,7 @@ export function TranscriptCutCard({
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-6 py-10 text-center">
             <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
             <p className="font-bold text-white">{t(RENDER_STAGE_LABELS[renderStage] ?? "transcriptCutCard.stageWorking")}</p>
-            <p className="text-sm text-white/40 mt-1">{t("transcriptCutCard.serverNote")}</p>
+            <p className="text-sm text-white/50 mt-1">{t("transcriptCutCard.serverNote")}</p>
           </div>
         )}
 

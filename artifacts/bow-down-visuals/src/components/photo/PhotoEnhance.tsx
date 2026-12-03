@@ -369,7 +369,7 @@ export function PhotoEnhance() {
                 {enhancing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
                 {t("photoEnhance.autopilotButton", { defaultValue: "✨ Enhance everything" })}
               </button>
-              <div className="mt-2 text-center text-xs text-white/40">
+              <div className="mt-2 text-center text-xs text-white/50">
                 {t("photoEnhance.costNote", {
                   defaultValue: "{{cost}} Visual Bucs per enhancement",
                   cost: PHOTO_ENHANCE_COST,
@@ -403,7 +403,7 @@ export function PhotoEnhance() {
                   );
                 })}
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-white/40">
+              <p className="mt-3 text-xs leading-relaxed text-white/50">
                 {t("photoEnhance.colorizeHint", {
                   defaultValue: "Colorize only applies to black-and-white photos. Restore repairs scratches, dust, and fading.",
                 })}
@@ -426,7 +426,7 @@ export function PhotoEnhance() {
                         <span className="font-semibold text-white/70">
                           {t(`photoEnhance.ops.${op}`, { defaultValue: op })}
                         </span>
-                        <span className="text-white/40">{strengths[op]}%</span>
+                        <span className="text-white/50">{strengths[op]}%</span>
                       </div>
                       <input
                         type="range"

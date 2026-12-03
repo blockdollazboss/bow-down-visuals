@@ -154,7 +154,7 @@ export default function SplitsEditor({
       <p className="flex items-center gap-2 text-sm font-bold text-white">
         <Users className="h-4 w-4 text-amber-300" /> {t("splits.title")}
       </p>
-      <p className="mt-1 text-[11px] leading-relaxed text-white/45">{t("splits.blurb")}</p>
+      <p className="mt-1 text-[11px] leading-relaxed text-white/50">{t("splits.blurb")}</p>
 
       {/* The owner row: identity locked, share derived. */}
       <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-amber-400/25 bg-amber-400/[0.04] px-3 py-2">
@@ -162,10 +162,10 @@ export default function SplitsEditor({
           <span className="block truncate text-sm font-semibold text-white">
             {ownerName ?? t("splits.youOwner")}
           </span>
-          <span className="block text-[10px] text-white/40">{t("splits.autoNote")}</span>
+          <span className="block text-[10px] text-white/50">{t("splits.autoNote")}</span>
         </span>
         <span className="shrink-0 text-right">
-          <span className="block text-[10px] font-bold uppercase tracking-wide text-white/40">{t("splits.yourShare")}</span>
+          <span className="block text-[10px] font-bold uppercase tracking-wide text-white/50">{t("splits.yourShare")}</span>
           <span className={`text-base font-black ${validation.ok ? "text-amber-300" : "text-red-300"}`}>
             {Number.isInteger(ownerPct) ? ownerPct : ownerPct.toFixed(2)}%
           </span>
@@ -173,7 +173,7 @@ export default function SplitsEditor({
       </div>
 
       {drafts.length === 0 ? (
-        <p className="mt-3 text-xs text-white/40">{t("splits.noSplit")}</p>
+        <p className="mt-3 text-xs text-white/50">{t("splits.noSplit")}</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {drafts.map((d) => (
@@ -187,7 +187,7 @@ export default function SplitsEditor({
               )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-white">{d.name ?? t("splits.creatorFallback")}</span>
-                {d.slug && <span className="block truncate text-[10px] text-white/40">@{d.slug}</span>}
+                {d.slug && <span className="block truncate text-[10px] text-white/50">@{d.slug}</span>}
               </span>
               <label className="flex shrink-0 items-center gap-1.5">
                 <span className="sr-only">{t("splits.sharePctLabel")}</span>
@@ -207,7 +207,7 @@ export default function SplitsEditor({
                 disabled={disabled}
                 title={t("splits.remove")}
                 aria-label={t("splits.remove")}
-                className="shrink-0 rounded-full p-1.5 text-white/40 transition hover:bg-white/10 hover:text-red-300 disabled:opacity-50"
+                className="shrink-0 rounded-full p-1.5 text-white/50 transition hover:bg-white/10 hover:text-red-300 disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -260,7 +260,7 @@ export default function SplitsEditor({
               )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-white">{h.display_name}</span>
-                <span className="block truncate text-[10px] text-white/40">@{h.slug}</span>
+                <span className="block truncate text-[10px] text-white/50">@{h.slug}</span>
               </span>
               <button
                 type="button"

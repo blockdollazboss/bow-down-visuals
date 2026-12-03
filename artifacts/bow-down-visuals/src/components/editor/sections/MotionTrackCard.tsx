@@ -348,7 +348,7 @@ export function MotionTrackCard({
         subtitle={t("videoEditor.motionTrack.subtitle")}
         icon={<Crosshair className="h-4 w-4" />}
       >
-        <p className="text-white/40 text-sm">{t("videoEditor.motionTrack.noClip")}</p>
+        <p className="text-white/50 text-sm">{t("videoEditor.motionTrack.noClip")}</p>
       </EditorCard>
     );
   }
@@ -497,7 +497,7 @@ export function MotionTrackCard({
                   style={{ width: `${Math.min(100, Math.max(3, trackProgress))}%` }}
                 />
               </div>
-              <p className="text-[11px] text-white/40 mt-1.5">{trackStage || t("videoEditor.motionTrack.starting")} · {Math.round(trackProgress)}%</p>
+              <p className="text-[11px] text-white/50 mt-1.5">{trackStage || t("videoEditor.motionTrack.starting")} · {Math.round(trackProgress)}%</p>
             </div>
           )}
           {trackResult && !useManual && (
@@ -505,7 +505,7 @@ export function MotionTrackCard({
               <span className={`px-2 py-1 rounded-full font-black ${trackResult.lowConfidence ? "bg-amber-500/15 text-amber-300 border border-amber-500/30" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"}`}>
                 {t("videoEditor.motionTrack.confidence", { pct: Math.round(trackResult.avgConfidence * 100) })}
               </span>
-              <span className="text-white/40">{t("videoEditor.motionTrack.aiTrackedNote")}</span>
+              <span className="text-white/50">{t("videoEditor.motionTrack.aiTrackedNote")}</span>
             </div>
           )}
           {anchors.length > 0 && (

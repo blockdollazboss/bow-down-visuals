@@ -231,7 +231,7 @@ export default function QuestsWidget({
     return (
       <section className={`rounded-2xl border px-4 py-3 flex items-center gap-3 opacity-70 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
         <Target className="h-5 w-5 text-white/50 shrink-0" />
-        <span className="flex-1 text-xs font-bold text-white/40 uppercase tracking-wide">{t("retention.quests_title")}</span>
+        <span className="flex-1 text-xs font-bold text-white/50 uppercase tracking-wide">{t("retention.quests_title")}</span>
         {toggle}
       </section>
     );
@@ -283,7 +283,7 @@ export default function QuestsWidget({
               <div className="flex items-center gap-2 px-1">
                 <Sun className="h-4 w-4 text-amber-300 shrink-0" />
                 <p className="text-[11px] font-black uppercase tracking-wide text-amber-200">Today&rsquo;s Trio</p>
-                <span className="text-[10px] font-bold text-white/40">Fresh at the day-turn · claims draw from this week&rsquo;s quest pool</span>
+                <span className="text-[10px] font-bold text-white/50">Fresh at the day-turn · claims draw from this week&rsquo;s quest pool</span>
                 <span className="ml-auto text-[10px] font-black uppercase tracking-wide text-amber-300/80 shrink-0">
                   {daily.marksTotal.toLocaleString("en-US")} marks banked
                 </span>
@@ -311,13 +311,13 @@ export default function QuestsWidget({
                         <p className="text-[13px] font-black text-white truncate">{q.name}</p>
                         <span className="text-[11px] font-bold text-amber-300/90 shrink-0">{q.reward} VB + {q.marks} marks</span>
                       </div>
-                      <p className="text-[11px] text-white/45 truncate">{meta ? t(meta.descKey) : ""}</p>
+                      <p className="text-[11px] text-white/50 truncate">{meta ? t(meta.descKey) : ""}</p>
                       <div className="mt-1.5 flex items-center gap-2">
                         <div className="flex-1 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
                           <div className={`h-full rounded-full transition-all ${q.completed ? "bg-gradient-to-r from-emerald-500 to-emerald-400" : "bg-gradient-to-r from-amber-500 to-primary"}`}
                             style={{ width: `${pct}%` }} />
                         </div>
-                        <span className="text-[10px] font-bold text-white/45 shrink-0">{t("retention.quests_progress", { progress: q.progress, target: q.target })}</span>
+                        <span className="text-[10px] font-bold text-white/50 shrink-0">{t("retention.quests_progress", { progress: q.progress, target: q.target })}</span>
                       </div>
                       {poolDry && (
                         <p className="mt-1 text-[10px] font-bold text-amber-300/80">This week&rsquo;s quest pool is spent — the finish stands, its VB waits for next week.</p>
@@ -398,13 +398,13 @@ export default function QuestsWidget({
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-white/45 truncate">{meta ? t(meta.descKey) : ""}</p>
+                  <p className="text-[11px] text-white/50 truncate">{meta ? t(meta.descKey) : ""}</p>
                   <div className="mt-1.5 flex items-center gap-2">
                     <div className="flex-1 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
                       <div className={`h-full rounded-full transition-all ${q.completed ? "bg-gradient-to-r from-emerald-500 to-emerald-400" : "bg-gradient-to-r from-amber-500 to-primary"}`}
                         style={{ width: `${pct}%` }} />
                     </div>
-                    <span className="text-[10px] font-bold text-white/45 shrink-0">{t("retention.quests_progress", { progress: q.progress, target: q.target })}</span>
+                    <span className="text-[10px] font-bold text-white/50 shrink-0">{t("retention.quests_progress", { progress: q.progress, target: q.target })}</span>
                   </div>
                 </div>
                 {q.claimed ? (
@@ -444,7 +444,7 @@ export default function QuestsWidget({
           })}
 
           <div className="pt-1 flex items-center justify-between">
-            <p className="text-[11px] text-white/40">{t("retention.quests_reset")}</p>
+            <p className="text-[11px] text-white/50">{t("retention.quests_reset")}</p>
             {toggle}
           </div>
         </div>

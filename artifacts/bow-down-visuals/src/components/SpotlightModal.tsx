@@ -110,7 +110,7 @@ export default function SpotlightModal({ open, onClose }: { open: boolean; onClo
               <button
                 type="button"
                 onClick={onClose}
-                className={`rounded-full p-3 -m-2 ${isLight ? "text-[#8A7A56] hover:text-[#2A1E07]" : "text-white/40 hover:text-white"}`}
+                className={`rounded-full p-3 -m-2 ${isLight ? "text-[#8A7A56] hover:text-[#2A1E07]" : "text-white/50 hover:text-white"}`}
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -119,7 +119,7 @@ export default function SpotlightModal({ open, onClose }: { open: boolean; onClo
 
             <p className={`mt-3 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/70"}`}>
               Your video as the full-screen background on the sign-in{" "}
-              <span className={isLight ? "text-[#8A7A56]" : "text-white/40"}>and</span> sign-up screens —
+              <span className={isLight ? "text-[#8A7A56]" : "text-white/50"}>and</span> sign-up screens —
               the first thing every visitor sees.
             </p>
 

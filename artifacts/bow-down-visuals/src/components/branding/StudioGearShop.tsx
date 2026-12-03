@@ -485,7 +485,7 @@ export default function StudioGearShop() {
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
           <p className="flex-1 text-sm text-emerald-200">{success}</p>
-          <button onClick={() => setSuccess(null)} className="p-0.5 text-white/40 hover:text-white" aria-label={t("studioGearShop.dismiss")}>
+          <button onClick={() => setSuccess(null)} className="p-0.5 text-white/50 hover:text-white" aria-label={t("studioGearShop.dismiss")}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -508,7 +508,7 @@ export default function StudioGearShop() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="font-bold">{p.label}</h3>
-                    <p className="mt-0.5 text-xs text-white/45">{p.blurb}</p>
+                    <p className="mt-0.5 text-xs text-white/50">{p.blurb}</p>
                   </div>
                   <span className="text-lg font-black text-primary">{formatGearMoney(price)}</span>
                 </div>
@@ -522,11 +522,11 @@ export default function StudioGearShop() {
                     ))}
                   </ul>
                 )}
-                <p className="mt-3 flex items-center gap-1.5 text-xs text-white/45">
+                <p className="mt-3 flex items-center gap-1.5 text-xs text-white/50">
                   <Truck className="h-3.5 w-3.5" /> {p.timelineLabel}
                 </p>
                 {p.electronicsWarranty && (
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-white/45">
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-white/50">
                     <ShieldCheck className="h-3.5 w-3.5" /> {t("studioGearShop.n12MonthElectronicsWarrantyPartner")} </p>
                 )}
 
@@ -557,7 +557,7 @@ export default function StudioGearShop() {
                   ))}
                 </div>
                 {gearProofRequired(s.variant) && (
-                  <p className="mt-2 text-[11px] text-white/40"> {t("studioGearShop.customPiecesGetDesignProof")} </p>
+                  <p className="mt-2 text-[11px] text-white/50"> {t("studioGearShop.customPiecesGetDesignProof")} </p>
                 )}
 
                 {/* Options */}
@@ -603,7 +603,7 @@ export default function StudioGearShop() {
                         <p className="min-w-0 flex-1 truncate text-xs font-bold text-primary">{s.artworkName}</p>
                         <button
                           onClick={() => patchSel(p.id, { artworkUrl: "", artworkName: "" })}
-                          className="text-xs text-white/40 hover:text-white"
+                          className="text-xs text-white/50 hover:text-white"
                         > {t("studioGearShop.change")} </button>
                       </div>
                     ) : (
@@ -741,7 +741,7 @@ export default function StudioGearShop() {
           </div>
           <button
             onClick={() => { setPaySecret(null); setPayOrderId(null); }}
-            className="mt-4 text-xs text-white/40 hover:text-white"
+            className="mt-4 text-xs text-white/50 hover:text-white"
           > {t("studioGearShop.payLaterMyOrderIs")} </button>
         </div>
       )}
@@ -763,7 +763,7 @@ export default function StudioGearShop() {
             <div className="flex items-center gap-2 text-sm text-white/50">
               <Loader2 className="h-4 w-4 animate-spin" /> {t("studioGearShop.loadingYourGearOrders")} </div>
           ) : orders.length === 0 ? (
-            <p className="text-sm text-white/40">{t("studioGearShop.noGearOrdersYetYour")}</p>
+            <p className="text-sm text-white/50">{t("studioGearShop.noGearOrdersYetYour")}</p>
           ) : (
             <div className="space-y-4">
               {ordersFailed && (
@@ -778,7 +778,7 @@ export default function StudioGearShop() {
               {orders.map((o) => (
                 <div key={o.id} className={`rounded-2xl border p-5 ${cardCls}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span className="font-mono text-white/40">#{o.id.slice(0, 8)}</span>
+                    <span className="font-mono text-white/50">#{o.id.slice(0, 8)}</span>
                     <span className="flex items-center gap-2">
                       <span className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-white/70">
                         {STATUS_LABELS[o.status] ?? o.status}
@@ -847,10 +847,10 @@ export default function StudioGearShop() {
                     </div>
                   )}
                   {o.status === "canceled" && (
-                    <p className="mt-3 text-xs text-white/45"> {t("studioGearShop.thisOrderWasCanceledIt")} </p>
+                    <p className="mt-3 text-xs text-white/50"> {t("studioGearShop.thisOrderWasCanceledIt")} </p>
                   )}
                   {o.status === "delivered" && (
-                    <p className="mt-3 text-xs text-white/45"> {t("studioGearShop.deliveredEnjoyYourGearDefect")} </p>
+                    <p className="mt-3 text-xs text-white/50"> {t("studioGearShop.deliveredEnjoyYourGearDefect")} </p>
                   )}
                   {/* Pay for an unpaid order whose proof gate is settled
                       (house pieces, or an approved custom proof). */}
@@ -868,10 +868,10 @@ export default function StudioGearShop() {
                     </div>
                   )}
                   {o.proofStatus === "pending" && o.status !== "canceled" && (
-                    <p className="mt-3 text-xs text-white/45"> {t("studioGearShop.yourProofIsBeingPrepared")} </p>
+                    <p className="mt-3 text-xs text-white/50"> {t("studioGearShop.yourProofIsBeingPrepared")} </p>
                   )}
                   {o.proofStatus === "revision_requested" && o.status !== "canceled" && (
-                    <p className="mt-3 text-xs text-white/45"> {t("studioGearShop.revisionRequestedNewProofWill")} </p>
+                    <p className="mt-3 text-xs text-white/50"> {t("studioGearShop.revisionRequestedNewProofWill")} </p>
                   )}
                 </div>
               ))}

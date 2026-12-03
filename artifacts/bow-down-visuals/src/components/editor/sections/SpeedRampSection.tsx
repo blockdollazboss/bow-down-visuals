@@ -242,7 +242,7 @@ export function SpeedRampSection({
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-center">
           <Film className="h-6 w-6 mx-auto text-white/50 mb-2" />
           <p className="text-sm font-semibold text-white/80">{t("speedRamp.noClips")}</p>
-          <p className="text-xs text-white/40 mt-1">{t("speedRamp.noClipsHint")}</p>
+          <p className="text-xs text-white/50 mt-1">{t("speedRamp.noClipsHint")}</p>
         </div>
       </EditorCard>
     );
@@ -286,7 +286,7 @@ export function SpeedRampSection({
             <Turtle className="h-3.5 w-3.5 text-[#C9A84C]" />
             <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("speedRamp.slowmo.title")}</p>
           </div>
-          <p className="text-[11px] text-white/40 mb-2">
+          <p className="text-[11px] text-white/50 mb-2">
             {t("speedRamp.slowmo.desc", { cost: SLOW_MO_COST })}
           </p>
           <div className="grid grid-cols-3 gap-2">
@@ -317,7 +317,7 @@ export function SpeedRampSection({
                   )}
                 </span>
                 <p className="text-sm font-black text-white mt-1">{f}x</p>
-                <p className="text-[10px] text-white/40">{f === 2 ? t("speedRamp.slowmo.buttery") : f === 4 ? t("speedRamp.slowmo.dramatic") : t("speedRamp.slowmo.extreme")}</p>
+                <p className="text-[10px] text-white/50">{f === 2 ? t("speedRamp.slowmo.buttery") : f === 4 ? t("speedRamp.slowmo.dramatic") : t("speedRamp.slowmo.extreme")}</p>
               </button>
             ))}
           </div>
@@ -329,7 +329,7 @@ export function SpeedRampSection({
             <Rabbit className="h-3.5 w-3.5 text-[#C9A84C]" />
             <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("speedRamp.presets.title")}</p>
           </div>
-          <p className="text-[11px] text-white/40 mb-2">
+          <p className="text-[11px] text-white/50 mb-2">
             {t("speedRamp.presets.desc")}
           </p>
           {constantPresets.length === 0 ? (
@@ -353,7 +353,7 @@ export function SpeedRampSection({
                         <span className="text-[11px] font-black text-[#C9A84C]">{formatSpeed(p.speed)}</span>
                       )}
                     </div>
-                    <p className="text-[10px] text-white/40 leading-tight mt-0.5 line-clamp-2">{p.blurb}</p>
+                    <p className="text-[10px] text-white/50 leading-tight mt-0.5 line-clamp-2">{p.blurb}</p>
                   </button>
                 );
               })}
@@ -367,7 +367,7 @@ export function SpeedRampSection({
             <Waves className="h-3.5 w-3.5 text-[#C9A84C]" />
             <p className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("speedRamp.ramps.title")}</p>
           </div>
-          <p className="text-[11px] text-white/40 mb-2">
+          <p className="text-[11px] text-white/50 mb-2">
             {t("speedRamp.ramps.desc")}
           </p>
           {rampPresets.length === 0 ? (
@@ -390,7 +390,7 @@ export function SpeedRampSection({
                       <p className="text-xs font-black text-white truncate">{p.label}</p>
                     </div>
                     {p.speeds && <RampCurve speeds={p.speeds} />}
-                    <p className="text-[10px] text-white/40 leading-tight mt-1 line-clamp-2">{p.blurb}</p>
+                    <p className="text-[10px] text-white/50 leading-tight mt-1 line-clamp-2">{p.blurb}</p>
                   </button>
                 );
               })}
@@ -423,7 +423,7 @@ export function SpeedRampSection({
                   ? t("speedRamp.rendering")
                   : `${t("speedRamp.applyPreset")} "${activePreset.label}" · ${SPEED_PRESET_COST} VB`}
               </button>
-              <span className="text-[11px] text-white/40">{activePreset.blurb}</span>
+              <span className="text-[11px] text-white/50">{activePreset.blurb}</span>
             </div>
           </div>
         )}

@@ -189,7 +189,7 @@ function CopyButton({ text }: { text: string }) {
       type="button"
       onClick={copy}
       title={t("gamers.copy")}
-      className="shrink-0 rounded-lg border border-white/10 p-1.5 text-white/40 transition hover:border-cyan-400/50 hover:text-cyan-300"
+      className="shrink-0 rounded-lg border border-white/10 p-1.5 text-white/50 transition hover:border-cyan-400/50 hover:text-cyan-300"
     >
       {copied ? <Check className="h-3.5 w-3.5 text-lime-300" /> : <Copy className="h-3.5 w-3.5" />}
     </button>
@@ -293,7 +293,7 @@ export default function GamersHub() {
             ].map((s) => (
               <div key={s.l} className={`rounded-2xl border px-3 py-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <p className="gamers-rgb-text text-3xl font-black">{s.n}</p>
-                <p className="mt-1 text-[11px] uppercase tracking-widest text-white/40">{s.l}</p>
+                <p className="mt-1 text-[11px] uppercase tracking-widest text-white/50">{s.l}</p>
               </div>
             ))}
           </div>
@@ -334,7 +334,7 @@ export default function GamersHub() {
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div>
-                <label htmlFor="gamers-game" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">{t("gamers.your_game")}</label>
+                <label htmlFor="gamers-game" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">{t("gamers.your_game")}</label>
                 <input
                   id="gamers-game"
                   value={game}
@@ -345,7 +345,7 @@ export default function GamersHub() {
                 />
               </div>
               <div>
-                <label htmlFor="gamers-niche" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">{t("gamers.niche_angle")}<span className="text-white/50">{t("gamers.optional")}</span>
+                <label htmlFor="gamers-niche" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">{t("gamers.niche_angle")}<span className="text-white/50">{t("gamers.optional")}</span>
                 </label>
                 <input
                   id="gamers-niche"
@@ -358,7 +358,7 @@ export default function GamersHub() {
               </div>
             </div>
 
-            <p className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("gamers.content_type")}</p>
+            <p className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("gamers.content_type")}</p>
             <div className="flex flex-wrap gap-2">
               {CONTENT_TYPES.map((ct) => (
                 <button
@@ -393,7 +393,7 @@ export default function GamersHub() {
               )}
             </button>
             {!user && (
-              <p className="mt-3 text-xs text-white/40">
+              <p className="mt-3 text-xs text-white/50">
                 <Link href="/login" className="text-cyan-300 underline">{t("gamers.sign_in")}</Link>{t("gamers.to_generate_browsing_is_free")}</p>
             )}
             {outOfCredits && (
@@ -410,7 +410,7 @@ export default function GamersHub() {
                   <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-cyan-300">
                     <Radio className="h-4 w-4" aria-hidden="true" />{t("gamers.stream_titles")}</h3>
                   {isSample && (
-                    <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] uppercase tracking-widest text-white/40">{t("gamers.sample")}</span>
+                    <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] uppercase tracking-widest text-white/50">{t("gamers.sample")}</span>
                   )}
                 </div>
                 <ul className="space-y-2.5">
@@ -427,7 +427,7 @@ export default function GamersHub() {
                   <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-fuchsia-300">
                     <Clapperboard className="h-4 w-4" aria-hidden="true" />{t("gamers.video_ideas")}</h3>
                   {isSample && (
-                    <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] uppercase tracking-widest text-white/40">{t("gamers.sample")}</span>
+                    <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] uppercase tracking-widest text-white/50">{t("gamers.sample")}</span>
                   )}
                 </div>
                 <ul className="space-y-2.5">
@@ -445,7 +445,7 @@ export default function GamersHub() {
                 <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-lime-300">
                   <Tag className="h-4 w-4" aria-hidden="true" />{t("gamers.tags")}</h3>
                 {isSample && (
-                  <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] uppercase tracking-widest text-white/40">{t("gamers.sample")}</span>
+                  <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] uppercase tracking-widest text-white/50">{t("gamers.sample")}</span>
                 )}
               </div>
               <div className="flex flex-wrap gap-2">

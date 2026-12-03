@@ -281,7 +281,7 @@ export function PurchasesDesk({ isLight }: { isLight: boolean }) {
                         <span
                           data-testid="world-purchases-record"
                           className={`inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-[11px] font-bold ${
-                            isLight ? "bg-black/5 text-black/50" : "bg-white/5 text-white/40"
+                            isLight ? "bg-black/5 text-black/50" : "bg-white/5 text-white/50"
                           }`}
                         >
                           {p.productType === "digital" ? t("worldPurchases.awaitingFile") : t("worldPurchases.orderRecorded")}

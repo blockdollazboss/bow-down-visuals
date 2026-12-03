@@ -385,18 +385,18 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
         <span className="text-[10px] font-black text-primary/80 uppercase tracking-widest border border-primary/30 bg-primary/10 rounded-full px-2.5 py-1 shrink-0">
           {t(`${ns}.buildCost`, { cost: BUILD_CREDITS })}
         </span>
-        {expanded ? <ChevronUp className="h-4 w-4 text-white/40" /> : <ChevronDown className="h-4 w-4 text-white/40" />}
+        {expanded ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
       </button>
 
       {expanded && (
         <div className="px-5 py-4 space-y-5 border-t border-white/[0.06]">
           {/* ── Scene picker ── */}
           <div>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1.5">
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">
               {t(`${ns}.sceneLabel`)}
             </p>
             {scenes.length === 0 ? (
-              <p className="text-xs text-white/40">{t(`${ns}.noScenes`)}</p>
+              <p className="text-xs text-white/50">{t(`${ns}.noScenes`)}</p>
             ) : (
               <div className="relative">
                 <select aria-label={t("wave9.cameraMovePlanner.scene")}
@@ -411,7 +411,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="h-4 w-4 text-white/40 absolute right-3 top-3 pointer-events-none" />
+                <ChevronDown className="h-4 w-4 text-white/50 absolute right-3 top-3 pointer-events-none" />
               </div>
             )}
           </div>
@@ -423,7 +423,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
                 <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-primary">
                   <Sparkles className="h-3.5 w-3.5" /> {t(`${ns}.designerTitle`)}
                 </p>
-                <p className="text-[11px] text-white/40 mt-1 leading-relaxed">
+                <p className="text-[11px] text-white/50 mt-1 leading-relaxed">
                   {t(`${ns}.designerBlurb`, { cost: BUILD_CREDITS })}
                 </p>
               </div>
@@ -449,7 +449,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
 
             {proposal && (
               <div className="space-y-2.5" data-testid="designer-proposal">
-                <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+                <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">
                   {t(`${ns}.designerProposalHeading`)}
                 </p>
                 <div className="space-y-1.5">
@@ -465,7 +465,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
                             · {t(`${ns}.intensity.${m.intensity}`)}
                           </span>
                         </p>
-                        {m.reason && <p className="text-[11px] text-white/45 leading-snug">{m.reason}</p>}
+                        {m.reason && <p className="text-[11px] text-white/50 leading-snug">{m.reason}</p>}
                       </div>
                     </div>
                   ))}
@@ -501,7 +501,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
 
           {/* ── The Deck ── */}
           <div>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1.5">
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">
               {t(`${ns}.deckLabel`)}
             </p>
             <p className="text-[11px] text-white/50 leading-relaxed mb-2.5">{t(`${ns}.stackRule`)}</p>
@@ -509,7 +509,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
               <p className="text-[11px] text-amber-300/80 mb-2.5">{t(`${ns}.deckFallback`)}</p>
             )}
             {!deck ? (
-              <p className="flex items-center gap-2 text-xs text-white/40">
+              <p className="flex items-center gap-2 text-xs text-white/50">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t(`${ns}.deckLoading`)}
               </p>
             ) : (
@@ -558,11 +558,11 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
 
           {/* ── Your stack ── */}
           <div>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1.5">
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">
               {t(`${ns}.stackLabel`)}
             </p>
             {stack.length === 0 ? (
-              <p className="text-xs text-white/40">{t(`${ns}.stackEmpty`)}</p>
+              <p className="text-xs text-white/50">{t(`${ns}.stackEmpty`)}</p>
             ) : (
               <div className="flex flex-wrap items-center gap-1.5" data-testid="camera-stack">
                 {stack.map((s, i) => (
@@ -581,7 +581,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
                     <button
                       type="button"
                       onClick={() => togglePreset(presetById(s.id) ?? { id: s.id, name: s.id, category: "", blurb: "", locked: false, conflictsWith: [] })}
-                      className="text-white/40 hover:text-white px-0.5"
+                      className="text-white/50 hover:text-white px-0.5"
                       aria-label={`Remove ${presetName(s.id)}`}
                     >
                       <X className="h-3 w-3" />
@@ -597,7 +597,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
 
           {/* ── Intensity (stack default) ── */}
           <div>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1.5">
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">
               {t(`${ns}.intensityLabel`)}
             </p>
             <div className="flex gap-1.5 flex-wrap">
@@ -610,7 +610,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
                   className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition-colors capitalize ${
                     intensity === lvl
                       ? "border-primary/60 bg-primary/15 text-primary"
-                      : "border-white/10 bg-white/5 text-white/40 hover:text-white/70"
+                      : "border-white/10 bg-white/5 text-white/50 hover:text-white/70"
                   }`}
                 >
                   {t(`${ns}.intensity.${lvl}`)}
@@ -643,7 +643,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
           {/* ── Preview (BEFORE any generation) ── */}
           {preview && (
             <div className="space-y-2.5">
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">
                 {t(`${ns}.previewHeading`)}
               </p>
               <pre

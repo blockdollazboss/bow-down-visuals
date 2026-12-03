@@ -226,7 +226,7 @@ export default function Promote() {
             {t("promote.hero.subtitle", { cost: CREDIT_COST })}
           </p>
           <Link href="/features">
-            <span className="mt-4 inline-flex cursor-pointer items-center gap-1.5 text-sm text-white/40 transition hover:text-primary">
+            <span className="mt-4 inline-flex cursor-pointer items-center gap-1.5 text-sm text-white/50 transition hover:text-primary">
               <ArrowLeft className="h-4 w-4" /> {t("promote.hero.back")}
             </span>
           </Link>
@@ -334,7 +334,7 @@ export default function Promote() {
           <>
         <div className={`rounded-2xl border p-6 md:p-8 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-white/[0.05] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-white/[0.05] to-[#0d0a04]"}`}>
           {/* Feature picker */}
-          <label className="text-xs font-bold uppercase tracking-widest text-white/45">
+          <label className="text-xs font-bold uppercase tracking-widest text-white/50">
             {t("promote.form.feature")}
           </label>
           <div className="mt-2 flex items-center gap-3">
@@ -355,7 +355,7 @@ export default function Promote() {
           </div>
 
           {/* Content type */}
-          <label className="mt-7 block text-xs font-bold uppercase tracking-widest text-white/45">
+          <label className="mt-7 block text-xs font-bold uppercase tracking-widest text-white/50">
             {t("promote.form.contentType")}
           </label>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -366,13 +366,13 @@ export default function Promote() {
                 className={pill(contentType === ct.key) + " text-left"}
               >
                 <div className="font-semibold">{t(`promote.contentTypes.${ct.i18nKey}.label`)}</div>
-                <div className="mt-0.5 text-xs font-normal text-white/40">{t(`promote.contentTypes.${ct.i18nKey}.blurb`)}</div>
+                <div className="mt-0.5 text-xs font-normal text-white/50">{t(`promote.contentTypes.${ct.i18nKey}.blurb`)}</div>
               </button>
             ))}
           </div>
 
           {/* Tone */}
-          <label className="mt-7 block text-xs font-bold uppercase tracking-widest text-white/45">
+          <label className="mt-7 block text-xs font-bold uppercase tracking-widest text-white/50">
             {t("promote.form.tone")}
           </label>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -384,7 +384,7 @@ export default function Promote() {
           </div>
 
           {/* Focus */}
-          <label className="mt-7 block text-xs font-bold uppercase tracking-widest text-white/45">
+          <label className="mt-7 block text-xs font-bold uppercase tracking-widest text-white/50">
             {t("promote.form.angle")} <span className="normal-case text-white/50">{t("promote.form.optional")}</span>
           </label>
           <input aria-label={t("promote.form.angle")}

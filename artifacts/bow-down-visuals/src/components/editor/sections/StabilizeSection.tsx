@@ -114,7 +114,7 @@ export function StabilizeSection({
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-center">
           <Film className="h-6 w-6 mx-auto text-white/50 mb-2" />
           <p className="text-sm font-semibold text-white/80">{t("stabilizeSection.emptyTitle")}</p>
-          <p className="text-xs text-white/40 mt-1">{t("stabilizeSection.emptyText")}</p>
+          <p className="text-xs text-white/50 mt-1">{t("stabilizeSection.emptyText")}</p>
         </div>
       </EditorCard>
     );
@@ -186,7 +186,7 @@ export function StabilizeSection({
               className="w-full accent-[#C9A84C]"
               aria-label={t("stabilizeSection.shakeLabel")}
             />
-            <p className="text-[11px] text-white/40 mt-1">
+            <p className="text-[11px] text-white/50 mt-1">
               {t("stabilizeSection.shakeHintPre")}{shakiness >= 8 ? t("stabilizeSection.shakeMax") : shakiness >= 4 ? t("stabilizeSection.shakeBalanced") : t("stabilizeSection.shakeLight")}
             </p>
           </div>
@@ -209,7 +209,7 @@ export function StabilizeSection({
               className="w-full accent-[#C9A84C]"
               aria-label={t("stabilizeSection.smoothLabel")}
             />
-            <p className="text-[11px] text-white/40 mt-1">
+            <p className="text-[11px] text-white/50 mt-1">
               {t("stabilizeSection.smoothHintPre")}{smoothing >= 50 ? t("stabilizeSection.smoothVery") : smoothing >= 20 ? t("stabilizeSection.smoothNatural") : t("stabilizeSection.smoothSubtle")}
             </p>
           </div>
@@ -232,7 +232,7 @@ export function StabilizeSection({
           {stabilizing ? t("stabilizeSection.stabilizingBtn") : t("stabilizeSection.stabilizeBtn", { cost: STABILIZE_COST })}
         </button>
         {stabilizing && (
-          <p className="text-[11px] text-white/40 -mt-2">{t("stabilizeSection.stabilizingNote")}</p>
+          <p className="text-[11px] text-white/50 -mt-2">{t("stabilizeSection.stabilizingNote")}</p>
         )}
 
         {/* ── Result + handoffs ── */}

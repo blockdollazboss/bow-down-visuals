@@ -305,22 +305,22 @@ export default function AlbumsSection({
       <div className={`rounded-xl border p-4 sm:p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
         <button
           onClick={() => { setCreating(false); setEditing(null); }}
-          className="flex items-center gap-1.5 text-sm text-white/40 hover:text-white mb-5 transition"
+          className="flex items-center gap-1.5 text-sm text-white/50 hover:text-white mb-5 transition"
         >
           <ChevronLeft className="h-4 w-4" /> {t("albumsSection.backToAlbums")}
         </button>
         <h2 className="text-lg font-bold mb-5">
-          {editing ? t("albumsSection.editAlbumTitle") : t("albumsSection.newAlbumTitle")} <span className="text-xs font-normal text-white/40">{t("albumsSection.draftingFreeNote")}</span>
+          {editing ? t("albumsSection.editAlbumTitle") : t("albumsSection.newAlbumTitle")} <span className="text-xs font-normal text-white/50">{t("albumsSection.draftingFreeNote")}</span>
         </h2>
 
         <div className="grid sm:grid-cols-2 gap-5">
           <div className="space-y-4">
             <div>
-              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">{t("albumsSection.titleLabel")}</label>
+              <label className="text-xs uppercase tracking-wider text-white/50 font-semibold block mb-2">{t("albumsSection.titleLabel")}</label>
               <input aria-label={t("albumsSection.titleLabel")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("albumsSection.titlePlaceholder")} className={inputClass} />
             </div>
             <div>
-              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">{t("albumsSection.typeLabel")}</label>
+              <label className="text-xs uppercase tracking-wider text-white/50 font-semibold block mb-2">{t("albumsSection.typeLabel")}</label>
               <div className="flex gap-2">
                 {(["album", "ep"] as const).map((ty) => (
                   <button
@@ -338,7 +338,7 @@ export default function AlbumsSection({
               </div>
             </div>
             <div>
-              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">{t("albumsSection.releaseNotesLabel")}</label>
+              <label className="text-xs uppercase tracking-wider text-white/50 font-semibold block mb-2">{t("albumsSection.releaseNotesLabel")}</label>
               <textarea aria-label={t("albumsSection.releaseNotesLabel")}
                 value={releaseNotes}
                 onChange={(e) => setReleaseNotes(e.target.value)}
@@ -348,7 +348,7 @@ export default function AlbumsSection({
               />
             </div>
             <div>
-              <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">{t("albumsSection.coverArtLabel")}</label>
+              <label className="text-xs uppercase tracking-wider text-white/50 font-semibold block mb-2">{t("albumsSection.coverArtLabel")}</label>
               <div className="flex gap-2 mb-2">
                 <input aria-label={t("albumsSection.coverArtLabel")}
                   value={coverArtUrl}
@@ -382,13 +382,13 @@ export default function AlbumsSection({
           </div>
 
           <div>
-            <label className="text-xs uppercase tracking-wider text-white/40 font-semibold block mb-2">
+            <label className="text-xs uppercase tracking-wider text-white/50 font-semibold block mb-2">
               {t("albumsSection.tracklistLabel", { count: trackIds.length })}
             </label>
             {trackIds.length === 0 ? (
               <div className="rounded-xl border border-dashed border-white/15 p-6 text-center">
                 <Music2 className="h-8 w-8 text-white/50 mx-auto mb-2" />
-                <p className="text-sm text-white/40 mb-3">{t("albumsSection.noTracksNote")}</p>
+                <p className="text-sm text-white/50 mb-3">{t("albumsSection.noTracksNote")}</p>
               </div>
             ) : (
               <div className="space-y-2 mb-3">
@@ -400,10 +400,10 @@ export default function AlbumsSection({
                       <span className="text-xs text-white/50 font-mono w-6 shrink-0">{String(i + 1).padStart(2, "0")}</span>
                       <p className="flex-1 min-w-0 text-sm font-semibold truncate">{s.title}</p>
                       <div className="flex items-center gap-1 shrink-0">
-                        <button onClick={() => moveTrack(i, -1)} disabled={i === 0} className="p-1.5 text-white/50 hover:text-white disabled:opacity-20" aria-label={t("albumsSection.moveUpLabel")}>
+                        <button onClick={() => moveTrack(i, -1)} disabled={i === 0} className="p-1.5 text-white/50 hover:text-white disabled:opacity-50" aria-label={t("albumsSection.moveUpLabel")}>
                           <ArrowUp className="h-3.5 w-3.5" />
                         </button>
-                        <button onClick={() => moveTrack(i, 1)} disabled={i === trackIds.length - 1} className="p-1.5 text-white/50 hover:text-white disabled:opacity-20" aria-label={t("albumsSection.moveDownLabel")}>
+                        <button onClick={() => moveTrack(i, 1)} disabled={i === trackIds.length - 1} className="p-1.5 text-white/50 hover:text-white disabled:opacity-50" aria-label={t("albumsSection.moveDownLabel")}>
                           <ArrowDown className="h-3.5 w-3.5" />
                         </button>
                         <button onClick={() => removeTrack(i)} className="p-1.5 text-white/50 hover:text-red-400" aria-label={t("albumsSection.removeTrackLabel")}>
@@ -426,7 +426,7 @@ export default function AlbumsSection({
             </Button>
             {showPicker && (
               <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-white/[0.06] bg-black/40 p-2 space-y-1">
-                {songs.length === 0 && <p className="text-xs text-white/40 p-3">{t("albumsSection.libraryEmptyNote")}</p>}
+                {songs.length === 0 && <p className="text-xs text-white/50 p-3">{t("albumsSection.libraryEmptyNote")}</p>}
                 {songs.map((s) => {
                   const added = trackIds.includes(s.id);
                   return (
@@ -481,7 +481,7 @@ export default function AlbumsSection({
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-white/40" />
+          <Loader2 className="h-6 w-6 animate-spin text-white/50" />
         </div>
       ) : albums.length === 0 ? (
         <div className={`rounded-xl border border-dashed p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
@@ -511,12 +511,12 @@ export default function AlbumsSection({
                     <div className="flex items-center gap-2 mb-1">
                       <p className="text-sm font-bold truncate">{album.title}</p>
                       <span className={`text-[10px] uppercase tracking-wider rounded-full px-2 py-0.5 border shrink-0 ${
-                        published ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-white/10 text-white/40"
+                        published ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-white/10 text-white/50"
                       }`}>
                         {published ? t("albumsSection.publishedBadge") : t("albumsSection.draftBadge")}
                       </span>
                     </div>
-                    <p className="text-xs text-white/40">
+                    <p className="text-xs text-white/50">
                       {t(album.track_count === 1 ? "albumsSection.metaLineOne" : "albumsSection.metaLineOther", { type: t(album.album_type === "ep" ? "albumsSection.typeEp" : "albumsSection.typeAlbum"), count: album.track_count })}
                       {published && album.views > 0 && t("albumsSection.viewsSuffix", { views: album.views })}
                     </p>
@@ -571,7 +571,7 @@ export default function AlbumsSection({
                     variant="ghost"
                     onClick={() => void handleDelete(album.id)}
                     disabled={deletingId === album.id}
-                    className="rounded-xl text-white/40 hover:text-red-400 ml-auto"
+                    className="rounded-xl text-white/50 hover:text-red-400 ml-auto"
                     aria-label={t("albumsSection.deleteAlbumAria", { title: album.title })}
                   >
                     {deletingId === album.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}

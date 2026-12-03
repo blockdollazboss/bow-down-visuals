@@ -35,7 +35,7 @@ function AxisBar({ label, value }: { label: string; value: number }) {
     <div className={`rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-bold text-white">{label}</p>
-        <p className={`font-display text-xl font-black ${scoreColor(pct)}`}>{value}<span className="text-sm text-white/40">/10</span></p>
+        <p className={`font-display text-xl font-black ${scoreColor(pct)}`}>{value}<span className="text-sm text-white/50">/10</span></p>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
         <div className={`h-full rounded-full bg-gradient-to-r ${scoreBar(pct)}`} style={{ width: `${pct}%` }} />
@@ -104,7 +104,7 @@ export default function StepHookLab({ ctx, onPatchCtx, result, onResult, onAdvan
         result ? (
           <div className="flex flex-wrap items-center gap-3">
             <span className={`font-display text-2xl font-black ${scoreColor(result.overallScore * 10)}`}>
-              {result.overallScore}<span className="text-sm text-white/40">/10</span>
+              {result.overallScore}<span className="text-sm text-white/50">/10</span>
             </span>
             <span className="text-sm text-white/55">“{ctx.hook || "—"}”</span>
             <button
@@ -189,7 +189,7 @@ export default function StepHookLab({ ctx, onPatchCtx, result, onResult, onAdvan
 
       {result && !editing && (
         <div className="mt-5">
-          <p className="mb-4 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mb-4 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("contentIntelligence.hookScoreTitle")}
           </p>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -215,7 +215,7 @@ export default function StepHookLab({ ctx, onPatchCtx, result, onResult, onAdvan
 
           {candidates.length > 0 && (
             <>
-              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("contentIntelligence.pickWinningHook")}
               </p>
               <div className="grid gap-2.5">
@@ -244,7 +244,7 @@ export default function StepHookLab({ ctx, onPatchCtx, result, onResult, onAdvan
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
               {copied ? t("contentIntelligence.copied") : t("contentIntelligence.copyHook")}
             </button>
-            <p className="w-full text-center text-xs text-white/40">
+            <p className="w-full text-center text-xs text-white/50">
               {t("contentIntelligence.winningHook")}: <span className="font-semibold text-white/70">“{ctx.hook || "—"}”</span>
             </p>
             <button onClick={onBack} className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-bold text-white/60 transition hover:border-white/40 hover:text-white">

@@ -245,13 +245,13 @@ describe("bio themes shelf — the original three are unchanged", () => {
       page: "bg-black",
       glow: "none",
       card: "border-white/10 bg-black",
-      name: "text-white", headline: "text-white/60", bioText: "text-white/45",
+      name: "text-white", headline: "text-white/60", bioText: "text-white/50",
       linkButton: "border border-white/15 bg-white text-black hover:bg-amber-100",
       linkTitle: "", linkIcon: "",
       socialButton: "border-white/15 bg-transparent text-white/60 hover:border-amber-500/60 hover:text-amber-300",
       featuredCard: "border-white/10 bg-transparent hover:border-amber-500/40",
       tipButton: "border border-amber-500/50 bg-transparent text-amber-300 hover:bg-amber-400/10",
-      badge: "text-white/40 hover:text-amber-400",
+      badge: "text-white/50 hover:text-amber-400",
     },
   };
 

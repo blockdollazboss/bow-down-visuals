@@ -65,7 +65,7 @@ function Toggle({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-bold text-white/80">{label}</span>
-        <span className="block truncate text-xs text-white/40">{desc}</span>
+        <span className="block truncate text-xs text-white/50">{desc}</span>
       </span>
       {on && <Check className="h-4 w-4 shrink-0 text-[#e8c86a]/60" />}
     </button>
@@ -153,7 +153,7 @@ export default function LeaderboardWidget() {
   return (
     <section aria-label={t("retentionDelight.board_title")} className="bdv-leaderboard-widget">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="flex items-center gap-2 text-xs font-black tracking-[0.18em] text-white/40 uppercase">
+        <h2 className="flex items-center gap-2 text-xs font-black tracking-[0.18em] text-white/50 uppercase">
           <Trophy className="h-3.5 w-3.5 text-primary/70" />
           {t("retentionDelight.board_title")}
         </h2>
@@ -209,7 +209,7 @@ export default function LeaderboardWidget() {
         )}
 
         {board && board.viewerRank !== null && board.viewerRank > 10 && (
-          <p className="border-t border-white/[0.05] px-4 py-2.5 text-center text-xs text-white/40">
+          <p className="border-t border-white/[0.05] px-4 py-2.5 text-center text-xs text-white/50">
             #{board.viewerRank} {t("retentionDelight.board_you")} · {board.viewerScore} {t("retentionDelight.board_creations")}
           </p>
         )}
@@ -233,7 +233,7 @@ export default function LeaderboardWidget() {
           </span>
           <span className="flex items-center gap-2">
             {savedTick && <span className="text-[11px] font-bold text-[#e8c86a]">{t("retentionDelight.prefs_saved")}</span>}
-            <ChevronDown className={`h-4 w-4 text-white/40 transition-transform ${prefsOpen ? "rotate-180" : ""}`} />
+            <ChevronDown className={`h-4 w-4 text-white/50 transition-transform ${prefsOpen ? "rotate-180" : ""}`} />
           </span>
         </button>
         {prefsOpen && prefs && (

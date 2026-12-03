@@ -35,7 +35,7 @@ export default function TrendingPage() {
       <h1 className="mb-1 flex items-center gap-2 text-2xl font-black text-white">
         <TrendingUp className="h-6 w-6 text-[#d4af37]" /> {t("nav.trending")}
       </h1>
-      <p className="mb-6 text-xs text-neutral-500">{t("trending.hashtag_velocity_over_the_last_24_hours")}</p>
+      <p className="mb-6 text-xs text-neutral-400">{t("trending.hashtag_velocity_over_the_last_24_hours")}</p>
 
       <TrendRadarPanel />
 

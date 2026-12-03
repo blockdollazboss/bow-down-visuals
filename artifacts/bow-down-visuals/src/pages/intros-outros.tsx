@@ -209,7 +209,7 @@ export function IntrosOutrosTool() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 mb-6">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 mb-6">
           <ArrowLeft className="h-4 w-4" /> {t("introsOutros.back")}
         </Link>
 
@@ -219,7 +219,7 @@ export function IntrosOutrosTool() {
           </span>
           <div>
             <h1 className="text-2xl font-black">{t("introsOutros.title")}</h1>
-            <p className="text-sm text-white/45">{t("introsOutros.tagline", { cost: CREDIT_COST })}</p>
+            <p className="text-sm text-white/50">{t("introsOutros.tagline", { cost: CREDIT_COST })}</p>
           </div>
         </div>
 
@@ -238,7 +238,7 @@ export function IntrosOutrosTool() {
           <div className={`mt-6 space-y-5 rounded-3xl border p-5 sm:p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             {/* Type picker */}
             <div data-min-stars="2">
-              <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("introsOutros.stingType")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("introsOutros.stingType")}</p>
               <div className="grid grid-cols-2 gap-3">
                 {TYPES.map((opt) => (
                   <button
@@ -252,7 +252,7 @@ export function IntrosOutrosTool() {
                     }`}
                   >
                     <p className="font-bold text-white">{t(opt.labelKey)}</p>
-                    <p className="text-xs text-white/40 mt-0.5">{t(opt.blurbKey)}</p>
+                    <p className="text-xs text-white/50 mt-0.5">{t(opt.blurbKey)}</p>
                   </button>
                 ))}
               </div>
@@ -260,7 +260,7 @@ export function IntrosOutrosTool() {
 
             {/* Channel name */}
             <div>
-              <label className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("introsOutros.channelName")}</label>
+              <label className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("introsOutros.channelName")}</label>
               <input aria-label={t("introsOutros.channelName")}
                 value={channelName}
                 onChange={(e) => setChannelName(e.target.value)}
@@ -272,7 +272,7 @@ export function IntrosOutrosTool() {
 
             {/* Tagline */}
             <div>
-              <label className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("introsOutros.taglineLabel")} <span className="text-white/50 normal-case font-normal">{t("introsOutros.taglineOptional")}</span></label>
+              <label className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("introsOutros.taglineLabel")} <span className="text-white/50 normal-case font-normal">{t("introsOutros.taglineOptional")}</span></label>
               <input aria-label={t("introsOutros.taglineLabel")}
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
@@ -284,7 +284,7 @@ export function IntrosOutrosTool() {
 
             {/* Logo reference (optional) */}
             <div>
-              <label className="text-xs font-bold text-white/40 uppercase tracking-wider">
+              <label className="text-xs font-bold text-white/50 uppercase tracking-wider">
                 {t("introsOutros.logoUrlLabel")} <span className="text-white/50 normal-case font-normal">{t("introsOutros.logoUrlOptional")}</span>
               </label>
               <input aria-label={t("introsOutros.logoUrlLabel")}
@@ -320,7 +320,7 @@ export function IntrosOutrosTool() {
             <p className="font-bold text-white">
               {status === "working" ? t("introsOutros.submitting") : t("introsOutros.rendering")}
             </p>
-            <p className="text-sm text-white/40 mt-1">
+            <p className="text-sm text-white/50 mt-1">
               {t("introsOutros.progressNote", { type: typeLabel })}
             </p>
           </div>
@@ -355,7 +355,7 @@ export function IntrosOutrosTool() {
         {/* Recent stings */}
         {recent.length > 0 && status !== "done" && (
           <div className="mt-10">
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-3 flex items-center gap-2">
               <Film className="h-3.5 w-3.5" /> {t("introsOutros.recentStings")}
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

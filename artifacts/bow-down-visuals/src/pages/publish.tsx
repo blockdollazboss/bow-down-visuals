@@ -824,7 +824,7 @@ export default function Publish() {
               <span key={s} className="flex items-center gap-1 sm:gap-2">
                 <span className={cn(
                   "rounded-lg border px-2.5 py-1.5",
-                  i < 2 ? "border-amber-400/40 bg-amber-400/10 text-amber-200" : "border-white/10 bg-white/[0.03] text-white/40",
+                  i < 2 ? "border-amber-400/40 bg-amber-400/10 text-amber-200" : "border-white/10 bg-white/[0.03] text-white/50",
                 )}>{s}</span>
                 {i < 3 && <ChevronRight className="h-3 w-3 text-amber-400/60" />}
               </span>
@@ -838,7 +838,7 @@ export default function Publish() {
           <div className="mt-4 text-center">
             <button
               onClick={() => navigate(fromTool.path)}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-white/45 hover:text-amber-300"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-white/50 hover:text-amber-300"
             >
               {t("publish.backTo", { label: fromTool.label })}
             </button>
@@ -893,7 +893,7 @@ export default function Publish() {
                     {profile.display_name ?? profile.slug}
                     <BadgeCheck className="h-4 w-4 text-amber-400 shrink-0" />
                   </div>
-                  <div className="text-xs text-white/40 truncate">bowdownvisuals.com/artist/{profile.slug}</div>
+                  <div className="text-xs text-white/50 truncate">bowdownvisuals.com/artist/{profile.slug}</div>
                 </div>
               </div>
               <button
@@ -935,7 +935,7 @@ export default function Publish() {
         {/* Vertical picker — all nine */}
         <SectionBoundary name="publish-vertical-picker">
         <div className="mt-8">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.verticalPickerHeading")}</h2>
+          <h2 className="text-xs font-bold uppercase tracking-widest text-white/50">{t("publish.verticalPickerHeading")}</h2>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {PUBLISH_VERTICALS.map((v) => {
               const m = VERTICAL_META[v];
@@ -998,14 +998,14 @@ export default function Publish() {
                   <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-emerald-200">{prefillLabel ?? t("publish.contentLinkedFallback")}</p>
-                    <p className="mt-0.5 truncate text-xs text-white/40">{prefillUrl}</p>
+                    <p className="mt-0.5 truncate text-xs text-white/50">{prefillUrl}</p>
                     {durationSec ? <p className="mt-1 text-xs text-white/50">{t("publish.durationLong", { duration: `${Math.floor(durationSec / 60)}:${String(durationSec % 60).padStart(2, "0")}` })}</p> : null}
                   </div>
                 </div>
                 {!editingId && (
                   <button aria-label={t("publish.useDifferentFile")}
                     onClick={() => { setPrefillUrl(null); setPrefillLabel(null); }}
-                    className="rounded-lg border border-white/10 p-1.5 text-white/40 hover:text-white"
+                    className="rounded-lg border border-white/10 p-1.5 text-white/50 hover:text-white"
                     title={t("publish.useDifferentFile")}
                   >
                     <X className="h-4 w-4" />
@@ -1049,7 +1049,7 @@ export default function Publish() {
                 <div>
                   <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
                   <p className="mt-3 text-sm font-bold truncate">{file.name}</p>
-                  <p className="mt-1 text-xs text-white/40">
+                  <p className="mt-1 text-xs text-white/50">
                     {durationSec ? t("publish.fileLine", { size: (file.size / 1024 / 1024).toFixed(1), duration: `${Math.floor(durationSec / 60)}:${String(durationSec % 60).padStart(2, "0")}` }) : t("publish.fileLineNoDuration", { size: (file.size / 1024 / 1024).toFixed(1) })}
                   </p>
                 </div>
@@ -1059,7 +1059,7 @@ export default function Publish() {
                   <p className="mt-3 text-base font-black">
                     {t("publish.dropYourLatest", { kind: contentType === "audio" ? t("publish.audioWord") : t("publish.videoWord") })}
                   </p>
-                  <p className="mt-1 text-xs text-white/45">
+                  <p className="mt-1 text-xs text-white/50">
                     {contentType === "audio" ? t("publish.formatsAudio") : t("publish.formatsVideo")}
                   </p>
                 </div>
@@ -1078,7 +1078,7 @@ export default function Publish() {
         <SectionBoundary name="publish-metadata">
         <div className={`mt-6 space-y-4 rounded-2xl border p-4 sm:p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
           <div>
-            <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.titleLabel")}</label>
+            <label className="text-xs font-bold uppercase tracking-widest text-white/50">{t("publish.titleLabel")}</label>
             <input aria-label={t("publish.titleLabel")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -1088,7 +1088,7 @@ export default function Publish() {
             />
           </div>
           <div>
-            <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.descriptionLabel")}</label>
+            <label className="text-xs font-bold uppercase tracking-widest text-white/50">{t("publish.descriptionLabel")}</label>
             <textarea aria-label={t("publish.descriptionLabel")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -1101,7 +1101,7 @@ export default function Publish() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {showGenre && (
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.genreLabel")}</label>
+                <label className="text-xs font-bold uppercase tracking-widest text-white/50">{t("publish.genreLabel")}</label>
                 <select aria-label={t("publish.genreLabel")}
                   value={genre}
                   onChange={(e) => setGenre(e.target.value)}
@@ -1113,7 +1113,7 @@ export default function Publish() {
               </div>
             )}
             <div className={showGenre ? "" : "sm:col-span-2"}>
-              <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.tagsLabel")} <span className="text-white/50 normal-case">{t("publish.commaSeparated")}</span></label>
+              <label className="text-xs font-bold uppercase tracking-widest text-white/50">{t("publish.tagsLabel")} <span className="text-white/50 normal-case">{t("publish.commaSeparated")}</span></label>
               <input aria-label={t("publish.tagsAria")}
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
@@ -1125,7 +1125,7 @@ export default function Publish() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {showIsrc && (
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.isrcLabel")} <span className="text-white/50 normal-case">{t("publish.optionalSuffix")}</span></label>
+                <label className="text-xs font-bold uppercase tracking-widest text-white/50">{t("publish.isrcLabel")} <span className="text-white/50 normal-case">{t("publish.optionalSuffix")}</span></label>
                 <input aria-label={t("publish.isrcAria")}
                   value={isrc}
                   onChange={(e) => setIsrc(e.target.value)}
@@ -1138,7 +1138,7 @@ export default function Publish() {
             {isFilmTv && (
               <>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.seasonLabel")} <span className="text-white/50 normal-case">{t("publish.optionalSuffix")}</span></label>
+                  <label className="text-xs font-bold uppercase tracking-widest text-white/50">{t("publish.seasonLabel")} <span className="text-white/50 normal-case">{t("publish.optionalSuffix")}</span></label>
                   <input aria-label={t("publish.seasonAria")}
                     value={season}
                     onChange={(e) => setSeason(e.target.value.replace(/[^0-9]/g, ""))}
@@ -1147,7 +1147,7 @@ export default function Publish() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.episodeLabel")} <span className="text-white/50 normal-case">{t("publish.optionalSuffix")}</span></label>
+                  <label className="text-xs font-bold uppercase tracking-widest text-white/50">{t("publish.episodeLabel")} <span className="text-white/50 normal-case">{t("publish.optionalSuffix")}</span></label>
                   <input aria-label={t("publish.episodeAria")}
                     value={episode}
                     onChange={(e) => setEpisode(e.target.value.replace(/[^0-9]/g, ""))}
@@ -1161,7 +1161,7 @@ export default function Publish() {
 
           {/* Artwork / thumbnail */}
           <div>
-            <label className="text-xs font-bold uppercase tracking-widest text-white/40">
+            <label className="text-xs font-bold uppercase tracking-widest text-white/50">
               {contentType === "audio" ? t("publish.coverArtLabel") : t("publish.thumbnailLabel")}
             </label>
             <div className="mt-1.5 flex items-start gap-3">
@@ -1179,7 +1179,7 @@ export default function Publish() {
               ) : (
                 <button
                   onClick={() => artInputRef.current?.click()}
-                  className="flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-white/15 text-white/40 hover:border-amber-400/50 hover:text-amber-300"
+                  className="flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-white/15 text-white/50 hover:border-amber-400/50 hover:text-amber-300"
                 >
                   {artUploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
                   <span className="text-[10px] font-bold">{t("publish.uploadLabel")}</span>
@@ -1201,7 +1201,7 @@ export default function Publish() {
                   {artGenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
                   {artGenerating ? t("publish.designingLabel") : t("publish.generateArtworkButton")}
                 </button>
-                <p className="mt-1.5 text-[11px] text-white/40">{t("publish.artworkCostNote")}</p>
+                <p className="mt-1.5 text-[11px] text-white/50">{t("publish.artworkCostNote")}</p>
               </div>
             </div>
           </div>
@@ -1220,8 +1220,8 @@ export default function Publish() {
           {/* Pricing — streams are always free; downloads can sell */}
           {showPricing && (
             <div>
-              <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.downloadsLabel")}</label>
-              <p className="mt-1 text-[11px] text-white/40">{t("publish.pricingNote")}</p>
+              <label className="text-xs font-bold uppercase tracking-widest text-white/50">{t("publish.downloadsLabel")}</label>
+              <p className="mt-1 text-[11px] text-white/50">{t("publish.pricingNote")}</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {([
                   { v: "free" as const, label: t("publish.freeDownload") },
@@ -1287,7 +1287,7 @@ export default function Publish() {
         </div>
         </SectionBoundary>
         {editingId && (
-          <button onClick={resetForm} className="mt-2 w-full text-xs font-bold text-white/40 hover:text-white">
+          <button onClick={resetForm} className="mt-2 w-full text-xs font-bold text-white/50 hover:text-white">
             {t("publish.cancelEditing")}
           </button>
         )}
@@ -1391,9 +1391,9 @@ export default function Publish() {
         {/* My content — drafts + published */}
         <SectionBoundary name="publish-my-content">
         <div className="mt-10">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.myContentHeading")}</h2>
+          <h2 className="text-xs font-bold uppercase tracking-widest text-white/50">{t("publish.myContentHeading")}</h2>
           {draftsLoading ? (
-            <div className="mt-3 flex items-center gap-2 text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin" /> {t("publish.loadingLabel")}</div>
+            <div className="mt-3 flex items-center gap-2 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin" /> {t("publish.loadingLabel")}</div>
           ) : draftsError && drafts.length === 0 ? (
             <div className={`mt-3 rounded-2xl border p-4 text-sm flex flex-wrap items-center gap-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70 text-[#8A7A56]" : "border-white/10 bg-black/40 text-white/50"}`}>
               <span className="flex-1">{t("publish.draftsErrorText")}</span>
@@ -1407,7 +1407,7 @@ export default function Publish() {
               </button>
             </div>
           ) : drafts.length === 0 ? (
-            <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center text-sm text-white/40">
+            <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center text-sm text-white/50">
               {t("publish.emptyContentText")}
             </p>
           ) : (
@@ -1436,7 +1436,7 @@ export default function Publish() {
                       </div>}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{d.title}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/40">
+                    <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/50">
                       <span className={cn(
                         "rounded-full px-2 py-0.5 font-bold",
                         d.is_published ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-white/50",

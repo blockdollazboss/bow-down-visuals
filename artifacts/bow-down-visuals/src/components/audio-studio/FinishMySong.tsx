@@ -126,10 +126,10 @@ export function FinishMySong() {
 
         <div className="mb-4">
           <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed px-5 py-6 transition ${file ? (isLight ? "border-[#C9A84C] bg-[#F7ECD2] shadow-[0_0_0_1px_#C9A84C,0_10px_28px_rgba(201,168,76,0.22)]" : "border-primary bg-primary/[0.16] shadow-[0_0_0_1px_rgba(212,175,55,0.55)]") : "border-white/15 hover:border-white/30"}`}>
-            {file ? <Check className="h-5 w-5 text-primary" /> : <Upload className="h-5 w-5 text-white/40" />}
+            {file ? <Check className="h-5 w-5 text-primary" /> : <Upload className="h-5 w-5 text-white/50" />}
             <div>
               <p className="text-sm font-bold text-white">{file ? file.name : t("finishMySong.uploadCta", { defaultValue: "Drop your demo / voice memo" })}</p>
-              <p className="text-xs text-white/40">{t("finishMySong.uploadHint", { defaultValue: "MP3, WAV, M4A — up to 25 MB" })}</p>
+              <p className="text-xs text-white/50">{t("finishMySong.uploadHint", { defaultValue: "MP3, WAV, M4A — up to 25 MB" })}</p>
             </div>
             <input type="file" accept="audio/*" className="hidden" onChange={handleFile} />
           </label>
@@ -140,7 +140,7 @@ export function FinishMySong() {
         </div>
 
         <div className="mb-2">
-          <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("finishMySong.notesLabel", { defaultValue: "What's missing? (optional)" })}
           </label>
           <input aria-label={t("finishMySong.notesLabel", { defaultValue: "What's missing? (optional)" })} value={notes} onChange={(e) => setNotes(e.target.value)}
@@ -157,7 +157,7 @@ export function FinishMySong() {
           {t("finishMySong.go", { defaultValue: "Finish My Song" })}
         </button>
         {loading && (
-          <p className="mt-3 text-xs text-white/40">{t("finishMySong.working", { defaultValue: "Analyzing your demo, writing the missing parts, producing…" })}</p>
+          <p className="mt-3 text-xs text-white/50">{t("finishMySong.working", { defaultValue: "Analyzing your demo, writing the missing parts, producing…" })}</p>
         )}
       </div>
 

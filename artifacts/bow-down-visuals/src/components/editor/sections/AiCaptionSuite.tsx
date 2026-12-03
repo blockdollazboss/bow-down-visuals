@@ -741,13 +741,13 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                         : "border-white/10 bg-white/[0.02] hover:border-white/25"
                     }`}
                   >
-                    <Film className={`h-5 w-5 shrink-0 ${timelineId === v.id ? "text-[#e8c86a]" : "text-white/40"}`} />
+                    <Film className={`h-5 w-5 shrink-0 ${timelineId === v.id ? "text-[#e8c86a]" : "text-white/50"}`} />
                     <span className="text-xs font-bold text-white/80 truncate">{v.label}</span>
                   </button>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-white/40 rounded-xl border border-dashed border-white/15 p-4">
+              <p className="text-xs text-white/50 rounded-xl border border-dashed border-white/15 p-4">
                 {t("captionSuite.noTimelineVideos")}
               </p>
             )
@@ -794,7 +794,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                 <><Wand2 className="h-4 w-4 mr-2" />{t("captionSuite.generateBtn")}</>
               )}
             </Button>
-            <span className="text-[11px] text-white/40 font-bold uppercase tracking-wider">
+            <span className="text-[11px] text-white/50 font-bold uppercase tracking-wider">
               {t("captionSuite.generateCost")}
             </span>
             {(genStatus === "working" || genStatus === "uploading") && (
@@ -923,10 +923,10 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                     }`}
                   >
                     <p className="text-sm font-black text-white flex items-center gap-2">
-                      <Sparkles className={`h-4 w-4 ${burnMode === "wordsync" ? "text-[#e8c86a]" : "text-white/40"}`} />
+                      <Sparkles className={`h-4 w-4 ${burnMode === "wordsync" ? "text-[#e8c86a]" : "text-white/50"}`} />
                       {t("captionSuite.modeWordsync")}
                     </p>
-                    <p className="text-[11px] text-white/45 mt-1">{t("captionSuite.modeWordsyncDesc")}</p>
+                    <p className="text-[11px] text-white/50 mt-1">{t("captionSuite.modeWordsyncDesc")}</p>
                     <p className="text-[11px] font-bold text-[#e8c86a] mt-1.5">300 {t("captionSuite.credits")}</p>
                   </button>
                   <button
@@ -938,10 +938,10 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                     }`}
                   >
                     <p className="text-sm font-black text-white flex items-center gap-2">
-                      <Type className={`h-4 w-4 ${burnMode === "transcript" ? "text-[#e8c86a]" : "text-white/40"}`} />
+                      <Type className={`h-4 w-4 ${burnMode === "transcript" ? "text-[#e8c86a]" : "text-white/50"}`} />
                       {t("captionSuite.modeTranscript")}
                     </p>
-                    <p className="text-[11px] text-white/45 mt-1">{t("captionSuite.modeTranscriptDesc")}</p>
+                    <p className="text-[11px] text-white/50 mt-1">{t("captionSuite.modeTranscriptDesc")}</p>
                     <p className="text-[11px] font-bold text-[#e8c86a] mt-1.5">200 {t("captionSuite.credits")}</p>
                   </button>
                 </div>
@@ -961,7 +961,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                       }`}
                     >
                       <p className={`text-xs font-black ${styleKey === s.key ? "text-[#e8c86a]" : "text-white/80"}`}>{s.label}</p>
-                      <p className="text-[10px] text-white/40 mt-1 leading-snug">{s.blurb}</p>
+                      <p className="text-[10px] text-white/50 mt-1 leading-snug">{s.blurb}</p>
                     </button>
                   ))}
                 </div>
@@ -1006,7 +1006,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                 <Switch checked={endCard} onCheckedChange={toggleEndCard} aria-label={t("captionSuite.endCardLabel")} data-testid="caption-suite-endcard" />
                 <div className="flex-1">
                   <p className="text-sm font-bold text-white">{t("captionSuite.endCardLabel")}</p>
-                  <p className="text-[11px] text-white/45 mt-0.5">{t("captionSuite.endCardDesc")}</p>
+                  <p className="text-[11px] text-white/50 mt-0.5">{t("captionSuite.endCardDesc")}</p>
                   {burnMode === "wordsync" && endCard && (
                     <p className="text-[11px] text-[#e8c86a] mt-1">{t("captionSuite.endCardWordsyncNote")}</p>
                   )}
@@ -1019,7 +1019,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                   end-card bg-black/70) and their white ink exempt from the light remap. */}
               {videoUrl && (
                 <div className="space-y-2">
-                  <p className="text-[10px] font-black text-white/45 uppercase tracking-widest">{t("captionSuite.previewLabel")}</p>
+                  <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("captionSuite.previewLabel")}</p>
                   <div data-dark-lock className="relative rounded-xl overflow-hidden border border-white/10 bg-black max-w-md">
                     <video
                       src={burnResultUrl ?? videoUrl}
@@ -1105,7 +1105,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
 
                   {/* ── Virality: one-click share of the finished clip ── */}
                   <div className="pt-3 border-t border-white/[0.07] space-y-2">
-                    <p className="text-[10px] font-black text-white/45 uppercase tracking-widest">{t("captionSuite.shareTitle")}</p>
+                    <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("captionSuite.shareTitle")}</p>
                     <div className="flex items-center gap-2 flex-wrap">
                       <Button type="button" size="sm" onClick={handleNativeShare} className="bg-[#E8C468] text-black font-black hover:bg-[#f0d47e]">
                         {t("captionSuite.shareBtn")}
@@ -1125,7 +1125,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                   </div>
 
                   <div className="pt-1 border-t border-white/[0.07]">
-                    <p className="text-[10px] font-black text-white/45 uppercase tracking-widest mb-2">{t("captionSuite.handoffTitle")}</p>
+                    <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-2">{t("captionSuite.handoffTitle")}</p>
                     <div className="flex items-center gap-2 flex-wrap">
                       <Button type="button" variant="outline" size="sm" asChild>
                         <a href={`/thumbnail-maker?video=${encodeURIComponent(burnResultUrl)}`}>
@@ -1261,7 +1261,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
 
                   {burnResultUrl && (
                     <div className="rounded-xl border border-[#E8C468]/25 bg-[#E8C468]/[0.05] p-4 space-y-2">
-                      <p className="text-[10px] font-black text-white/45 uppercase tracking-widest">{t("captionSuite.shareTitle")}</p>
+                      <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("captionSuite.shareTitle")}</p>
                       <div className="flex items-center gap-2 flex-wrap">
                         <Button type="button" size="sm" onClick={handleNativeShare} className="bg-[#E8C468] text-black font-black hover:bg-[#f0d47e]">
                           {t("captionSuite.shareBtn")}

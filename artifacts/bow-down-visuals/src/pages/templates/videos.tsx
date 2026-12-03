@@ -140,7 +140,7 @@ export default function VideoTemplates() {
               <button aria-label={t("videoTemplatesPage.clearSearch", { defaultValue: "Clear search" })}
                 onClick={() => setQuery("")}
                 title={t("videoTemplatesPage.clearSearch", { defaultValue: "Clear search" })}
-                className={`shrink-0 ${isLight ? "text-[#8A7A56] hover:text-[#7A5A12]" : "text-white/40 hover:text-white"}`}
+                className={`shrink-0 ${isLight ? "text-[#8A7A56] hover:text-[#7A5A12]" : "text-white/50 hover:text-white"}`}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -240,7 +240,7 @@ export default function VideoTemplates() {
                   </p>
                   <p className={`text-sm font-bold ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>{tpl.outcome}</p>
                 </div>
-                <div className={`flex items-center gap-2 text-xs mb-4 ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>
+                <div className={`flex items-center gap-2 text-xs mb-4 ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>
                   <Clapperboard className={`h-3.5 w-3.5 ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`} />
                   {t("videoTemplatesPage.slotsLabel", { count: tpl.slotCount })}
                   <span className={`rounded-full border border-[#c9a84c]/30 bg-[#c9a84c]/10 px-2.5 py-0.5 text-[11px] font-medium ml-auto ${isLight ? "text-[#7A5A12]" : "text-[#e8c86a]"}`}>
@@ -314,7 +314,7 @@ export default function VideoTemplates() {
         </div>
 
         {/* SEO copy block */}
-        <div className="mt-16 max-w-3xl mx-auto text-sm text-white/40 space-y-4">
+        <div className="mt-16 max-w-3xl mx-auto text-sm text-white/50 space-y-4">
           <h2 className="text-lg font-bold text-white/70">
             {t("videoTemplatesPage.seoTitle")}
           </h2>

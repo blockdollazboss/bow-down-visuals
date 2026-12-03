@@ -352,7 +352,7 @@ export default function GuestPanel() {
         <div className={`mt-4 rounded-xl border border-dashed px-4 py-6 text-center ${isLight ? "border-[#C9A84C]/40" : "border-white/15"}`}>
           <Video className="mx-auto mb-2 h-7 w-7 text-[#fbbf24]/60" />
           <p className="text-sm font-bold">{tr("liveGuests.noStreamTitle")}</p>
-          <p className={`mx-auto mt-1 max-w-sm text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+          <p className={`mx-auto mt-1 max-w-sm text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {tr("liveGuests.noStreamBody")}
           </p>
         </div>
@@ -426,7 +426,7 @@ export default function GuestPanel() {
                 <VideoOff className="h-4 w-4" /> {tr("liveGuests.leaveBackstage")}
               </Button>
             )}
-            <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+            <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {inBackstage
                 ? tr("liveGuests.inGreenroomNote")
                 : tr("liveGuests.preEntryNote")}
@@ -470,7 +470,7 @@ export default function GuestPanel() {
                 );
               })}
               {guests.length === 0 && (
-                <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>{tr("liveGuests.noGuestsYet")}</p>
+                <p className={`text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>{tr("liveGuests.noGuestsYet")}</p>
               )}
             </div>
           )}
@@ -536,7 +536,7 @@ function GuestTile({ feed }: { feed: { video: HTMLVideoElement | null; name: str
   }, [feed?.video]);
   if (!feed?.video) {
     return (
-      <div className="flex aspect-video w-full items-center justify-center bg-zinc-900 text-xs text-white/40">
+      <div className="flex aspect-video w-full items-center justify-center bg-zinc-900 text-xs text-white/50">
         {feed ? tr("liveGuests.connecting") : tr("liveGuests.waitingCamera")}
       </div>
     );

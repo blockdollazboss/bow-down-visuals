@@ -193,7 +193,7 @@ export default function ProductReviews({
               </div>
             )}
             {summary.hiddenPendingCount > 0 && (
-              <p className="mt-3 border-t border-white/10 pt-3 text-xs text-white/45" data-testid="product-reviews-hidden-note">
+              <p className="mt-3 border-t border-white/10 pt-3 text-xs text-white/50" data-testid="product-reviews-hidden-note">
                 {summary.hiddenPendingCount} {summary.hiddenPendingCount === 1 ? t("productReviews.reviewIs") : t("productReviews.reviewsAre")} {t("productReviews.hiddenPendingPlatformModerationReview")} </p>
             )}
           </div>
@@ -253,7 +253,7 @@ export default function ProductReviews({
             </div>
           )}
           {!user && (
-            <p className="mt-4 text-sm text-white/45">{t("productReviews.boughtThisProductSignIn")}</p>
+            <p className="mt-4 text-sm text-white/50">{t("productReviews.boughtThisProductSignIn")}</p>
           )}
 
           {/* ── The reviews ── */}

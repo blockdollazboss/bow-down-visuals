@@ -92,8 +92,8 @@ export default function Browse() {
                     {VERTICAL_ICONS[v]}
                   </div>
                   <h2 className="text-xl font-black group-hover:text-[#e8c86a]">{meta.label}</h2>
-                  <p className="mt-1 text-sm text-white/45">{meta.tagline}</p>
-                  <div className="mt-4 flex items-center gap-4 text-xs text-white/40">
+                  <p className="mt-1 text-sm text-white/50">{meta.tagline}</p>
+                  <div className="mt-4 flex items-center gap-4 text-xs text-white/50">
                     <span><strong className="text-white/70">{formatCount(c?.creators ?? 0)}</strong> {t("socialProof.headlineCreatorsWord")}</span>
                     <span><strong className="text-white/70">{formatCount(c?.plays ?? 0)}</strong> {t("command.content_plays")}</span>
                   </div>
@@ -109,7 +109,7 @@ export default function Browse() {
       )}
 
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-sm">
-        <span className="text-white/40">{t("discoveryBrowse.or_go_straight_to")}</span>
+        <span className="text-white/50">{t("discoveryBrowse.or_go_straight_to")}</span>
         <Link href="/charts" className="font-bold text-[#e8c86a] hover:underline">{t("worldStationPanel.stations.charts-desk.name")}</Link>
         <span className="text-white/50">·</span>
         <Link href="/genres" className="font-bold text-[#e8c86a] hover:underline">{t("worldDiscoveryBrowse.genresHeading")}</Link>

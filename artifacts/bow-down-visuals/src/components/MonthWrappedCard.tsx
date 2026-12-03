@@ -115,7 +115,7 @@ export function MonthWrappedCard() {
           <h2 className="mt-1 font-display text-2xl font-black text-white md:text-3xl">
             {recap.monthLabel}
             {!recap.periodComplete && (
-              <span className="ml-2 align-middle text-xs font-bold uppercase tracking-widest text-white/40">
+              <span className="ml-2 align-middle text-xs font-bold uppercase tracking-widest text-white/50">
                 {t("monthWrapped.soFar", { defaultValue: "so far" })}
               </span>
             )}
@@ -137,7 +137,7 @@ export function MonthWrappedCard() {
                 key={m.key}
                 className={`rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-white/50" : "border-white/[0.08] bg-white/[0.03]"}`}
               >
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
                   <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   {t(METRIC_LABEL_KEYS[m.key], { defaultValue: METRIC_FALLBACKS[m.key] })}
                 </p>
@@ -152,7 +152,7 @@ export function MonthWrappedCard() {
         <div className={`mt-4 flex items-center gap-3 rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-white/50" : "border-white/[0.08] bg-white/[0.03]"}`}>
           <Sparkles className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">
               {t("monthWrapped.bestMoment", { defaultValue: "Best moment" })}
             </p>
             <p className="truncate text-sm font-bold text-white">
@@ -162,7 +162,7 @@ export function MonthWrappedCard() {
           </div>
         </div>
       ) : !recap.hasActivity ? (
-        <p className="mt-4 text-sm text-white/45">
+        <p className="mt-4 text-sm text-white/50">
           {t("monthWrapped.quietMonth", {
             defaultValue: "A quiet month on the books — no plays, sales or new fans were recorded. Next month is a fresh page.",
           })}

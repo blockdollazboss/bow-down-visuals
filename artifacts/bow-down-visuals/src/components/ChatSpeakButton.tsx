@@ -161,7 +161,7 @@ export function ChatSpeakButton({
   if (view === "loading") {
     return (
       <span
-        className={`${chipClass} border-white/15 text-neutral-500`}
+        className={`${chipClass} border-white/15 text-neutral-400`}
         style={shadow}
         aria-label="Checking whether his voice is ready"
       >

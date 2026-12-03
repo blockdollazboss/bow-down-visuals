@@ -79,7 +79,7 @@ const moneyCents = (cents: number, locale?: string): string => centsToDisplay(ce
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/50 outline-none transition focus:border-primary/60 focus:ring-1 focus:ring-primary/40";
-const labelClass = "text-xs font-bold uppercase tracking-widest text-white/45";
+const labelClass = "text-xs font-bold uppercase tracking-widest text-white/50";
 const pill = (active: boolean) =>
   "rounded-xl px-4 py-2.5 text-sm font-semibold transition border text-left " +
   (active
@@ -626,7 +626,7 @@ export function UgcAdsPanel() {
                     )}
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{p.name}</span>
-                      <span className="block text-xs font-normal text-white/40">{moneyCents(p.priceCents, i18n.language)}</span>
+                      <span className="block text-xs font-normal text-white/50">{moneyCents(p.priceCents, i18n.language)}</span>
                     </span>
                   </button>
                 ))}
@@ -653,7 +653,7 @@ export function UgcAdsPanel() {
           {UGC_STYLES.map((s) => (
             <button key={s.key} onClick={() => setStyle(s.key)} className={pill(style === s.key)}>
               <span className="block font-semibold">{s.label}</span>
-              <span className="mt-0.5 block text-xs font-normal text-white/40">{s.blurb}</span>
+              <span className="mt-0.5 block text-xs font-normal text-white/50">{s.blurb}</span>
             </button>
           ))}
         </div>
@@ -711,7 +711,7 @@ export function UgcAdsPanel() {
             {scriptBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             {t("worldLivePromo.ugcScriptTurbo")}
           </button>
-          <span className="text-xs text-white/40">{t("worldLivePromo.ugcScriptFreeNote")}</span>
+          <span className="text-xs text-white/50">{t("worldLivePromo.ugcScriptFreeNote")}</span>
         </div>
         <input aria-label={t("worldLivePromo.ugcStepScript")} value={hook} onChange={(e) => setHook(e.target.value)} placeholder={t("worldLivePromo.ugcHookPlaceholder")} maxLength={200} className={`${inputClass} mt-3`} />
         <textarea aria-label={t("worldLivePromo.ugcLinesPlaceholder")}
@@ -739,7 +739,7 @@ export function UgcAdsPanel() {
             <><Clapperboard className="h-4 w-4" /> {t("worldLivePromo.ugcGenerateAd", { cost: UGC_VIDEO_CREDIT_COST })}</>
           )}
         </button>
-        <p className="mt-2 text-center text-xs text-white/40">
+        <p className="mt-2 text-center text-xs text-white/50">
           {t("ugcAds.formatNote", { cost: UGC_VIDEO_CREDIT_COST })}
         </p>
 
@@ -772,7 +772,7 @@ export function UgcAdsPanel() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold">{ad.productName}</p>
-                    <p className="mt-0.5 text-xs text-white/40">
+                    <p className="mt-0.5 text-xs text-white/50">
                       {UGC_STYLES.find((s) => s.key === ad.style)?.label ?? ad.style} · {new Date(ad.createdAt).toLocaleDateString()}
                     </p>
                   </div>
@@ -839,7 +839,7 @@ export function UgcAdsPanel() {
                   ) : (
                     <button
                       onClick={() => setConfirmDeleteId(ad.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-white/45 transition hover:border-red-400/40 hover:text-red-200"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-white/50 transition hover:border-red-400/40 hover:text-red-200"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> {t("worldLivePromo.ugcDelete")}
                     </button>
@@ -875,7 +875,7 @@ export function UgcAdsPanel() {
             <input type="date" value={briefForm.deadline} onChange={(e) => setBriefForm({ ...briefForm, deadline: e.target.value })} className={`${inputClass} [color-scheme:dark]`} aria-label={t("ugcAds.deadlineAria")} />
             <input aria-label={t("worldLivePromo.ugcBriefPhotoPlaceholder")} value={briefForm.productImageUrl} onChange={(e) => setBriefForm({ ...briefForm, productImageUrl: e.target.value })} placeholder={t("worldLivePromo.ugcBriefPhotoPlaceholder")} maxLength={2048} className={`${inputClass} sm:col-span-2`} />
             <input aria-label={t("worldLivePromo.ugcBriefPriceAria")} value={briefForm.price} onChange={(e) => setBriefForm({ ...briefForm, price: e.target.value })} placeholder={t("worldLivePromo.ugcBriefPricePlaceholder")} inputMode="decimal" className={inputClass} />
-            <p className="self-center text-xs text-white/45">
+            <p className="self-center text-xs text-white/50">
               {t("worldLivePromo.ugcBriefPriceHelp", { feePct: ugcFeePct(null) })}
             </p>
           </div>
@@ -940,7 +940,7 @@ export function UgcAdsPanel() {
                       <div className="min-w-0">
                         <p className="text-sm font-bold">{brief.productName}</p>
                         <p className="mt-0.5 text-sm text-white/60">{brief.details}</p>
-                        <p className="mt-1 text-xs text-white/40">
+                        <p className="mt-1 text-xs text-white/50">
                           {UGC_STYLES.find((s) => s.key === brief.style)?.label ?? brief.style}
                           {brief.deadline ? t("worldLivePromo.ugcNeededBy", { date: new Date(brief.deadline).toLocaleDateString() }) : ""}
                           {brief.productUrl ? <> · <a href={brief.productUrl} target="_blank" rel="noreferrer" className="text-primary hover:underline">{t("ugcAds.productPageLink")}</a></> : null}
@@ -989,7 +989,7 @@ export function UgcAdsPanel() {
                     <div className="mt-3">
                       <video src={reviewAd.videoUrl ?? undefined} controls playsInline className="aspect-[9/16] max-h-80 w-full rounded-lg bg-black object-contain" />
                       {reviewAd.captions.length > 0 && (
-                        <p className="mt-2 text-xs text-white/45">{t("worldLivePromo.ugcCaptionsLine", { list: reviewAd.captions.join(" · ") })}</p>
+                        <p className="mt-2 text-xs text-white/50">{t("worldLivePromo.ugcCaptionsLine", { list: reviewAd.captions.join(" · ") })}</p>
                       )}
                     </div>
                   )}
@@ -1066,7 +1066,7 @@ export function UgcAdsPanel() {
                         {t("ugcAds.fundingPanelNote")}
                       </p>
                       <EmbeddedSessionCheckout clientSecret={fundCheckout.clientSecret} />
-                      <button onClick={() => setFundCheckout(null)} className="text-xs text-white/40 hover:text-white">
+                      <button onClick={() => setFundCheckout(null)} className="text-xs text-white/50 hover:text-white">
                         {t("ugcAds.fundingPanelClose")}
                       </button>
                     </div>

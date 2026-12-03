@@ -108,11 +108,11 @@ export function SocialKitPanel() {
           {copied ? t("hubSpine.handoffs.copied") : t("hubSpine.handoffs.copyShare")}
         </button>
       </div>
-      <p className="text-xs text-white/40 mb-5">{t("hubSpine.socialKit.blurb")}</p>
+      <p className="text-xs text-white/50 mb-5">{t("hubSpine.socialKit.blurb")}</p>
 
       <div className="grid sm:grid-cols-2 gap-4 mb-4">
         <div>
-          <label className="block text-xs font-bold uppercase tracking-widest text-white/45 mb-2">
+          <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-2">
             {t("hubSpine.socialKit.brandLabel")}
           </label>
           <input aria-label={t("hubSpine.socialKit.brandLabel")}
@@ -124,7 +124,7 @@ export function SocialKitPanel() {
           />
         </div>
         <div>
-          <label className="block text-xs font-bold uppercase tracking-widest text-white/45 mb-2">
+          <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-2">
             {t("hubSpine.socialKit.taglineLabel")}
           </label>
           <input aria-label={t("hubSpine.socialKit.taglineLabel")}
@@ -176,7 +176,7 @@ export function SocialKitPanel() {
 
       {assets.length > 0 && (
         <div className="mt-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-white/45 mb-3">
+          <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-3">
             {t("hubSpine.socialKit.resultsTitle")}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

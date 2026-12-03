@@ -106,7 +106,7 @@ export function BalanceBreakdown({
           ) : (
             <p className="text-xs text-white/50">{t("balance.temporary_no_expiry")}</p>
           )}
-          <p className="text-xs text-white/40">{t("balance.temporary_spent_first")}</p>
+          <p className="text-xs text-white/50">{t("balance.temporary_spent_first")}</p>
         </div>
       )}
     </div>

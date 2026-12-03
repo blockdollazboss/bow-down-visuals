@@ -54,7 +54,7 @@ export default function Contact() {
           <div className="text-center mb-10">
             <ThemedSharkImage className="h-28 w-28 rounded-3xl object-cover mx-auto mb-5 border-2 border-primary/30 shadow-[0_0_40px_rgba(201,168,76,0.25)]" />
             <h1 className="text-3xl font-bold text-white mb-2">{t("contact.get_in_touch")}</h1>
-            <p className="text-white/40 text-sm leading-relaxed">{t("contact.questions_feedback_or_partnershi")}</p>
+            <p className="text-white/50 text-sm leading-relaxed">{t("contact.questions_feedback_or_partnershi")}</p>
           </div>
 
           {/* Card */}
@@ -63,7 +63,7 @@ export default function Contact() {
               <div className="flex flex-col items-center justify-center py-8 gap-4 text-center">
                 <CheckCircle2 className="h-12 w-12 text-primary" />
                 <h2 className="text-xl font-bold text-white">{t("contact.message_sent")}</h2>
-                <p className="text-white/45 text-sm max-w-xs leading-relaxed">
+                <p className="text-white/50 text-sm max-w-xs leading-relaxed">
                   {t("contact.thanksMessage", { email })}
                 </p>
                 <Button

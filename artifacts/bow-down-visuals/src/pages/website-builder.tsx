@@ -928,12 +928,12 @@ export default function WebsiteBuilder() {
                     <p className="text-sm font-semibold text-primary">
                       {t(TEMPLATES.find((tpl) => tpl.key === p.template)?.labelKey ?? "websiteBuilder.pageTitle")}
                     </p>
-                    <p className="mt-1 text-xs text-white/40">
+                    <p className="mt-1 text-xs text-white/50">
                       {t("websiteBuilder.cardMeta", { version: p.latestVersion, count: p.fileCount })}
                       {" · "}
                       {t("websiteBuilder.updatedLabel", { date: formatDate(p.updatedAt) })}
                     </p>
-                    <p className="mt-3 flex items-center gap-1.5 text-xs text-white/40">
+                    <p className="mt-3 flex items-center gap-1.5 text-xs text-white/50">
                       <Eye className="h-3.5 w-3.5" /> {t("websiteBuilder.previewOpensNote")}
                     </p>
                     <div className="mt-4 flex gap-2">
@@ -1006,7 +1006,7 @@ export default function WebsiteBuilder() {
                       </span>
                     )}
                   </div>
-                  <p className="mb-4 text-xs text-white/40">
+                  <p className="mb-4 text-xs text-white/50">
                     {t("websiteBuilder.galleryFiles", {
                       count: Object.keys(tpl.files).length,
                     })}
@@ -1096,7 +1096,7 @@ export default function WebsiteBuilder() {
                             />
                             <div className="min-w-0">
                               <p className="truncate text-sm font-semibold">{c.name}</p>
-                              <p className="text-xs text-white/45">
+                              <p className="text-xs text-white/50">
                                 {brandKitColorRoleLabel(c.role, {
                                   primary: t("brandingKit.colorRole.primary"),
                                   secondary: t("brandingKit.colorRole.secondary"),
@@ -1160,7 +1160,7 @@ export default function WebsiteBuilder() {
                         className="max-h-24 rounded-xl border border-white/10 bg-white/5 object-contain p-2"
                       />
                     ) : (
-                      <p className="text-sm text-white/45">{t("websiteBuilder.brandNoLogo")}</p>
+                      <p className="text-sm text-white/50">{t("websiteBuilder.brandNoLogo")}</p>
                     )}
                     <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                       <input aria-label={t("websiteBuilder.brandLogoUrlLabel")}
@@ -1201,7 +1201,7 @@ export default function WebsiteBuilder() {
                           <span className="text-sm font-semibold">
                             {t("websiteBuilder.brandFontPair", { heading: f.heading, body: f.body })}
                           </span>
-                          {f.usage && <span className="block text-xs text-white/45">{f.usage}</span>}
+                          {f.usage && <span className="block text-xs text-white/50">{f.usage}</span>}
                           {fontPairIndex === i && (
                             <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-primary">
                               <CheckCircle2 className="h-3.5 w-3.5" /> {t("websiteBuilder.brandFontPairSelected")}
@@ -1289,7 +1289,7 @@ export default function WebsiteBuilder() {
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-semibold text-white/70">
-              {t("websiteBuilder.descriptionLabel")} <span className="text-white/40">({t("websiteBuilder.minCharsHint")})</span>
+              {t("websiteBuilder.descriptionLabel")} <span className="text-white/50">({t("websiteBuilder.minCharsHint")})</span>
             </label>
             <textarea aria-label={t("websiteBuilder.descriptionLabel")}
               value={description}
@@ -1303,7 +1303,7 @@ export default function WebsiteBuilder() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-sm font-semibold text-white/70">
-                {t("websiteBuilder.styleLabel")} <span className="text-white/40">({t("websiteBuilder.optional")})</span>
+                {t("websiteBuilder.styleLabel")} <span className="text-white/50">({t("websiteBuilder.optional")})</span>
               </label>
               <input aria-label={t("websiteBuilder.styleLabel")}
                 value={style}
@@ -1315,7 +1315,7 @@ export default function WebsiteBuilder() {
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-semibold text-white/70">
-                {t("websiteBuilder.colorsLabel")} <span className="text-white/40">({t("websiteBuilder.optional")})</span>
+                {t("websiteBuilder.colorsLabel")} <span className="text-white/50">({t("websiteBuilder.optional")})</span>
               </label>
               <input aria-label={t("websiteBuilder.colorsLabel")}
                 value={colorScheme}
@@ -1338,7 +1338,7 @@ export default function WebsiteBuilder() {
             )}
             {loading ? t("websiteBuilder.building") : t("websiteBuilder.buildButton", { cost: BUILD_COST })}
           </button>
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-white/50">
             {t("websiteBuilder.feeNote")}
           </p>
         </div>
@@ -1450,7 +1450,7 @@ export default function WebsiteBuilder() {
                       <span className="font-semibold">
                         {t("websiteBuilder.versionLabel", { version: v.version })}
                       </span>
-                      <span className="text-white/40">
+                      <span className="text-white/50">
                         {" · "}
                         {sourceLabel(v.source)}
                         {" · "}
@@ -1464,7 +1464,7 @@ export default function WebsiteBuilder() {
                         </span>
                       )}
                       {v.note && (
-                        <p className="mt-0.5 text-xs italic text-white/40">
+                        <p className="mt-0.5 text-xs italic text-white/50">
                           &ldquo;{v.note}&rdquo;
                         </p>
                       )}
@@ -1498,7 +1498,7 @@ export default function WebsiteBuilder() {
                   <span className="h-3 w-3 rounded-full bg-red-500/70" />
                   <span className="h-3 w-3 rounded-full bg-amber-500/70" />
                   <span className="h-3 w-3 rounded-full bg-emerald-500/70" />
-                  <span className="ml-3 text-xs text-white/40">{t("websiteBuilder.privatePreview")}</span>
+                  <span className="ml-3 text-xs text-white/50">{t("websiteBuilder.privatePreview")}</span>
                 </div>
                 <iframe
                   ref={iframeRef}
@@ -1517,7 +1517,7 @@ export default function WebsiteBuilder() {
                     <span className="flex items-center gap-2 font-mono text-sm">
                       <FileCode2 className="h-4 w-4 text-primary" /> {name}
                     </span>
-                    <span className="text-xs text-white/40">
+                    <span className="text-xs text-white/50">
                       {(new Blob([files[name]]).size / 1024).toFixed(1)} KB
                     </span>
                   </div>

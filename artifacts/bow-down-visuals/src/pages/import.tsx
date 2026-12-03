@@ -181,7 +181,7 @@ export default function MediaImport() {
   return (
     <div className="min-h-screen bg-black text-white">
       <main className="mx-auto max-w-3xl px-4 py-10">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 mb-6">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 mb-6">
           <ArrowLeft className="h-4 w-4" /> {t("importPage.back")}
         </Link>
 
@@ -191,7 +191,7 @@ export default function MediaImport() {
           </span>
           <div>
             <h1 className="text-2xl font-black">{t("importPage.title")}</h1>
-            <p className="text-sm text-white/45">{t("importPage.tagline", { cost: CREDIT_COST })}</p>
+            <p className="text-sm text-white/50">{t("importPage.tagline", { cost: CREDIT_COST })}</p>
           </div>
         </div>
 
@@ -218,7 +218,7 @@ export default function MediaImport() {
         {(status === "idle" || status === "failed") && (
           <div className={`mt-6 space-y-5 rounded-3xl border p-5 sm:p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <div>
-              <label className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2 block">
+              <label className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2 block">
                 {t("importPage.pasteLink")}
               </label>
               <div className="relative">
@@ -237,7 +237,7 @@ export default function MediaImport() {
             </div>
 
             <div data-min-stars="2">
-              <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("importPage.format")}</p>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("importPage.format")}</p>
               <div className="grid grid-cols-2 gap-3">
                 {FORMATS.map((f) => {
                   const Icon = f.icon;
@@ -256,7 +256,7 @@ export default function MediaImport() {
                         <Icon className="h-4 w-4 text-primary" />
                         <span className="font-bold text-white text-sm">{t(f.labelKey)}</span>
                       </span>
-                      <span className="text-xs text-white/40 mt-1 block">{t(f.blurbKey)}</span>
+                      <span className="text-xs text-white/50 mt-1 block">{t(f.blurbKey)}</span>
                     </button>
                   );
                 })}
@@ -295,7 +295,7 @@ export default function MediaImport() {
             <p className="font-bold text-white">
               {status === "starting" ? t("importPage.starting") : status === "queued" ? t("importPage.queued") : t("importPage.downloading")}
             </p>
-            <p className="text-sm text-white/40 mt-1">
+            <p className="text-sm text-white/50 mt-1">
               {t("importPage.progressNote")}
             </p>
           </div>
@@ -309,7 +309,7 @@ export default function MediaImport() {
               <div>
                 <p className="text-sm font-semibold text-white/80">{title ? t("importPage.importedWithTitle", { title }) : t("importPage.imported")}</p>
                 {fileSize != null && (
-                  <p className="text-xs text-white/40">{t("importPage.savedToLibrary", { size: formatBytes(fileSize, t), lib: t(mediaType === "audio" ? "importPage.song" : "importPage.video") })}</p>
+                  <p className="text-xs text-white/50">{t("importPage.savedToLibrary", { size: formatBytes(fileSize, t), lib: t(mediaType === "audio" ? "importPage.song" : "importPage.video") })}</p>
                 )}
               </div>
             </div>

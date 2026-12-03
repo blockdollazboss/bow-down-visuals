@@ -3438,10 +3438,10 @@ export default function VideoEditor() {
               >
                 <Sparkles className="h-3.5 w-3.5" /> <span className="hidden md:inline">{template.name}</span>
               </Button>
-              <Button onClick={handleUndo} disabled={!canUndo} size="sm" variant="ghost" className="vv-ink-60 vv-hover-ink vv-hover-wash-5 gap-2 h-10 disabled:opacity-30" title={t("videoEditor.undoTitle")} aria-label={t("videoEditor.undoTitle")} data-testid="btn-undo-editor">
+              <Button onClick={handleUndo} disabled={!canUndo} size="sm" variant="ghost" className="vv-ink-60 vv-hover-ink vv-hover-wash-5 gap-2 h-10 disabled:opacity-50" title={t("videoEditor.undoTitle")} aria-label={t("videoEditor.undoTitle")} data-testid="btn-undo-editor">
                 <Undo2 className="h-3.5 w-3.5" /> <span className="hidden md:inline">{t("videoEditor.undo")}</span>
               </Button>
-              <Button onClick={handleRedo} disabled={!canRedo} size="sm" variant="ghost" className="vv-ink-60 vv-hover-ink vv-hover-wash-5 gap-2 h-10 disabled:opacity-30" title={t("videoEditor.redoTitle")} aria-label={t("videoEditor.redoTitle")} data-testid="btn-redo-editor">
+              <Button onClick={handleRedo} disabled={!canRedo} size="sm" variant="ghost" className="vv-ink-60 vv-hover-ink vv-hover-wash-5 gap-2 h-10 disabled:opacity-50" title={t("videoEditor.redoTitle")} aria-label={t("videoEditor.redoTitle")} data-testid="btn-redo-editor">
                 <Redo2 className="h-3.5 w-3.5" /> <span className="hidden md:inline">{t("videoEditor.redo")}</span>
               </Button>
               <Button onClick={() => openSectionFromRail("captions")} size="sm" variant="ghost" className="text-[#C9A84C] hover:text-[#C9A84C] hover:bg-[#C9A84C]/10 gap-2 h-10 border border-[#C9A84C]/30" title={t("videoEditor.autoCaptionsTitle", { defaultValue: "Auto-generate captions from audio" })} aria-label={t("videoEditor.autoCaptionsTitle", { defaultValue: "Auto-generate captions from audio" })} data-testid="btn-auto-captions">
@@ -6021,7 +6021,7 @@ function MasterPreviewPlayer({
       {isMinimized && (
         <div className="flex items-center justify-center gap-1 px-2 py-1.5 border-t border-white/[0.06] shrink-0">
           <button type="button" onClick={onTogglePlay} disabled={!hasScenes}
-            className="flex items-center justify-center h-8 w-8 rounded-md bg-primary/20 hover:bg-primary/30 border border-primary/30 transition-colors text-primary disabled:opacity-30 shrink-0"
+            className="flex items-center justify-center h-8 w-8 rounded-md bg-primary/20 hover:bg-primary/30 border border-primary/30 transition-colors text-primary disabled:opacity-50 shrink-0"
             title={t("videoEditor.playPauseSpace")} aria-label={t("videoEditor.playPauseSpace")}>
             {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
           </button>
@@ -6074,7 +6074,7 @@ function MasterPreviewPlayer({
           </button>
           {/* Loop */}
           <button type="button" onClick={() => setLoop((v) => !v)} disabled={!hasScenes}
-            className={`flex items-center justify-center h-10 w-10 rounded-lg border transition-colors shrink-0 disabled:opacity-30 ${
+            className={`flex items-center justify-center h-10 w-10 rounded-lg border transition-colors shrink-0 disabled:opacity-50 ${
               loop
                 ? "border-[#C9A84C]/60 bg-[#C9A84C]/20 text-[#f7dd7f] shadow-[0_0_12px_rgba(201,168,76,0.4)]"
                 : "border-white/[0.08] bg-white/[0.04] text-white/55 hover:text-white hover:bg-white/10 hover:border-[#C9A84C]/30"
@@ -6124,7 +6124,7 @@ function MasterPreviewPlayer({
         <div className="flex items-center gap-1.5 mt-1">
           {/* Play / Pause — hero button */}
           <button type="button" onClick={onTogglePlay} disabled={!hasScenes}
-            className="flex items-center justify-center h-10 w-10 rounded-lg bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] text-black shadow-[0_0_22px_rgba(201,168,76,0.55)] hover:brightness-110 active:scale-95 transition-all shrink-0 disabled:opacity-30"
+            className="flex items-center justify-center h-10 w-10 rounded-lg bg-gradient-to-br from-[#f7dd7f] to-[#C9A84C] text-black shadow-[0_0_22px_rgba(201,168,76,0.55)] hover:brightness-110 active:scale-95 transition-all shrink-0 disabled:opacity-50"
             title={t("videoEditor.playPauseSpace")} aria-label={t("videoEditor.playPauseSpace")}>
             {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
           </button>
@@ -6304,7 +6304,7 @@ function MasterPreviewPlayer({
 
 function SaveIndicator({ state }: { state: SaveState }) {
   const { t } = useTranslation();
-  if (state === "saving") return <span role="status" className="flex items-center gap-1.5 text-xs text-white/40"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("videoEditor.saving")}</span>;
+  if (state === "saving") return <span role="status" className="flex items-center gap-1.5 text-xs text-white/50"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("videoEditor.saving")}</span>;
   if (state === "saved") return <span role="status" className="flex items-center gap-1.5 text-xs text-green-400/80"><Check className="h-3.5 w-3.5" /> {t("videoEditor.saved")}</span>;
   if (state === "unsaved") return <span role="status" className="flex items-center gap-1.5 text-xs text-amber-400" data-testid="unsaved-indicator"><span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" /> {t("videoEditor.unsavedChanges")}</span>;
   if (state === "error") return <span role="alert" className="flex items-center gap-1.5 text-xs text-red-400/80"><CloudOff className="h-3.5 w-3.5" /> {t("videoEditor.saveFailed")}</span>;
@@ -6322,7 +6322,7 @@ function NoProject() {
       </div>
       <div className="space-y-2">
         <h2 className="text-xl font-bold text-white">{t("videoEditor.noProjectSelected")}</h2>
-        <p className="text-white/45 max-w-sm mx-auto">{t("videoEditor.noProjectDesc")}</p>
+        <p className="text-white/50 max-w-sm mx-auto">{t("videoEditor.noProjectDesc")}</p>
       </div>
       <Link href="/my-projects"><Button className="gold-glow font-semibold gap-2"><ArrowLeft className="h-4 w-4" /> {t("videoEditor.goToMyProjects")}</Button></Link>
     </div>

@@ -141,7 +141,7 @@ export default function CommentToVideoSection() {
             {comments.map((c, i) => (
               <span key={i} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/75">
                 <span className="truncate max-w-[280px]">“{c}”</span>
-                <button type="button" onClick={() => removeComment(i)} className="text-white/40 hover:text-white" aria-label="Remove">
+                <button type="button" onClick={() => removeComment(i)} className="text-white/50 hover:text-white" aria-label="Remove">
                   <X className="h-3 w-3" />
                 </button>
               </span>
@@ -150,7 +150,7 @@ export default function CommentToVideoSection() {
         )}
 
         <div className="mb-2">
-          <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("commentToVideo.nicheLabel", { defaultValue: "Your niche (optional)" })}
           </label>
           <input aria-label={t("commentToVideo.nicheLabel", { defaultValue: "Your niche (optional)" })} value={niche} onChange={(e) => setNiche(e.target.value)} className={`${inputClass} mt-1.5`} maxLength={120} />

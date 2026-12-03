@@ -631,14 +631,14 @@ export default function CopyrightAssistant() {
           <h2 className="text-2xl font-black">{t("copyright.my_registrations")}</h2>
           <p className="mt-1 text-sm text-white/50">{t("copyright.tap_a_status_to_advance_it_draft")}</p>
           {regs.length === 0 ? (
-            <p className="mt-4 rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/40">{t("copyright.nothing_tracked_yet_fill_in_the")}</p>
+            <p className="mt-4 rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/50">{t("copyright.nothing_tracked_yet_fill_in_the")}</p>
           ) : (
             <div className="mt-4 space-y-2.5">
               {regs.map((r) => (
                 <div key={r.id} className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${cardCls}`}>
                   <div className="min-w-0">
                     <p className="truncate font-bold text-white">{r.title}</p>
-                    <p className="text-xs text-white/40">{r.workType} {t("copyright.added")} {new Date(r.createdAt).toLocaleDateString()}</p>
+                    <p className="text-xs text-white/50">{r.workType} {t("copyright.added")} {new Date(r.createdAt).toLocaleDateString()}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <button
@@ -684,7 +684,7 @@ export default function CopyrightAssistant() {
               </div>
             ))}
             {qaLoading && (
-              <div className="flex items-center gap-2 text-sm text-white/40">
+              <div className="flex items-center gap-2 text-sm text-white/50">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t("copyright.thinking")}</div>
             )}
           </div>

@@ -341,7 +341,7 @@ export function TimelineTemplatesSection({
                 <span className="text-[#C9A84C] group-hover:text-[#e8c96a] transition-colors shrink-0 mt-0.5">{r.icon}</span>
                 <span className="min-w-0">
                   <span className="block text-sm font-black text-white">{t(r.nameKey)}</span>
-                  <span className="block text-[11px] text-white/40 leading-relaxed mt-0.5">{t(r.descKey)}</span>
+                  <span className="block text-[11px] text-white/50 leading-relaxed mt-0.5">{t(r.descKey)}</span>
                   {r.id === "jumpcut-vlog" && beatGrid.length > 0 && (
                     <span className="block text-[10px] text-[#e8c96a]/70 mt-1 font-bold">
                       {t(`${ns}.beatSnapNote`, { n: beatGrid.length })}

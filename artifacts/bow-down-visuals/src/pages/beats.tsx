@@ -701,7 +701,7 @@ export default function Beats() {
             </div>
             {/* Filters */}
             <div className={`flex flex-wrap items-center gap-2 mb-6 p-4 rounded-2xl border ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-              <SlidersHorizontal className="w-4 h-4 text-white/40" />
+              <SlidersHorizontal className="w-4 h-4 text-white/50" />
               <select aria-label={t("beats.genreLabel")} value={genre} onChange={(e) => setGenre(e.target.value)}
                 className="bg-black border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white/80">
                 <option value="">{t("beats.allGenres")}</option>
@@ -736,13 +736,13 @@ export default function Beats() {
                   <RotateCcw className="h-4 w-4" /> {t("beats.tryAgain")} </button>
               </div>
             ) : beats.length === 0 ? (
-              <div className="text-center py-16 text-white/40">
+              <div className="text-center py-16 text-white/50">
                 <Music2 className="w-10 h-10 mx-auto mb-3 opacity-40" />
                 {t("beats.emptyBrowse")}
               </div>
             ) : (
               <>
-                <p className="text-white/40 text-sm mb-4">{t("beats.beatCount", { count: filteredCount })}</p>
+                <p className="text-white/50 text-sm mb-4">{t("beats.beatCount", { count: filteredCount })}</p>
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {beats.map((beat) => (
                     <div key={beat.id} className={`rounded-2xl border p-4 hover:border-[#C9A84C]/40 transition-colors ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
@@ -756,7 +756,7 @@ export default function Beats() {
                         </button>
                         <div className="min-w-0 flex-1">
                           <h3 className="font-bold truncate">{beat.title}</h3>
-                          <p className="text-xs text-white/40">
+                          <p className="text-xs text-white/50">
                             {beat.genre}{beat.bpm ? t("beats.bpmBPM", { bpm: beat.bpm }) : ""}{beat.musical_key ? ` · ${beat.musical_key}` : ""}
                           </p>
                         </div>
@@ -827,7 +827,7 @@ export default function Beats() {
         {tab === "sell" && (
           <div className={`max-w-2xl mx-auto rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <h2 className="text-xl font-bold mb-1 flex items-center gap-2"><Store className="w-5 h-5 text-[#C9A84C]" /> {t("beats.sellTitle")}</h2>
-            <p className="text-white/40 text-sm mb-6">{t("beats.sellSubtitle")}</p>
+            <p className="text-white/50 text-sm mb-6">{t("beats.sellSubtitle")}</p>
 
             {sellPrefilled && (
               <p data-testid="beats-sell-prefilled-note" className={`text-sm rounded-xl px-4 py-3 mb-6 border ${isLight ? "border-[#C9A84C]/50 bg-[#C9A84C]/10 text-[#6B5518]" : "border-primary/30 bg-primary/10 text-primary"}`}>
@@ -896,17 +896,17 @@ export default function Beats() {
             <label className="block text-sm text-white/60 mb-2">{t("beats.licensePricesLabel")}</label>
             <div className="grid grid-cols-3 gap-3 mb-6">
               <div>
-                <label className="block text-xs text-white/40 mb-1">{t("beats.tierBasicLabel")}</label>
+                <label className="block text-xs text-white/50 mb-1">{t("beats.tierBasicLabel")}</label>
                 <input aria-label={t("beats.tierBasicLabel")} value={basicPrice} onChange={(e) => setBasicPrice(e.target.value)} type="number" step="0.01" min="0"
                   className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm" />
               </div>
               <div>
-                <label className="block text-xs text-white/40 mb-1">{t("beats.tierPremiumLabel")}</label>
+                <label className="block text-xs text-white/50 mb-1">{t("beats.tierPremiumLabel")}</label>
                 <input aria-label={t("beats.tierPremiumLabel")} value={premiumPrice} onChange={(e) => setPremiumPrice(e.target.value)} type="number" step="0.01" min="0"
                   className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm" />
               </div>
               <div>
-                <label className="block text-xs text-white/40 mb-1">{t("beats.tierExclusiveLabel")}</label>
+                <label className="block text-xs text-white/50 mb-1">{t("beats.tierExclusiveLabel")}</label>
                 <input aria-label={t("beats.tierExclusiveLabel")} value={exclusivePrice} onChange={(e) => setExclusivePrice(e.target.value)} type="number" step="0.01" min="0"
                   className="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm" />
               </div>
@@ -927,7 +927,7 @@ export default function Beats() {
         {tab === "dashboard" && (
           <div className="max-w-4xl mx-auto">
             {!user ? (
-              <p className="text-center text-white/40 py-12">{t("beats.signInDashboard")}</p>
+              <p className="text-center text-white/50 py-12">{t("beats.signInDashboard")}</p>
             ) : sectionStates.dashboard === "loading" ? (
               <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-[#C9A84C]" /></div>
             ) : sectionStates.dashboard === "failed" ? (
@@ -964,14 +964,14 @@ export default function Beats() {
                     </button>
                   </div>
                 ) : buyerLicenses.length === 0 ? (
-                  <p className="text-white/40 text-sm mb-8">{t("beats.noLicensesYet")}</p>
+                  <p className="text-white/50 text-sm mb-8">{t("beats.noLicensesYet")}</p>
                 ) : (
                   <div className="space-y-2 mb-8">
                     {buyerLicenses.map((l) => (
                       <div key={l.id} className={`rounded-xl border px-4 py-3 text-sm ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                         <div className="flex items-center justify-between gap-3">
                           <span className="text-white/70">{l.beatTitle ?? t("beats.licenseRow", { tier: l.tier })}</span>
-                          <span className="text-white/40">{centsToDollars(l.priceCents)}</span>
+                          <span className="text-white/50">{centsToDollars(l.priceCents)}</span>
                           <span className={`text-xs px-2 py-0.5 rounded-full ${l.status === "completed" ? "bg-green-500/15 text-green-300" : "bg-[#C9A84C]/15 text-[#E3C566]"}`}>
                             {l.status === "completed" ? t("beats.saleStatusPaid") : l.status === "pending_payment" ? t("beats.saleStatusPending") : l.status === "refunded" ? t("beats.saleStatusRefunded") : t("beats.saleStatusUnknown")}
                           </span>
@@ -981,7 +981,7 @@ export default function Beats() {
                             buyer may do is readable where the download
                             lives. */}
                         {l.terms && (
-                          <p className="text-xs text-white/40 mt-1">{describeTermsInline(l.terms)}</p>
+                          <p className="text-xs text-white/50 mt-1">{describeTermsInline(l.terms)}</p>
                         )}
                         {(l.downloadUrl || l.stemsUrl) && (
                           <div className="flex flex-wrap gap-2 mt-2">
@@ -1012,7 +1012,7 @@ export default function Beats() {
                     ].map((s) => (
                       <div key={s.labelKey} className={`rounded-2xl border p-4 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                         <p className="text-2xl font-black text-[#E3C566]">{s.value}</p>
-                        <p className="text-xs text-white/40 mt-1">{t(s.labelKey)}</p>
+                        <p className="text-xs text-white/50 mt-1">{t(s.labelKey)}</p>
                       </div>
                     ))}
                   </div>
@@ -1020,7 +1020,7 @@ export default function Beats() {
 
                 <h3 className="font-bold mb-3">{t("beats.yourBeatsTitle")}</h3>
                 {myBeats.length === 0 ? (
-                  <p className="text-white/40 text-sm mb-8">{t("beats.noBeatsYet")}</p>
+                  <p className="text-white/50 text-sm mb-8">{t("beats.noBeatsYet")}</p>
                 ) : (
                   <div className="space-y-2 mb-8">
                     {myBeats.map((b) => (
@@ -1031,14 +1031,14 @@ export default function Beats() {
 
                 <h3 className="font-bold mb-3">{t("beats.salesTitle")}</h3>
                 {sales.length === 0 ? (
-                  <p className="text-white/40 text-sm">{t("beats.noSalesYet")}</p>
+                  <p className="text-white/50 text-sm">{t("beats.noSalesYet")}</p>
                 ) : (
                   <div className="space-y-2">
                     {sales.map((s) => (
                       <div key={s.id} className={`rounded-xl border px-4 py-3 text-sm ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                         <div className="flex items-center justify-between">
                           <span className="text-white/70 capitalize">{s.terms?.name ?? t("beats.licenseRow", { tier: s.tier })}</span>
-                          <span className="text-white/40">{centsToDollars(s.price_cents)}</span>
+                          <span className="text-white/50">{centsToDollars(s.price_cents)}</span>
                           <span className={`text-xs px-2 py-0.5 rounded-full ${s.status === "completed" ? "bg-green-500/15 text-green-300" : "bg-[#C9A84C]/15 text-[#E3C566]"}`}>
                             {s.status === "completed" ? t("beats.saleStatusPaid") : s.status === "pending_payment" ? t("beats.saleStatusPending") : s.status === "refunded" ? t("beats.saleStatusRefunded") : t("beats.saleStatusUnknown")}
                           </span>
@@ -1047,7 +1047,7 @@ export default function Beats() {
                             purchase-time snapshot, so later template edits
                             never change what this sale shows. */}
                         {s.terms && (
-                          <p className="text-xs text-white/40 mt-1">{describeTermsInline(s.terms)}</p>
+                          <p className="text-xs text-white/50 mt-1">{describeTermsInline(s.terms)}</p>
                         )}
                       </div>
                     ))}
@@ -1067,7 +1067,7 @@ export default function Beats() {
           <div className={`w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "border-[#C9A84C]/40 bg-[#171208]"}`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-4">
               <h3 className="font-bold text-lg">{t("beats.licenseModalTitle", { title: licenseBeat.title })}</h3>
-              <button aria-label={t("beats.close")} onClick={() => setLicenseBeat(null)} className="text-white/40 hover:text-white"><X className="w-5 h-5" /></button>
+              <button aria-label={t("beats.close")} onClick={() => setLicenseBeat(null)} className="text-white/50 hover:text-white"><X className="w-5 h-5" /></button>
             </div>
             {/* Already-licensed state (stack1600 W8): the modal used
                 to present the purchase shelf as if the buyer owned
@@ -1129,13 +1129,13 @@ export default function Beats() {
                       <span className="font-bold">{t(tier.labelKey)}</span>
                       <span className="text-yellow-200 font-semibold">{licenseBeat.exclusive_sold ? t("beats.soldOut") : stemsBlocked ? t("beats.noStemsOnFile", { defaultValue: "No stems on file" }) : centsToDollars(priceFor(licenseBeat, tier.key))}</span>
                     </div>
-                    <p className="text-xs text-white/40 mt-1">{t(tier.blurbKey)}</p>
+                    <p className="text-xs text-white/50 mt-1">{t(tier.blurbKey)}</p>
                     <p className="text-xs text-white/50 mt-1">{describeTermsInline(defaultTermsForTier(tier.key))}</p>
                   </button>
                 );
               })}
               {(licenseBeat.license_templates ?? []).length > 0 && (
-                <p className="text-xs font-semibold uppercase tracking-wide text-white/40 pt-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-white/50 pt-2">
                   {t("beats.customLicensesHeading", { defaultValue: "Producer's custom licenses" })}
                 </p>
               )}
@@ -1187,7 +1187,7 @@ export default function Beats() {
                   <div className="space-y-2.5 max-h-[38vh] overflow-y-auto pr-1">
                     {plainWordsForTerms(selectedTerms).map((section) => (
                       <div key={section.heading}>
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-white/40">{section.heading}</div>
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-white/50">{section.heading}</div>
                         <ul className="mt-0.5 space-y-0.5">
                           {section.lines.map((line) => (
                             <li key={line} className="text-xs text-white/70 flex gap-1.5">
@@ -1256,7 +1256,7 @@ export default function Beats() {
                  stays reserved as pending_payment. */
               <div className="mt-4 space-y-2" data-testid="beats-embedded-checkout">
                 <EmbeddedSessionCheckout clientSecret={licenseSecret} />
-                <button onClick={() => setLicenseSecret(null)} className="text-xs text-white/40 hover:text-white"> {t("beats.closeNothingIsChargedUntil")} </button>
+                <button onClick={() => setLicenseSecret(null)} className="text-xs text-white/50 hover:text-white"> {t("beats.closeNothingIsChargedUntil")} </button>
               </div>
             )}
             {licenseBeat && (
@@ -1324,7 +1324,7 @@ function BeatRow({ beat, onAiTags, aiTagging, onRefresh }: {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-semibold truncate">{beat.title}</p>
-          <p className="text-xs text-white/40">{t("beats.beatRowMeta", { genre: beat.genre, plays: beat.plays })}</p>
+          <p className="text-xs text-white/50">{t("beats.beatRowMeta", { genre: beat.genre, plays: beat.plays })}</p>
         </div>
         <button onClick={handleAiTags} disabled={aiTagging}
           className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-yellow-500/40 text-yellow-200 text-xs font-semibold hover:bg-yellow-500/10 disabled:opacity-50">
@@ -1542,7 +1542,7 @@ function LicenseTemplatesSection() {
           </button>
         )}
       </div>
-      <p className="text-xs text-white/40 mb-3">
+      <p className="text-xs text-white/50 mb-3">
         {t("beats.templatesBlurb", { defaultValue: "Set your own price and terms — your custom licenses appear on every beat you sell, next to Basic, Premium and Exclusive. Licenses already sold keep the terms they were sold with." })}
       </p>
 
@@ -1556,7 +1556,7 @@ function LicenseTemplatesSection() {
           </button>
         </div>
       ) : templates.length === 0 && !form ? (
-        <p className="text-white/40 text-sm">{t("beats.templatesEmpty", { defaultValue: "No custom licenses yet — the three standard tiers are what buyers see." })}</p>
+        <p className="text-white/50 text-sm">{t("beats.templatesEmpty", { defaultValue: "No custom licenses yet — the three standard tiers are what buyers see." })}</p>
       ) : (
         <div className="space-y-2 mb-4">
           {tplError && <p className="text-sm text-red-300">{tplError}</p>}
@@ -1566,7 +1566,7 @@ function LicenseTemplatesSection() {
                 <span className="font-semibold">{tpl.name}</span>
                 <span className="text-[#E3C566] font-semibold">{centsToDollars(tpl.priceCents)}</span>
               </div>
-              <p className="text-xs text-white/40 mt-1">{describeTermsInline(templateTerms(tpl))}</p>
+              <p className="text-xs text-white/50 mt-1">{describeTermsInline(templateTerms(tpl))}</p>
               <div className="flex gap-3 mt-2">
                 <button
                   onClick={() => { setEditingId(tpl.id); setForm(templateToForm(tpl)); setFormError(null); }}

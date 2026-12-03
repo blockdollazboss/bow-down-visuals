@@ -53,7 +53,7 @@ export function LocalCurrencyPrice({
       <span className={`font-semibold ${isLight ? "text-[#7A5A12]" : "text-amber-200/90"}`}>
         {d.convertedText}
       </span>{" "}
-      <span className={isLight ? "text-[#8A7A56]" : "text-white/45"}>
+      <span className={isLight ? "text-[#8A7A56]" : "text-white/50"}>
         — {t("currencyDisplay.chargedInUsd", { usd: d.usdText })}
       </span>
     </span>
@@ -69,7 +69,7 @@ export function CurrencyHonestyNote({ className = "" }: { className?: string }) 
   const isLight = useIsLightTheme();
   return (
     <p
-      className={`text-xs leading-relaxed ${isLight ? "text-[#8A7A56]" : "text-white/40"} ${className}`}
+      className={`text-xs leading-relaxed ${isLight ? "text-[#8A7A56]" : "text-white/50"} ${className}`}
       data-testid="currency-honesty-note"
     >
       {t("currencyDisplay.approxNote")} {t("currencyDisplay.vbNote")} {t("currencyDisplay.ratesNote")}

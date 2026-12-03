@@ -393,7 +393,7 @@ function AiBeatTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => voi
             <><Sparkles className="w-5 h-5 mr-2" /> {t("beatMaker.generateButton", { cost: BEAT_COST.toLocaleString("en-US") })}</>
           )}
         </Button>
-        <p className="text-xs text-white/40 text-center -mt-2">
+        <p className="text-xs text-white/50 text-center -mt-2">
           {t("beatMaker.instrumentalNote")}
         </p>
       </div>
@@ -406,7 +406,7 @@ function AiBeatTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => voi
           <div className="space-y-4">
             <div className="rounded-xl bg-black/40 border border-white/10 p-4">
               <p className="text-white font-medium truncate">{beat.title}</p>
-              <p className="text-white/40 text-xs mt-0.5">
+              <p className="text-white/50 text-xs mt-0.5">
                 {t("beatMaker.beatMeta", { genre, bpm, key: musicalKey, secs: Math.round(beat.durationMs / 1000) })}
               </p>
               <audio src={beat.url} controls className="w-full mt-3" />
@@ -450,7 +450,7 @@ function AiBeatTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => voi
         ) : (
           <div className="h-48 rounded-xl border border-dashed border-white/15 flex flex-col items-center justify-center text-center p-6">
             <Wand2 className="w-8 h-8 text-white/50 mb-3" />
-            <p className="text-white/40 text-sm">
+            <p className="text-white/50 text-sm">
               {t("beatMaker.emptyState")}
             </p>
           </div>
@@ -1144,7 +1144,7 @@ function SequencerTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => 
       : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]",
     label: isLight ? "text-[#4A3B22]/70" : "text-white/60",
     heading: isLight ? "text-[#2A2118]" : "text-white",
-    dim: isLight ? "text-[#4A3B22]/50" : "text-white/40",
+    dim: isLight ? "text-[#4A3B22]/50" : "text-white/50",
     pill: isLight
       ? "border-[#c9a84c]/30 text-[#4A3B22] hover:border-[#c9a84c]/60 hover:text-[#2A2118]"
       : "border-white/15 text-white/60 hover:border-primary/60 hover:text-white",
@@ -4039,7 +4039,7 @@ function SamplesPanel() {
           </span>
           <div>
             <h2 className="text-2xl font-black">{t("samples.title")}</h2>
-            <p className="text-sm text-white/45">
+            <p className="text-sm text-white/50">
               {t("samples.subtitle", { cost, size: packSize })}
             </p>
           </div>
@@ -4067,7 +4067,7 @@ function SamplesPanel() {
 
         {/* ── Builder ── */}
         <section className={`mt-8 rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-          <h2 className="text-sm font-bold uppercase tracking-widest text-white/40 mb-5">{t("samples.buildTitle")}</h2>
+          <h2 className="text-sm font-bold uppercase tracking-widest text-white/50 mb-5">{t("samples.buildTitle")}</h2>
 
           <div className="grid gap-6 md:grid-cols-2">
             <div>
@@ -4138,7 +4138,7 @@ function SamplesPanel() {
                     }`}
                   >
                     <div className={`text-lg font-black ${packSize === o.size ? "text-primary" : "text-white/80"}`}>{o.size}</div>
-                    <div className="text-[10px] text-white/40">{t("samples.credits", { num: o.credits })}</div>
+                    <div className="text-[10px] text-white/50">{t("samples.credits", { num: o.credits })}</div>
                   </button>
                 ))}
               </div>
@@ -4183,10 +4183,10 @@ function SamplesPanel() {
             {generating ? t("samples.cooking") : t("samples.generate", { cost })}
           </button>
           {generating && progress && (
-            <p className="mt-3 text-xs text-white/45">{progress}</p>
+            <p className="mt-3 text-xs text-white/50">{progress}</p>
           )}
           {!user && (
-            <p className="mt-3 text-xs text-white/45">
+            <p className="mt-3 text-xs text-white/50">
               <Link href="/login" className="text-primary underline">{t("samples.signIn")}</Link>{t("samples.signInSuffix")}
             </p>
           )}
@@ -4201,7 +4201,7 @@ function SamplesPanel() {
                 <h2 className="text-lg font-black">
                   {t("samples.yourPack", { num: samples.length })}
                   {creditsRemaining !== null && (
-                    <span className="ml-2 text-xs font-normal text-white/40">{t("samples.creditsLeft", { num: creditsRemaining })}</span>
+                    <span className="ml-2 text-xs font-normal text-white/50">{t("samples.creditsLeft", { num: creditsRemaining })}</span>
                   )}
                 </h2>
               </div>
@@ -4217,7 +4217,7 @@ function SamplesPanel() {
 
             {Object.entries(grouped).map(([label, list]) => (
               <div key={label} className="mb-6">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-white/40 mb-2 flex items-center gap-2">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-white/50 mb-2 flex items-center gap-2">
                   <Music4 className="h-3.5 w-3.5" /> {label}
                   <span className={`rounded border px-1.5 text-[9px] font-bold ${originBadge(list[0].origin).className}`}>
                     {originBadge(list[0].origin).label === "AI" ? t("samples.aiGenerated") : t("samples.synthesized")}
@@ -4553,7 +4553,7 @@ function SfxPanel() {
           </span>
           <div>
             <h2 className="text-2xl font-black">{t("sfx.titleStart")}<span className="text-primary">{t("sfx.titleAccent")}</span></h2>
-            <p className="text-sm text-white/45">{t("sfx.heroDescription")}</p>
+            <p className="text-sm text-white/50">{t("sfx.heroDescription")}</p>
           </div>
         </div>
 
@@ -4565,14 +4565,14 @@ function SfxPanel() {
             </span>
             <div>
               <h2 className="text-xl font-bold">{t("sfx.generateCardTitle")}</h2>
-              <p className="text-sm text-white/45">
+              <p className="text-sm text-white/50">
                 {t("sfx.generateCardSubtitle", { cost: SFX_CREDIT_COST, max: MAX_DURATION })}
               </p>
             </div>
           </div>
 
           {/* categories */}
-          <p data-min-stars="2" className="mt-8 mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p data-min-stars="2" className="mt-8 mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("sfx.categoryLabel")}
           </p>
           <div data-min-stars="2" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -4587,17 +4587,17 @@ function SfxPanel() {
                     : "border-white/10 bg-white/[0.02] hover:border-white/25"
                 }`}
               >
-                <Icon className={`h-4 w-4 shrink-0 ${category === key ? "text-primary" : "text-white/40"}`} aria-hidden="true" />
+                <Icon className={`h-4 w-4 shrink-0 ${category === key ? "text-primary" : "text-white/50"}`} aria-hidden="true" />
                 <span>
                   <span className="block text-[13px] font-bold">{t(labelKey)}</span>
-                  <span className="block text-[11px] text-white/40">{t(blurbKey)}</span>
+                  <span className="block text-[11px] text-white/50">{t(blurbKey)}</span>
                 </span>
               </button>
             ))}
           </div>
 
           {/* prompt */}
-          <label htmlFor="sfx-prompt" className="mt-6 mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <label htmlFor="sfx-prompt" className="mt-6 mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("sfx.promptLabel")}
           </label>
           <textarea
@@ -4612,7 +4612,7 @@ function SfxPanel() {
 
           {/* duration */}
           <div data-min-stars="3" className="mt-6 flex items-center gap-4">
-            <label htmlFor="sfx-duration" className="text-[11px] font-bold uppercase tracking-widest text-white/40 shrink-0">
+            <label htmlFor="sfx-duration" className="text-[11px] font-bold uppercase tracking-widest text-white/50 shrink-0">
               {t("sfx.durationLabel")}
             </label>
             <input
@@ -4641,7 +4641,7 @@ function SfxPanel() {
             )}
           </button>
           {!user && (
-            <p className="mt-3 text-center text-xs text-white/40">{t("sfx.signInPrompt")}</p>
+            <p className="mt-3 text-center text-xs text-white/50">{t("sfx.signInPrompt")}</p>
           )}
 
           {error && (
@@ -4687,7 +4687,7 @@ function SfxPanel() {
               </span>
               <div>
                 <h2 className="text-xl font-bold">{t("sfx.libraryTitle")}</h2>
-                <p className="text-sm text-white/45">
+                <p className="text-sm text-white/50">
                   {library.length === 0
                     ? t("sfx.libraryEmptyDesc")
                     : t("sfx.librarySubtitle", { count: library.length })}
@@ -4798,7 +4798,7 @@ function BeatMakerPanel() {
         </span>
         <div>
           <h2 className="text-2xl font-black">{t("beatMaker.title")}</h2>
-          <p className="text-sm text-white/45">{t("beatMaker.subtitle")}</p>
+          <p className="text-sm text-white/50">{t("beatMaker.subtitle")}</p>
         </div>
       </div>
       <div className="mt-6">
@@ -4856,7 +4856,7 @@ export default function AiAudio() {
   return (
     <div className="min-h-screen bg-black text-white">
       <main className="mx-auto max-w-5xl px-4 py-10">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 mb-6">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 mb-6">
           <ArrowLeft className="h-4 w-4" /> {t("aiAudio.back", { defaultValue: "Back" })}
         </Link>
 
@@ -4866,7 +4866,7 @@ export default function AiAudio() {
           </span>
           <div>
             <h1 className="text-2xl font-black">{t("aiAudio.title", { defaultValue: "AI Audio" })}</h1>
-            <p className="text-sm text-white/45">{t("aiAudio.subtitle", { defaultValue: "Make beats, build sample packs, and generate sound effects — the AI audio toolkit." })}</p>
+            <p className="text-sm text-white/50">{t("aiAudio.subtitle", { defaultValue: "Make beats, build sample packs, and generate sound effects — the AI audio toolkit." })}</p>
           </div>
         </div>
 

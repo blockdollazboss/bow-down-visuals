@@ -492,7 +492,7 @@ export default function InvoiceGeneratorPanel({ prefillBrand, prefillCreator }: 
                       type="button"
                       onClick={() => removeItem(i)}
                       disabled={items.length <= 1}
-                      className="shrink-0 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-white/50 transition hover:border-red-400/40 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-30"
+                      className="shrink-0 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-white/50 transition hover:border-red-400/40 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
                       aria-label={t("outreach.invoice.removeItem")}
                       title={t("outreach.invoice.removeItem")}
                     >
@@ -540,7 +540,7 @@ export default function InvoiceGeneratorPanel({ prefillBrand, prefillCreator }: 
         <p className="mt-2 text-xs text-white/50">
           {t("outreach.invoice.autoNumber")}
         </p>
-        {!user && <p className="mt-3 text-xs text-white/40">{t("outreach.invoice.signInPrompt")}</p>}
+        {!user && <p className="mt-3 text-xs text-white/50">{t("outreach.invoice.signInPrompt")}</p>}
         {error && <p className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
         {notice && (
           <p className="mx-auto mt-4 flex max-w-md items-center justify-center gap-1.5 text-sm text-emerald-400">
@@ -560,7 +560,7 @@ export default function InvoiceGeneratorPanel({ prefillBrand, prefillCreator }: 
           <FileText className="h-4 w-4" /> {t("outreach.invoice.listTitle")}
         </h3>
         {listLoading ? (
-          <p className="mt-4 flex items-center gap-2 text-sm text-white/40">
+          <p className="mt-4 flex items-center gap-2 text-sm text-white/50">
             <Loader2 className="h-4 w-4 animate-spin" /> …
           </p>
         ) : listError ? (
@@ -575,7 +575,7 @@ export default function InvoiceGeneratorPanel({ prefillBrand, prefillCreator }: 
             </button>
           </p>
         ) : invoices.length === 0 ? (
-          <p className="mt-4 text-sm text-white/40">{t("outreach.invoice.listEmpty")}</p>
+          <p className="mt-4 text-sm text-white/50">{t("outreach.invoice.listEmpty")}</p>
         ) : (
           <div className="mt-4 space-y-3">
             {invoices.map((inv) => (

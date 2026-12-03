@@ -183,7 +183,7 @@ export function AutoChaptersCard({
           />
         )}
         {mode === "audio" && (
-          <p className="text-[11px] text-white/40 leading-relaxed">
+          <p className="text-[11px] text-white/50 leading-relaxed">
             {audioUrl
               ? t("autoChaptersCard.audioReady")
               : t("autoChaptersCard.audioMissing")}

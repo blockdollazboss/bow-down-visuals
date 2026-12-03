@@ -182,7 +182,7 @@ export default function BetaAccess() {
 
           {/* social proof */}
           <div className="flex items-center justify-center mt-8">
-            <span className="text-sm text-white/40">{t("betaAccess.socialProof")}</span>
+            <span className="text-sm text-white/50">{t("betaAccess.socialProof")}</span>
           </div>
         </section>
 
@@ -212,7 +212,7 @@ export default function BetaAccess() {
               <p className="text-white/55 text-base mb-6 max-w-sm mx-auto leading-relaxed">
                 {t("betaAccess.successBody")}
               </p>
-              <div className="flex flex-col gap-2 text-sm text-white/40 mb-8">
+              <div className="flex flex-col gap-2 text-sm text-white/50 mb-8">
                 <p>{t("betaAccess.successPerk1")}</p>
                 <p>{t("betaAccess.successPerk2")}</p>
                 <p>{t("betaAccess.successPerk3")}</p>
@@ -361,7 +361,7 @@ export default function BetaAccess() {
         <section className="max-w-5xl mx-auto px-5 md:px-8 py-20 md:py-28 border-t border-white/[0.05]">
           <div className="text-center mb-10">
             <h2 className="text-2xl md:text-3xl font-semibold text-white tracking-tight mb-3">{t("betaAccess.toolsTitle")}</h2>
-            <p className="text-white/40 text-lg">{t("betaAccess.toolsSubtitle")}</p>
+            <p className="text-white/50 text-lg">{t("betaAccess.toolsSubtitle")}</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {TOOLS.map((tool) => (
@@ -388,7 +388,7 @@ export default function BetaAccess() {
         <section className="max-w-5xl mx-auto px-5 md:px-8 py-20 md:py-28 border-t border-white/[0.05]">
           <div className="text-center mb-10">
             <h2 className="text-2xl md:text-3xl font-semibold text-white tracking-tight mb-3">{t("betaAccess.perksTitle")}</h2>
-            <p className="text-white/40 text-lg">{t("betaAccess.perksSubtitle")}</p>
+            <p className="text-white/50 text-lg">{t("betaAccess.perksSubtitle")}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {PERKS.map((p) => (

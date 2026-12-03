@@ -24,7 +24,7 @@ function Stars({ n, size = "h-7 w-7" }: { n: number; size?: string }) {
       {Array.from({ length: 6 }, (_, i) => (
         <Star
           key={i}
-          className={`${size} ${i < n ? "text-[#e8c86a] fill-[#e8c86a] drop-shadow-[0_0_8px_rgba(232,200,106,0.8)]" : "text-white/15"}`}
+          className={`${size} ${i < n ? "text-[#e8c86a] fill-[#e8c86a] drop-shadow-[0_0_8px_rgba(232,200,106,0.8)]" : "text-white/50"}`}
         />
       ))}
     </div>
@@ -162,7 +162,7 @@ export default function LevelUpModal({ level, onClose }: { level: number; onClos
           type="button"
           onClick={onClose}
           aria-label={t("makeVideo.dismiss")}
-          className="absolute top-3 right-3 rounded-full p-1.5 text-white/40 hover:text-white hover:bg-white/10 transition-colors z-10"
+          className="absolute top-3 right-3 rounded-full p-1.5 text-white/50 hover:text-white hover:bg-white/10 transition-colors z-10"
         >
           <X className="h-5 w-5" />
         </button>
@@ -240,7 +240,7 @@ export default function LevelUpModal({ level, onClose }: { level: number; onClos
             <button
               type="button"
               onClick={() => setShowCard(false)}
-              className="mt-3 text-sm font-semibold text-white/40 hover:text-white/70 transition-colors"
+              className="mt-3 text-sm font-semibold text-white/50 hover:text-white/70 transition-colors"
             >
               ← {t("retentionDelight.levelUp_dismiss")}
             </button>

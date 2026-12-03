@@ -549,7 +549,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
 
         {/* Breadcrumb (standalone page only) */}
         {!embedded && (
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors mb-8 group">
+        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group">
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
           {t("promo-clip.backToDashboard")}
         </Link>
@@ -600,7 +600,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                 <FolderOpen className="h-6 w-6 text-primary" />
               </div>
               <h2 className="text-xl font-black text-white mb-2">{t("promo-clip.modes.fromProject.title")}</h2>
-              <p className="text-sm text-white/40 leading-relaxed mb-5">
+              <p className="text-sm text-white/50 leading-relaxed mb-5">
                 {t("promo-clip.modes.fromProject.desc")}
               </p>
               <div className="flex items-center gap-1.5 text-primary text-sm font-bold group-hover:gap-2.5 transition-all">
@@ -618,10 +618,10 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                 <Wand2 className="h-6 w-6 text-white/50 group-hover:text-white/80 transition-colors" />
               </div>
               <h2 className="text-xl font-black text-white mb-2">{t("promo-clip.modes.fromScratch.title")}</h2>
-              <p className="text-sm text-white/40 leading-relaxed mb-5">
+              <p className="text-sm text-white/50 leading-relaxed mb-5">
                 {t("promo-clip.modes.fromScratch.desc")}
               </p>
-              <div className="flex items-center gap-1.5 text-white/40 text-sm font-bold group-hover:text-white/70 group-hover:gap-2.5 transition-all">
+              <div className="flex items-center gap-1.5 text-white/50 text-sm font-bold group-hover:text-white/70 group-hover:gap-2.5 transition-all">
                 {t("promo-clip.modes.fromScratch.cta")} <ChevronRight className="h-4 w-4" />
               </div>
             </button>
@@ -684,7 +684,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                 </div>
               ) : projectsError ? (
                 <div className="text-center py-10">
-                  <FolderOpen className="h-8 w-8 text-white/15 mx-auto mb-3" />
+                  <FolderOpen className="h-8 w-8 text-white/50 mx-auto mb-3" />
                   <p className="text-white/50 text-sm mb-1">{t("promo-clip.projectsLoadError", { defaultValue: "We couldn't load your projects" })}</p>
                   <p className="text-white/50 text-sm mb-4">{t("promo-clip.projectsLoadErrorBody", { defaultValue: "Your projects are safe — this just couldn't reach them. Check your connection and try again." })}</p>
                   <Button size="sm" variant="outline" className="border-white/10 text-white/60" onClick={() => void loadProjects()} data-testid="btn-retry-projects">
@@ -693,7 +693,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                 </div>
               ) : projects.length === 0 ? (
                 <div className="text-center py-10">
-                  <FolderOpen className="h-8 w-8 text-white/15 mx-auto mb-3" />
+                  <FolderOpen className="h-8 w-8 text-white/50 mx-auto mb-3" />
                   <p className="text-white/50 text-sm mb-4">{t("promo-clip.noProjects")}</p>
                   <Link href="/song-and-video">
                     <Button size="sm" variant="outline" className="border-white/10 text-white/50">
@@ -733,7 +733,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                           }}
                           className="flex items-start gap-3 text-left rounded-xl border border-white/[0.06] bg-transparent hover:border-primary/40 hover:bg-primary/[0.03] p-3.5 transition-all"
                         >
-                          <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-white/[0.06] text-white/40">
+                          <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-white/[0.06] text-white/50">
                             {TYPE_ICONS[p.project_type] ?? <Film className="h-3.5 w-3.5" />}
                           </div>
                           <div className="min-w-0 flex-1">
@@ -849,11 +849,11 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                             {clip.demoClipUrl ? (
                               <video src={clip.demoClipUrl} preload="metadata" className="w-full h-full object-cover" muted playsInline />
                             ) : (
-                              <Film className="h-5 w-5 text-white/15" />
+                              <Film className="h-5 w-5 text-white/50" />
                             )}
                           </div>
                           <div className="px-2.5 py-2">
-                            <p className="text-[11px] text-white/40 truncate">
+                            <p className="text-[11px] text-white/50 truncate">
                               {clip.location || clip.action || t("promo-clip.clipsSelector.clipFallback", { n: idx + 1 })}
                             </p>
                           </div>
@@ -919,7 +919,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
             {canGenerate && (
               <div className="rounded-2xl border border-primary/20 bg-primary/[0.03] p-5 space-y-4">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                  <span className="text-white/40">{t("promo-clip.summary.project")}</span>
+                  <span className="text-white/50">{t("promo-clip.summary.project")}</span>
                   <span className="text-white font-semibold">
                     {selectedProject?.artist_name}
                     {selectedProject?.song_title ? ` — ${selectedProject.song_title}` : ""}

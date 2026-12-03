@@ -75,7 +75,7 @@ export default function NfcCardProfile() {
   if (loadError) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 px-6 text-center" data-testid="nfc-load-error">
-        <Link2Off className="w-10 h-10 text-zinc-600" />
+        <Link2Off className="w-10 h-10 text-zinc-400" />
         <h1 className="text-2xl font-bold text-white">This card couldn't load</h1>
         <p className="text-zinc-400 max-w-sm">Something went wrong on our end — the card may still be active.</p>
         <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="rounded-full bg-amber-400 px-6 py-2.5 font-bold text-black hover:bg-amber-300">
@@ -88,7 +88,7 @@ export default function NfcCardProfile() {
   if (notFound || !profile) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <Link2Off className="w-10 h-10 text-zinc-600" />
+        <Link2Off className="w-10 h-10 text-zinc-400" />
         <h1 className="text-2xl font-bold text-white">{t("nfcCardProfile.notActive")}</h1>
         <p className="text-zinc-400 max-w-sm">
           {t("nfcCardProfile.notActiveDetail")}
@@ -173,14 +173,14 @@ export default function NfcCardProfile() {
                 className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/80 px-5 py-4 hover:border-amber-500/50 hover:bg-zinc-900 transition group"
               >
                 <span className="font-medium">{link.label}</span>
-                <ExternalLink className="w-4 h-4 text-zinc-500 group-hover:text-amber-400 transition" />
+                <ExternalLink className="w-4 h-4 text-zinc-400 group-hover:text-amber-400 transition" />
               </a>
             ))}
           </div>
         )}
 
         {/* footer */}
-        <p className="mt-10 text-center text-xs text-zinc-600">
+        <p className="mt-10 text-center text-xs text-zinc-400">
           {t("nfcCardProfile.poweredBy")}{" "}
           <a href="/" className="text-amber-500/80 hover:text-amber-400">
             Bow Down Visuals

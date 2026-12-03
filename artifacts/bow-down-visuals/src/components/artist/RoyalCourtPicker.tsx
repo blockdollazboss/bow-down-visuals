@@ -157,11 +157,11 @@ export default function RoyalCourtPicker() {
       <h3 className="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-white/50">
         <Crown className="h-4 w-4 text-amber-400" /> {t("royalCourtPicker.title")}
       </h3>
-      <p className="mb-3 text-xs text-white/40">
+      <p className="mb-3 text-xs text-white/50">
         {t("royalCourtPicker.intro", { max: MAX_COURT_MEMBERS })}
       </p>
 
-      {loading && <p className="py-4 text-center text-sm text-white/40">{t("royalCourtPicker.loading")}</p>}
+      {loading && <p className="py-4 text-center text-sm text-white/50">{t("royalCourtPicker.loading")}</p>}
       {!loading && loadError && (
         <div className="flex flex-col items-center gap-2 py-4 text-center">
           <AlertTriangle className="h-6 w-6 text-amber-400" />
@@ -179,7 +179,7 @@ export default function RoyalCourtPicker() {
         <>
           {/* ── Current Court, in rank order ── */}
           {courtIds.length === 0 ? (
-            <p className="mb-3 rounded-lg border border-dashed border-white/15 px-3 py-3 text-center text-xs text-white/40">
+            <p className="mb-3 rounded-lg border border-dashed border-white/15 px-3 py-3 text-center text-xs text-white/50">
               {t("royalCourtPicker.empty")}            </p>
           ) : (
             <ol className="mb-3 space-y-1.5">
@@ -202,10 +202,10 @@ export default function RoyalCourtPicker() {
                           {t("royalCourtPicker.privateNote")}                        </span>
                       )}
                     </span>
-                    <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("royalCourtPicker.moveUpAria", { name: m?.displayName ?? t("royalCourtPicker.memberFallback") })} className="rounded p-1 text-white/60 transition hover:text-amber-300 disabled:opacity-25">
+                    <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("royalCourtPicker.moveUpAria", { name: m?.displayName ?? t("royalCourtPicker.memberFallback") })} className="rounded p-1 text-white/60 transition hover:text-amber-300 disabled:opacity-50">
                       <ChevronUp className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={() => move(i, 1)} disabled={i === courtIds.length - 1} aria-label={t("royalCourtPicker.moveDownAria", { name: m?.displayName ?? t("royalCourtPicker.memberFallback") })} className="rounded p-1 text-white/60 transition hover:text-amber-300 disabled:opacity-25">
+                    <button type="button" onClick={() => move(i, 1)} disabled={i === courtIds.length - 1} aria-label={t("royalCourtPicker.moveDownAria", { name: m?.displayName ?? t("royalCourtPicker.memberFallback") })} className="rounded p-1 text-white/60 transition hover:text-amber-300 disabled:opacity-50">
                       <ChevronDown className="h-4 w-4" />
                     </button>
                     <button type="button" onClick={() => drop(id)} aria-label={t("royalCourtPicker.removeAria", { name: m?.displayName ?? t("royalCourtPicker.memberFallback") })} className="rounded p-1 text-white/60 transition hover:text-red-300">
@@ -219,7 +219,7 @@ export default function RoyalCourtPicker() {
 
           {/* ── Search + candidates ── */}
           <div className="mb-2 flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-3 py-2">
-            <Search className="h-4 w-4 shrink-0 text-white/40" />
+            <Search className="h-4 w-4 shrink-0 text-white/50" />
             <input aria-label={t("royalCourtPicker.searchLabel")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -239,7 +239,7 @@ export default function RoyalCourtPicker() {
                 <RotateCcw className="h-3.5 w-3.5" /> {t("royalCourtPicker.retry")}              </button>
             </div>
           ) : candidates.length === 0 ? (
-            <p className="mb-3 text-xs text-white/40">
+            <p className="mb-3 text-xs text-white/50">
               {query.trim()
                 ? t("royalCourtPicker.noSearchMatch")
                 : t("royalCourtPicker.notFollowing")}            </p>
@@ -265,7 +265,7 @@ export default function RoyalCourtPicker() {
                       className={
                         crowned
                           ? "rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 transition hover:bg-amber-400/30"
-                          : "rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-black transition hover:scale-105 disabled:opacity-30 disabled:hover:scale-100"
+                          : "rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-black transition hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
                       }
                     >
                       {crowned ? t("royalCourtPicker.seatedButton") : t("royalCourtPicker.seatButton")}                    </button>

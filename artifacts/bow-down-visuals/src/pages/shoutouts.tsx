@@ -82,7 +82,7 @@ const STATUS_CLASS: Record<string, string> = {
   accepted: "text-sky-300 border-sky-500/40 bg-sky-500/10",
   in_progress: "text-violet-300 border-violet-500/40 bg-violet-500/10",
   delivered: "text-emerald-300 border-emerald-500/40 bg-emerald-500/10",
-  declined: "text-white/40 border-white/15 bg-white/5",
+  declined: "text-white/50 border-white/15 bg-white/5",
 };
 
 const OCCASIONS = ["Birthday", "Anniversary", "Graduation", "Hype-up / motivation", "Wedding", "New baby", "Just because"];
@@ -537,7 +537,7 @@ export default function Shoutouts() {
                 </button>
               </div>
             ) : creators.length === 0 ? (
-              <div className="text-center py-16 text-white/40">
+              <div className="text-center py-16 text-white/50">
                 <Megaphone className="w-10 h-10 mx-auto mb-3 opacity-40" />
                 {t("shoutouts.noCreators")}
               </div>
@@ -548,8 +548,8 @@ export default function Shoutouts() {
                   <button onClick={() => { setSelected(c); setSubmitted(false); setError(""); }}
                     className={`text-left rounded-2xl border p-5 hover:border-yellow-500/40 transition-colors ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                     <h3 className="font-bold text-lg">{c.displayName}</h3>
-                    <p className="text-[#E3C566] font-bold mt-1">{money(c.priceDollars)} <span className="text-white/40 text-xs font-normal">{t("shoutouts.perShoutout")}</span></p>
-                    <p className="text-xs text-white/40 mt-1 flex items-center gap-1"><Clock className="w-3 h-3" /> {t("shoutouts.turnaroundDays", { days: c.turnaroundDays })}</p>
+                    <p className="text-[#E3C566] font-bold mt-1">{money(c.priceDollars)} <span className="text-white/50 text-xs font-normal">{t("shoutouts.perShoutout")}</span></p>
+                    <p className="text-xs text-white/50 mt-1 flex items-center gap-1"><Clock className="w-3 h-3" /> {t("shoutouts.turnaroundDays", { days: c.turnaroundDays })}</p>
                     {c.guidelines && <p className="text-xs text-white/50 mt-2 line-clamp-2">{c.guidelines}</p>}
                     <span className="inline-flex items-center gap-1 mt-3 text-sm text-[#E3C566] font-semibold">{t("shoutouts.requestButton")} <Send className="w-3.5 h-3.5" /></span>
                   </button>
@@ -587,9 +587,9 @@ export default function Shoutouts() {
             ) : (
               <SectionBoundary name="shoutouts-request-form">
               <div className={`max-w-xl mx-auto rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <button onClick={() => setSelected(null)} className="text-xs text-white/40 hover:text-white mb-4">{t("shoutouts.allCreators")}</button>
+                <button onClick={() => setSelected(null)} className="text-xs text-white/50 hover:text-white mb-4">{t("shoutouts.allCreators")}</button>
                 <h2 className="text-xl font-bold mb-1">{t("shoutouts.shoutoutFrom", { name: selected.displayName })}</h2>
-                <p className="text-sm text-white/40 mb-6">{t("shoutouts.priceTurnaround", { price: money(selected.priceDollars), days: selected.turnaroundDays })}</p>
+                <p className="text-sm text-white/50 mb-6">{t("shoutouts.priceTurnaround", { price: money(selected.priceDollars), days: selected.turnaroundDays })}</p>
                 {selected.guidelines && (
                   <div className={`mb-5 p-3 rounded-xl border text-xs text-white/60 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
                     <span className="font-semibold text-white/80">{t("shoutouts.creatorGuidelines")} </span>{selected.guidelines}
@@ -646,7 +646,7 @@ export default function Shoutouts() {
         {tab === "creator" && (
           <SectionBoundary key="creator" name="shoutouts-tab-creator">
             {!user ? (
-              <div className="text-center py-16 text-white/40">
+              <div className="text-center py-16 text-white/50">
                 <Settings2 className="w-10 h-10 mx-auto mb-3 opacity-40" />
                 {t("shoutouts.creatorSignInPrompt")}
               </div>
@@ -723,12 +723,12 @@ export default function Shoutouts() {
                           <div key={st.labelKey} className={`rounded-xl border p-3 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
                             <st.icon className="w-4 h-4 text-[#C9A84C] mb-1" />
                             <p className="text-xl font-black">{st.value}</p>
-                            <p className="text-[11px] text-white/40">{t(st.labelKey)}</p>
+                            <p className="text-[11px] text-white/50">{t(st.labelKey)}</p>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="text-sm text-white/40">{t("shoutouts.noDataYet")}</p>
+                      <p className="text-sm text-white/50">{t("shoutouts.noDataYet")}</p>
                     )}
                     <p className="text-[11px] text-white/50 mt-3">{t("shoutouts.revenueDisclaimer")}</p>
                   </div>
@@ -747,7 +747,7 @@ export default function Shoutouts() {
                     {reqLoading ? (
                       <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-[#C9A84C]" /></div>
                     ) : requestsError ? sectionErrorNote(() => void fetchRequestsSection()) : requests.length === 0 ? (
-                      <p className="text-sm text-white/40 py-6 text-center">{t("shoutouts.noRequests")}</p>
+                      <p className="text-sm text-white/50 py-6 text-center">{t("shoutouts.noRequests")}</p>
                     ) : (
                       <div className="space-y-3">
                         {requests.map((r) => (
@@ -755,7 +755,7 @@ export default function Shoutouts() {
                           <div className={`rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0">
-                                <p className="font-semibold">{r.fanName} <span className="text-white/40 font-normal text-sm">· {r.occasion}</span></p>
+                                <p className="font-semibold">{r.fanName} <span className="text-white/50 font-normal text-sm">· {r.occasion}</span></p>
                                 <p className="text-sm text-white/60 mt-1">“{r.message}”</p>
                                 <p className="text-[11px] text-white/50 mt-1">{money(r.priceDollars)} · {new Date(r.createdAt).toLocaleDateString()}</p>
                                 {r.deliveryUrl && (

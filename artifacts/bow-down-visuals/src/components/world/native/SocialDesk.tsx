@@ -776,7 +776,7 @@ export function PostOfficeDesk({ isLight }: { isLight: boolean }) {
                   type="button"
                   data-testid="world-dm-block"
                   onClick={() => void requestAction("block")}
-                  className={`ml-auto inline-flex items-center gap-1 text-[11px] font-bold bdv-touch-target ${isLight ? "text-red-900/70 hover:text-red-900" : "text-white/40 hover:text-red-300"}`}
+                  className={`ml-auto inline-flex items-center gap-1 text-[11px] font-bold bdv-touch-target ${isLight ? "text-red-900/70 hover:text-red-900" : "text-white/50 hover:text-red-300"}`}
                   title={t("worldSocialDesk.dmBlockTitle")}
                 >
                   <Ban className="h-3.5 w-3.5" /> {t("worldSocialDesk.dmBlockButton")}

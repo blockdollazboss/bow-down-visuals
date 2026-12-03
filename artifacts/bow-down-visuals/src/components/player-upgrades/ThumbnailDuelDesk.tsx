@@ -88,7 +88,7 @@ function CoverSlot({
         aria-label={label}
         className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
           isLight
-            ? "bg-black/[0.04] border-black/10 text-black/80 placeholder:text-black/30 focus:border-[#7A5A12]/50"
+            ? "bg-black/[0.04] border-black/10 text-black/80 placeholder:text-black/50 focus:border-[#7A5A12]/50"
             : "bg-white/[0.05] border-white/10 text-white placeholder:text-white/50 focus:border-[#e8c86a]/50"
         }`}
       />
@@ -407,13 +407,13 @@ export function ThumbnailDuelDesk({ candidateCovers }: { candidateCovers: Candid
           </button>
         </div>
       ) : videos === null ? (
-        <p className={`text-sm ${isLight ? "text-black/40" : "text-white/40"}`}>{t("wave9.thumbnailDuelDesk.loadingVideos")}</p>
+        <p className={`text-sm ${isLight ? "text-black/40" : "text-white/50"}`}>{t("wave9.thumbnailDuelDesk.loadingVideos")}</p>
       ) : videos.length === 0 ? (
         <div className={`rounded-xl border p-6 text-center ${isLight ? "border-black/10" : "border-white/10"}`}>
           <p className={isLight ? "text-black/60" : "text-white/60"}>
             {t("wave9.thumbnailDuelDesk.noVideos")}
           </p>
-          <p className={`mt-1 text-sm ${isLight ? "text-black/40" : "text-white/40"}`}>
+          <p className={`mt-1 text-sm ${isLight ? "text-black/40" : "text-white/50"}`}>
             {t("wave9.thumbnailDuelDesk.publishHint")}
           </p>
           <Link href="/showcase">

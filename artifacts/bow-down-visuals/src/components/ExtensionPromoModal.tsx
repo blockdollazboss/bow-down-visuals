@@ -91,7 +91,7 @@ export default function ExtensionPromoModal() {
  type="button"
  onClick={close}
  aria-label="Close"
- className={`absolute top-3 right-3 rounded-full p-1.5 transition ${isLight ? "text-[#8A7A56] hover:text-[#2A1E07]" : "text-white/40 hover:text-white"}`}
+ className={`absolute top-3 right-3 rounded-full p-1.5 transition ${isLight ? "text-[#8A7A56] hover:text-[#2A1E07]" : "text-white/50 hover:text-white"}`}
  >
  <X className="h-4 w-4" />
  </button>

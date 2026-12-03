@@ -155,7 +155,7 @@ function ModeToggle() {
   return (
     <div className="w-full space-y-1.5" aria-label={t("appSidebar.creatorRank")}>
       <div className="flex items-center justify-between px-0.5">
-        <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold"> {t("appSidebar.creatorRank2")} </span>
+        <span className="text-[10px] uppercase tracking-widest text-white/50 font-bold"> {t("appSidebar.creatorRank2")} </span>
         <span className="text-[10px] font-black text-primary uppercase">
           {STAR_RANKS[stars - 1]}
         </span>
@@ -642,7 +642,7 @@ export function AppSidebar() {
             </button>
           </div>
           <div className="relative pointer-events-auto" onPointerDown={(e) => e.stopPropagation()}>
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
             <input
               type="text"
               aria-label={t("appSidebar.searchPages")}
@@ -655,7 +655,7 @@ export function AppSidebar() {
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white text-lg leading-none"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-white/50 hover:text-white text-lg leading-none"
                 aria-label={t("appSidebar.clearSearch")}
               >
                 ×

@@ -189,7 +189,7 @@ function VideoUpscaleTool() {
         </span>
         <div>
           <h2 className="text-xl font-black">{t("upscale.videoUpscalerTitle")}</h2>
-          <p className="text-sm text-white/45">{t("upscale.videoUpscalerSub", { cost: VIDEO_CREDIT_COST })}</p>
+          <p className="text-sm text-white/50">{t("upscale.videoUpscalerSub", { cost: VIDEO_CREDIT_COST })}</p>
         </div>
       </div>
 
@@ -234,7 +234,7 @@ function VideoUpscaleTool() {
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
-                <p className="text-xs text-white/40 mt-1">{t("upscale.fileChosen", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
+                <p className="text-xs text-white/50 mt-1">{t("upscale.fileChosen", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
               </div>
             ) : (
               <div>
@@ -253,7 +253,7 @@ function VideoUpscaleTool() {
 
           {/* Target picker */}
           <div data-min-stars="2">
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("upscale.upscaleTo")}</p>
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("upscale.upscaleTo")}</p>
             <div className="grid grid-cols-2 gap-3">
               {TARGETS.map((tg) => (
                 <button
@@ -267,7 +267,7 @@ function VideoUpscaleTool() {
                   }`}
                 >
                   <p className="font-bold text-white">{t(tg.labelKey)}</p>
-                  <p className="text-xs text-white/40 mt-0.5">{t(tg.blurbKey)}</p>
+                  <p className="text-xs text-white/50 mt-0.5">{t(tg.blurbKey)}</p>
                 </button>
               ))}
             </div>
@@ -293,7 +293,7 @@ function VideoUpscaleTool() {
           <p className="font-bold text-white">
             {status === "uploading" ? t("upscale.statusUploading") : status === "queued" ? t("upscale.statusQueued") : t("upscale.statusUpscalingVideo")}
           </p>
-          <p className="text-sm text-white/40 mt-1">
+          <p className="text-sm text-white/50 mt-1">
             {t("upscale.videoProgressNote")}
           </p>
         </div>
@@ -380,7 +380,7 @@ function GenerativeUpscaleTool() {
 
       {/* Target picker */}
       <div>
-        <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("upscale.upscaleTo")}</p>
+        <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("upscale.upscaleTo")}</p>
         <div className="grid grid-cols-2 gap-3">
           {TARGETS.map((tg) => (
             <button
@@ -394,7 +394,7 @@ function GenerativeUpscaleTool() {
               }`}
             >
               <p className="font-bold text-white">{t(tg.labelKey)}</p>
-              <p className="text-xs text-white/40 mt-0.5">{t(tg.blurbKey)}</p>
+              <p className="text-xs text-white/50 mt-0.5">{t(tg.blurbKey)}</p>
             </button>
           ))}
         </div>
@@ -402,7 +402,7 @@ function GenerativeUpscaleTool() {
 
       {/* Gate message */}
       {modeStatus === "checking" && (
-        <div className="flex items-center gap-2 text-xs text-white/40">
+        <div className="flex items-center gap-2 text-xs text-white/50">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
           {t("upscale.genChecking", { defaultValue: "Checking generative upscale provider…" })}
         </div>
@@ -477,7 +477,7 @@ function VideoUpscaleWithModes() {
               {t(m.titleKey, { defaultValue: m.key === "classic" ? "Classic (ffmpeg)" : "Generative AI" })}
               <span className="ml-1.5 text-[10px] font-black text-primary/80">{m.cost} {t("upscale.vb")}</span>
             </p>
-            <p className="text-[10px] text-white/40 mt-0.5">
+            <p className="text-[10px] text-white/50 mt-0.5">
               {t(m.descKey, { defaultValue: m.key === "classic" ? "Fast pixel resampling" : "AI detail reconstruction (premium)" })}
             </p>
           </button>
@@ -630,7 +630,7 @@ function ImageUpscaleTool() {
         </span>
         <div>
           <h2 className="text-xl font-black">{t("upscale.imageUpscalerTitle")}</h2>
-          <p className="text-sm text-white/45">{t("upscale.imageUpscalerSub", { cost: IMAGE_CREDIT_COST })}</p>
+          <p className="text-sm text-white/50">{t("upscale.imageUpscalerSub", { cost: IMAGE_CREDIT_COST })}</p>
         </div>
       </div>
 
@@ -676,7 +676,7 @@ function ImageUpscaleTool() {
               <div>
                 <img src={previewUrl} alt={t("upscale.previewAlt")} className="mx-auto mb-3 max-h-40 rounded-xl border border-white/[0.08]" />
                 <p className="font-semibold text-white">{file.name}</p>
-                <p className="text-xs text-white/40 mt-1">{t("upscale.fileChosen", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
+                <p className="text-xs text-white/50 mt-1">{t("upscale.fileChosen", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
               </div>
             ) : (
               <div>
@@ -695,7 +695,7 @@ function ImageUpscaleTool() {
 
           {/* Scale picker */}
           <div data-min-stars="2">
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("upscale.upscaleTo")}</p>
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("upscale.upscaleTo")}</p>
             <div className="grid grid-cols-2 gap-3">
               {IMAGE_SCALES.map((s) => (
                 <button
@@ -709,7 +709,7 @@ function ImageUpscaleTool() {
                   }`}
                 >
                   <p className="font-bold text-white">{t(s.labelKey)}</p>
-                  <p className="text-xs text-white/40 mt-0.5">{t(s.blurbKey)}</p>
+                  <p className="text-xs text-white/50 mt-0.5">{t(s.blurbKey)}</p>
                 </button>
               ))}
             </div>
@@ -733,7 +733,7 @@ function ImageUpscaleTool() {
         <div className={`mt-6 rounded-2xl border px-6 py-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
           <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
           <p className="font-bold text-white">{t("upscale.statusUpscalingImage")}</p>
-          <p className="text-sm text-white/40 mt-1">{t("upscale.imageProgressNote")}</p>
+          <p className="text-sm text-white/50 mt-1">{t("upscale.imageProgressNote")}</p>
         </div>
       )}
 
@@ -974,7 +974,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
   return (
     <>
       {showBackLink && (
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 mb-6">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 mb-6">
           <ArrowLeft className="h-4 w-4" /> {t("watermarkRemoval.back")}
         </Link>
       )}
@@ -985,7 +985,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
         </span>
         <div>
           <h2 className="text-xl font-black">{t("watermarkRemoval.toolTitle")}</h2>
-          <p className="text-sm text-white/45">{t("watermarkRemoval.toolSub", { cost: ENHANCE_CREDIT_COST })}</p>
+          <p className="text-sm text-white/50">{t("watermarkRemoval.toolSub", { cost: ENHANCE_CREDIT_COST })}</p>
         </div>
       </div>
 
@@ -1032,7 +1032,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
             {file ? (
               <div>
                 <p className="font-semibold text-white">{file.name}</p>
-                <p className="text-xs text-white/40 mt-1">{t("watermarkRemoval.fileChosen", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
+                <p className="text-xs text-white/50 mt-1">{t("watermarkRemoval.fileChosen", { size: (file.size / 1024 / 1024).toFixed(1) })}</p>
               </div>
             ) : (
               <div>
@@ -1051,7 +1051,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
 
           {/* Location picker */}
           <div data-min-stars="2">
-            <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("watermarkRemoval.locationLabel")}</p>
+            <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("watermarkRemoval.locationLabel")}</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {ENHANCE_PRESETS.map((p) => (
                 <button
@@ -1066,7 +1066,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
                   }`}
                 >
                   <p className="font-bold text-white text-sm">{t(p.labelKey)}</p>
-                  <p className="text-xs text-white/40 mt-0.5">{t(p.blurbKey)}</p>
+                  <p className="text-xs text-white/50 mt-0.5">{t(p.blurbKey)}</p>
                 </button>
               ))}
             </div>
@@ -1075,13 +1075,13 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
           {/* Custom region inputs */}
           {preset === "custom" && (
             <div data-min-stars="6" className={`rounded-xl border px-4 py-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-              <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-3">
+              <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-3">
                 {t("watermarkRemoval.customRegionLabel")}
               </p>
               <div className="grid grid-cols-4 gap-3">
                 {(["x", "y", "w", "h"] as const).map((k) => (
                   <label key={k} className="block">
-                    <span className="text-xs text-white/40 uppercase">{k}</span>
+                    <span className="text-xs text-white/50 uppercase">{k}</span>
                     <input
                       type="number"
                       min={0}
@@ -1121,7 +1121,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
           <p className="font-bold text-white">
             {status === "uploading" ? t("watermarkRemoval.statusUploading") : status === "queued" ? t("watermarkRemoval.statusQueued") : t("watermarkRemoval.statusProcessing")}
           </p>
-          <p className="text-sm text-white/40 mt-1">
+          <p className="text-sm text-white/50 mt-1">
             {t("watermarkRemoval.progressNote")}
           </p>
         </div>
@@ -1186,7 +1186,7 @@ export default function Upscale({ embedded }: { embedded?: boolean } = {}) {
         {/* Back link + hero (standalone page only; the shell provides them when embedded) */}
         {!embedded && (
         <>
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-white/70 mb-6">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white/70 mb-6">
           <ArrowLeft className="h-4 w-4" /> {t("upscale.back")}
         </Link>
 
@@ -1196,7 +1196,7 @@ export default function Upscale({ embedded }: { embedded?: boolean } = {}) {
           </span>
           <div>
             <h1 className="text-2xl font-black">{t("upscale.pageTitle")}</h1>
-            <p className="text-sm text-white/45">{t("upscale.pageSub")}</p>
+            <p className="text-sm text-white/50">{t("upscale.pageSub")}</p>
           </div>
         </div>
         </>

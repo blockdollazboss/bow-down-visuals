@@ -317,7 +317,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold text-white truncate">{t("coverSongModal.make_a_cover")}</p>
-              <p className="text-xs text-white/40 truncate">{t("coverSongModal.of")}{src.title}” · 400 Visual Bucs</p>
+              <p className="text-xs text-white/50 truncate">{t("coverSongModal.of")}{src.title}” · 400 Visual Bucs</p>
             </div>
           </div>
           <button
@@ -369,11 +369,11 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
                       </button>
                     ))}
                     {presets.length === 0 && (
-                      <p className="text-xs text-white/40">{t("harmony.loadingStyles")}</p>
+                      <p className="text-xs text-white/50">{t("harmony.loadingStyles")}</p>
                     )}
                   </div>
                   {selectedPreset && (
-                    <p className="text-xs text-white/40 mt-2">{selectedPreset.stylePrompt}</p>
+                    <p className="text-xs text-white/50 mt-2">{selectedPreset.stylePrompt}</p>
                   )}
                   <Button
                     type="button"
@@ -493,7 +493,7 @@ export function CoverSongModal({ open, onClose, source, initialLyrics = "", init
             <div className="py-10 flex flex-col items-center text-center gap-3">
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-white font-semibold">{t("coverSongModal.reimagining")}{src.title}”…</p>
-              <p className="text-xs text-white/40 max-w-sm">
+              <p className="text-xs text-white/50 max-w-sm">
                 Generating the cover arrangement in the new style. This takes a little while — keep this open.
               </p>
             </div>

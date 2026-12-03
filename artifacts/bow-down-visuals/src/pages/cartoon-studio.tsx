@@ -355,7 +355,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
         <>
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors mb-8 group"
+          className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group"
         >
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
           {t("cartoonStudio.backToDashboard")}
@@ -411,7 +411,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
 
         {/* ── shared style preset picker ── */}
         <div className="mb-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-2.5">
+          <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-2.5">
             {t("cartoonStudio.styleLabel")}
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
@@ -435,7 +435,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
         {/* ── TAB: cartoon video ── */}
         {tab === "video" && (
           <div className={`rounded-2xl border p-5 md:p-7 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-            <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-2">
               {t("cartoonStudio.promptLabel")}
             </label>
             <textarea aria-label={t("cartoonStudio.promptLabel")}
@@ -448,7 +448,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
 
             <div className="flex flex-wrap gap-5 mb-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-2">
                   {t("cartoonStudio.durationLabel")}
                 </p>
                 <div className="flex gap-2">
@@ -461,7 +461,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                 </div>
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-2">
                   {t("cartoonStudio.aspectLabel")}
                 </p>
                 <div className="flex gap-2">
@@ -537,7 +537,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
         {/* ── TAB: characters ── */}
         {tab === "characters" && (
           <div className={`rounded-2xl border p-5 md:p-7 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-            <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-widest text-white/50 mb-2">
               {t("cartoonStudio.characterLabel")}
             </label>
             <textarea aria-label={t("cartoonStudio.characterLabel")}
@@ -700,7 +700,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
 
         {/* ── related (existing, not duplicated) ── */}
         <div className={`mt-10 rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-          <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
+          <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-3">
             {t("cartoonStudio.alsoTry")}
           </p>
           <div className="flex flex-wrap gap-2.5">

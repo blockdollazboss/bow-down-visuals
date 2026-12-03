@@ -147,7 +147,7 @@ export function BenchDenied({ isLight }: { isLight: boolean }) {
       >
         <ShieldAlert className="h-4 w-4 text-[#d4af37]" /> {ADMIN_NOT_AUTHORIZED_MESSAGE}
       </p>
-      <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t("worldAdminDesk.bitsDeniedBody")}
       </p>
     </div>
@@ -272,7 +272,7 @@ export function BenchSection({
           >
             {title}
           </span>
-          <span className={`mt-0.5 block text-xs ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+          <span className={`mt-0.5 block text-xs ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {blurb}
           </span>
         </span>
@@ -304,7 +304,7 @@ export function adminCls(isLight: boolean) {
         : "border-white/15 text-white/70 hover:bg-white/5"
     }`,
     labelCls: `block text-xs font-semibold uppercase tracking-wider ${
-      isLight ? "text-[#6B5B36]" : "text-white/40"
+      isLight ? "text-[#6B5B36]" : "text-white/50"
     }`,
     selectCls: `rounded-lg border px-3 py-2 text-sm ${
       isLight
@@ -312,7 +312,7 @@ export function adminCls(isLight: boolean) {
         : "border-white/10 bg-white/[0.05] text-white"
     }`,
     rowCls: `rounded-lg px-4 py-3 ${isLight ? "bg-black/[0.03]" : "bg-white/[0.04]"}`,
-    subCls: isLight ? "text-[#6B5B36]" : "text-white/40",
+    subCls: isLight ? "text-[#6B5B36]" : "text-white/50",
     titleCls: isLight ? "text-[#2a1e07]" : "text-white",
   } as const;
 }

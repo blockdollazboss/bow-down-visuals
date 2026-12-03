@@ -74,7 +74,7 @@ export function JewelryOrdersAdmin({ authHeaders }: { authHeaders: () => Promise
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-white flex items-center gap-2">
           <Gem className="h-5 w-5 text-amber-400" /> Jewelry Reservations
-          <span className="text-xs font-normal text-white/40">({total ?? orders.length})</span>
+          <span className="text-xs font-normal text-white/50">({total ?? orders.length})</span>
         </h3>
         <div className="flex gap-2">
           <button
@@ -105,12 +105,12 @@ export function JewelryOrdersAdmin({ authHeaders }: { authHeaders: () => Promise
           </button>
         </div>
       ) : orders.length === 0 ? (
-        <p className="text-sm text-white/40">No jewelry reservations yet.</p>
+        <p className="text-sm text-white/50">No jewelry reservations yet.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-white/40 border-b border-white/[0.06]">
+              <tr className="text-left text-xs text-white/50 border-b border-white/[0.06]">
                 <th className="px-3 py-2 font-semibold">Date</th>
                 <th className="px-3 py-2 font-semibold">Piece</th>
                 <th className="px-3 py-2 font-semibold">Finish / Size</th>
@@ -130,7 +130,7 @@ export function JewelryOrdersAdmin({ authHeaders }: { authHeaders: () => Promise
                   <td className="px-3 py-2 text-xs max-w-[160px] truncate" title={o.engraving ?? ""}>{o.engraving || "—"}</td>
                   <td className="px-3 py-2">{o.quantity}</td>
                   <td className="px-3 py-2">{formatJewelryPrice(o.total_cents)}</td>
-                  <td className="px-3 py-2 text-xs">{o.full_name}<br /><span className="text-white/40">{o.email}</span></td>
+                  <td className="px-3 py-2 text-xs">{o.full_name}<br /><span className="text-white/50">{o.email}</span></td>
                   <td className="px-3 py-2">
                     <span className="text-xs px-2 py-1 rounded-full bg-amber-400/10 text-amber-300">{o.status.replace("_", " ")}</span>
                   </td>

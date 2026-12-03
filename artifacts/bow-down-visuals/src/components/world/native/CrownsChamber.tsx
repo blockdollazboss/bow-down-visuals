@@ -71,7 +71,7 @@ export function CrownsChamber({ isLight }: { isLight: boolean }) {
         isLight={isLight}
         title={t("worldCreatorRooms.crownsChaseTitle", { name: current.name })}
         headline={
-          <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+          <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
             {t("worldCreatorRooms.crownsChaseIntro")}
           </p>
         }
@@ -112,7 +112,7 @@ export function CrownsChamber({ isLight }: { isLight: boolean }) {
             title={t("worldCreatorRooms.crownsDecidedTitle", { name: year.name })}
             headline={
               year.heraldText ? (
-                <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                   {year.heraldText}
                 </p>
               ) : undefined
@@ -146,11 +146,11 @@ export function CrownsChamber({ isLight }: { isLight: boolean }) {
       })}
 
       {years.length === 0 && (
-        <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {t("worldCreatorRooms.crownsNoneDecided", { name: current.name })}
         </p>
       )}
-      <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`px-1 text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t("worldCreatorRooms.crownsNoMoney")}
       </p>
     </div>

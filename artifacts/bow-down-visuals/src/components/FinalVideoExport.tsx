@@ -1116,7 +1116,7 @@ export function FinalVideoExport({
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-black text-white uppercase tracking-wider">{t("videoExport.title")}</h3>
-          <p className="text-xs text-white/40 mt-0.5">
+          <p className="text-xs text-white/50 mt-0.5">
             {t(scenes.length !== 1 ? "videoExport.headerClipsOther" : "videoExport.headerClipsOne", { selected: selectedScenes.length, total: scenes.length })}
             {" · "}{aspectLabel}
             {hasAudio ? ` · ${audioSourceSummary(audioSource, audioSourceLabel, t("videoExport.noAudio"))}` : ` · ${t("videoExport.noAudioLower")}`}
@@ -1231,7 +1231,7 @@ export function FinalVideoExport({
             {/* ── Share: turn creators into marketers ── */}
             <div className="rounded-xl border border-primary/20 bg-primary/[0.04] p-3 space-y-2">
               <p className="text-xs font-bold text-white/70">{t("videoExport.shareTitle")}</p>
-              <p className="text-[11px] text-white/40 leading-relaxed">
+              <p className="text-[11px] text-white/50 leading-relaxed">
                 {t("videoExport.shareSubPre")}<span className="text-primary font-bold">@bowdownvisuals</span>{t("videoExport.shareSubPost")}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -1427,7 +1427,7 @@ export function FinalVideoExport({
             <Loader2 className="h-8 w-8 text-primary animate-spin" />
             <div>
               <p className="text-sm font-bold text-white">{t("videoExport.exportingTitle")}</p>
-              <p className="text-xs text-white/40 mt-1">{progressStep || t("videoExport.processing")}</p>
+              <p className="text-xs text-white/50 mt-1">{progressStep || t("videoExport.processing")}</p>
               <p className="text-[11px] text-white/50 mt-2">{t("videoExport.keepPageOpen")}</p>
             </div>
             {/* Reserve visibility (rung 2, defect c): the A-07 hold is
@@ -1492,7 +1492,7 @@ export function FinalVideoExport({
                 ? <Volume2 className="h-3.5 w-3.5 text-green-400 shrink-0" />
                 : <VolumeX className="h-3.5 w-3.5 text-white/50 shrink-0" />}
               <div className="flex-1 min-w-0">
-                <p className={`text-xs font-semibold ${hasAudio ? "text-green-300" : "text-white/40"}`}>
+                <p className={`text-xs font-semibold ${hasAudio ? "text-green-300" : "text-white/50"}`}>
                   {hasAudio ? t("videoExport.audioLine", { summary: audioSourceSummary(audioSource, audioSourceLabel, t("videoExport.noAudio")) }) : t("videoExport.noAudioSelected")}
                 </p>
                 {hasAudio && (
@@ -1535,7 +1535,7 @@ export function FinalVideoExport({
                   <div className="divide-y divide-white/[0.04]">
                     {rows.map(([label, ok, val]) => (
                       <div key={label} className="flex items-center justify-between px-3 py-1.5 gap-2">
-                        <span className="text-[10px] text-white/40">{label}</span>
+                        <span className="text-[10px] text-white/50">{label}</span>
                         <span className={`text-[10px] font-mono font-bold ${
                           ok === true ? "text-green-400" : ok === false ? "text-red-400" : "text-white/50"
                         }`}>{val}</span>
@@ -1585,7 +1585,7 @@ export function FinalVideoExport({
                 <Minus className="h-3.5 w-3.5 text-primary shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-primary">{t("videoExport.rangeSelectedTitle")}</p>
-                  <p className="text-[10px] text-white/40 mt-0.5">{exportRangeLabel ?? `${exportRangeStart?.toFixed(2)}s → ${exportRangeEnd?.toFixed(2)}s`}</p>
+                  <p className="text-[10px] text-white/50 mt-0.5">{exportRangeLabel ?? `${exportRangeStart?.toFixed(2)}s → ${exportRangeEnd?.toFixed(2)}s`}</p>
                 </div>
               </div>
             )}
@@ -1593,7 +1593,7 @@ export function FinalVideoExport({
             {!confirmed && !hasDuplicateUrls && selectedScenes.length > 0 && (
               <div className="flex items-start gap-2.5 p-3 rounded-lg bg-white/[0.03] border border-white/[0.08]">
                 <AlertTriangle className="h-4 w-4 text-white/50 shrink-0 mt-0.5" />
-                <p className="text-xs text-white/40 leading-relaxed">
+                <p className="text-xs text-white/50 leading-relaxed">
                   {t("videoExport.confirmMain", { aspect: aspectLabel })}
                   {hasAudio ? t("videoExport.confirmAudio") : t("videoExport.confirmNoAudio")}
                   {isRangeExport ? t("videoExport.confirmRange") : ""}
@@ -1615,20 +1615,20 @@ export function FinalVideoExport({
                       ? "border-red-500/20 bg-red-500/[0.04]"
                       : "border-white/[0.07] bg-white/[0.02]"
                   }`}>
-                    <span className="text-white/40">{t("videoExport.preparedLabel")}
+                    <span className="text-white/50">{t("videoExport.preparedLabel")}
                       <span className={`ml-1 font-bold ${prepareAllReady ? "text-green-400" : prepareState === "running" ? "text-white/50" : "text-red-400"}`}>
                         {prepareState === "running" ? "…" : prepareAllReady ? t("videoExport.yes") : t("videoExport.no")}
                       </span>
                     </span>
                     {prepareState !== "running" && clipCheckResults && (
-                      <span className="text-white/40">{t("videoExport.clipsReadyLabel")}
+                      <span className="text-white/50">{t("videoExport.clipsReadyLabel")}
                         <span className={`ml-1 font-bold ${prepareAllReady ? "text-green-400" : "text-amber-400"}`}>
                           {prepareReadyCount}/{clipCheckResults.length}
                         </span>
                       </span>
                     )}
                     {prepareState !== "running" && hasAudio && (
-                      <span className="text-white/40">{t("videoExport.audioReadyLabel")}
+                      <span className="text-white/50">{t("videoExport.audioReadyLabel")}
                         <span className={`ml-1 font-bold ${audioCheckResult?.ready ? "text-green-400" : "text-red-400"}`}>
                           {audioCheckResult?.ready ? t("videoExport.yes") : t("videoExport.no")}
                         </span>
@@ -1861,7 +1861,7 @@ export function FinalVideoExport({
                 {/* Block message when prepare not done */}
                 {prepareState === "idle" && (
                   <p className="text-center text-[11px] text-white/50 leading-relaxed">
-                    {t("videoExport.idleNotePre")}<span className="text-white/45">{t("videoExport.debugSources")}</span>{t("videoExport.idleNoteMid")}<span className="text-white/45">{t("videoExport.prepareBtn")}</span>{t("videoExport.idleNotePost")}
+                    {t("videoExport.idleNotePre")}<span className="text-white/50">{t("videoExport.debugSources")}</span>{t("videoExport.idleNoteMid")}<span className="text-white/50">{t("videoExport.prepareBtn")}</span>{t("videoExport.idleNotePost")}
                   </p>
                 )}
                 {prepareState === "failed" && !prepareAllReady && (
@@ -1975,7 +1975,7 @@ function QualityPanel({
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-[10px] font-bold text-primary">{t("proFinishing.flatPrice")}</span>
-          {open ? <ChevronUp className="h-3.5 w-3.5 text-white/40" /> : <ChevronDown className="h-3.5 w-3.5 text-white/40" />}
+          {open ? <ChevronUp className="h-3.5 w-3.5 text-white/50" /> : <ChevronDown className="h-3.5 w-3.5 text-white/50" />}
         </div>
       </button>
 
@@ -1983,7 +1983,7 @@ function QualityPanel({
         <div className="px-3 pb-3 pt-1 space-y-3.5 border-t border-primary/10">
           {/* Resolution */}
           <div>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1.5">{t("proFinishing.resolutionLabel")}</p>
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">{t("proFinishing.resolutionLabel")}</p>
             <div className="grid grid-cols-3 gap-1.5">
               {(["720p", "1080p", "4k"] as const).map((r) => (
                 <button key={r} type="button" onClick={() => setQResolution(r)} className={segBtn(qResolution === r)} data-testid={`quality-res-${r}`}>
@@ -2000,7 +2000,7 @@ function QualityPanel({
 
           {/* Codec — H.264 for the web, ProRes / DNxHR for finishing */}
           <div>
-            <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1.5">{t("proFinishing.codecLabel")}</p>
+            <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">{t("proFinishing.codecLabel")}</p>
             <div className="grid grid-cols-3 gap-1.5">
               {(["h264", "prores", "dnxhr"] as const).map((c) => (
                 <button
@@ -2028,7 +2028,7 @@ function QualityPanel({
           {qCodec === "h264" ? (
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">{t("proFinishing.panelTitle")}</p>
+                <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{t("proFinishing.panelTitle")}</p>
                 <p className="text-[11px] font-bold text-white/70">
                   {t(qualitySliderLabel(qSlider))} <span className="text-white/50 font-mono">· CRF {crfForSlider(qSlider)}</span>
                 </p>
@@ -2057,7 +2057,7 @@ function QualityPanel({
           {/* Frame rate + container */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1.5">{t("proFinishing.fpsLabel")}</p>
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">{t("proFinishing.fpsLabel")}</p>
               <div className="grid grid-cols-3 gap-1.5">
                 {([24, 30, 60] as const).map((f) => (
                   <button key={f} type="button" onClick={() => setQFps(f)} className={segBtn(qFps === f)} data-testid={`quality-fps-${f}`}>
@@ -2067,7 +2067,7 @@ function QualityPanel({
               </div>
             </div>
             <div>
-              <p className="text-[10px] font-black text-white/40 uppercase tracking-widest mb-1.5">{t("proFinishing.containerLabel")}</p>
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">{t("proFinishing.containerLabel")}</p>
               <div className="grid grid-cols-2 gap-1.5">
                 {(["mp4", "mov"] as const).map((c) => (
                   <button
@@ -2122,7 +2122,7 @@ function QualityPanel({
           {/* Estimate */}
           <div className="rounded-lg border border-white/[0.08] bg-black/30 px-3 py-2.5 min-h-[44px] flex items-center justify-center">
             {estimateLoading ? (
-              <span className="inline-flex items-center gap-2 text-[11px] text-white/40" data-testid="quality-estimate-loading">
+              <span className="inline-flex items-center gap-2 text-[11px] text-white/50" data-testid="quality-estimate-loading">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("proFinishing.estimateLoading")}
               </span>
             ) : estimate ? (
@@ -2280,7 +2280,7 @@ function ClipsPanel({ scenes }: { scenes: SceneData[] }) {
             ? t("videoExport.footerAll")
             : t(scenes.length - selectedCount > 1 ? "videoExport.footerSkippedOther" : "videoExport.footerSkippedOne", { count: scenes.length - selectedCount })}
         </span>
-        <span className="text-[10px] font-bold text-white/40 shrink-0">
+        <span className="text-[10px] font-bold text-white/50 shrink-0">
           {t(selectedCount !== 1 ? "videoExport.footerCountOther" : "videoExport.footerCountOne", { count: selectedCount })}
         </span>
       </div>
@@ -2385,7 +2385,7 @@ function ExportFileCheckTable({
                       <span className="text-white/50 shrink-0 w-[130px]">{t("videoExport.fSourceValue")}</span>
                       {sourceUrlValue ? (
                         <div className="flex items-start gap-1 min-w-0">
-                          <span className="font-mono text-white/40 break-all leading-tight">{sourceUrlValue}</span>
+                          <span className="font-mono text-white/50 break-all leading-tight">{sourceUrlValue}</span>
                           <a
                             href={sourceUrlValue}
                             target="_blank"
@@ -2424,7 +2424,7 @@ function ExportFileCheckTable({
                   <div className="col-span-2 mb-0.5">
                     <div className="flex items-start gap-2">
                       <span className="text-white/50 shrink-0 w-[130px]">{t("videoExport.fContentType")}</span>
-                      <span className={`font-mono ${ctShort ? (ctBad ? "text-red-400 font-bold" : "text-white/40") : "text-white/50"}`}>
+                      <span className={`font-mono ${ctShort ? (ctBad ? "text-red-400 font-bold" : "text-white/50") : "text-white/50"}`}>
                         {ctShort || "—"}
                       </span>
                     </div>
@@ -2521,7 +2521,7 @@ function ExportAudioDebug({
             <span className="text-white/50 shrink-0 w-[150px]">{t("videoExport.aUrlValue")}</span>
             {effectiveAudioUrl ? (
               <div className="flex items-start gap-1 min-w-0">
-                <span className="font-mono text-white/40 break-all leading-tight">{effectiveAudioUrl}</span>
+                <span className="font-mono text-white/50 break-all leading-tight">{effectiveAudioUrl}</span>
                 <a href={effectiveAudioUrl} target="_blank" rel="noopener noreferrer"
                   className="shrink-0 mt-0.5 text-primary/40 hover:text-primary/80" title={t("videoExport.openAudioUrlTitle")}>
                   <ExternalLink className="h-2.5 w-2.5" />

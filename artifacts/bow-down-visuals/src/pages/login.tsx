@@ -456,7 +456,7 @@ export default function Login() {
                   {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t("auth.signingIn")}</> : t("auth.signInButton")}
                 </Button>
               </form>
-              <div className="mt-2 flex items-center justify-center gap-3 text-xs text-white/45">
+              <div className="mt-2 flex items-center justify-center gap-3 text-xs text-white/50">
                 <button
                   type="button"
                   onClick={() => { setResetMode(true); setResetEmail(form.getValues("email")); }}

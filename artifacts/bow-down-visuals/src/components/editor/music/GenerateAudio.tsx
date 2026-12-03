@@ -1495,7 +1495,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
             </button>
           </div>
           {voiceId && !instrumental && (
-            <p className="mt-1.5 text-[11px] leading-relaxed text-white/45">
+            <p className="mt-1.5 text-[11px] leading-relaxed text-white/50">
               {t("generateAudio.voicePickedNote", { name: voiceName ?? t("generateAudio.pickedVoiceFallback") })}
             </p>
           )}
@@ -1529,7 +1529,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 <Upload className="h-4 w-4 shrink-0 text-primary/80" />
                 <span className="min-w-0 truncate">{cloneFile ? cloneFile.name : t("generateAudio.chooseVoiceRecording")}</span>
               </button>
-              <p className="text-[11px] leading-relaxed text-white/45">
+              <p className="text-[11px] leading-relaxed text-white/50">
                 {t("generateAudio.cloneGuidance")}
               </p>
               <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-relaxed text-white/60">
@@ -1558,7 +1558,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 {cloning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mic className="h-3.5 w-3.5" />}
                 {cloning ? t("generateAudio.cloningLabel") : t("generateAudio.cloneSubmit")}
               </button>
-              <p className="text-[11px] leading-relaxed text-white/40">
+              <p className="text-[11px] leading-relaxed text-white/50">
                 {t("generateAudio.cloneSavedNote")}
               </p>
             </div>
@@ -1875,17 +1875,17 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
             )}
 
             {stemsNote && (
-              <p className={`text-[11px] leading-relaxed ${stemsPhase === "failed" ? "text-red-300" : stemsPhase === "done" ? "text-emerald-300" : "text-white/45"}`}>
+              <p className={`text-[11px] leading-relaxed ${stemsPhase === "failed" ? "text-red-300" : stemsPhase === "done" ? "text-emerald-300" : "text-white/50"}`}>
                 {stemsNote}
               </p>
             )}
             {stemsPro && !stemsNote && (
-              <p className="text-[11px] leading-relaxed text-white/45">
+              <p className="text-[11px] leading-relaxed text-white/50">
                 {t("generateAudio.proStemsNote")}
               </p>
             )}
             {remasterNote && (
-              <p className={`text-[11px] leading-relaxed ${remasterPhase === "failed" ? "text-red-300" : remasterPhase === "done" ? "text-emerald-300" : "text-white/45"}`}>
+              <p className={`text-[11px] leading-relaxed ${remasterPhase === "failed" ? "text-red-300" : remasterPhase === "done" ? "text-emerald-300" : "text-white/50"}`}>
                 {remasterNote}
               </p>
             )}
@@ -1998,7 +1998,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                   </div>
                 )}
                 {activeSection?.lyrics ? (
-                  <p className="text-[11px] text-white/40 leading-relaxed rounded-lg border border-white/[0.07] bg-black/30 p-2.5 max-h-24 overflow-y-auto whitespace-pre-wrap">
+                  <p className="text-[11px] text-white/50 leading-relaxed rounded-lg border border-white/[0.07] bg-black/30 p-2.5 max-h-24 overflow-y-auto whitespace-pre-wrap">
                     {activeSection.lyrics}
                   </p>
                 ) : (
@@ -2017,7 +2017,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 <button aria-expanded={showTiming}
                   type="button"
                   onClick={() => setShowTiming((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/45 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/50 hover:text-white transition-colors"
                 >
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showTiming ? "rotate-180" : ""}`} />
                   {t("generateAudio.fineTuneTiming")}
@@ -2107,7 +2107,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
                 ? <Loader2 className="h-6 w-6 animate-spin text-primary" />
                 : <Upload className="h-6 w-6 text-primary" />}
               <span className="text-sm font-black text-white">{uploading ? t("generateAudio.uploadingLabel") : t("generateAudio.uploadYourAudio")}</span>
-              <span className="text-[11px] leading-relaxed text-white/40">
+              <span className="text-[11px] leading-relaxed text-white/50">
                 {t("generateAudio.uploadFormatsNote")}
               </span>
             </button>

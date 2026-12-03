@@ -121,7 +121,7 @@ export default function CalendarSyncCard() {
      bg-[#F7ECD2], ink #2A1E07, muted #6B5B36). Dark classes unchanged. */
   const headCls = isLight ? "text-[#2A1E07]" : "text-white";
   const subCls = isLight ? "text-[#6B5B36]" : "text-white/60";
-  const faintCls = isLight ? "text-[#6B5B36]" : "text-white/40";
+  const faintCls = isLight ? "text-[#6B5B36]" : "text-white/50";
   const outlineBtnCls = isLight
     ? "border-[#C9A84C]/40 text-[#6B5B36] hover:bg-white/50"
     : "border-white/15 text-white/80 hover:bg-white/5";

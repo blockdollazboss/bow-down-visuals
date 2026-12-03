@@ -102,7 +102,7 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
               className={`flex items-center justify-between px-3 py-2 rounded-lg border text-left transition-all ${
                 fitMode === id
                   ? "bg-[#C9A84C]/12 border-[#C9A84C]/40 text-white"
-                  : "bg-white/[0.02] border-white/[0.06] text-white/45 hover:bg-white/5"
+                  : "bg-white/[0.02] border-white/[0.06] text-white/50 hover:bg-white/5"
               }`}
             >
               <span>

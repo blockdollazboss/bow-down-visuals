@@ -242,7 +242,7 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
                   <p className="mt-1.5 text-[13px] leading-relaxed text-white/55">{results.niche.summary}</p>
                 </>
               ) : (
-                <p className="text-sm text-white/40">{t("contentIntelligence.notRunYet", { step: 3 })}</p>
+                <p className="text-sm text-white/50">{t("contentIntelligence.notRunYet", { step: 3 })}</p>
               )}
               <button onClick={() => scrollToStep("intel-step-3")} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary/80 hover:underline">
                 {t("contentIntelligence.viewStep", { step: 3 })} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -259,7 +259,7 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-white/40">{t("contentIntelligence.notRunYet", { step: 4 })}</p>
+                <p className="text-sm text-white/50">{t("contentIntelligence.notRunYet", { step: 4 })}</p>
               )}
               <button onClick={() => scrollToStep("intel-step-4")} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary/80 hover:underline">
                 {t("contentIntelligence.viewStep", { step: 4 })} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -276,7 +276,7 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
               <div className="grid gap-2">
                 {launchWeek.map((d) => (
                   <div key={d.date} className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-black/40 p-3">
-                    <span className="w-20 shrink-0 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                    <span className="w-20 shrink-0 text-[11px] font-bold uppercase tracking-widest text-white/50">
                       {d.dayLabel}
                     </span>
                     {d.post ? (
@@ -294,7 +294,7 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-white/40">{t("contentIntelligence.notRunYet", { step: 5 })}</p>
+              <p className="text-sm text-white/50">{t("contentIntelligence.notRunYet", { step: 5 })}</p>
             )}
             <button onClick={() => scrollToStep("intel-step-5")} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary/80 hover:underline">
               {t("contentIntelligence.viewStep", { step: 5 })} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -303,7 +303,7 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
         </div>
 
         {/* ── handoffs ── */}
-        <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/40">
+        <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/50">
           {t("contentIntelligence.handoffsTitle")}
         </p>
         {hasCore ? (
@@ -319,7 +319,7 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
                 </span>
                 <ArrowUpRight className="h-4 w-4 text-primary transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
               </p>
-              <p className="mt-1 text-xs text-white/45">{t("contentIntelligence.toScriptWriterHint")}</p>
+              <p className="mt-1 text-xs text-white/50">{t("contentIntelligence.toScriptWriterHint")}</p>
             </Link>
             <Link
               href={schedulerHref}
@@ -332,7 +332,7 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
                 </span>
                 <ArrowUpRight className="h-4 w-4 text-primary transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
               </p>
-              <p className="mt-1 text-xs text-white/45">{t("contentIntelligence.toSchedulerHint")}</p>
+              <p className="mt-1 text-xs text-white/50">{t("contentIntelligence.toSchedulerHint")}</p>
             </Link>
             <button
               onClick={saveToProject}
@@ -349,7 +349,7 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
                   {saved ? t("contentIntelligence.savedToProject") : t("contentIntelligence.saveToProject")}
                 </span>
               </p>
-              <p className="mt-1 text-xs text-white/45">{t("contentIntelligence.saveToProjectHint")}</p>
+              <p className="mt-1 text-xs text-white/50">{t("contentIntelligence.saveToProjectHint")}</p>
             </button>
             <button
               onClick={() => { setShareOpen(true); setShareUrl(null); setPublishError(null); }}
@@ -361,7 +361,7 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
                   {t("contentIntelligence.sharePlan")}
                 </span>
               </p>
-              <p className="mt-1 text-xs text-white/45">{t("contentIntelligence.sharePlanHint")}</p>
+              <p className="mt-1 text-xs text-white/50">{t("contentIntelligence.sharePlanHint")}</p>
             </button>
           </div>
         ) : (
@@ -434,7 +434,7 @@ export default function PlanReview({ ctx, results }: PlanReviewProps) {
                     {copied ? t("contentIntelligence.copied") : t("contentIntelligence.copyLink")}
                   </button>
                 </div>
-                <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-relaxed text-white/45">
+                <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-relaxed text-white/50">
                   <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {t("contentIntelligence.shareEarns")}
                 </p>

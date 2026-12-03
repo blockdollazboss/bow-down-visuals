@@ -184,7 +184,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
         {scopes && (
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <p className="text-[10px] font-bold text-white/40 mb-1">{t("colorCurvesPanel.scopeHistogram")}</p>
+              <p className="text-[10px] font-bold text-white/50 mb-1">{t("colorCurvesPanel.scopeHistogram")}</p>
               <ScopeCanvas draw={(ctx, w, h) => {
                 const drawHist = (arr: number[], color: string) => {
                   ctx.fillStyle = color;
@@ -200,7 +200,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
               }} />
             </div>
             <div>
-              <p className="text-[10px] font-bold text-white/40 mb-1">{t("colorCurvesPanel.scopeWaveform")}</p>
+              <p className="text-[10px] font-bold text-white/50 mb-1">{t("colorCurvesPanel.scopeWaveform")}</p>
               <ScopeCanvas draw={(ctx, w, h) => {
                 const img = ctx.createImageData(w, h);
                 scopes.waveform.forEach((col, xBin) => col.forEach((v, lBin) => {
@@ -215,7 +215,7 @@ export function ColorCurvesPanel({ curves, onChange, videoRef }: {
               }} />
             </div>
             <div>
-              <p className="text-[10px] font-bold text-white/40 mb-1">{t("colorCurvesPanel.scopeVectorscope")}</p>
+              <p className="text-[10px] font-bold text-white/50 mb-1">{t("colorCurvesPanel.scopeVectorscope")}</p>
               <ScopeCanvas draw={(ctx, w, h) => {
                 const img = ctx.createImageData(w, h);
                 scopes.vectorscope.forEach((row, vBin) => row.forEach((val, uBin) => {

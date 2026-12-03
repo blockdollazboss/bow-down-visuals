@@ -114,7 +114,7 @@ export default function StreamControllerPage() {
         />
       </div>
 
-      <p className={`mt-4 text-center text-xs leading-relaxed ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+      <p className={`mt-4 text-center text-xs leading-relaxed ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {t("wave9.streamController.footer")}
       </p>
     </div>

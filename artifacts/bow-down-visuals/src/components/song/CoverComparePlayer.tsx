@@ -73,7 +73,7 @@ export function CoverComparePlayer({ original, cover }: CoverComparePlayerProps)
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-lg bg-black/40 border border-white/10 p-3">
-          <p className="text-[11px] uppercase tracking-wider text-white/40 font-semibold mb-1">{t("lufs.abOriginal")}</p>
+          <p className="text-[11px] uppercase tracking-wider text-white/50 font-semibold mb-1">{t("lufs.abOriginal")}</p>
           <p className="text-xs font-semibold text-white truncate mb-2">{original.title}</p>
           <audio ref={originalRef} controls src={original.audioUrl} className="w-full h-8" onEnded={onEnded} />
         </div>

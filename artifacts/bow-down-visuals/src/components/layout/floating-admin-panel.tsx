@@ -74,7 +74,7 @@ export function FloatingAdminPanel() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-white/40 hover:text-white transition-colors"
+              className="text-white/50 hover:text-white transition-colors"
               aria-label="Close admin panel"
             >
               <X className="h-4 w-4" />
@@ -188,7 +188,7 @@ function AdminTools({
     "rounded-lg bg-primary px-3 py-1.5 text-xs font-black text-black hover:opacity-90 disabled:opacity-40 shrink-0";
   const labelCls = isLight
     ? "text-[9px] font-black text-[#8A7A56] uppercase tracking-wide mb-1"
-    : "text-[9px] font-black text-white/40 uppercase tracking-wide mb-1";
+    : "text-[9px] font-black text-white/50 uppercase tracking-wide mb-1";
 
   return (
     <div className="space-y-3">
@@ -482,7 +482,7 @@ function BowRaceControls({
     return (
       <div>
         <p className={labelCls}>Bow race</p>
-        <p className="text-[10px] text-white/40 flex items-center gap-1">
+        <p className="text-[10px] text-white/50 flex items-center gap-1">
           <Loader2 className="h-3 w-3 animate-spin" /> Loading race...
         </p>
         {msg && <p className="text-[10px] mt-1 text-red-400/80 break-words">{msg}</p>}
@@ -499,7 +499,7 @@ function BowRaceControls({
         <span className="text-sm font-black text-[#C9A84C]">
           {(liveCount ?? 0).toLocaleString()}
           {liveTarget != null && (
-            <span className="text-white/40 font-semibold"> / {liveTarget.toLocaleString()}</span>
+            <span className="text-white/50 font-semibold"> / {liveTarget.toLocaleString()}</span>
           )}
         </span>
       </div>
@@ -648,7 +648,7 @@ function JackpotCreator({
           <button
             type="button"
             onClick={() => setSequence([])}
-            className="text-[10px] text-white/40 hover:text-white"
+            className="text-[10px] text-white/50 hover:text-white"
           >
             Clear
           </button>

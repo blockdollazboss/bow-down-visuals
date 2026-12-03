@@ -23,10 +23,10 @@ const STATE_WORD: Record<MovieStageTruth["state"], string> = {
 };
 
 const STATE_CHIP: Record<MovieStageTruth["state"], string> = {
-  "not-started": "bg-white/[0.06] text-white/40 border-white/10",
+  "not-started": "bg-white/[0.06] text-white/50 border-white/10",
   "in-progress": "bg-primary/15 text-primary border-primary/30",
   done: "bg-green-500/15 text-green-400 border-green-500/20",
-  manual: "bg-white/[0.06] text-white/40 border-white/10",
+  manual: "bg-white/[0.06] text-white/50 border-white/10",
 };
 
 function stageCount(stage: MovieStageTruth, t: (key: string, opts?: Record<string, unknown>) => string): string {
@@ -61,7 +61,7 @@ export function MovieStageTruthCard({
         <p className="text-[9px] font-black text-white/50 uppercase tracking-widest">
           {t("movieStageTruthCard.movie_stages_the_real_state")}
         </p>
-        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border bg-white/[0.06] text-white/40 border-white/10">
+        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border bg-white/[0.06] text-white/50 border-white/10">
           {t("movieStageTruthCard.every_stage_is_a_manual_step")}
         </span>
       </div>

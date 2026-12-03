@@ -2517,7 +2517,7 @@ export function LiveControllerDesk({ isLight }: { isLight: boolean }) {
                 >
                   <span className="block pr-5 text-sm font-bold leading-tight text-white/90">{preset.name}</span>
                   <span className="mt-0.5 block text-[11px] leading-snug text-white/50">{preset.blurb}</span>
-                  <span className="mt-1 block text-[10px] font-black uppercase tracking-widest text-white/40">
+                  <span className="mt-1 block text-[10px] font-black uppercase tracking-widest text-white/50">
                     {isP ? t("worldDeskRemainder.liveSceneSending") : t("worldDeskRemainder.liveSceneAdds")}
                   </span>
                   {isP && <Loader2 className="absolute right-2.5 top-2.5 h-3.5 w-3.5 animate-spin text-white/70" />}
@@ -2624,7 +2624,7 @@ export function LiveControllerDesk({ isLight }: { isLight: boolean }) {
               })}
             </div>
           )}
-          <p className="mt-3 text-[11px] leading-relaxed text-white/45">{t("worldDeskRemainder.liveChromaNote")}</p>
+          <p className="mt-3 text-[11px] leading-relaxed text-white/50">{t("worldDeskRemainder.liveChromaNote")}</p>
         </div>
       </div>
     </div>

@@ -395,7 +395,7 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  {/* ── INPUTS ─────────────────────────────────────────────────── */}
  <div className={`${isLight ? "relative mt-10 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-10" : "relative mt-10 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-10"}`}>
  {/* niche */}
- <p data-min-stars="2" className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p data-min-stars="2" className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("coach.yourNiche")}
  </p>
  <div data-min-stars="2" className="flex flex-wrap gap-2">
@@ -425,7 +425,7 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  />
 
  {/* platforms */}
- <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("coach.whereDoYouPost")}
  </p>
  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -477,7 +477,7 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  </div>
 
  {/* cadence */}
- <p data-min-stars="3" className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+ <p data-min-stars="3" className="mt-8 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
  {t("coach.videosPerWeek")}
  </p>
  <input
@@ -542,7 +542,7 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  <p className="mt-2 text-[15px] leading-relaxed text-white/70">
  {t("coach.newsBody")}
  </p>
- <p className="mt-3 text-xs text-white/40">
+ <p className="mt-3 text-xs text-white/50">
  {t("coach.newsFooter")}
  </p>
  </div>
@@ -590,7 +590,7 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  </span>
  </div>
  <p className="mt-1 text-sm text-white/55">{item.program}</p>
- <p className="mt-1 text-xs text-white/40">{t("coach.threshold", { value: item.threshold })}</p>
+ <p className="mt-1 text-xs text-white/50">{t("coach.threshold", { value: item.threshold })}</p>
  <div className="mt-3 flex items-center gap-3">
  <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
  <div
@@ -622,19 +622,19 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  <div className="grid gap-3">
  {plan.earnings.bestFormat && (
  <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
- <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("coach.earnsMost")}</p>
+ <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("coach.earnsMost")}</p>
  <p className="mt-1.5 text-[15px] leading-relaxed text-white/90">{plan.earnings.bestFormat}</p>
  </div>
  )}
  {plan.earnings.rpmNotes && (
  <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
- <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("coach.rpmRanges")}</p>
+ <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("coach.rpmRanges")}</p>
  <p className="mt-1.5 text-[15px] leading-relaxed text-white/90">{plan.earnings.rpmNotes}</p>
  </div>
  )}
  {plan.earnings.bestCadence && (
  <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
- <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("coach.cadenceLabel")}</p>
+ <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("coach.cadenceLabel")}</p>
  <p className="mt-1.5 text-[15px] leading-relaxed text-white/90">{plan.earnings.bestCadence}</p>
  </div>
  )}
@@ -816,7 +816,7 @@ const MORE_COACH_TOOLS: CoachToolGroup[] = [
  </div>
 
  {/* cross-link */}
- <p className="relative mt-8 text-center text-sm text-white/40">
+ <p className="relative mt-8 text-center text-sm text-white/50">
  {t("coach.crossLinkStart")}{" "}
  <span className="font-semibold text-primary">{t("coach.crossLinkBrand")}</span>{" "}
  {t("coach.crossLinkEnd")}

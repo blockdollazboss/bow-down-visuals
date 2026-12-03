@@ -314,7 +314,7 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
                     {selectedProject.song_title ? ` — ${selectedProject.song_title}` : ""}
                   </p>
                   <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] ${isLight ? "bg-[#C9A84C]/15 text-[#7A5A12]" : "bg-white/[0.04] text-white/40"}`}>{selectedProject.project_type}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] ${isLight ? "bg-[#C9A84C]/15 text-[#7A5A12]" : "bg-white/[0.04] text-white/50"}`}>{selectedProject.project_type}</span>
                     {getPromoClips(selectedProject).length > 0 && (
                       <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[10px] text-blue-400">
                         {t("promo-clip.clips.count", { count: getPromoClips(selectedProject).length })}
@@ -371,14 +371,14 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
                         onClick={() => { setSelectedProject(p); setPromoType(""); setPlatform(""); setSelectedClipIds([]); }}
                         className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition bdv-touch-target ${isLight ? "border-[#C9A84C]/30 bg-white/60 hover:border-[#C9A84C]/60" : "border-white/[0.06] hover:border-primary/40 hover:bg-primary/[0.03]"}`}
                       >
-                        <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${isLight ? "bg-[#C9A84C]/15 text-[#7A5A12]" : "bg-white/[0.06] text-white/40"}`}>
+                        <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${isLight ? "bg-[#C9A84C]/15 text-[#7A5A12]" : "bg-white/[0.06] text-white/50"}`}>
                           <Film className="h-3.5 w-3.5" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className={`truncate text-sm font-semibold ${strong}`}>{p.artist_name || p.title}</p>
                           <p className={`truncate text-xs ${muted}`}>{p.song_title || p.project_type}</p>
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            <span className={`rounded-full px-2 py-0.5 text-[10px] ${isLight ? "bg-[#C9A84C]/15 text-[#7A5A12]" : "bg-white/[0.04] text-white/40"}`}>{p.project_type}</span>
+                            <span className={`rounded-full px-2 py-0.5 text-[10px] ${isLight ? "bg-[#C9A84C]/15 text-[#7A5A12]" : "bg-white/[0.04] text-white/50"}`}>{p.project_type}</span>
                             {clipCount > 0 && (
                               <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[10px] text-blue-400">
                                 {t("promo-clip.clips.count", { count: clipCount })}
@@ -454,7 +454,7 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
                           {clip.demoClipUrl ? (
                             <video src={clip.demoClipUrl} preload="metadata" className="h-full w-full object-cover" muted playsInline />
                           ) : (
-                            <Film className="h-5 w-5 text-white/15" />
+                            <Film className="h-5 w-5 text-white/50" />
                           )}
                         </div>
                         <div className="px-2.5 py-2">

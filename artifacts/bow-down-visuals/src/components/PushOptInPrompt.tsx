@@ -99,7 +99,7 @@ export default function PushOptInPrompt({
         type="button"
         onClick={dismiss}
         aria-label="Dismiss"
-        className="absolute right-3 top-3 text-white/40 transition hover:text-white"
+        className="absolute right-3 top-3 text-white/50 transition hover:text-white"
       >
         <X className="h-4 w-4" />
       </button>

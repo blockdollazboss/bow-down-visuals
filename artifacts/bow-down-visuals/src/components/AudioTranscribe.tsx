@@ -163,7 +163,7 @@ export function AudioTranscribe({ onTranscript, onFileUrl, onFile, className = "
               <button
                 type="button"
                 onClick={cancelTranscribe}
-                className="h-9 px-3 rounded-xl flex items-center gap-1.5 text-xs font-bold text-white/40 hover:text-white/70 hover:bg-white/[0.05] transition-colors"
+                className="h-9 px-3 rounded-xl flex items-center gap-1.5 text-xs font-bold text-white/50 hover:text-white/70 hover:bg-white/[0.05] transition-colors"
               >
                 <X className="h-3.5 w-3.5" /> Cancel
               </button>

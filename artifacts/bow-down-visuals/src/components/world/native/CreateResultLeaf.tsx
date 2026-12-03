@@ -240,13 +240,13 @@ export function SongAudioRail(props: {
           {props.error}
         </p>
       ) : props.includedInTotal !== undefined ? (
-        <p className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {t("worldCreateDesk.audioCoveredNote", {
             total: props.includedInTotal.toLocaleString(i18n.language),
           })}
         </p>
       ) : (
-        <p className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+        <p className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
           {t("worldCreateDesk.audioPackageNote")}
         </p>
       )}

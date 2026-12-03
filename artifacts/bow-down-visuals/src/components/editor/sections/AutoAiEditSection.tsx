@@ -38,7 +38,7 @@ interface Props {
 function DebugRow({ label, ok, value }: { label: string; ok?: boolean | null; value: string }) {
   return (
     <div className="flex items-center justify-between gap-2 px-3 py-1.5">
-      <span className="text-[10px] text-white/40">{label}</span>
+      <span className="text-[10px] text-white/50">{label}</span>
       <span className={`text-[10px] font-mono font-bold ${
         ok === true ? "text-green-400" : ok === false ? "text-red-400" : "text-white/50"
       }`}>{value}</span>
@@ -273,7 +273,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="text-sm font-black text-white uppercase tracking-wider">{t("autoAiEditSection.title")}</h3>
-            <p className="text-xs text-white/40 mt-0.5">
+            <p className="text-xs text-white/50 mt-0.5">
               {t("autoAiEditSection.subtitle")}
             </p>
           </div>
@@ -303,7 +303,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
                     <CheckCircle2 className="absolute top-2.5 right-2.5 h-3 w-3 text-primary" />
                   )}
                   <p className="text-[11px] font-black text-white pr-5 leading-tight">{t(def.labelKey)}</p>
-                  <p className="text-[10px] text-white/40 mt-0.5 leading-tight">{t(def.descKey)}</p>
+                  <p className="text-[10px] text-white/50 mt-0.5 leading-tight">{t(def.descKey)}</p>
                 </button>
               ))}
             </div>
@@ -413,7 +413,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
                           type="button"
                           onClick={() => removeRowTransition(tp.sceneIndex)}
                           disabled={tp.sceneIndex === 0 || normalized === "Cut"}
-                          className="flex items-center gap-1 text-[9px] font-bold text-white/45 hover:text-red-400 border border-white/10 hover:border-red-500/30 bg-white/[0.03] px-2 py-1 rounded-md transition-colors disabled:opacity-30 disabled:hover:text-white/45"
+                          className="flex items-center gap-1 text-[9px] font-bold text-white/50 hover:text-red-400 border border-white/10 hover:border-red-500/30 bg-white/[0.03] px-2 py-1 rounded-md transition-colors disabled:opacity-50 disabled:hover:text-white/50"
                           data-testid={`ai-transition-remove-${tp.sceneIndex}`}
                         >
                           <X className="h-2.5 w-2.5" /> {t("autoAiEditSection.removeBtn")}
@@ -476,7 +476,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
                 {plan.sceneEditNotes.map((n) => (
                   <div key={n.sceneIndex} className="flex items-start gap-2">
                     <span className="shrink-0 text-[9px] font-black text-white/50 w-12">{t("autoAiEditSection.sceneLabel", { n: n.sceneIndex + 1 })}</span>
-                    <span className="text-[10px] text-white/45 flex-1 leading-relaxed">{n.note}</span>
+                    <span className="text-[10px] text-white/50 flex-1 leading-relaxed">{n.note}</span>
                   </div>
                 ))}
               </div>

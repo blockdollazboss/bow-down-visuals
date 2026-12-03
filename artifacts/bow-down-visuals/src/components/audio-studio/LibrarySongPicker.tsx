@@ -86,13 +86,13 @@ export function LibrarySongPicker({ getAccessToken, onPick, buttonLabel, testId 
             </div>
           )}
           {!error && songs === null && (
-            <p className="flex items-center gap-2 text-xs text-white/40">
+            <p className="flex items-center gap-2 text-xs text-white/50">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               {t("audioStudio.library.loading", { defaultValue: "Loading your library…" })}
             </p>
           )}
           {songs !== null && songs.length === 0 && (
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-white/50">
               {t("audioStudio.library.empty", { defaultValue: "No songs in your library yet — finished studio work and generated songs land here." })}
             </p>
           )}

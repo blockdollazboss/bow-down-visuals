@@ -152,14 +152,14 @@ export function PaymentReversalsAdmin({ authHeaders }: { authHeaders: () => Prom
     >
       <div className="flex items-center gap-2 mb-1">
         <Undo2 className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.reversals.title")}
         </p>
       </div>
       <p className="text-sm text-white/60 mb-4">{t("admin.reversals.description")}</p>
 
       {loading ? (
-        <p className="text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
+        <p className="text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
       ) : loadError ? (
         <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -178,7 +178,7 @@ export function PaymentReversalsAdmin({ authHeaders }: { authHeaders: () => Prom
           </button>
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-white/40">{t("admin.reversals.empty")}</p>
+        <p className="text-sm text-white/50">{t("admin.reversals.empty")}</p>
       ) : (
         <>
           {parked > 0 && (
@@ -206,7 +206,7 @@ export function PaymentReversalsAdmin({ authHeaders }: { authHeaders: () => Prom
             ))}
           </div>
           {visible.length === 0 ? (
-            <p className="text-sm text-white/40">{t("admin.reversals.emptyFilter")}</p>
+            <p className="text-sm text-white/50">{t("admin.reversals.emptyFilter")}</p>
           ) : (
             <div className="space-y-3">
               {visible.map((r) => (
@@ -214,7 +214,7 @@ export function PaymentReversalsAdmin({ authHeaders }: { authHeaders: () => Prom
                   <div className="flex flex-wrap items-center gap-2 justify-between">
                     <p className="text-sm font-semibold text-white">
                       {r.rail || "—"}
-                      <span className="ml-2 text-xs font-normal text-white/40">{r.trigger}</span>
+                      <span className="ml-2 text-xs font-normal text-white/50">{r.trigger}</span>
                     </p>
                     <span
                       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_CLS[r.status] ?? STATUS_CLS.processing}`}

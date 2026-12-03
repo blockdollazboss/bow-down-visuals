@@ -280,21 +280,21 @@ export default function RoyaltyTrackerPanel() {
                   <DollarSign className="h-4 w-4" /> {t("royalties.totals.earnings")}
                 </div>
                 <div className="mt-2 text-3xl font-black text-amber-300">{fmtMoney(summary?.total ?? "0.00")}</div>
-                <div className="mt-1 text-xs text-white/45">{t("royalties.totals.entries", { num: summary?.entryCount ?? 0 })}</div>
+                <div className="mt-1 text-xs text-white/50">{t("royalties.totals.entries", { num: summary?.entryCount ?? 0 })}</div>
               </div>
               <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/50">
                   <TrendingUp className="h-4 w-4" /> {t("royalties.totals.streams")}
                 </div>
                 <div className="mt-2 text-3xl font-black">{(summary?.totalStreams ?? 0).toLocaleString()}</div>
-                <div className="mt-1 text-xs text-white/45">{t("royalties.totals.acrossPlatforms")}</div>
+                <div className="mt-1 text-xs text-white/50">{t("royalties.totals.acrossPlatforms")}</div>
               </div>
               <div className={`rounded-2xl border p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/50">
                   <Music2 className="h-4 w-4" /> {t("royalties.totals.songs")}
                 </div>
                 <div className="mt-2 text-3xl font-black">{summary?.perSong.length ?? 0}</div>
-                <div className="mt-1 text-xs text-white/45">{t("royalties.totals.platforms", { num: summary?.perPlatform.length ?? 0 })}</div>
+                <div className="mt-1 text-xs text-white/50">{t("royalties.totals.platforms", { num: summary?.perPlatform.length ?? 0 })}</div>
               </div>
             </div>
             )}
@@ -344,7 +344,7 @@ export default function RoyaltyTrackerPanel() {
                           style={{ height: `${Math.max(8, (m.cents / maxMonth) * 120)}px` }}
                           title={`${m.month}: ${fmtMoney(m.amount)}`}
                         />
-                        <div className="text-[10px] text-white/40">{m.month.slice(2)}</div>
+                        <div className="text-[10px] text-white/50">{m.month.slice(2)}</div>
                       </div>
                     ))}
                   </div>
@@ -362,7 +362,7 @@ export default function RoyaltyTrackerPanel() {
                             <span className="ml-2 shrink-0 font-bold text-amber-200">{fmtMoney(s.amount)}</span>
                           </div>
                           <Bar pct={(s.cents / maxSong) * 100} gold />
-                          <div className="mt-0.5 text-[11px] text-white/40">{t("royalties.streams", { num: s.streams.toLocaleString() })}</div>
+                          <div className="mt-0.5 text-[11px] text-white/50">{t("royalties.streams", { num: s.streams.toLocaleString() })}</div>
                         </div>
                       ))}
                     </div>
@@ -378,7 +378,7 @@ export default function RoyaltyTrackerPanel() {
                             <span className="ml-2 shrink-0 font-bold text-amber-200">{fmtMoney(p.amount)}</span>
                           </div>
                           <Bar pct={(p.cents / (summary!.perPlatform[0]?.cents ?? 1)) * 100} />
-                          <div className="mt-0.5 text-[11px] text-white/40">{t("royalties.streams", { num: p.streams.toLocaleString() })}</div>
+                          <div className="mt-0.5 text-[11px] text-white/50">{t("royalties.streams", { num: p.streams.toLocaleString() })}</div>
                         </div>
                       ))}
                     </div>
@@ -441,7 +441,7 @@ export default function RoyaltyTrackerPanel() {
                   <div key={p.key} className="flex items-center justify-between rounded-xl border border-white/10 bg-black/40 px-4 py-3">
                     <div>
                       <div className="text-sm font-bold">{p.label}</div>
-                      <div className="text-[11px] text-white/40">
+                      <div className="text-[11px] text-white/50">
                         {p.connected ? t("royalties.platforms.connected", { account: p.accountLabel ? ` · ${p.accountLabel}` : "" }) : p.connectable ? t("royalties.platforms.notConnected") : t("royalties.platforms.autoSyncSoon")}
                       </div>
                     </div>
@@ -502,12 +502,12 @@ export default function RoyaltyTrackerPanel() {
                       {t("royalties.error.retry", { defaultValue: "Try again" })}
                     </button>
                   </p>
-                ) : payouts.length === 0 && <p className="text-sm text-white/45">{t("royalties.payouts.empty")}</p>}
+                ) : payouts.length === 0 && <p className="text-sm text-white/50">{t("royalties.payouts.empty")}</p>}
                 {payouts.map((p) => (
                   <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-4 py-3">
                     <div>
                       <div className="text-sm font-bold">{p.distributor}</div>
-                      <div className="text-[11px] text-white/40">{p.period_start} → {p.period_end}</div>
+                      <div className="text-[11px] text-white/50">{p.period_start} → {p.period_end}</div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right text-sm">
@@ -529,7 +529,7 @@ export default function RoyaltyTrackerPanel() {
               </div>
             </div>
 
-            <p className="flex items-start gap-2 text-xs text-white/40">
+            <p className="flex items-start gap-2 text-xs text-white/50">
               <Copy className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {t("royalties.disclaimer")}
             </p>

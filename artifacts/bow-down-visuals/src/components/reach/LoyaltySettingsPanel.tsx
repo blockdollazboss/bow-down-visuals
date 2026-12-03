@@ -208,18 +208,18 @@ export default function LoyaltySettingsPanel() {
         </form>
         )}
         {note && <p className="mt-3 text-sm text-white/60">{note}</p>}
-        {state && <p className="mt-2 text-xs text-white/40">{t("loyaltySettingsPanel.perks_on_your_menu")} {state.perks.map((p) => `${p.label} (${p.cost})`).join(" · ")}</p>}
+        {state && <p className="mt-2 text-xs text-white/50">{t("loyaltySettingsPanel.perks_on_your_menu")} {state.perks.map((p) => `${p.label} (${p.cost})`).join(" · ")}</p>}
 
         <h3 className="mt-6 text-sm font-black uppercase tracking-wider text-white/70">{t("worldLivePromo.loyaltyQueueTitle")}</h3>
         {queueFailed ? (
           <p className="mt-2 text-sm text-red-300">{t("loyaltySettingsPanel.the_redemption_queue_couldn_t_load")}</p>
         ) : queue.length === 0 ? (
-          <p className="mt-2 text-sm text-white/40">{t("worldLivePromo.loyaltyQueueEmpty")}</p>
+          <p className="mt-2 text-sm text-white/50">{t("worldLivePromo.loyaltyQueueEmpty")}</p>
         ) : (
           <ul className="mt-2 space-y-2">
             {queue.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-3 py-2 text-sm">
-                <span>{r.perkLabel} <span className="text-white/40">({r.pointsCost} pts)</span></span>
+                <span>{r.perkLabel} <span className="text-white/50">({r.pointsCost} pts)</span></span>
                 <span className="flex gap-2">
                   {(["fulfilled", "declined"] as const).map((d) => (
                     <button

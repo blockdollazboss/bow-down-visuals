@@ -177,8 +177,8 @@ export function StemList({ settings, onChange, variant }: StemListProps) {
 
       {stems.length === 0 ? (
         <div className="text-center py-8">
-          <Music4 className="h-7 w-7 text-white/15 mx-auto mb-2" />
-          <p className="text-sm text-white/40">No stems yet. Upload your vocals, beat and 808s to start mixing.</p>
+          <Music4 className="h-7 w-7 text-white/50 mx-auto mb-2" />
+          <p className="text-sm text-white/50">No stems yet. Upload your vocals, beat and 808s to start mixing.</p>
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -228,7 +228,7 @@ export function StemList({ settings, onChange, variant }: StemListProps) {
                       aria-label="Delete stem"
                       title="Delete"
                       data-testid={`stem-delete-${stem.id}`}
-                      className="h-7 w-7 rounded-lg border border-red-500/20 bg-red-500/5 text-red-400/70 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors disabled:opacity-25"
+                      className="h-7 w-7 rounded-lg border border-red-500/20 bg-red-500/5 text-red-400/70 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -252,7 +252,7 @@ export function StemList({ settings, onChange, variant }: StemListProps) {
                         disabled={stem.locked || uploading}
                         title="Replace file"
                         data-testid={`stem-replace-${stem.id}`}
-                        className="h-8 px-2.5 shrink-0 flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 text-[11px] font-bold text-white/55 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-30"
+                        className="h-8 px-2.5 shrink-0 flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 text-[11px] font-bold text-white/55 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50"
                       >
                         <Repeat2 className="h-3.5 w-3.5" /> Replace
                       </button>
@@ -409,7 +409,7 @@ function ToggleBtn({
       title={title}
       data-testid={testId}
       className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-colors ${
-        active ? activeCls : "border-white/10 bg-white/5 text-white/45 hover:text-white hover:bg-white/10"
+        active ? activeCls : "border-white/10 bg-white/5 text-white/50 hover:text-white hover:bg-white/10"
       }`}
     >
       {children}

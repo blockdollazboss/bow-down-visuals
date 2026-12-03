@@ -296,7 +296,7 @@ export default function LlcGuide() {
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/55">
             {t("llcGuide.heroSubtitle")}
           </p>
-          <p className="mx-auto mt-4 flex max-w-xl items-start justify-center gap-1.5 text-xs text-white/40">
+          <p className="mx-auto mt-4 flex max-w-xl items-start justify-center gap-1.5 text-xs text-white/50">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400/70" aria-hidden="true" />
             <span>{t("llcGuide.heroDisclaimer")}</span>
           </p>
@@ -380,7 +380,7 @@ export default function LlcGuide() {
             </div>
 
             {!user && (
-              <p className="mt-3 text-center text-sm text-white/40">
+              <p className="mt-3 text-center text-sm text-white/50">
                 <Link href="/login" className="font-semibold text-primary hover:underline">{t("llcGuide.signInLink")}</Link>{t("llcGuide.signInPrompt", { cost: CREDIT_COST })}
               </p>
             )}
@@ -408,7 +408,7 @@ export default function LlcGuide() {
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("llcGuide.filingState")}</p>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("llcGuide.filingState")}</p>
               <select
                 value={planState}
                 onChange={(e) => setPlanState(e.target.value)}
@@ -421,7 +421,7 @@ export default function LlcGuide() {
               </select>
             </div>
             <div>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("llcGuide.businessName")}<span className="text-white/50">{t("llcGuide.businessNameOptional")}</span></p>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("llcGuide.businessName")}<span className="text-white/50">{t("llcGuide.businessNameOptional")}</span></p>
               <input aria-label={t("llcGuide.businessNamePlaceholder")}
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
@@ -432,7 +432,7 @@ export default function LlcGuide() {
             </div>
           </div>
 
-          <p data-min-stars="2" className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("llcGuide.creatorTypeLabel")}</p>
+          <p data-min-stars="2" className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-widest text-white/50">{t("llcGuide.creatorTypeLabel")}</p>
           <div data-min-stars="2" className="flex flex-wrap gap-2">
             {CREATOR_TYPES.map((ct) => {
               const selected = creatorType === ct.key;
@@ -514,7 +514,7 @@ export default function LlcGuide() {
               </div>
               {plan.totalEstimate && (
                 <div className="mt-4 rounded-2xl border border-primary/30 bg-primary/[0.07] p-5 text-center">
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("llcGuide.estimatedTotal")}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("llcGuide.estimatedTotal")}</p>
                   <p className="font-display mt-1 text-2xl font-black text-primary">{plan.totalEstimate}</p>
                 </div>
               )}
@@ -614,7 +614,7 @@ export default function LlcGuide() {
 
           {/* estimator */}
           <div className="mt-5 rounded-2xl border border-primary/25 bg-black/50 p-5">
-            <p className="mb-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/40">
+            <p className="mb-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
               <Wallet className="h-3.5 w-3.5" aria-hidden="true" /> {t("llcGuide.estimatorTitle")}
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -661,7 +661,7 @@ export default function LlcGuide() {
               </div>
             )}
             {estimate && (
-              <p className="mt-3 text-center text-xs text-white/40">
+              <p className="mt-3 text-center text-xs text-white/50">
                 {t("llcGuide.ongoingNote", { amount: money(estimate.ongoing), detail: estimate.st.ongoing })}
               </p>
             )}
@@ -751,7 +751,7 @@ export default function LlcGuide() {
         </div>
 
         {/* cross-link */}
-        <p className="relative mt-8 text-center text-sm text-white/40">
+        <p className="relative mt-8 text-center text-sm text-white/50">
           {t("llcGuide.crossStart")}{" "}
           <Link href="/coach" className="font-semibold text-primary hover:underline">{t("llcGuide.crossLink")}</Link>{" "}
           {t("llcGuide.crossEnd")}

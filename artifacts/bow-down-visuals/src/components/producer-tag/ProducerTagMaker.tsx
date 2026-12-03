@@ -314,7 +314,7 @@ export function ProducerTagMaker() {
                 <div className={`text-xs font-bold mt-1.5 ${preset === p.id ? "text-primary" : "text-white/80"}`}>
                   {t(`producerTag.presets.${p.id}` as never)}
                 </div>
-                <div className="text-[10px] text-white/40 mt-0.5 leading-tight">{t(p.blurb)}</div>
+                <div className="text-[10px] text-white/50 mt-0.5 leading-tight">{t(p.blurb)}</div>
               </button>
             ))}
           </div>
@@ -362,7 +362,7 @@ export function ProducerTagMaker() {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-white font-bold truncate">“{current.text}”</p>
-                <p className="text-white/40 text-xs mt-0.5">
+                <p className="text-white/50 text-xs mt-0.5">
                   {presetLabel(current.preset)} · {current.voiceName} · {current.format.toUpperCase()}
                 </p>
               </div>
@@ -419,9 +419,9 @@ export function ProducerTagMaker() {
         >
           <h3 className="text-white font-semibold flex items-center gap-2">
             <Tag className="w-4 h-4 text-primary" /> {t("producerTag.libraryTitle")}
-            <span className="text-xs text-white/40 font-normal">({library.length}/{LIBRARY_CAP})</span>
+            <span className="text-xs text-white/50 font-normal">({library.length}/{LIBRARY_CAP})</span>
           </h3>
-          <ChevronDown className={`w-4 h-4 text-white/40 transition-transform ${showLibrary ? "" : "-rotate-90"}`} />
+          <ChevronDown className={`w-4 h-4 text-white/50 transition-transform ${showLibrary ? "" : "-rotate-90"}`} />
         </button>
         {showLibrary && (
           library.length > 0 ? (
@@ -459,7 +459,7 @@ export function ProducerTagMaker() {
           ) : (
             <div className="h-48 rounded-xl border border-dashed border-white/15 flex flex-col items-center justify-center text-center p-6">
               <Tag className="w-8 h-8 text-white/50 mb-3" />
-              <p className="text-white/40 text-sm">{t("producerTag.libraryEmpty")}</p>
+              <p className="text-white/50 text-sm">{t("producerTag.libraryEmpty")}</p>
             </div>
           )
         )}

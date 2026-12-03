@@ -95,7 +95,7 @@ async function railMessage(res: Response): Promise<string | null> {
 
 const inputCls =
   "rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/30";
-const labelCls = "block text-[11px] font-semibold uppercase tracking-wider text-white/40";
+const labelCls = "block text-[11px] font-semibold uppercase tracking-wider text-white/50";
 
 function defaultSplits(): SplitDraft[] {
   return [
@@ -515,7 +515,7 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
         </label>
       </div>
       <div>
-        <p className="mb-2 text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="mb-2 text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.remixKing.splitsTitle")}
         </p>
         <SplitsEditor
@@ -534,7 +534,7 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
     >
       <div className="flex items-center gap-2 mb-1">
         <Crown className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.remixKing.title")}
         </p>
       </div>
@@ -544,7 +544,7 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
 
       {/* ── Create an event ──────────────────────────────────────── */}
       <div className="rounded-xl border border-white/[0.08] bg-black/30 p-4">
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.remixKing.createTitle")}
         </p>
         <label className={`${labelCls} mt-3`}>
@@ -566,7 +566,7 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
 
       {/* ── Events ───────────────────────────────────────────────── */}
       {loading ? (
-        <p className="mt-4 text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
+        <p className="mt-4 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
       ) : loadError ? (
         <div className={`mt-4 rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -585,7 +585,7 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
           </button>
         </div>
       ) : bundles.length === 0 ? (
-        <p className="mt-4 text-sm text-white/40">{t("admin.remixKing.empty")}</p>
+        <p className="mt-4 text-sm text-white/50">{t("admin.remixKing.empty")}</p>
       ) : (
         <div className="mt-4 space-y-3">
           {bundles.map((bundle) => {
@@ -597,7 +597,7 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
               <div key={ev.id} className="rounded-xl border border-white/[0.08] bg-black/30 p-4">
                 <div className="flex flex-wrap items-center gap-2 justify-between">
                   <p className="text-sm font-semibold text-white">
-                    {ev.title} <span className="ml-1 text-xs font-normal text-white/40">{ev.monthKey}</span>
+                    {ev.title} <span className="ml-1 text-xs font-normal text-white/50">{ev.monthKey}</span>
                   </p>
                   <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_CLS[ev.status] ?? STATUS_CLS.draft}`}>
                     {t(STATUS_KEY[ev.status] ?? "", { defaultValue: ev.status })}
@@ -666,7 +666,7 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
                 {/* draft edit / frozen note */}
                 {ev.status === "draft" ? (
                   <div className="mt-4">
-                    <p className="mb-2 text-xs text-white/40 uppercase tracking-wider font-semibold">
+                    <p className="mb-2 text-xs text-white/50 uppercase tracking-wider font-semibold">
                       {t("admin.remixKing.editTitle")}
                     </p>
                     {eventFields(draft, (d) => setDrafts((m) => ({ ...m, [ev.id]: d })), busy !== null)}
@@ -681,15 +681,15 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
                     </button>
                   </div>
                 ) : (
-                  <p className="mt-3 text-xs text-white/40">{t("admin.remixKing.frozenNote")}</p>
+                  <p className="mt-3 text-xs text-white/50">{t("admin.remixKing.frozenNote")}</p>
                 )}
 
                 {/* entries */}
-                <p className="mt-4 text-xs text-white/40 uppercase tracking-wider font-semibold">
+                <p className="mt-4 text-xs text-white/50 uppercase tracking-wider font-semibold">
                   {t("admin.remixKing.entriesTitle", { count: bundle.entries.length })}
                 </p>
                 {bundle.entries.length === 0 ? (
-                  <p className="mt-1 text-sm text-white/40">{t("admin.remixKing.noEntries")}</p>
+                  <p className="mt-1 text-sm text-white/50">{t("admin.remixKing.noEntries")}</p>
                 ) : (
                   <div className="mt-2 space-y-2">
                     {bundle.entries.map((entry) => (
@@ -703,7 +703,7 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
                             {t("admin.remixKing.votesLabel", { count: entry.voteCount })}
                           </span>
                         </div>
-                        <p className="text-xs text-white/40">
+                        <p className="text-xs text-white/50">
                           {t("admin.remixKing.byEntrant", { name: entry.entrantName })}
                         </p>
                         {crownConfirmFor === entry.id ? (
@@ -768,7 +768,7 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
                 {/* release + split payments */}
                 {bundle.release && (
                   <div className="mt-4 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-3">
-                    <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+                    <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
                       {t("admin.remixKing.releaseTitle")}
                     </p>
                     <p className="mt-1 text-sm font-semibold text-white">{bundle.release.releaseTitle}</p>
@@ -786,11 +786,11 @@ export function RemixKingAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
                       ))}
                     </div>
 
-                    <p className="mt-4 text-xs text-white/40 uppercase tracking-wider font-semibold">
+                    <p className="mt-4 text-xs text-white/50 uppercase tracking-wider font-semibold">
                       {t("admin.remixKing.paymentsTitle")}
                     </p>
                     {bundle.payments.length === 0 ? (
-                      <p className="mt-1 text-sm text-white/40">{t("admin.remixKing.noPayments")}</p>
+                      <p className="mt-1 text-sm text-white/50">{t("admin.remixKing.noPayments")}</p>
                     ) : (
                       <div className="mt-2 space-y-1.5">
                         {bundle.payments.map((p) => (

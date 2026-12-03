@@ -80,11 +80,11 @@ export default function SupporterBoardControls() {
         <Trophy className="h-4 w-4 text-amber-400" />
         <h3 className="text-sm font-bold uppercase tracking-widest text-white/50">{t("supporterBoardControls.title")}</h3>
       </div>
-      <p className="mb-3 text-xs text-white/40">
+      <p className="mb-3 text-xs text-white/50">
         {t("supporterBoardControls.intro")}
       </p>
 
-      {loading && <p className="text-sm text-white/40">{t("supporterBoardControls.loading")}</p>}
+      {loading && <p className="text-sm text-white/50">{t("supporterBoardControls.loading")}</p>}
       {loadError && (
         <div className="flex flex-col items-start gap-2">
           <p className="inline-flex items-center gap-2 text-sm text-amber-300">
@@ -109,7 +109,7 @@ export default function SupporterBoardControls() {
           <label className="mb-3 flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/30 px-3 py-2.5">
             <span className="text-sm text-white">
               {t("supporterBoardControls.showLabel")}
-              <span className="block text-xs text-white/40">
+              <span className="block text-xs text-white/50">
                 {t("supporterBoardControls.showSub")}              </span>
             </span>
             <input

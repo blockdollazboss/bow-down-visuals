@@ -250,7 +250,7 @@ export default function InspoTab({
           </div>
           <div>
             <p className="text-sm font-bold text-white">Step 1 — Drop the vibe</p>
-            <p className="text-xs text-white/40">Spotify / YouTube links, artist or track names, or just describe it in words.</p>
+            <p className="text-xs text-white/50">Spotify / YouTube links, artist or track names, or just describe it in words.</p>
           </div>
         </div>
 
@@ -303,7 +303,7 @@ export default function InspoTab({
           </div>
           <div>
             <p className="text-sm font-bold text-white">My Vibes</p>
-            <p className="text-xs text-white/40">Saved style DNA — one tap to reuse on a future song.</p>
+            <p className="text-xs text-white/50">Saved style DNA — one tap to reuse on a future song.</p>
           </div>
         </div>
         {presetsLoading ? (
@@ -351,10 +351,10 @@ export default function InspoTab({
               </span>
               <span className="text-left">
                 <span className="block text-sm font-bold text-white">Step 2 — Your style DNA</span>
-                <span className="block text-xs text-white/40">Review it, tweak anything, then generate.</span>
+                <span className="block text-xs text-white/50">Review it, tweak anything, then generate.</span>
               </span>
             </span>
-            {dnaOpen ? <ChevronUp className="h-4 w-4 text-white/40" /> : <ChevronDown className="h-4 w-4 text-white/40" />}
+            {dnaOpen ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
           </button>
 
           {dnaOpen && (

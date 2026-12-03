@@ -218,12 +218,12 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
               : (<><Sparkles className="h-5 w-5 text-primary" /> Generate Artist Photo</>)}
           </h3>
           {!generating && (
-            <button onClick={onClose} className="text-white/40 hover:text-white transition-colors" aria-label="Close">
+            <button onClick={onClose} className="text-white/50 hover:text-white transition-colors" aria-label="Close">
               <X className="h-5 w-5" />
             </button>
           )}
         </div>
-        <p className="text-xs text-white/40 mb-5">
+        <p className="text-xs text-white/50 mb-5">
           {isShoot
             ? (hasReferencePhoto
               ? "Your saved Artist Photo locks the face — pick a wardrobe, pose, and backdrop for a brand-new look with the same identity."
@@ -243,7 +243,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
         {isShoot && (
           <>
             {/* Curated scene packs — one tap sets wardrobe + pose + backdrop */}
-            <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mb-2">{t("photoShoot.scenePacks.title")}</p>
+            <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-2">{t("photoShoot.scenePacks.title")}</p>
             <div className="flex gap-2 flex-wrap mb-4">
               {SCENE_PACKS.map((pack) => (
                 <button
@@ -258,7 +258,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
                 </button>
               ))}
             </div>
-            <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mb-2">Wardrobe</p>
+            <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-2">Wardrobe</p>
             <div className="flex gap-2 flex-wrap mb-2">
               {SHOOT_OUTFITS.map((o) => (
                 <button
@@ -280,7 +280,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
               className="w-full rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary/50 disabled:opacity-50"
             />
 
-            <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mt-4 mb-2">Pose</p>
+            <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mt-4 mb-2">Pose</p>
             <div className="flex gap-2 flex-wrap">
               {SHOOT_POSES.map((p) => (
                 <button
@@ -295,7 +295,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
               ))}
             </div>
 
-            <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mt-4 mb-2">Backdrop</p>
+            <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mt-4 mb-2">Backdrop</p>
             <div className="flex gap-2 flex-wrap mb-2">
               {SHOOT_BACKGROUNDS.map((b) => (
                 <button
@@ -321,7 +321,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
 
         {/* Prompt */}
         <div className={isShoot ? "mt-4" : undefined}>
-        <label className="text-[10px] font-bold text-white/40 uppercase tracking-wider">{isShoot ? "Shoot brief" : "Look description"}</label>
+        <label className="text-[10px] font-bold text-white/50 uppercase tracking-wider">{isShoot ? "Shoot brief" : "Look description"}</label>
         <textarea aria-label={isShoot ? "Shoot brief" : "Look description"}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
@@ -340,7 +340,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
           </p>
         ) : (
           <>
-            <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mt-4 mb-2">Model</p>
+            <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mt-4 mb-2">Model</p>
             <div className="flex gap-2 flex-wrap">
               {ARTIST_IMAGE_MODELS.map((m) => {
                 const disabled = m.id === "gen4_image_turbo" && !hasReferencePhoto;
@@ -369,7 +369,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
         )}
 
         {/* Ratio */}
-        <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mt-4 mb-2">Shape</p>
+        <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mt-4 mb-2">Shape</p>
         <div className="flex gap-2">
           {ARTIST_IMAGE_RATIOS.map((r) => (
             <button
@@ -421,7 +421,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
         {/* Recent generations */}
         {recent.length > 0 && (
           <div className="mt-6">
-            <p className="text-[10px] font-bold text-white/40 uppercase tracking-wider mb-2">
+            <p className="text-[10px] font-bold text-white/50 uppercase tracking-wider mb-2">
               {isShoot ? "Photo shoot results" : "Recent generations"}
             </p>
             <div className="grid grid-cols-4 gap-2">

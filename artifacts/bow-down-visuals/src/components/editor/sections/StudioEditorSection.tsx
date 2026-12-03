@@ -624,7 +624,7 @@ export function StudioEditorSection({
           <AlertCircle className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
           <div>
             <p className="text-[10px] font-bold text-amber-300">{t("studioEditorSection.noAudioTitle")}</p>
-            <p className="text-[9px] text-white/40 mt-0.5">
+            <p className="text-[9px] text-white/50 mt-0.5">
               {t("studioEditorSection.noAudioBodyStart")}{" "}
               <button type="button" onClick={onGoToMusic} className="text-amber-300 underline hover:text-amber-200">
                 {t("studioEditorSection.musicStudioLink")}
@@ -669,7 +669,7 @@ export function StudioEditorSection({
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-bold text-white">{selScene.section || t("studioEditorSection.sceneFallback", { n: selectedIdx + 1 })}</p>
-                  <p className="text-[9px] text-white/40 font-mono mt-0.5">
+                  <p className="text-[9px] text-white/50 font-mono mt-0.5">
                     {t("studioEditorSection.clipMeta", { start: fmt(clipStart), end: fmt(clipStart + clipDur), n: selectedIdx + 1, total: scenes.length })}
                   </p>
                 </div>
@@ -694,7 +694,7 @@ export function StudioEditorSection({
                   const hint = key === "trimStart" ? t("studioEditorSection.trimSkipFirst", { s: val.toFixed(1) }) : t("studioEditorSection.trimSkipLast", { s: val.toFixed(1) });
                   return (
                     <div key={key}>
-                      <label className="text-[9px] text-white/40 uppercase tracking-wider font-bold block mb-1">
+                      <label className="text-[9px] text-white/50 uppercase tracking-wider font-bold block mb-1">
                         {t("studioEditorSection.trimLabelLine", { label, val: val.toFixed(1) })}
                       </label>
                       <input aria-label={label} type="range" min={0} max={clipDur * 0.45} step={0.1} value={val}
@@ -827,7 +827,7 @@ export function StudioEditorSection({
       {/* ── Debug panel ── */}
       <div className="rounded-xl border border-white/[0.05] bg-white/[0.02] overflow-hidden">
         <button aria-expanded={debugOpen} type="button" onClick={() => setDebugOpen(o => !o)}
-          className="w-full flex items-center justify-between px-3 py-2 text-[8px] font-black text-white/50 uppercase tracking-widest hover:text-white/40 transition-colors">
+          className="w-full flex items-center justify-between px-3 py-2 text-[8px] font-black text-white/50 uppercase tracking-widest hover:text-white/50 transition-colors">
           <span>{t("studioEditorSection.debugTitle")}</span>
           {debugOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
         </button>

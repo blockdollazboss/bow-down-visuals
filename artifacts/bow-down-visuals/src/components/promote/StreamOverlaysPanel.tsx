@@ -79,7 +79,7 @@ function OverlayLinkRow({
           {copied ? t("wave9.streamOverlaysPanel.copiedLabel") : t("wave9.streamOverlaysPanel.copyLinkLabel")}
         </button>
       </div>
-      <p className={`mt-0.5 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/45"}`}>
+      <p className={`mt-0.5 text-xs font-semibold ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
         {hint}
       </p>
       <p

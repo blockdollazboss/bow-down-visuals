@@ -36,7 +36,7 @@ export default function ExtensionPromoBadge() {
         role="button"
         tabIndex={0}
         aria-label="Dismiss"
-        className="bdv-extension-badge-dismiss ml-1 rounded-full p-0.5 text-white/40 hover:text-white cursor-pointer"
+        className="bdv-extension-badge-dismiss ml-1 rounded-full p-0.5 text-white/50 hover:text-white cursor-pointer"
         onClick={(e) => { e.stopPropagation(); dismiss(); }}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); dismiss(); } }}
       >

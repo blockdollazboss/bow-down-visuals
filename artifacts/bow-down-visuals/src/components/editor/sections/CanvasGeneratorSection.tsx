@@ -280,7 +280,7 @@ export function CanvasGeneratorSection({
             {generating ? t("canvasGeneratorSection.generatingBtn") : t("canvasGeneratorSection.generateBtn", { cost: CANVAS_COST })}
           </button>
           {generating && (
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-white/50">
               {t("canvasGeneratorSection.generatingNote")}
             </p>
           )}
@@ -301,7 +301,7 @@ export function CanvasGeneratorSection({
                 }`}
               >
                 <p className={`text-xs font-black ${style === s.key ? "text-primary" : "text-white/80"}`}>{s.labelKey ? t(s.labelKey) : s.label}</p>
-                <p className="mt-1 text-[11px] leading-snug text-white/40">{s.blurbKey ? t(s.blurbKey) : s.blurb}</p>
+                <p className="mt-1 text-[11px] leading-snug text-white/50">{s.blurbKey ? t(s.blurbKey) : s.blurb}</p>
               </button>
             ))}
           </div>

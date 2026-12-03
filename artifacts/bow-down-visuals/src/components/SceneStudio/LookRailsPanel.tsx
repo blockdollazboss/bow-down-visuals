@@ -129,7 +129,7 @@ export function LookRailsPanel({ scene, onPick }: {
         return (
           <div key={rail} className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold text-white/40 w-24 shrink-0">
+              <span className="text-[10px] font-bold text-white/50 w-24 shrink-0">
                 {LOOK_RAIL_TITLES[rail]}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -185,7 +185,7 @@ export function LookRailsPanel({ scene, onPick }: {
               <Sparkles className="h-3 w-3" /> {t("lookRailsPanel.aiDirectorSProposalNothing")} </p>
             <button
               onClick={() => { setProposal(null); setAcceptedRails(new Set()); }}
-              className="text-white/40 hover:text-white/80 transition-colors"
+              className="text-white/50 hover:text-white/80 transition-colors"
               aria-label={t("lookRailsPanel.dismissProposal")}
             >
               <X className="h-3.5 w-3.5" />
@@ -203,7 +203,7 @@ export function LookRailsPanel({ scene, onPick }: {
                     {option.label}
                   </p>
                   {proposal.reasons[rail] && (
-                    <p className="text-[11px] text-white/40 leading-snug">{proposal.reasons[rail]}</p>
+                    <p className="text-[11px] text-white/50 leading-snug">{proposal.reasons[rail]}</p>
                   )}
                 </div>
                 <button

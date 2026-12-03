@@ -459,7 +459,7 @@ export default function SongsPage() {
       {/* Upload */}
       <SectionBoundary name="songs-upload">
       <div className={`rounded-xl border p-4 mb-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold mb-3">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold mb-3">
           {t("songs.uploadTitle")}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -497,10 +497,10 @@ export default function SongsPage() {
       {/* Library */}
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-white/40" />
+          <Loader2 className="h-6 w-6 animate-spin text-white/50" />
         </div>
       ) : songs.length === 0 ? (
-        <p className="text-sm text-white/40 py-12 text-center">
+        <p className="text-sm text-white/50 py-12 text-center">
           {t("songs.emptyLibrary")}
         </p>
       ) : (
@@ -517,7 +517,7 @@ export default function SongsPage() {
             >
               <div className="flex items-center justify-between gap-3 mb-2">
                 <p className="text-sm font-bold truncate min-w-0 flex-1">{s.title}</p>
-                <span className="text-[11px] uppercase tracking-wider text-white/40 border border-white/10 rounded-full px-2 py-0.5 shrink-0">
+                <span className="text-[11px] uppercase tracking-wider text-white/50 border border-white/10 rounded-full px-2 py-0.5 shrink-0">
                   {t(SOURCE_LABEL_KEYS[s.source] ?? s.source)}
                 </span>
               </div>
@@ -698,7 +698,7 @@ export default function SongsPage() {
                 </p>
               )}
               {remixTarget === s.id && vaults.length === 0 && (
-                <p className="mt-2 text-xs text-white/40">
+                <p className="mt-2 text-xs text-white/50">
                   {t("songs.noLockedVoice")}
                 </p>
               )}
@@ -718,7 +718,7 @@ export default function SongsPage() {
                 {coversOpen === s.id && (
                   <div className="mt-2 space-y-2">
                     {coversLoading === s.id ? (
-                      <p className="text-xs text-white/40 flex items-center gap-2">
+                      <p className="text-xs text-white/50 flex items-center gap-2">
                         <Loader2 className="h-3 w-3 animate-spin" /> {t("songs.loading_covers")}
                       </p>
                     ) : coversError === s.id ? (
@@ -734,7 +734,7 @@ export default function SongsPage() {
                         </button>
                       </p>
                     ) : (coversById[s.id] ?? []).length === 0 ? (
-                      <p className="text-xs text-white/40">
+                      <p className="text-xs text-white/50">
                         {t("songs.no_covers_yet_hit_make_a_cover_to_create")}
                       </p>
                     ) : (
@@ -776,7 +776,7 @@ export default function SongsPage() {
                 {mashupsOpen === s.id && (
                   <div className="mt-2 space-y-2">
                     {mashupsLoading === s.id ? (
-                      <p className="text-xs text-white/40 flex items-center gap-2">
+                      <p className="text-xs text-white/50 flex items-center gap-2">
                         <Loader2 className="h-3 w-3 animate-spin" /> {t("songs.loading_mashups")}
                       </p>
                     ) : mashupsError === s.id ? (
@@ -792,7 +792,7 @@ export default function SongsPage() {
                         </button>
                       </p>
                     ) : (mashupsById[s.id] ?? []).length === 0 ? (
-                      <p className="text-xs text-white/40">
+                      <p className="text-xs text-white/50">
                         {t("songs.mashupsUsingThisEmpty")}
                       </p>
                     ) : (
@@ -833,13 +833,13 @@ export default function SongsPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <p className="text-sm font-bold mb-1">{t("mashup.albumAdd")}</p>
-            <p className="text-xs text-white/40 mb-4 truncate">“{addToAlbumSong.title}”</p>
+            <p className="text-xs text-white/50 mb-4 truncate">“{addToAlbumSong.title}”</p>
             {albumsLoading ? (
               <div className="flex justify-center py-6">
-                <Loader2 className="h-5 w-5 animate-spin text-white/40" />
+                <Loader2 className="h-5 w-5 animate-spin text-white/50" />
               </div>
             ) : albumsLite.length === 0 ? (
-              <p className="text-xs text-white/40 py-4 text-center">
+              <p className="text-xs text-white/50 py-4 text-center">
                 {t("songs.no_draft_albums_yet_create_one_on_the")}
               </p>
             ) : (

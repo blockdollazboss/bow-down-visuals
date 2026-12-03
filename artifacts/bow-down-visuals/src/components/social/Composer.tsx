@@ -330,7 +330,7 @@ export function Composer({
         onChange={(e) => setBody(e.target.value.slice(0, 500))}
         placeholder={placeholder ?? t("composer.what_s_moving_in_your_world")}
         rows={3}
-        className="w-full resize-none bg-transparent text-[15px] text-white placeholder:text-neutral-500 focus:outline-none"
+        className="w-full resize-none bg-transparent text-[15px] text-white placeholder:text-neutral-400 focus:outline-none"
       />
 
       {/* thread extras (not in reply mode — a reply is one shot) */}
@@ -346,12 +346,12 @@ export function Composer({
             }}
             placeholder={`Thread ${i + 2}…`}
             rows={2}
-            className="flex-1 resize-none rounded-xl border border-[#2a2a2a] bg-[#0d0d0d] p-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
+            className="flex-1 resize-none rounded-xl border border-[#2a2a2a] bg-[#0d0d0d] p-2.5 text-sm text-white placeholder:text-neutral-400 focus:border-[#d4af37] focus:outline-none"
           />
           <button
             onClick={() => setThreadExtras(threadExtras.filter((_, j) => j !== i))}
             aria-label={t("composer.remove_thread_post")}
-            className="mt-2 text-neutral-500 hover:text-white"
+            className="mt-2 text-neutral-400 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -368,7 +368,7 @@ export function Composer({
                   <div key={i} className="flex items-center gap-2 rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white">
                     <BarChart3 className="h-4 w-4 text-[#d4af37]" />
                     <span className="flex-1 truncate">{o}</span>
-                    <button onClick={() => setPollOptions(pollOptions.filter((_, j) => j !== i))} aria-label={t("composer.remove_option")} className="text-neutral-500 hover:text-white">
+                    <button onClick={() => setPollOptions(pollOptions.filter((_, j) => j !== i))} aria-label={t("composer.remove_option")} className="text-neutral-400 hover:text-white">
                       <X className="h-4 w-4" />
                     </button>
                   </div>
@@ -388,7 +388,7 @@ export function Composer({
                   }}
                   placeholder={pollOptions.length === 0 ? t("composer.poll_option_1") : t("composer.add_another_option")}
                   maxLength={80}
-                  className="flex-1 rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
+                  className="flex-1 rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-400 focus:border-[#d4af37] focus:outline-none"
                 />
                 <button
                   onClick={() => {
@@ -481,7 +481,7 @@ export function Composer({
                     ? t("composer.name_this_event_links_to_shows")
                     : t("worldStories.mediaUrlLabel")
             }
-            className="flex-1 rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
+            className="flex-1 rounded-lg border border-[#2a2a2a] bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-400 focus:border-[#d4af37] focus:outline-none"
           />
           <button
             onClick={() => (urlMode === "media" ? attachUrl() : attachMoney(urlMode))}
@@ -503,7 +503,7 @@ export function Composer({
               onKeyDown={(e) => e.key === "Enter" && assist()}
               placeholder={`What should it say? (${assistCostLabel})`}
               maxLength={300}
-              className="flex-1 rounded-lg border border-[#d4af37]/40 bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d4af37] focus:outline-none"
+              className="flex-1 rounded-lg border border-[#d4af37]/40 bg-[#0d0d0d] px-3 py-2 text-sm text-white placeholder:text-neutral-400 focus:border-[#d4af37] focus:outline-none"
             />
             <button onClick={assist} disabled={assisting || !assistPrompt.trim()} className="rounded-lg bg-[#d4af37] px-4 text-sm font-bold text-black disabled:opacity-40">
               {assisting ? "…" : t("composer.write")}
@@ -596,7 +596,7 @@ export function Composer({
             );
           })}
           {contentWarnings.length > 0 && (
-            <span className="w-full text-[11px] text-neutral-500">
+            <span className="w-full text-[11px] text-neutral-400">
               {t("composer.your_media_will_post_covered_behind_this")}
             </span>
           )}
@@ -638,7 +638,7 @@ export function Composer({
         </>}
         </div>
         <div className="flex items-center gap-3">
-          <span className={`text-xs ${body.length >= 500 ? "text-red-400" : "text-neutral-500"}`}>{body.length}/500</span>
+          <span className={`text-xs ${body.length >= 500 ? "text-red-400" : "text-neutral-400"}`}>{body.length}/500</span>
           <button
             onClick={publish}
             disabled={posting || (!body.trim() && attachments.length === 0 && pollOptions.length < 2)}
@@ -649,7 +649,7 @@ export function Composer({
         </div>
       </div>
       {pollOptions.length === 1 && (
-        <p className="mt-1 text-right text-[11px] text-neutral-500">{t("composer.polls_need_at_least_2_options_add_another")}</p>
+        <p className="mt-1 text-right text-[11px] text-neutral-400">{t("composer.polls_need_at_least_2_options_add_another")}</p>
       )}
     </div>
   );

@@ -85,7 +85,7 @@ export default function StreamTrackPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <p className="text-white/40">{t("streamTrack.loadingAudio")}</p>
+        <p className="text-white/50">{t("streamTrack.loadingAudio")}</p>
       </div>
     );
   }
@@ -118,7 +118,7 @@ export default function StreamTrackPage() {
     <div className="min-h-screen bg-black text-white">
       <JsonLd data={jsonLd} />
       <div className="mx-auto max-w-4xl px-4 md:px-6 py-8">
-        <Link href="/showcase" className="inline-flex items-center gap-1.5 text-sm text-white/40 hover:text-[#e8c86a] mb-6">
+        <Link href="/showcase" className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-[#e8c86a] mb-6">
           <ArrowLeft className="h-4 w-4" /> {t("streamTrack.back")}</Link>
 
         <div className="grid md:grid-cols-[320px_1fr] gap-8">
@@ -155,7 +155,7 @@ export default function StreamTrackPage() {
               )}
             </p>
 
-            <div data-min-stars="2" className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/45">
+            <div data-min-stars="2" className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/50">
               <span className="flex items-center gap-1.5"><Eye className="h-4 w-4" /> {formatCount(track.play_count)} {t("streamTrack.plays")}</span>
               <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" /> {formatDuration(track.duration_sec)}</span>
             </div>
@@ -244,7 +244,7 @@ export default function StreamTrackPage() {
                     )}
                   </div>
                   <p className="mt-2 text-sm text-white/80 truncate group-hover:text-[#e8c86a]">{m.title}</p>
-                  <p className="text-xs text-white/40">{formatCount(m.plays)} {t("streamTrack.plays")}</p>
+                  <p className="text-xs text-white/50">{formatCount(m.plays)} {t("streamTrack.plays")}</p>
                 </Link>
               ))}
             </div>

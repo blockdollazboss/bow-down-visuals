@@ -148,7 +148,7 @@ export default function GiftsForYou() {
       <h2 className="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-[#e8c86a]">
         <Gift className="h-4 w-4" /> {t("giftsForYou.gifts")}
       </h2>
-      <p className={`mb-4 text-sm ${isLight ? "text-black/50" : "text-white/40"}`}>
+      <p className={`mb-4 text-sm ${isLight ? "text-black/50" : "text-white/50"}`}>
         {t("giftsForYou.gifts_sent_to_you_are_held_as_your")}
       </p>
       {note && <p className={`mb-3 text-sm ${isLight ? "text-black/70" : "text-amber-100/70"}`}>{note}</p>}

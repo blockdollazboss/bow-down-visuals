@@ -98,7 +98,7 @@ export default function BioPublic() {
   if (loadError) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 px-6 text-center text-white" data-testid="bio-load-error">
-        <Link2Off className="w-10 h-10 text-zinc-600" />
+        <Link2Off className="w-10 h-10 text-zinc-400" />
         <h1 className="text-2xl font-bold">This page couldn't load</h1>
         <p className="text-zinc-400 max-w-sm text-sm">Something went wrong on our end — the page may still be live.</p>
         <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="rounded-full bg-amber-400 px-6 py-2.5 font-bold text-black hover:bg-amber-300">
@@ -111,7 +111,7 @@ export default function BioPublic() {
   if (notFound || !page) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 px-6 text-center text-white">
-        <Link2Off className="w-10 h-10 text-zinc-600" />
+        <Link2Off className="w-10 h-10 text-zinc-400" />
         <h1 className="text-2xl font-bold">{t("linkInBio.public.notFound")}</h1>
         <p className="text-zinc-400 max-w-sm text-sm">{t("linkInBio.public.notFoundDetail")}</p>
         <a href="/" className="text-amber-400 hover:text-amber-300 font-medium">

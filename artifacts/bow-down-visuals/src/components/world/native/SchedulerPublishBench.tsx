@@ -211,7 +211,7 @@ export function SchedulerPublishBench({
                     {labelOf(platform)}
                   </span>
                   {account ? (
-                    <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/40"}`}>
+                    <span className={`text-[11px] ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
                       {account.label}
                     </span>
                   ) : null}

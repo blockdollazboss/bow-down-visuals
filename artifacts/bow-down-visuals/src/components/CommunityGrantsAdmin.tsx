@@ -69,7 +69,7 @@ async function railMessage(res: Response): Promise<string | null> {
 
 const inputCls =
   "rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-white/30";
-const labelCls = "block text-[11px] font-semibold uppercase tracking-wider text-white/40";
+const labelCls = "block text-[11px] font-semibold uppercase tracking-wider text-white/50";
 
 interface WindowDraft {
   submissionsOpenAt: string;
@@ -295,7 +295,7 @@ export function CommunityGrantsAdmin({ authHeaders }: { authHeaders: () => Promi
     >
       <div className="flex items-center gap-2 mb-1">
         <HandCoins className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.grants.title")}
         </p>
       </div>
@@ -305,7 +305,7 @@ export function CommunityGrantsAdmin({ authHeaders }: { authHeaders: () => Promi
 
       {/* ── Open a round ─────────────────────────────────────────── */}
       <div className="rounded-xl border border-white/[0.08] bg-black/30 p-4">
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">
           {t("admin.grants.openTitle")}
         </p>
         <div className="mt-3 flex flex-wrap gap-3">
@@ -346,7 +346,7 @@ export function CommunityGrantsAdmin({ authHeaders }: { authHeaders: () => Promi
 
       {/* ── Rounds ───────────────────────────────────────────────── */}
       {loading ? (
-        <p className="mt-4 text-sm text-white/40"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
+        <p className="mt-4 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin inline" /></p>
       ) : loadError ? (
         <div className={`mt-4 rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]" : "border-primary/25 bg-zinc-950"}`}>
           <AlertTriangle className="mx-auto h-10 w-10 text-primary" />
@@ -365,7 +365,7 @@ export function CommunityGrantsAdmin({ authHeaders }: { authHeaders: () => Promi
           </button>
         </div>
       ) : surfaces.length === 0 ? (
-        <p className="mt-4 text-sm text-white/40">{t("admin.grants.empty")}</p>
+        <p className="mt-4 text-sm text-white/50">{t("admin.grants.empty")}</p>
       ) : (
         <div className="mt-4 space-y-3">
           {surfaces.map((surface) => {
@@ -407,11 +407,11 @@ export function CommunityGrantsAdmin({ authHeaders }: { authHeaders: () => Promi
                 </div>
 
                 {/* candidates */}
-                <p className="mt-4 text-xs text-white/40 uppercase tracking-wider font-semibold">
+                <p className="mt-4 text-xs text-white/50 uppercase tracking-wider font-semibold">
                   {t("admin.grants.candidatesTitle", { count: surface.candidates.length })}
                 </p>
                 {surface.candidates.length === 0 ? (
-                  <p className="mt-1 text-sm text-white/40">{t("admin.grants.noCandidates")}</p>
+                  <p className="mt-1 text-sm text-white/50">{t("admin.grants.noCandidates")}</p>
                 ) : (
                   <div className="mt-2 space-y-2">
                     {surface.candidates.map((c) => (
@@ -432,7 +432,7 @@ export function CommunityGrantsAdmin({ authHeaders }: { authHeaders: () => Promi
                             {t("admin.grants.votesLabel", { count: c.votes })}
                           </span>
                         </div>
-                        <p className="text-xs text-white/40">
+                        <p className="text-xs text-white/50">
                           {t("admin.grants.byCreator", { name: c.creatorName })}
                         </p>
                         {c.reportBack && (
@@ -447,7 +447,7 @@ export function CommunityGrantsAdmin({ authHeaders }: { authHeaders: () => Promi
                 )}
 
                 {/* windows */}
-                <p className="mt-4 text-xs text-white/40 uppercase tracking-wider font-semibold">
+                <p className="mt-4 text-xs text-white/50 uppercase tracking-wider font-semibold">
                   {t("admin.grants.windowsTitle")}
                 </p>
                 <div className="mt-2">
@@ -468,7 +468,7 @@ export function CommunityGrantsAdmin({ authHeaders }: { authHeaders: () => Promi
                     {t("admin.grants.saveWindows")}
                   </button>
                 ) : (
-                  <p className="mt-2 text-xs text-white/40">{t("admin.grants.windowsFinal")}</p>
+                  <p className="mt-2 text-xs text-white/50">{t("admin.grants.windowsFinal")}</p>
                 )}
                 {roundMsg[round.id] && (
                   <p className="mt-2 text-xs font-semibold text-emerald-300">{roundMsg[round.id]}</p>

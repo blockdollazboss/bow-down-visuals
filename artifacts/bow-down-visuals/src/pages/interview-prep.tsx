@@ -280,7 +280,7 @@ export default function InterviewPrep() {
                   {active && (<span className="absolute -top-2 -right-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#C9A84C] text-black shadow-md"><Check className="h-3 w-3" strokeWidth={3.5} /></span>)}
                   <Icon className={`h-5 w-5 ${active ? "text-primary" : "text-white/50"}`} />
                   <p className="mt-2 text-sm font-bold text-white">{t(opt.labelKey)}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-white/45">{t(opt.blurbKey)}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-white/50">{t(opt.blurbKey)}</p>
                 </button>
               );
             })}
@@ -331,7 +331,7 @@ export default function InterviewPrep() {
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             {loading ? t("interviewPrep.buildingSession") : t("interviewPrep.generateSession", { cost: SESSION_COST })}
           </button>
-          {!user && <p className="mt-3 text-xs text-white/40">{t("interviewPrep.signInPrompt")}</p>}
+          {!user && <p className="mt-3 text-xs text-white/50">{t("interviewPrep.signInPrompt")}</p>}
           {error && <p className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
           {outOfCredits && (
             <div className="mx-auto mt-4 max-w-md">
@@ -351,7 +351,7 @@ export default function InterviewPrep() {
                 </h2>
                 <CopyButton text={session.talkingPoints.map((tp, i) => `${i + 1}. ${tp}`).join("\n")} />
               </div>
-              <p className="mt-2 text-xs text-white/40">{t("interviewPrep.talkingPointsHint")}</p>
+              <p className="mt-2 text-xs text-white/50">{t("interviewPrep.talkingPointsHint")}</p>
               <ul className="mt-4 space-y-2.5">
                 {session.talkingPoints.map((tp, i) => (
                   <li key={i} className="flex gap-3 text-sm leading-relaxed text-white/75">
@@ -369,7 +369,7 @@ export default function InterviewPrep() {
               <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-primary">
                 <ListChecks className="h-4 w-4" /> {t("interviewPrep.likelyQuestions")}
               </h2>
-              <p className="mt-2 text-xs text-white/40">{t("interviewPrep.practiceHintPrefix")} <span className="text-white/70 font-semibold">{t("interviewPrep.practice")}</span> {t("interviewPrep.practiceHint", { cost: FEEDBACK_COST })}</p>
+              <p className="mt-2 text-xs text-white/50">{t("interviewPrep.practiceHintPrefix")} <span className="text-white/70 font-semibold">{t("interviewPrep.practice")}</span> {t("interviewPrep.practiceHint", { cost: FEEDBACK_COST })}</p>
               <div className="mt-4 space-y-3">
                 {session.questions.map((q, i) => {
                   const meta = CATEGORY_META[q.category];
@@ -387,7 +387,7 @@ export default function InterviewPrep() {
                         </button>
                       </div>
                       <p className="mt-3 text-[15px] font-semibold leading-relaxed text-white">"{q.question}"</p>
-                      <p className="mt-2 flex gap-1.5 text-xs leading-relaxed text-white/45">
+                      <p className="mt-2 flex gap-1.5 text-xs leading-relaxed text-white/50">
                         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-primary/70" />
                         <span><span className="font-semibold text-white/60">{t("interviewPrep.coachTip")}</span>{q.tip}</span>
                       </p>
@@ -438,7 +438,7 @@ export default function InterviewPrep() {
                     <div className={`rounded-xl border p-4 ${isLight ? "border-[#C9A84C]/30 bg-[#F7ECD2]/70" : "border-white/10 bg-black/40"}`}>
                       <div className="flex items-center justify-between">
                         <p className="text-xs font-bold uppercase tracking-wider text-white/50">{t("interviewPrep.coachScore")}</p>
-                        <p className={`text-2xl font-black ${scoreColor(feedback.score)}`}>{feedback.score}<span className="text-sm text-white/40">{t("interviewPrep.of100")}</span></p>
+                        <p className={`text-2xl font-black ${scoreColor(feedback.score)}`}>{feedback.score}<span className="text-sm text-white/50">{t("interviewPrep.of100")}</span></p>
                       </div>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
                         <div className={`h-full rounded-full ${scoreBarColor(feedback.score)}`} style={{ width: `${feedback.score}%` }} />
@@ -491,7 +491,7 @@ export default function InterviewPrep() {
           className={`relative mt-12 overflow-hidden rounded-3xl border p-6 md:p-8 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}
         >
           <h2 className="text-lg font-bold">{t("interviewPrep.nextStepsTitle")}</h2>
-          <p className="mt-1 text-sm text-white/45">{t("interviewPrep.nextStepsBlurb")}</p>
+          <p className="mt-1 text-sm text-white/50">{t("interviewPrep.nextStepsBlurb")}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link
               href="/press-kit"

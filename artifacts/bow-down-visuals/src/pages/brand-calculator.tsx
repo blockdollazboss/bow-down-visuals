@@ -212,7 +212,7 @@ export default function BrandDealCalculator() {
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="mx-auto max-w-5xl px-5 pb-24 pt-12 md:px-8 md:pt-16">
-        <Link href="/dashboard" className="mb-8 inline-flex items-center gap-2 text-sm text-white/40 transition hover:text-white">
+        <Link href="/dashboard" className="mb-8 inline-flex items-center gap-2 text-sm text-white/50 transition hover:text-white">
           {t("brandCalculator.backToDashboard")}
         </Link>
 
@@ -230,7 +230,7 @@ export default function BrandDealCalculator() {
         {/* ── INPUTS ─────────────────────────────────────────────────── */}
         <div className={`${isLight ? "relative mt-10 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA] p-6 md:p-10" : "relative mt-10 overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04] p-6 md:p-10"}`}>
           {/* platform */}
-          <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40" data-min-stars="2">
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50" data-min-stars="2">
             {t("brandCalculator.sectionPlatform")}
           </p>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5" data-min-stars="2">
@@ -258,7 +258,7 @@ export default function BrandDealCalculator() {
           {/* stats */}
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
             <div>
-              <label htmlFor="followers" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label htmlFor="followers" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("brandCalculator.followersLabel")}
               </label>
               <input
@@ -271,7 +271,7 @@ export default function BrandDealCalculator() {
               />
             </div>
             <div data-min-stars="3">
-              <label htmlFor="avgviews" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label htmlFor="avgviews" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("brandCalculator.avgViewsLabel")}
               </label>
               <input
@@ -284,7 +284,7 @@ export default function BrandDealCalculator() {
               />
             </div>
             <div data-min-stars="3">
-              <label htmlFor="engagement" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <label htmlFor="engagement" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("brandCalculator.engagementLabel")}
               </label>
               <input
@@ -299,7 +299,7 @@ export default function BrandDealCalculator() {
           </div>
 
           {/* content type */}
-          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/40" data-min-stars="2">
+          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/50" data-min-stars="2">
             {t("brandCalculator.sectionContentType")}
           </p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3" data-min-stars="2">
@@ -325,7 +325,7 @@ export default function BrandDealCalculator() {
           </div>
 
           {/* niche */}
-          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/40" data-min-stars="2">
+          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/50" data-min-stars="2">
             {t("brandCalculator.sectionNiche")}
           </p>
           <div className="flex flex-wrap gap-2" data-min-stars="2">
@@ -424,14 +424,14 @@ export default function BrandDealCalculator() {
                     <h3 className="font-bold">{t("brandCalculator.perPostTitle")}</h3>
                   </div>
                   <p className="text-2xl font-black text-primary">{fmtMoney(result.perPost)}</p>
-                  <p className="mt-1 text-xs text-white/40">{t("brandCalculator.perPostNote", { contentType: contentLabel.toLowerCase() })}</p>
+                  <p className="mt-1 text-xs text-white/50">{t("brandCalculator.perPostNote", { contentType: contentLabel.toLowerCase() })}</p>
                   <div className="mt-5 border-t border-white/10 pt-4">
                     <div className="mb-2 flex items-center gap-2">
                       <Package className="h-5 w-5 text-primary" aria-hidden="true" />
                       <h3 className="font-bold">{t("brandCalculator.packageTitle")}</h3>
                     </div>
                     <p className="text-2xl font-black text-primary">{fmtMoney(result.package3)}</p>
-                    <p className="mt-1 text-xs text-white/40">{t("brandCalculator.packageNote")}</p>
+                    <p className="mt-1 text-xs text-white/50">{t("brandCalculator.packageNote")}</p>
                   </div>
                 </div>
 
@@ -503,7 +503,7 @@ export default function BrandDealCalculator() {
               </Link>
               <button
                 onClick={() => { setResult(null); }}
-                className="text-sm font-semibold text-white/40 underline-offset-4 transition hover:text-white hover:underline"
+                className="text-sm font-semibold text-white/50 underline-offset-4 transition hover:text-white hover:underline"
               >
                 {t("brandCalculator.newCalculation", { n: CREDIT_COST })}
               </button>

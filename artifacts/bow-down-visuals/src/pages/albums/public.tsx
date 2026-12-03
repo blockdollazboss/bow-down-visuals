@@ -132,7 +132,7 @@ export default function PublicAlbumPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-white/40" />
+        <Loader2 className="h-6 w-6 animate-spin text-white/50" />
       </div>
     );
   }
@@ -143,7 +143,7 @@ export default function PublicAlbumPage() {
         <div className="text-center" data-testid="album-load-error">
           <Disc3 className="h-12 w-12 text-white/50 mx-auto mb-4" />
           <p className="text-xl font-bold mb-2">{t("albumsPublic.this_album_couldn_t_load")}</p>
-          <p className="text-white/40 text-sm mb-6">{t("albumsPublic.something_went_wrong_on_our_end_it_may")}</p>
+          <p className="text-white/50 text-sm mb-6">{t("albumsPublic.something_went_wrong_on_our_end_it_may")}</p>
           <Button variant="outline" className="border-white/15 text-white/70" onClick={() => setRetryNonce((n) => n + 1)}>
             {t("shop.retryLoad")}
           </Button>
@@ -158,7 +158,7 @@ export default function PublicAlbumPage() {
         <div className="text-center">
           <Disc3 className="h-12 w-12 text-white/50 mx-auto mb-4" />
           <p className="text-xl font-bold mb-2">{t("albumsPublic.album_not_found")}</p>
-          <p className="text-white/40 text-sm mb-6">{t("albumsPublic.it_may_have_been_removed_or_unpublished")}</p>
+          <p className="text-white/50 text-sm mb-6">{t("albumsPublic.it_may_have_been_removed_or_unpublished")}</p>
           <Link href="/songs">
             <Button variant="outline" className="border-white/15 text-white/70">
               <ArrowLeft className="h-4 w-4 mr-2" /> {t("albumsPublic.back_to_music")}
@@ -242,7 +242,7 @@ export default function PublicAlbumPage() {
           </div>
 
           {/* Tracklist */}
-          <h2 className="text-sm uppercase tracking-[0.2em] text-white/40 font-semibold mb-4">
+          <h2 className="text-sm uppercase tracking-[0.2em] text-white/50 font-semibold mb-4">
             {t("albumsPublic.tracklist")} {trackCount} track{trackCount === 1 ? "" : "s"}
           </h2>
           <div className="space-y-2 mb-12">

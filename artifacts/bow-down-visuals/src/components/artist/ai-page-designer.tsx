@@ -319,7 +319,7 @@ export default function AiPageDesigner({
             >
               {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />} {t("aiPageDesigner.designMyPage400Visual")} </button>
           </div>
-          <p className="mt-2 text-xs text-white/40"> {t("aiPageDesigner.oneClickFullPageTheme")} {verticalMeta.label.toLowerCase()}{t("aiPageDesigner.sYouLlPreviewBefore")} </p>
+          <p className="mt-2 text-xs text-white/50"> {t("aiPageDesigner.oneClickFullPageTheme")} {verticalMeta.label.toLowerCase()}{t("aiPageDesigner.sYouLlPreviewBefore")} </p>
         </div>
       )}
 
@@ -360,7 +360,7 @@ export default function AiPageDesigner({
               <ProfileSections profile={previewProfile} mode="preview" />
             </div>
           </div>
-          <p className="mt-2 text-xs text-white/40"> {t("aiPageDesigner.previewOnlyNothingIsLive")} </p>
+          <p className="mt-2 text-xs text-white/50"> {t("aiPageDesigner.previewOnlyNothingIsLive")} </p>
         </div>
       )}
 
@@ -418,7 +418,7 @@ export default function AiPageDesigner({
           {profile.banner_url && (
             <img src={profile.banner_url} alt={t("aiPageDesigner.bannerPreview")} className="mt-3 h-24 w-full rounded-lg object-cover" />
           )}
-          <Link href="/artist-setup" className="mt-3 inline-block text-xs text-white/40 underline"> {t("aiPageDesigner.fineTuneEverythingInManual")} </Link>
+          <Link href="/artist-setup" className="mt-3 inline-block text-xs text-white/50 underline"> {t("aiPageDesigner.fineTuneEverythingInManual")} </Link>
         </div>
       </div>
     </div>

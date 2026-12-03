@@ -317,7 +317,7 @@ export default function ChallengePage() {
                     )}
                     {e.thumbnail_url
                       ? <img src={e.thumbnail_url} alt={e.title} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
-                      : <div className="flex h-full w-full items-center justify-center"><Trophy className="h-8 w-8 text-white/15" /></div>}
+                      : <div className="flex h-full w-full items-center justify-center"><Trophy className="h-8 w-8 text-white/50" /></div>}
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 pt-6">
                       <p className="truncate text-xs font-bold text-white">{e.title}</p>
                       <Link href={`/artist/${e.creator.slug}`} onClick={(ev) => ev.stopPropagation()}
@@ -349,7 +349,7 @@ export default function ChallengePage() {
           </div>
         )}
         {canVote && (
-          <p className={`mt-3 text-xs ${isLight ? "text-[#8A7A56]" : "text-white/40"}`}>{t("challenge.one_vote_per_entry_no_voting_your_own_your")}</p>
+          <p className={`mt-3 text-xs ${isLight ? "text-[#8A7A56]" : "text-white/50"}`}>{t("challenge.one_vote_per_entry_no_voting_your_own_your")}</p>
         )}
       </section>
 

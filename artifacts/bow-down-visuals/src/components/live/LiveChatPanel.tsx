@@ -247,7 +247,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
                   className={`inline-block h-1.5 w-1.5 rounded-full ${s.ingestionLive ? "animate-pulse bg-red-500" : "bg-white/30"}`}
                 />
                 {sourceBadge(s.source).label}
-                <span className="font-semibold text-white/40">
+                <span className="font-semibold text-white/50">
                   {s.kind === "live"
                     ? t("liveChatPanel.live")
                     : s.kind === "site_idle"
@@ -268,7 +268,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
           {sourceStates
             .filter((s) => s.source !== "site")
             .map((s) => (
-              <p key={s.source} className="mt-1 text-[11px] leading-snug text-white/40">
+              <p key={s.source} className="mt-1 text-[11px] leading-snug text-white/50">
                 {s.note}
               </p>
             ))}
@@ -278,7 +278,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
               unknown until a real platform feed exists, so no total
               ever mixes a measured number with an invented one. */}
           {client.presence && !ended && (
-            <p className="mt-1 text-[11px] leading-snug text-white/40" data-testid="chat-presence">
+            <p className="mt-1 text-[11px] leading-snug text-white/50" data-testid="chat-presence">
               {client.presence.totalKnown} {t("liveChatPanel.watchingOnBowDown")}{client.presence.perSource.some((p) => p.viewers === null)
                 ? t("liveChatPanel.twitchYouTubeViewersArenT")
                 : ""}
@@ -363,7 +363,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
               </div>
             )}
             {client.loadState === "ready" && !client.ticketLocked && mergedMessages.length === 0 && (
-              <p className="py-6 text-center text-sm text-white/45" data-testid="chat-empty">
+              <p className="py-6 text-center text-sm text-white/50" data-testid="chat-empty">
                 {ended ? t("liveChatPanel.noChatWasSavedFrom") : t("liveChatPanel.beFirstToSaySomething")}
               </p>
             )}
@@ -428,7 +428,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
                       aria-label={t("liveChatPanel.tipAmountInVisualBucs")}
                       className="w-20 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-bold text-white focus:border-[#C9A84C]/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C]/60"
                     />
-                    <span className="text-[10px] text-white/40">{t("liveChatPanel.visualBucs500PinsYour")}</span>
+                    <span className="text-[10px] text-white/50">{t("liveChatPanel.visualBucs500PinsYour")}</span>
                     <button
                       type="button"
                       disabled={tipping || !Number(tipAmount)}
@@ -480,7 +480,7 @@ export default function LiveChatPanel({ streamId, className = "" }: { streamId: 
                 >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {t("liveChatPanel.send")}</button>
               </form>
-              <p className="mt-2 text-[11px] text-white/40" data-testid="chat-send-target">
+              <p className="mt-2 text-[11px] text-white/50" data-testid="chat-send-target">
                 {SEND_TARGET_NOTE}
               </p>
               </>

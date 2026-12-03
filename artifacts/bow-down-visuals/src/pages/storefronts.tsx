@@ -96,7 +96,7 @@ export default function Storefronts() {
                 <Sparkles className="h-4 w-4" /> {t("storefronts.openYourShop")}
               </span>
             </Link>
-            <span className="text-xs text-white/40">{t("storefronts.planNote")}</span>
+            <span className="text-xs text-white/50">{t("storefronts.planNote")}</span>
           </div>
         </div>
 

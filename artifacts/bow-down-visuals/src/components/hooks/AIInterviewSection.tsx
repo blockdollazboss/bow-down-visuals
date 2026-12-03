@@ -127,7 +127,7 @@ export default function AIInterviewSection() {
             </div>
             <div className="min-w-0 flex-1">
               <h3 className="text-lg font-black text-white tracking-tight">{t("aiInterview.title", { defaultValue: "AI Interview" })}</h3>
-              <p className="text-xs text-white/45">
+              <p className="text-xs text-white/50">
                 {t("aiInterview.desc", { defaultValue: "5 sharp questions → your answers → clips, quote cards, promo outline." })}
               </p>
             </div>
@@ -157,7 +157,7 @@ export default function AIInterviewSection() {
           <div className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {t("aiInterview.topicLabel", { defaultValue: "Interview topic *" })}
                 </label>
                 <input aria-label={t("aiInterview.topicLabel", { defaultValue: "Interview topic *" })} value={topic} onChange={(e) => setTopic(e.target.value)}
@@ -165,7 +165,7 @@ export default function AIInterviewSection() {
                   className={`${inputClass} mt-1.5`} maxLength={300} />
               </div>
               <div>
-                <label className="text-[11px] font-bold uppercase tracking-widest text-white/40">
+                <label className="text-[11px] font-bold uppercase tracking-widest text-white/50">
                   {t("aiInterview.nicheLabel", { defaultValue: "Niche (optional)" })}
                 </label>
                 <input aria-label={t("aiInterview.nicheLabel", { defaultValue: "Niche (optional)" })} value={niche} onChange={(e) => setNiche(e.target.value)}
@@ -193,7 +193,7 @@ export default function AIInterviewSection() {
                     "w-2.5 bg-white/15 hover:bg-white/25"
                   }`} />
               ))}
-              <span className="ml-2 text-[11px] font-bold text-white/40">
+              <span className="ml-2 text-[11px] font-bold text-white/50">
                 Question {currentQ + 1} of {questions.length}
               </span>
             </div>
@@ -265,7 +265,7 @@ export default function AIInterviewSection() {
               {pkg.clips.map((c, i) => (
                 <div key={i} className="rounded-xl border border-white/10 bg-black/40 p-4">
                   <p className="text-sm text-white font-semibold">“{c.quote}”</p>
-                  <p className="text-xs text-white/45 mt-1">{c.why}</p>
+                  <p className="text-xs text-white/50 mt-1">{c.why}</p>
                 </div>
               ))}
             </div>

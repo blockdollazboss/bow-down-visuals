@@ -295,7 +295,7 @@ export default function ShowFinder() {
           {/* location + genre */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("shows.cityLabel")}
               </p>
               <div className="relative">
@@ -310,7 +310,7 @@ export default function ShowFinder() {
               </div>
             </div>
             <div>
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("shows.genreLabel")}
               </p>
               <input aria-label={genre}
@@ -339,7 +339,7 @@ export default function ShowFinder() {
           </div>
 
           {/* opportunity types */}
-          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mb-3 mt-8 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("shows.huntingLabel")}
           </p>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -378,7 +378,7 @@ export default function ShowFinder() {
           {/* date window + bio */}
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 <CalendarDays className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" /> {t("shows.dateWindowLabel")}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -398,7 +398,7 @@ export default function ShowFinder() {
               </div>
             </div>
             <div>
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/50">
                 {t("shows.artistNameLabel")} <span className="text-white/50 normal-case tracking-normal">{t("shows.forPitchesNote")}</span>
               </p>
               <input aria-label={t("shows.artistNamePlaceholder")}
@@ -411,7 +411,7 @@ export default function ShowFinder() {
             </div>
           </div>
 
-          <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">
+          <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/50">
             {t("shows.quickBioLabel")} <span className="text-white/50 normal-case tracking-normal">{t("shows.quickBioNote")}</span>
           </p>
           <textarea aria-label={t("shows.bioPlaceholder")}
@@ -446,7 +446,7 @@ export default function ShowFinder() {
             )}
           </button>
           {!user && (
-            <p className="mt-3 text-center text-xs text-white/40">{t("shows.signInPrompt")}</p>
+            <p className="mt-3 text-center text-xs text-white/50">{t("shows.signInPrompt")}</p>
           )}
         </div>
 
@@ -515,7 +515,7 @@ export default function ShowFinder() {
                       </div>
 
                       <div className="mt-3">
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{t("shows.howToApplyLabel")}</p>
+                        <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{t("shows.howToApplyLabel")}</p>
                         <p className="mt-1.5 text-sm leading-relaxed text-white/70">{opp.howToApply}</p>
                       </div>
 
@@ -556,7 +556,7 @@ export default function ShowFinder() {
                             <>
                               <div className="flex items-start justify-between gap-3">
                                 <p className="text-sm font-bold">
-                                  <span className="text-white/40">{t("shows.subjectLabel")} </span>
+                                  <span className="text-white/50">{t("shows.subjectLabel")} </span>
                                   {pitch.subject}
                                 </p>
                                 <button

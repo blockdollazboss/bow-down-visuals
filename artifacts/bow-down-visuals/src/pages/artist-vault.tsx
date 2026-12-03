@@ -261,17 +261,17 @@ function ConsistencyModal({
             </div>
             <div>
               <h3 className="text-lg font-black text-white">{t("artistVault.consistencyTitle")}</h3>
-              <p className="text-xs text-white/40">{vault.artist_name}</p>
+              <p className="text-xs text-white/50">{vault.artist_name}</p>
             </div>
           </div>
-          <button aria-label={t("common.close")} onClick={onClose} className="text-white/40 hover:text-white transition-colors shrink-0 ml-3">
+          <button aria-label={t("common.close")} onClick={onClose} className="text-white/50 hover:text-white transition-colors shrink-0 ml-3">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Character Detail Level toggle */}
         <div data-min-stars="5" className="mb-5">
-          <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">{t("artistVault.detailLevelTitle")}</p>
+          <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-2">{t("artistVault.detailLevelTitle")}</p>
           <div className="flex gap-2">
             <button
               type="button"
@@ -279,7 +279,7 @@ function ConsistencyModal({
               className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border transition-all ${
                 mode === "video_safe"
                   ? "border-primary/50 bg-primary/15 text-primary"
-                  : "border-white/10 bg-white/[0.03] text-white/40 hover:text-white/70 hover:border-white/20"
+                  : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white/70 hover:border-white/20"
               }`}
             >
               <Video className="h-4 w-4" /> {t("artistVault.videoSafe")}
@@ -290,7 +290,7 @@ function ConsistencyModal({
               className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border transition-all ${
                 mode === "high_detail"
                   ? (isLight ? "border-[#C9A84C] bg-[#F7ECD2] shadow-[0_0_0_1px_#C9A84C,0_10px_28px_rgba(201,168,76,0.22)]" : "border-primary bg-primary/[0.16] shadow-[0_0_0_1px_rgba(212,175,55,0.55)]")
-                  : "border-white/10 bg-white/[0.03] text-white/40 hover:text-white/70 hover:border-white/20"
+                  : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white/70 hover:border-white/20"
               }`}
             >
               <Film className="h-4 w-4" /> {t("artistVault.highDetail")}
@@ -420,7 +420,7 @@ function DetailRow({ label, value }: { label: string; value: string | null | und
   if (!value) return null;
   return (
     <div className="lux-card-static p-4">
-      <p className="text-xs text-white/40 uppercase tracking-wider font-semibold mb-1">{label}</p>
+      <p className="text-xs text-white/50 uppercase tracking-wider font-semibold mb-1">{label}</p>
       <p className="text-sm text-white/80 whitespace-pre-wrap">{value}</p>
     </div>
   );
@@ -619,9 +619,9 @@ export function LockedVoiceSection({ vault, onChanged }: {
     <div data-min-stars="4" className="lux-card-static p-4 mb-3">
       <div className="flex items-center gap-2 mb-1">
         <Lock className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">{t("artistVault.lockedVoice")}</p>
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">{t("artistVault.lockedVoice")}</p>
       </div>
-      <p className="text-xs text-white/40 mb-3">
+      <p className="text-xs text-white/50 mb-3">
         {t("artistVault.lockedVoiceBlurb", { name: vault.artist_name })}
       </p>
 
@@ -700,7 +700,7 @@ export function LockedVoiceSection({ vault, onChanged }: {
             {t("artistVault.fromMySongs")}
           </Button>
         </div>
-        <p className="mt-3 text-xs text-white/40">
+        <p className="mt-3 text-xs text-white/50">
           {t("artistVault.cloneHint", { credits: 200 })}
         </p>
         <p className="mt-3 flex items-start gap-2 text-xs text-primary/80">
@@ -723,7 +723,7 @@ export function LockedVoiceSection({ vault, onChanged }: {
 
       {songPickerOpen && !vault.voice_id && (
         <div className="mt-3 max-h-56 overflow-y-auto rounded-lg border border-white/10 divide-y divide-white/5">
-          <p className="px-3 py-2 text-xs text-white/40">
+          <p className="px-3 py-2 text-xs text-white/50">
             {t("artistVault.songPickerHint", { credits: 200 })}
           </p>
           {songs.map((s) => (
@@ -737,7 +737,7 @@ export function LockedVoiceSection({ vault, onChanged }: {
             </button>
           ))}
           {songs.length === 0 && (
-            <p className="px-3 py-4 text-sm text-white/40">{t("artistVault.noSongsYet")}</p>
+            <p className="px-3 py-4 text-sm text-white/50">{t("artistVault.noSongsYet")}</p>
           )}
         </div>
       )}
@@ -762,7 +762,7 @@ export function LockedVoiceSection({ vault, onChanged }: {
             </div>
           ))}
           {voices.length === 0 && (
-            <p className="px-3 py-4 text-sm text-white/40">{t("artistVault.noVoicesFound")}</p>
+            <p className="px-3 py-4 text-sm text-white/50">{t("artistVault.noVoicesFound")}</p>
           )}
         </div>
       )}
@@ -906,9 +906,9 @@ export function ReferenceVideoSection({ vault, onChanged }: {
     <div data-min-stars="4" className="lux-card-static p-4 mb-3">
       <div className="flex items-center gap-2 mb-1">
         <Video className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">{t("artistVault.referenceVideo")}</p>
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">{t("artistVault.referenceVideo")}</p>
       </div>
-      <p className="text-xs text-white/40 mb-3">
+      <p className="text-xs text-white/50 mb-3">
         {t("artistVault.referenceVideoBlurb", { name: vault.artist_name })}
       </p>
 
@@ -925,7 +925,7 @@ export function ReferenceVideoSection({ vault, onChanged }: {
           />
           <div className="flex-1">
             <p className="text-sm font-bold text-white mb-1">{t("artistVault.portraitActive")}</p>
-            <p className="text-xs text-white/40 mb-3">
+            <p className="text-xs text-white/50 mb-3">
               {t("artistVault.portraitHint")}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -951,7 +951,7 @@ export function ReferenceVideoSection({ vault, onChanged }: {
               </Button>
             </div>
             {loopBusy && loopStage && (
-              <p className="mt-2 text-[11px] text-white/40 flex items-center gap-1.5">
+              <p className="mt-2 text-[11px] text-white/50 flex items-center gap-1.5">
                 <Loader2 className="h-3 w-3 animate-spin" /> {loopStage}
               </p>
             )}
@@ -1079,9 +1079,9 @@ function VaultModelSection({ vault, onChanged }: {
     <div className="lux-card-static p-4 mb-3">
       <div className="flex items-center gap-2 mb-1">
         <Box className="h-4 w-4 text-primary" />
-        <p className="text-xs text-white/40 uppercase tracking-wider font-semibold">{t("artistVault.modelTitle")}</p>
+        <p className="text-xs text-white/50 uppercase tracking-wider font-semibold">{t("artistVault.modelTitle")}</p>
       </div>
-      <p className="text-xs text-white/40 mb-3">
+      <p className="text-xs text-white/50 mb-3">
         {t("artistVault.modelBlurb", { name: vault.artist_name })}
       </p>
       {vault.model_url ? (
@@ -1366,9 +1366,9 @@ function WardrobeSection({ vaultId, hasReferencePhoto, refreshKey, onGenerateOut
       )}
 
       {loading ? (
-        <p className="text-sm text-white/40 py-4 text-center">{t("artistVault.loadingWardrobe")}</p>
+        <p className="text-sm text-white/50 py-4 text-center">{t("artistVault.loadingWardrobe")}</p>
       ) : outfits.length === 0 ? (
-        <p className="text-sm text-white/40 py-4 text-center">
+        <p className="text-sm text-white/50 py-4 text-center">
           {t("artistVault.noOutfits")}
         </p>
       ) : (
@@ -1662,7 +1662,7 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
           </button>
         )}
       </div>
-      <p className="text-xs text-white/40 mb-3">{t("artistVault.identityBlurb")}</p>
+      <p className="text-xs text-white/50 mb-3">{t("artistVault.identityBlurb")}</p>
 
       {coverage && photos.length + (mainPhotoUrl ? 1 : 0) > 0 && (
         <div className="rounded-lg border border-white/[0.08] bg-black/30 p-3 mb-3">
@@ -1756,9 +1756,9 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
       )}
 
       {loading ? (
-        <p className="text-sm text-white/40 py-4 text-center">{t("artistVault.identityLoading")}</p>
+        <p className="text-sm text-white/50 py-4 text-center">{t("artistVault.identityLoading")}</p>
       ) : photos.length === 0 && !mainPhotoUrl ? (
-        <p className="text-sm text-white/40 py-4 text-center">{t("artistVault.identityEmpty")}</p>
+        <p className="text-sm text-white/50 py-4 text-center">{t("artistVault.identityEmpty")}</p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {mainPhotoUrl && (
@@ -1770,7 +1770,7 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
                 </span>
               </div>
               <div className="p-2.5">
-                <p className="text-[11px] text-white/45">{t("artistVault.identityMainCaption")}</p>
+                <p className="text-[11px] text-white/50">{t("artistVault.identityMainCaption")}</p>
               </div>
             </div>
           )}
@@ -1877,7 +1877,7 @@ function VaultModal({ vault, allVaults, onClose, onEdit, onLock, onSetActive, is
               </div>
             </div>
           </div>
-          <button onClick={onClose} aria-label={t("artistVault.closeButton")} className="text-white/40 hover:text-white transition-colors shrink-0 ml-3">
+          <button onClick={onClose} aria-label={t("artistVault.closeButton")} className="text-white/50 hover:text-white transition-colors shrink-0 ml-3">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -1959,7 +1959,7 @@ function VaultModal({ vault, allVaults, onClose, onEdit, onLock, onSetActive, is
               <Download className="h-4 w-4" /> {t("artistVault.downloadSheet")}
             </Button>
           )}
-          <Button onClick={onClose} variant="ghost" className="text-white/40 hover:text-white rounded-xl px-6">
+          <Button onClick={onClose} variant="ghost" className="text-white/50 hover:text-white rounded-xl px-6">
             {t("artistVault.close")}
           </Button>
         </div>
@@ -2601,7 +2601,7 @@ export default function ArtistVault() {
 
       <div className="relative z-10 max-w-4xl mx-auto px-5 md:px-8 py-10 md:py-14">
 
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/40 hover:text-white transition-colors mb-8 group">
+        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-8 group">
           <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
           {t("artistVault.backToDashboard")}
         </Link>
@@ -2695,7 +2695,7 @@ export default function ArtistVault() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-xl font-black text-white">{t("artistVault.savedProfiles")}</h2>
-              <p className="text-sm text-white/40 mt-1">
+              <p className="text-sm text-white/50 mt-1">
                 {loadingVaults
                   ? t("artistVault.loading")
                   : vaultsError && vaults.length === 0
@@ -2725,7 +2725,7 @@ export default function ArtistVault() {
                 <Archive className="h-7 w-7 text-primary" />
               </div>
               <p className="text-white font-bold mb-1">{t("artistVault.loadVaultsError", { defaultValue: "Couldn't load your profiles" })}</p>
-              <p className="text-white/40 text-sm mb-5 max-w-sm mx-auto">{t("artistVault.loadVaultsErrorBody", { defaultValue: "Your profiles are safe — this page just couldn't reach them. Check your connection and try again." })}</p>
+              <p className="text-white/50 text-sm mb-5 max-w-sm mx-auto">{t("artistVault.loadVaultsErrorBody", { defaultValue: "Your profiles are safe — this page just couldn't reach them. Check your connection and try again." })}</p>
               <button
                 type="button"
                 onClick={() => { setLoadingVaults(true); void fetchVaults(); }}
@@ -2741,7 +2741,7 @@ export default function ArtistVault() {
                 <Archive className="h-7 w-7 text-primary" />
               </div>
               <p className="text-white font-bold mb-1">{t("artistVault.emptyProfilesTitle", { defaultValue: "Your vault is empty" })}</p>
-              <p className="text-white/40 text-sm mb-5 max-w-sm mx-auto">{t("artistVault.emptyProfiles")}</p>
+              <p className="text-white/50 text-sm mb-5 max-w-sm mx-auto">{t("artistVault.emptyProfiles")}</p>
               <button
                 type="button"
                 onClick={() => document.getElementById("new-artist-form")?.scrollIntoView({ behavior: "smooth", block: "start" })}
@@ -2826,7 +2826,7 @@ export default function ArtistVault() {
                         <TypeIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className={`text-sm font-bold tracking-wide ${active ? "" : "text-white"}`}>{meta.label}</span>
                       </span>
-                      <span className="block mt-2 text-xs text-white/45 leading-relaxed font-medium">{meta.description}</span>
+                      <span className="block mt-2 text-xs text-white/50 leading-relaxed font-medium">{meta.description}</span>
                     </button>
                   );
                 })}
@@ -2958,7 +2958,7 @@ export default function ArtistVault() {
             {/* World voice (0142, G4): the character's voice in the hall */}
             <div>
               <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-1">{t("artistVault.worldVoiceSection")}</p>
-              <p className="text-xs text-white/40 mb-4">{t("artistVault.worldVoiceHint")}</p>
+              <p className="text-xs text-white/50 mb-4">{t("artistVault.worldVoiceHint")}</p>
               <div className="flex flex-wrap items-center gap-2">
                 {(
                   [
@@ -3004,7 +3004,7 @@ export default function ArtistVault() {
                       <div key={key}>
                         <div className="flex items-center justify-between mb-1">
                           <Label className="text-xs text-white/50">{label}</Label>
-                          <span className="text-xs text-white/40">{format(current[key])}</span>
+                          <span className="text-xs text-white/50">{format(current[key])}</span>
                         </div>
                         <input aria-label={label}
                           type="range"
@@ -3042,7 +3042,7 @@ export default function ArtistVault() {
                 </div>
                 {/* Controls */}
                 <div className="flex-1 space-y-2">
-                  <p className="text-xs text-white/40">{t("artistVault.photoHint")}</p>
+                  <p className="text-xs text-white/50">{t("artistVault.photoHint")}</p>
                   <div className="flex flex-wrap gap-2">
                     <label className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-primary/60 focus-within:outline-none ${uploadingPhoto ? "opacity-50 pointer-events-none" : "bg-white/[0.06] hover:bg-white/[0.10] text-white/80 hover:text-white border border-white/[0.10]"}`}>
                       {uploadingPhoto ? (
@@ -3133,7 +3133,7 @@ export default function ArtistVault() {
                   className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold border transition-all ${
                     detailLevel === "video_safe"
                       ? "border-primary/50 bg-primary/15 text-primary"
-                      : "border-white/10 bg-white/[0.03] text-white/40 hover:text-white/70 hover:border-white/20"
+                      : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white/70 hover:border-white/20"
                   }`}
                 >
                   <Video className="h-4 w-4" />
@@ -3146,7 +3146,7 @@ export default function ArtistVault() {
                   className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold border transition-all ${
                     detailLevel === "high_detail"
                       ? (isLight ? "border-[#C9A84C] bg-[#F7ECD2] shadow-[0_0_0_1px_#C9A84C,0_10px_28px_rgba(201,168,76,0.22)]" : "border-primary bg-primary/[0.16] shadow-[0_0_0_1px_rgba(212,175,55,0.55)]")
-                      : "border-white/10 bg-white/[0.03] text-white/40 hover:text-white/70 hover:border-white/20"
+                      : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white/70 hover:border-white/20"
                   }`}
                 >
                   <Film className="h-4 w-4" />
@@ -3183,7 +3183,7 @@ export default function ArtistVault() {
                   variant="ghost"
                   onClick={startNew}
                   disabled={saving}
-                  className="font-bold text-base px-6 rounded-xl text-white/40 hover:text-white"
+                  className="font-bold text-base px-6 rounded-xl text-white/50 hover:text-white"
                   style={{ height: "52px" }}
                 >
                   {t("artistVault.cancel")}

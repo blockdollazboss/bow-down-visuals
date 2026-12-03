@@ -111,7 +111,7 @@ function StockCard({
         </span>
       </div>
       <div className="p-2.5 space-y-2">
-        <p className="flex items-center gap-1 min-w-0 text-[10px] text-white/40 truncate">
+        <p className="flex items-center gap-1 min-w-0 text-[10px] text-white/50 truncate">
           <Camera className="h-3 w-3 shrink-0 text-white/50" />
           <span className="truncate">
             {tr(item.type === "video" ? "videoBy" : "photoBy", { name: item.photographer })}
@@ -302,7 +302,7 @@ export function StockLibraryPanel({
       <div className="space-y-4">
         {/* header row: price badge */}
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] text-white/40 leading-relaxed">{tr("subtitle")}</p>
+          <p className="text-[11px] text-white/50 leading-relaxed">{tr("subtitle")}</p>
           <span className="shrink-0 text-[10px] font-black uppercase tracking-widest text-primary bg-primary/10 border border-primary/25 rounded-full px-2.5 py-1">
             {tr("priceBadge")}
           </span>
@@ -364,8 +364,8 @@ export function StockLibraryPanel({
         {!searched && !loading && !notConfigured && !error && (
           <div className="flex flex-col items-center gap-2 py-6 text-center">
             {type === "video"
-              ? <Film className="h-8 w-8 text-white/10" />
-              : <ImageIcon className="h-8 w-8 text-white/10" />}
+              ? <Film className="h-8 w-8 text-white/50" />
+              : <ImageIcon className="h-8 w-8 text-white/50" />}
             <p className="text-[11px] text-white/50 max-w-[260px] leading-relaxed">{tr("idleHint")}</p>
           </div>
         )}
@@ -381,7 +381,7 @@ export function StockLibraryPanel({
         {/* empty */}
         {searched && !loading && !error && !notConfigured && items.length === 0 && (
           <div className="flex flex-col items-center gap-2 py-8 text-center">
-            <Search className="h-8 w-8 text-white/10" />
+            <Search className="h-8 w-8 text-white/50" />
             <p className="text-xs font-bold text-white/50">{tr("emptyTitle")}</p>
             <p className="text-[11px] text-white/50 max-w-[260px] leading-relaxed">{tr("emptyDesc")}</p>
           </div>

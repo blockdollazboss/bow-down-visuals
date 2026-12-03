@@ -96,7 +96,7 @@ function AssetCard({ asset }: { asset: HubAsset }) {
           ) : (
             <p className="text-white text-sm font-medium truncate">{asset.label}</p>
           )}
-          {asset.detail && <p className="text-white/40 text-xs mt-0.5 truncate">{asset.detail}</p>}
+          {asset.detail && <p className="text-white/50 text-xs mt-0.5 truncate">{asset.detail}</p>}
         </div>
         <button
           type="button"
@@ -164,7 +164,7 @@ function TypePicker({ onPick }: { onPick: (t: HubProjectType) => void }) {
     <div className={`rounded-2xl border p-8 md:p-12 text-center max-w-4xl mx-auto ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <Layers className="w-10 h-10 text-primary mx-auto mb-4" />
       <h2 className="text-white font-black text-2xl mb-2">{t("hub.typePickerTitle")}</h2>
-      <p className="text-white/45 text-sm mb-8 max-w-md mx-auto">
+      <p className="text-white/50 text-sm mb-8 max-w-md mx-auto">
         {t("hub.typePickerSub")}
       </p>
       <div className="space-y-8 text-left">
@@ -187,7 +187,7 @@ function TypePicker({ onPick }: { onPick: (t: HubProjectType) => void }) {
                     >
                       <Icon className="w-7 h-7 text-primary mb-3 group-hover:scale-110 transition-transform" />
                       <p className="text-white font-bold mb-1">{w.title}</p>
-                      <p className="text-white/40 text-xs leading-relaxed">{w.tagline}</p>
+                      <p className="text-white/50 text-xs leading-relaxed">{w.tagline}</p>
                     </button>
                   );
                 })}
@@ -212,12 +212,12 @@ function TemplatePicker({ type, onPick, onBack }: { type: HubProjectType; onPick
       <button
         type="button"
         onClick={onBack}
-        className="flex items-center gap-1 text-white/40 hover:text-white text-sm mb-6 transition-colors"
+        className="flex items-center gap-1 text-white/50 hover:text-white text-sm mb-6 transition-colors"
       >
         <ChevronLeft className="w-4 h-4" /> {t("hub.allProjectTypes")}
       </button>
       <h2 className="text-white font-black text-2xl mb-2">{t("hub.startFromTemplate", { title: workflow.title })}</h2>
-      <p className="text-white/45 text-sm mb-8 max-w-md">
+      <p className="text-white/50 text-sm mb-8 max-w-md">
         {t("hub.templatePickerSub")}
       </p>
       <div className="grid sm:grid-cols-2 gap-3 text-left">
@@ -227,9 +227,9 @@ function TemplatePicker({ type, onPick, onBack }: { type: HubProjectType; onPick
           onClick={() => onPick(null)}
           className="rounded-2xl border border-dashed border-white/15 bg-transparent p-5 hover:border-primary/60 hover:bg-primary/[0.04] transition-all group text-left"
         >
-          <FilePlus2 className="w-7 h-7 text-white/40 mb-3 group-hover:text-primary group-hover:scale-110 transition-all" />
+          <FilePlus2 className="w-7 h-7 text-white/50 mb-3 group-hover:text-primary group-hover:scale-110 transition-all" />
           <p className="text-white font-bold mb-1">{t("hub.startBlank")}</p>
-          <p className="text-white/40 text-xs leading-relaxed">{t("hub.startBlankBlurb")}</p>
+          <p className="text-white/50 text-xs leading-relaxed">{t("hub.startBlankBlurb")}</p>
         </button>
         {templates.map((tpl) => {
           const Icon: LucideIcon = tpl.icon;
@@ -242,7 +242,7 @@ function TemplatePicker({ type, onPick, onBack }: { type: HubProjectType; onPick
             >
               <Icon className="w-7 h-7 text-primary mb-3 group-hover:scale-110 transition-transform" />
               <p className="text-white font-bold mb-1">{tpl.name}</p>
-              <p className="text-white/40 text-xs leading-relaxed mb-2">{tpl.blurb}</p>
+              <p className="text-white/50 text-xs leading-relaxed mb-2">{tpl.blurb}</p>
               <p className="text-primary/70 text-[11px] font-semibold flex items-center gap-1">
                 <Zap className="w-3 h-3" /> {t("hub.preloadedStarters", { count: tpl.preload.length })}
               </p>
@@ -416,7 +416,7 @@ function GuidedView({ onNewProject }: { onNewProject: () => void }) {
               )}
               {step.assetKind && !step.embed && (
                 <div className="text-center">
-                  <Link href={step.href} className="text-white/40 hover:text-white text-xs underline underline-offset-4">
+                  <Link href={step.href} className="text-white/50 hover:text-white text-xs underline underline-offset-4">
                     {t("hub.makeAnother", { label: step.label.toLowerCase() })}
                   </Link>
                 </div>
@@ -429,7 +429,7 @@ function GuidedView({ onNewProject }: { onNewProject: () => void }) {
                 <button
                   type="button"
                   onClick={finishStep}
-                  className="text-white/40 hover:text-white text-xs underline underline-offset-4"
+                  className="text-white/50 hover:text-white text-xs underline underline-offset-4"
                 >
                   {t("hub.skipForNow")}
                 </button>
@@ -451,7 +451,7 @@ function GuidedView({ onNewProject }: { onNewProject: () => void }) {
                 <button
                   type="button"
                   onClick={finishStep}
-                  className="text-white/40 hover:text-white text-xs underline underline-offset-4"
+                  className="text-white/50 hover:text-white text-xs underline underline-offset-4"
                 >
                   {step.skipLabel ?? (step.assetKind ? t("hub.skipForNow") : t("hub.doneNext"))}
                 </button>
@@ -464,7 +464,7 @@ function GuidedView({ onNewProject }: { onNewProject: () => void }) {
       {/* Slim tray strip: proof the cheat code is working */}
       {project.assets.length > 0 && (
         <div className={`rounded-2xl border p-4 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-          <p className="text-white/40 text-xs font-bold uppercase tracking-widest mb-3">
+          <p className="text-white/50 text-xs font-bold uppercase tracking-widest mb-3">
             {t("hub.yourStuffSoFar", { count: project.assets.length })}
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1">
@@ -564,7 +564,7 @@ function AllStepsView() {
             <h2 className="text-white font-bold text-lg flex items-center gap-2">
               <step.icon className="w-5 h-5 text-primary" /> {step.label}
             </h2>
-            <p className="text-white/45 text-sm mt-1">{step.blurb}</p>
+            <p className="text-white/50 text-sm mt-1">{step.blurb}</p>
           </div>
 
           {step.embed ? (
@@ -604,7 +604,7 @@ function AllStepsView() {
           </p>
           {project.assets.length === 0 ? (
             <div className="rounded-xl border border-dashed border-white/15 p-6 text-center">
-              <p className="text-white/40 text-sm">
+              <p className="text-white/50 text-sm">
                 {t("hub.emptyTrayBefore")}<span className="text-white/70 font-medium">{project.name}</span>{t("hub.emptyTrayAfter")}
               </p>
             </div>
@@ -657,7 +657,7 @@ export function HubModule() {
             <button
               type="button"
               onClick={() => setPickingType(true)}
-              className="text-white/40 hover:text-white transition-colors"
+              className="text-white/50 hover:text-white transition-colors"
               aria-label={t("hub.backToPickerAria")}
             >
               <ChevronLeft className="w-5 h-5" />
@@ -747,7 +747,7 @@ export function HubModule() {
               className={`ml-2 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-all ${
                 project.attribution
                   ? "border-primary/50 bg-primary/10 text-primary"
-                  : "border-white/10 bg-white/[0.03] text-white/40 hover:text-white/70"
+                  : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white/70"
               }`}
             >
               <span className={`relative h-4 w-7 rounded-full transition-colors ${project.attribution ? "bg-primary" : "bg-white/15"}`}>

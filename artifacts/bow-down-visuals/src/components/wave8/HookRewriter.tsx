@@ -98,13 +98,13 @@ export default function HookRewriter({ onUseAsTopic }: HookRewriterProps) {
         </span>
         <div>
           <h2 className="text-xl font-bold">{t("wave8.hookRewriter.title")}</h2>
-          <p className="text-sm text-white/45">{t("wave8.hookRewriter.sub")}</p>
+          <p className="text-sm text-white/50">{t("wave8.hookRewriter.sub")}</p>
         </div>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-[1fr_240px]">
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-white/40">
+          <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-white/50">
             {t("wave8.hookRewriter.postLabel")}
           </label>
           <textarea aria-label={t("wave8.hookRewriter.postLabel")}
@@ -118,7 +118,7 @@ export default function HookRewriter({ onUseAsTopic }: HookRewriterProps) {
         </div>
         <div className="flex flex-col gap-4">
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-white/40">
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-white/50">
               {t("wave8.hookRewriter.nicheLabel")}
             </label>
             <input aria-label={t("wave8.hookRewriter.nicheLabel")}
@@ -176,7 +176,7 @@ export default function HookRewriter({ onUseAsTopic }: HookRewriterProps) {
                       <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-bold text-primary">
                         {v.angle}
                       </span>
-                      <span className="text-[12px] text-white/45">
+                      <span className="text-[12px] text-white/50">
                         <span className="font-semibold text-white/60">
                           {t("wave8.hookRewriter.whyLabel")}:
                         </span>{" "}

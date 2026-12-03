@@ -161,7 +161,7 @@ export function HighlightCutter({ vodUrlPrefill }: { vodUrlPrefill?: string | nu
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+          <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
             {t("wave8.highlights.vodUrlLabel")}
           </label>
           <input aria-label={t("wave8.highlights.vodUrlLabel")}
@@ -172,7 +172,7 @@ export function HighlightCutter({ vodUrlPrefill }: { vodUrlPrefill?: string | nu
           />
         </div>
         <div>
-          <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+          <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
             {t("wave8.highlights.vodTitleLabel")}
           </label>
           <input aria-label={t("wave8.highlights.vodTitleLabel")}
@@ -186,7 +186,7 @@ export function HighlightCutter({ vodUrlPrefill }: { vodUrlPrefill?: string | nu
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+          <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
             {t("wave8.highlights.chatLogLabel")}
           </label>
           <textarea aria-label={t("wave8.highlights.chatLogLabel")}
@@ -197,7 +197,7 @@ export function HighlightCutter({ vodUrlPrefill }: { vodUrlPrefill?: string | nu
           />
         </div>
         <div>
-          <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/45">
+          <label className="block mb-1.5 text-xs font-semibold uppercase tracking-wider text-white/50">
             {t("wave8.highlights.transcriptLabel")}
           </label>
           <textarea aria-label={t("wave8.highlights.transcriptLabel")}
@@ -210,7 +210,7 @@ export function HighlightCutter({ vodUrlPrefill }: { vodUrlPrefill?: string | nu
       </div>
 
       <div className="mt-4" data-min-stars="2">
-        <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">
+        <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/50">
           {t("wave8.highlights.targetLengthLabel")} ·{" "}
           <span className="text-primary">{t("wave8.highlights.reelLengthSeconds", { n: targetSeconds })}</span>
         </div>
@@ -241,7 +241,7 @@ export function HighlightCutter({ vodUrlPrefill }: { vodUrlPrefill?: string | nu
         {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Scissors className="h-5 w-5" />}
         {loading ? t("wave8.highlights.cutting") : result ? t("wave8.highlights.regenerate") : t("wave8.highlights.cut")}
       </button>
-      <p className="mt-2 text-center text-xs text-white/40">{t("wave8.highlights.disclaimer")}</p>
+      <p className="mt-2 text-center text-xs text-white/50">{t("wave8.highlights.disclaimer")}</p>
 
       {outOfCredits && (
         <div className="mt-4">

@@ -236,7 +236,7 @@ export function BeatSyncSection({
               {t(`${ns}.intro`)}
             </p>
             {!audioUrl && (
-              <p className="text-xs text-white/40">
+              <p className="text-xs text-white/50">
                 {t(`${ns}.noAudio`)}
               </p>
             )}
@@ -260,7 +260,7 @@ export function BeatSyncSection({
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-6 py-10 text-center">
             <Loader2 className="h-8 w-8 text-primary animate-spin mx-auto mb-4" />
             <p className="font-bold text-white">{t(`${ns}.detecting`)}</p>
-            <p className="text-sm text-white/40 mt-1">{t(`${ns}.detectingNote`)}</p>
+            <p className="text-sm text-white/50 mt-1">{t(`${ns}.detectingNote`)}</p>
           </div>
         )}
 
@@ -269,28 +269,28 @@ export function BeatSyncSection({
             <div className="flex items-center justify-between flex-wrap gap-2">
               <p className="text-sm font-bold text-white/80">
                 {t(`${ns}.markers`, { n: markers.length })}
-                {bpm != null && <span className="text-white/40 font-normal"> · ~{bpm} BPM</span>}
+                {bpm != null && <span className="text-white/50 font-normal"> · ~{bpm} BPM</span>}
                 {method && <span className="text-white/50 font-normal"> · {method}</span>}
               </p>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setAllKeep(true)}
-                  className="text-[11px] font-bold text-white/40 hover:text-white/70 transition-colors"
+                  className="text-[11px] font-bold text-white/50 hover:text-white/70 transition-colors"
                 >
                   {t(`${ns}.keepAll`)}
                 </button>
                 <button
                   type="button"
                   onClick={() => setAllKeep(false)}
-                  className="text-[11px] font-bold text-white/40 hover:text-white/70 transition-colors"
+                  className="text-[11px] font-bold text-white/50 hover:text-white/70 transition-colors"
                 >
                   {t(`${ns}.dismissAll`)}
                 </button>
                 <button
                   type="button"
                   onClick={() => { setPhase("idle"); setMarkers([]); setApplied(false); }}
-                  className="text-[11px] font-bold text-white/40 hover:text-white/70 transition-colors"
+                  className="text-[11px] font-bold text-white/50 hover:text-white/70 transition-colors"
                 >
                   {t(`${ns}.startOver`)}
                 </button>

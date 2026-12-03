@@ -203,7 +203,7 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
         : "border-white/10 bg-white/5 text-white/50 hover:text-white/80"
     } disabled:opacity-50`;
 
-  const stepLabel = "mb-2 block text-xs font-bold uppercase tracking-widest text-white/40";
+  const stepLabel = "mb-2 block text-xs font-bold uppercase tracking-widest text-white/50";
 
   return (
     <div className={`overflow-hidden rounded-2xl border border-primary/25 ${isLight ? "bg-white shadow-[0_8px_32px_rgba(138,107,31,0.10)]" : "bg-gradient-to-br from-neutral-900 via-black to-neutral-900"}`}>
@@ -215,7 +215,7 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
           </div>
           <div>
             <h2 className="text-xl font-black text-white">{tr("title", "Product Photo Studio")}</h2>
-            <p className="text-xs text-white/45">{tr("subtitle", "Clean packshots and lifestyle shots for your merch — ready to sell.")}</p>
+            <p className="text-xs text-white/50">{tr("subtitle", "Clean packshots and lifestyle shots for your merch — ready to sell.")}</p>
           </div>
         </div>
 
@@ -231,7 +231,7 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
                     <div className="flex items-center gap-1.5 text-xs font-bold text-green-400">
                       <Check className="h-3.5 w-3.5" /> {tr("productReady", "Product photo ready")}
                     </div>
-                    <button onClick={() => setProductUrl("")} className="mt-1 text-xs text-white/40 underline hover:text-white">
+                    <button onClick={() => setProductUrl("")} className="mt-1 text-xs text-white/50 underline hover:text-white">
                       {tr("changePhoto", "Use a different photo")}
                     </button>
                   </div>
@@ -257,7 +257,7 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
                       <Link2 className="h-3.5 w-3.5" /> {tr("useUrl", "Use URL")}
                     </button>
                   </div>
-                  <button onClick={() => void loadRecent()} className="text-xs text-white/40 underline hover:text-white">
+                  <button onClick={() => void loadRecent()} className="text-xs text-white/50 underline hover:text-white">
                     {tr("recentLabel", "Pick from recent uploads")}
                   </button>
                   {recent && recent.length > 0 && (
@@ -300,11 +300,11 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
                         active ? "border-primary bg-primary/10" : "border-white/10 hover:border-white/25"
                       }`}
                     >
-                      <Icon className={`h-4 w-4 ${active ? "text-primary" : "text-white/40"}`} />
+                      <Icon className={`h-4 w-4 ${active ? "text-primary" : "text-white/50"}`} />
                       <div className={`mt-1.5 text-sm font-bold ${active ? "text-primary" : "text-white"}`}>
                         {tr(s.nameKey, s.id === "packshot" ? "Packshot" : "Lifestyle")}
                       </div>
-                      <div className="mt-0.5 text-xs text-white/40">
+                      <div className="mt-0.5 text-xs text-white/50">
                         {tr(s.blurbKey, s.id === "packshot"
                           ? "Clean white-background product photo for your storefront."
                           : "Your product styled in a real scene — ads, socials, banners.")}
@@ -363,7 +363,7 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
                         }`}
                       >
                         <div className={`text-sm font-bold ${active ? "text-primary" : "text-white"}`}>{tr(p.nameKey, p.id)}</div>
-                        <div className="mt-0.5 text-xs text-white/40">{tr(p.blurbKey, "")}</div>
+                        <div className="mt-0.5 text-xs text-white/50">{tr(p.blurbKey, "")}</div>
                       </button>
                     );
                   })}
@@ -405,7 +405,7 @@ export function ProductPhotoStudio({ initialProductUrl, initialProductName, onGe
                       }`}
                     >
                       <div className={`text-sm font-bold ${active ? "text-primary" : "text-white"}`}>{tr(m.nameKey, m.fb)}</div>
-                      <div className="mt-0.5 text-xs text-white/40">{tr(m.blurbKey, m.fbB)}</div>
+                      <div className="mt-0.5 text-xs text-white/50">{tr(m.blurbKey, m.fbB)}</div>
                     </button>
                   );
                 })}

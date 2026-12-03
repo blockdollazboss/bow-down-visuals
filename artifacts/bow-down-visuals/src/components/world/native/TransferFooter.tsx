@@ -32,7 +32,7 @@ export function TransferFooter({ context, websitePath, isLight }: TransferFooter
     >
       <span
         className={`min-w-0 flex-1 truncate text-[11px] font-semibold ${
-          isLight ? "text-[#6B5B36]" : "text-white/40"
+          isLight ? "text-[#6B5B36]" : "text-white/50"
         }`}
       >
         {context}

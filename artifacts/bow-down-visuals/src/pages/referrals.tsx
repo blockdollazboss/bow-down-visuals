@@ -98,19 +98,19 @@ function ContestSection({ contest, mySignupsThisMonth }: { contest: ContestData;
       <div className="relative z-10">
         <div className="flex items-center justify-center gap-2 mb-1">
           <Trophy className="h-5 w-5 text-primary" />
-          <p className="text-xs text-white/45 uppercase tracking-widest">{t("referrals.contest.title")}</p>
+          <p className="text-xs text-white/50 uppercase tracking-widest">{t("referrals.contest.title")}</p>
         </div>
         <p className="text-center text-3xl font-black text-white tracking-tight">
           <span className="text-primary">{totalPool.toLocaleString("en-US")}</span> VB
         </p>
-        <p className="text-center text-xs text-white/45 mt-1">
+        <p className="text-center text-xs text-white/50 mt-1">
           {t("referrals.contest.pool", { total: totalPool.toLocaleString("en-US") })}
         </p>
 
         {/* Countdown */}
         <div className="flex items-center justify-center gap-2 mt-4">
           <Timer className="h-4 w-4 text-primary" />
-          <span className="text-xs text-white/45 uppercase tracking-widest">{t("referrals.contest.endsIn")}</span>
+          <span className="text-xs text-white/50 uppercase tracking-widest">{t("referrals.contest.endsIn")}</span>
         </div>
         <div className="flex justify-center gap-2 mt-2">
           {[
@@ -121,14 +121,14 @@ function ContestSection({ contest, mySignupsThisMonth }: { contest: ContestData;
           ].map((u, i) => (
             <div key={i} className={`rounded-lg border px-3 py-2 text-center min-w-[56px] ${isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/40" : "bg-black/50 border-primary/25"}`}>
               <p className="text-xl font-black text-primary tabular-nums">{u.v}</p>
-              <p className="text-[10px] text-white/40 uppercase">{u.l}</p>
+              <p className="text-[10px] text-white/50 uppercase">{u.l}</p>
             </div>
           ))}
         </div>
 
         {/* Prizes */}
         <div className="mt-5">
-          <p className="text-xs text-white/45 uppercase tracking-widest mb-2 text-center">{t("referrals.contest.prizesTitle")}</p>
+          <p className="text-xs text-white/50 uppercase tracking-widest mb-2 text-center">{t("referrals.contest.prizesTitle")}</p>
           <div className="grid grid-cols-3 gap-2">
             {contest.prizes.map((p) => (
               <div key={p.rank} className={`rounded-lg  px-3 py-2.5 text-center border ${isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : "bg-black/40 border-white/10"}`}>
@@ -141,7 +141,7 @@ function ContestSection({ contest, mySignupsThisMonth }: { contest: ContestData;
 
         {/* Rules */}
         <div className="mt-5">
-          <p className="text-xs text-white/45 uppercase tracking-widest mb-2 text-center">{t("referrals.contest.rulesTitle")}</p>
+          <p className="text-xs text-white/50 uppercase tracking-widest mb-2 text-center">{t("referrals.contest.rulesTitle")}</p>
           <ul className="space-y-1.5 max-w-md mx-auto">
             {contest.rules.map((rule, i) => (
               <li key={i} className="text-xs text-white/60 flex gap-2">
@@ -153,11 +153,11 @@ function ContestSection({ contest, mySignupsThisMonth }: { contest: ContestData;
 
         {/* Live standings */}
         <div className="mt-5">
-          <p className="text-xs text-white/45 uppercase tracking-widest mb-2 text-center">
+          <p className="text-xs text-white/50 uppercase tracking-widest mb-2 text-center">
             {t("referrals.contest.standingsTitle")}
           </p>
           {contest.standings.length === 0 ? (
-            <p className="text-center text-white/40 text-sm py-4">{t("referrals.leaderboard.empty")}</p>
+            <p className="text-center text-white/50 text-sm py-4">{t("referrals.leaderboard.empty")}</p>
           ) : (
             <div className="space-y-1.5">
               {contest.standings.map((e) => {
@@ -167,12 +167,12 @@ function ContestSection({ contest, mySignupsThisMonth }: { contest: ContestData;
                     key={e.rank}
                     className={`flex items-center gap-3 rounded-lg  px-3 py-2 border ${isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : "bg-black/40 border-white/10"}`}
                   >
-                    <span className={`text-sm font-black w-7 text-center ${e.rank <= 3 ? "text-primary" : "text-white/40"}`}>
+                    <span className={`text-sm font-black w-7 text-center ${e.rank <= 3 ? "text-primary" : "text-white/50"}`}>
                       {e.rank}
                     </span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-white truncate">{e.name}</p>
-                      <p className="text-[11px] text-white/40">
+                      <p className="text-[11px] text-white/50">
                         {t("referrals.leaderboard.signups")}: <span className="text-white/70 font-bold">{e.signups}</span>
                         {" · "}
                         {qualified
@@ -186,7 +186,7 @@ function ContestSection({ contest, mySignupsThisMonth }: { contest: ContestData;
               })}
             </div>
           )}
-          <p className="text-center text-xs text-white/40 mt-2">
+          <p className="text-center text-xs text-white/50 mt-2">
             {t("referrals.contest.yourSpots", { n: mySignupsThisMonth })}
           </p>
         </div>
@@ -194,19 +194,19 @@ function ContestSection({ contest, mySignupsThisMonth }: { contest: ContestData;
         {/* Last month's winners */}
         {contest.lastWinners.length > 0 && contest.lastWinnerPeriod && (
           <div className="mt-5 rounded-xl border border-primary/30 bg-primary/5 p-4">
-            <p className="text-xs text-white/45 uppercase tracking-widest mb-3 text-center">
+            <p className="text-xs text-white/50 uppercase tracking-widest mb-3 text-center">
               {t("referrals.contest.lastWinnersTitle")} · {contest.lastWinnerPeriod}
             </p>
             <div className="space-y-2">
               {contest.lastWinners.map((w) => (
                 <div key={w.rank} className="flex items-center gap-3">
-                  <Trophy className={`h-4 w-4 shrink-0 ${w.rank === 1 ? "text-primary" : "text-white/40"}`} />
+                  <Trophy className={`h-4 w-4 shrink-0 ${w.rank === 1 ? "text-primary" : "text-white/50"}`} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-white truncate">
                       {w.slug ? <a href={`/artist/${w.slug}`} className="hover:text-primary hover:underline">{w.name}</a> : w.name}
                       {" "}<BadgeChip badge={w.badge} />
                     </p>
-                    <p className="text-[11px] text-white/45">
+                    <p className="text-[11px] text-white/50">
                       {w.signups} {t("referrals.contest.signups")} → <span className="text-primary font-bold">+{w.prizeCredits.toLocaleString("en-US")} VB</span>
                     </p>
                   </div>
@@ -265,7 +265,7 @@ function LeaderboardSection({ myRanks }: { myRanks: WindowRanks }) {
   return (
     <div className="lux-card p-5 mb-6">
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-        <p className="text-xs text-white/45 uppercase tracking-widest flex items-center gap-1.5">
+        <p className="text-xs text-white/50 uppercase tracking-widest flex items-center gap-1.5">
           <TrendingUp className="h-3.5 w-3.5" /> {t("referrals.leaderboard.title")}
         </p>
         <div className={`flex gap-1 rounded-lg  p-1 border ${isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : "bg-black/40 border-white/10"}`}>
@@ -291,7 +291,7 @@ function LeaderboardSection({ myRanks }: { myRanks: WindowRanks }) {
         <div className="py-6 text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-primary" />
           <p className="mt-2 text-sm font-semibold text-white/70">Couldn't load the leaderboard.</p>
-          <p className="mt-1 text-xs text-white/40">Something went wrong on our end — the rankings are safe, they just couldn't load.</p>
+          <p className="mt-1 text-xs text-white/50">Something went wrong on our end — the rankings are safe, they just couldn't load.</p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-bold text-black hover:brightness-110">
             <RotateCcw className="h-3.5 w-3.5" /> Try again
           </button>
@@ -301,7 +301,7 @@ function LeaderboardSection({ myRanks }: { myRanks: WindowRanks }) {
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
       ) : entries.length === 0 ? (
-        <p className="text-center text-white/40 text-sm py-6">{t("referrals.leaderboard.empty")}</p>
+        <p className="text-center text-white/50 text-sm py-6">{t("referrals.leaderboard.empty")}</p>
       ) : (
         <div className="space-y-1.5 max-h-[420px] overflow-y-auto pr-1">
           {entries.map((e) => {
@@ -313,7 +313,7 @@ function LeaderboardSection({ myRanks }: { myRanks: WindowRanks }) {
                   isMe ? "bg-primary/10 border-primary/40" : isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : "bg-black/40 border-white/10"
                 }`}
               >
-                <span className={`text-sm font-black w-7 text-center ${e.rank <= 3 ? "text-primary" : "text-white/40"}`}>
+                <span className={`text-sm font-black w-7 text-center ${e.rank <= 3 ? "text-primary" : "text-white/50"}`}>
                   {e.rank}
                 </span>
                 <div className="flex-1 min-w-0">
@@ -321,7 +321,7 @@ function LeaderboardSection({ myRanks }: { myRanks: WindowRanks }) {
                     {e.slug ? <a href={`/artist/${e.slug}`} className="hover:text-primary hover:underline">{e.name}</a> : e.name}
                     {isMe && <span className="ml-2 text-[10px] text-primary font-black">{t("referrals.leaderboard.you")}</span>}
                   </p>
-                  <p className="text-[11px] text-white/40">
+                  <p className="text-[11px] text-white/50">
                     {e.signups} {t("referrals.leaderboard.signups")} · {e.revenue.toLocaleString("en-US")} {t("referrals.leaderboard.revenue")}
                   </p>
                 </div>
@@ -365,10 +365,10 @@ function ShareKitSection({ referralLink, reward }: { referralLink: string; rewar
 
   return (
     <div className="lux-card p-5 mb-6">
-      <p className="text-xs text-white/45 uppercase tracking-widest mb-1 flex items-center gap-1.5">
+      <p className="text-xs text-white/50 uppercase tracking-widest mb-1 flex items-center gap-1.5">
         <Megaphone className="h-3.5 w-3.5" /> {t("referrals.sharekit.title")}
       </p>
-      <p className="text-xs text-white/40 mb-4">{t("referrals.sharekit.subtitle")}</p>
+      <p className="text-xs text-white/50 mb-4">{t("referrals.sharekit.subtitle")}</p>
       <div className="space-y-3">
         {templates.map((tpl) => (
           <div key={tpl.key} className={`rounded-lg  p-3 border ${isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : "bg-black/40 border-white/10"}`}>
@@ -563,7 +563,7 @@ export default function Referrals() {
                     <p className="mt-3 text-2xl font-black text-white/60 tracking-tight">
                       {t("referrals.rank.notRanked")}
                     </p>
-                    <p className="mt-1 text-sm text-white/45">
+                    <p className="mt-1 text-sm text-white/50">
                       {t("referrals.rank.firstStar")}
                     </p>
                   </>
@@ -576,7 +576,7 @@ export default function Referrals() {
                     { label: t("referrals.rank.allTime"), rank: info.ranks.alltime },
                   ].map((w) => (
                     <div key={w.label} className={`rounded-lg  px-3 py-1.5 border ${isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/30" : "bg-black/40 border-white/10"}`}>
-                      <p className="text-[10px] text-white/40 uppercase tracking-widest">{w.label}</p>
+                      <p className="text-[10px] text-white/50 uppercase tracking-widest">{w.label}</p>
                       <p className="text-sm font-black text-primary">
                         {w.rank != null ? `#${w.rank}` : t("referrals.rank.unranked")}
                       </p>
@@ -585,7 +585,7 @@ export default function Referrals() {
                 </div>
                 {info.nextTier && (
                   <div className="mt-5 max-w-sm mx-auto">
-                    <div className="flex justify-between text-xs text-white/45 mb-1.5">
+                    <div className="flex justify-between text-xs text-white/50 mb-1.5">
                       <span>
                         {t("referrals.rank.moreTo", { num: info.nextTier.minReferrals - info.totalReferrals })}{" "}
                         <span className="text-primary font-semibold">{info.nextTier.title}</span>
@@ -617,17 +617,17 @@ export default function Referrals() {
               <div className="lux-card p-5 text-center">
                 <Users className="h-5 w-5 text-primary mx-auto mb-2" />
                 <p className="text-3xl font-black text-white">{info.totalReferrals}</p>
-                <p className="text-xs text-white/45 uppercase tracking-widest mt-1">{t("referrals.stats.joined")}</p>
+                <p className="text-xs text-white/50 uppercase tracking-widest mt-1">{t("referrals.stats.joined")}</p>
               </div>
               <div className="lux-card p-5 text-center">
                 <TrendingUp className="h-5 w-5 text-primary mx-auto mb-2" />
                 <p className="text-3xl font-black text-white">{info.activeReferrals}</p>
-                <p className="text-xs text-white/45 uppercase tracking-widest mt-1">{t("referrals.stats.earning")}</p>
+                <p className="text-xs text-white/50 uppercase tracking-widest mt-1">{t("referrals.stats.earning")}</p>
               </div>
               <div className="lux-card p-5 text-center">
                 <Gift className="h-5 w-5 text-primary mx-auto mb-2" />
                 <p className="text-3xl font-black text-white">{info.creditsEarned.toLocaleString("en-US")}</p>
-                <p className="text-xs text-white/45 uppercase tracking-widest mt-1">{t("referrals.stats.earned")}</p>
+                <p className="text-xs text-white/50 uppercase tracking-widest mt-1">{t("referrals.stats.earned")}</p>
               </div>
             </div>
             </SectionBoundary>
@@ -638,7 +638,7 @@ export default function Referrals() {
             {/* Link */}
             <SectionBoundary name="referrals-link">
             <div className="lux-card p-5 mb-6">
-              <p className="text-xs text-white/45 uppercase tracking-widest mb-3">{t("referrals.link.title")}</p>
+              <p className="text-xs text-white/50 uppercase tracking-widest mb-3">{t("referrals.link.title")}</p>
               <div className="flex gap-2">
                 <code className={`flex-1 min-w-0 truncate rounded-lg border px-3 py-2.5 text-sm ${isLight ? "bg-[#F7ECD2]/80 border-[#C9A84C]/40 text-[#7A5A12]" : "bg-black/50 border-white/10 text-primary"}`}>
                   {referralLink}
@@ -661,7 +661,7 @@ export default function Referrals() {
             {/* Share */}
             <SectionBoundary name="referrals-share">
             <div className="lux-card p-5 mb-6">
-              <p className="text-xs text-white/45 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+              <p className="text-xs text-white/50 uppercase tracking-widest mb-3 flex items-center gap-1.5">
                 <Share2 className="h-3.5 w-3.5" /> {t("referrals.share.title")}
               </p>
               <div className="flex gap-2 flex-wrap">
@@ -683,11 +683,11 @@ export default function Referrals() {
             {/* Referral tracker — per-referral detail */}
             <SectionBoundary name="referrals-tracker">
             <div className="lux-card p-5 mb-6">
-              <p className="text-xs text-white/45 uppercase tracking-widest mb-4 flex items-center gap-1.5">
+              <p className="text-xs text-white/50 uppercase tracking-widest mb-4 flex items-center gap-1.5">
                 <Users className="h-3.5 w-3.5" /> {t("referrals.tracker.title")}
               </p>
               {!info.referrals || info.referrals.length === 0 ? (
-                <p className="text-center text-white/40 text-sm py-6">
+                <p className="text-center text-white/50 text-sm py-6">
                   {t("referrals.tracker.empty")}
                 </p>
               ) : (
@@ -701,7 +701,7 @@ export default function Referrals() {
                         <p className="text-sm font-semibold text-white">
                           {t("referrals.tracker.creator", { n: info.referrals.length - i })}
                         </p>
-                        <p className="text-xs text-white/40">
+                        <p className="text-xs text-white/50">
                           {t("referrals.tracker.joined")}{" "}
                           {new Date(r.joinedAt).toLocaleDateString(undefined, {
                             month: "short",
@@ -732,7 +732,7 @@ export default function Referrals() {
             {/* Rank ladder — the climb */}
             <SectionBoundary name="referrals-ladder">
             <div className="lux-card p-5 mb-6">
-              <p className="text-xs text-white/45 uppercase tracking-widest mb-4 flex items-center gap-1.5">
+              <p className="text-xs text-white/50 uppercase tracking-widest mb-4 flex items-center gap-1.5">
                 <Star className="h-3.5 w-3.5" /> {t("referrals.ladder.title")}
               </p>
               <div className="space-y-2">
@@ -765,7 +765,7 @@ export default function Referrals() {
                             {tier.title}
                             {isCurrent && <span className="ml-2 text-xs text-primary font-semibold">{t("referrals.ladder.you")}</span>}
                           </p>
-                          <p className="text-xs text-white/40">
+                          <p className="text-xs text-white/50">
                             {t("referrals.ladder.requirement", { min: tier.minReferrals, pct: tier.ratePct })}
                             {tier.milestoneBonus > 0 && (
                               <> · <span className={claimed ? "text-emerald-400" : "text-primary/80"}>

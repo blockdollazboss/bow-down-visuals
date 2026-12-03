@@ -93,7 +93,7 @@ function PanelShell({ title, icon: Icon, children, isLight }: {
   const I = Icon;
   return (
     <div className={`rounded-2xl border p-4 md:p-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-      <h3 className="flex items-center gap-2 text-[11px] font-black tracking-[0.18em] text-white/40 uppercase mb-3">
+      <h3 className="flex items-center gap-2 text-[11px] font-black tracking-[0.18em] text-white/50 uppercase mb-3">
         <I className="h-3.5 w-3.5 text-primary/70" />{title}
       </h3>
       {children}
@@ -240,7 +240,7 @@ export default function CommandCenter({ getToken, isLight }: {
   return (
     <section aria-label={t("command.title", { defaultValue: "Command center" })}>
       <div className="flex items-center gap-2 mb-3">
-        <h2 className="flex items-center gap-2 text-xs font-black tracking-[0.18em] text-white/40 uppercase">
+        <h2 className="flex items-center gap-2 text-xs font-black tracking-[0.18em] text-white/50 uppercase">
           <Sparkles className="h-3.5 w-3.5 text-primary/70" />
           {t("command.title", { defaultValue: "Command center" })}
         </h2>
@@ -325,7 +325,7 @@ export default function CommandCenter({ getToken, isLight }: {
           )}
           {briefDigest.digest.revenue && (
             <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-white/[0.07] pt-2.5">
-              <span className={`text-xs font-black tracking-wide uppercase ${isLight ? "text-[#2A1E07]/60" : "text-white/40"}`}>
+              <span className={`text-xs font-black tracking-wide uppercase ${isLight ? "text-[#2A1E07]/60" : "text-white/50"}`}>
                 {t("command.rev_total", { defaultValue: "Total earned" })}
                 {briefDigest.digest.revenue.partial && <span className="ml-1.5 normal-case tracking-normal text-amber-300/80">{t("command.rev_partial", { defaultValue: "(partial — a floor)" })}</span>}
               </span>
@@ -342,14 +342,14 @@ export default function CommandCenter({ getToken, isLight }: {
           )}
           {briefDigest.digest.content?.topTrack && (
             <p className="mt-3 text-sm">
-              <span className="font-bold text-white/40">{t("command.content_top_track", { defaultValue: "Top track:" })} </span>
+              <span className="font-bold text-white/50">{t("command.content_top_track", { defaultValue: "Top track:" })} </span>
               <span className={`font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{briefDigest.digest.content.topTrack.title}</span>
               <span className="text-white/50 text-xs font-bold"> · {fmtInt(briefDigest.digest.content.topTrack.playCount)} {t("command.content_plays", { defaultValue: "plays" })}</span>
             </p>
           )}
           {briefDigest.digest.content?.topVideo && (
             <p className="mt-1.5 text-sm">
-              <span className="font-bold text-white/40">{t("command.content_top_video", { defaultValue: "Top video:" })} </span>
+              <span className="font-bold text-white/50">{t("command.content_top_video", { defaultValue: "Top video:" })} </span>
               <span className={`font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{briefDigest.digest.content.topVideo.title}</span>
               <span className="text-white/50 text-xs font-bold"> · {fmtInt(briefDigest.digest.content.topVideo.viewCount)} {t("command.content_views", { defaultValue: "views" })}</span>
             </p>
@@ -441,7 +441,7 @@ export default function CommandCenter({ getToken, isLight }: {
                       {audience.offPlatform.platforms.map((p) => (
                         <span key={p.platform} className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.09] bg-white/[0.03] px-3 py-1.5 text-[11px] font-bold text-white/70">
                           <span className="capitalize">{p.platform}</span>
-                          {p.username && <span className="text-white/40">@{p.username}</span>}
+                          {p.username && <span className="text-white/50">@{p.username}</span>}
                           {p.followers !== null ? (
                             <span className="text-white">{fmtInt(p.followers)}</span>
                           ) : (
@@ -531,7 +531,7 @@ export default function CommandCenter({ getToken, isLight }: {
                   </p>
                 )}
                 <div className="mt-2.5 flex items-baseline justify-between border-t border-white/[0.07] pt-2.5">
-                  <span className={`text-xs font-black tracking-wide uppercase ${isLight ? "text-[#2A1E07]/60" : "text-white/40"}`}>
+                  <span className={`text-xs font-black tracking-wide uppercase ${isLight ? "text-[#2A1E07]/60" : "text-white/50"}`}>
                     {t("command.rev_total", { defaultValue: "Total earned" })}
                     {revenue.partial && <span className="ml-1.5 normal-case tracking-normal text-amber-300/80">{t("command.rev_partial", { defaultValue: "(partial — a floor)" })}</span>}
                   </span>
@@ -557,7 +557,7 @@ export default function CommandCenter({ getToken, isLight }: {
                 <p className={`text-sm font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>
                   {t("command.content_noprofile", { defaultValue: "Your stage isn’t set up yet." })}
                 </p>
-                <p className="mt-1 text-xs text-white/40">
+                <p className="mt-1 text-xs text-white/50">
                   {t("command.content_noprofile_sub", { defaultValue: "Publish your first track or video and its performance lands here." })}
                 </p>
                 <Link href="/create">
@@ -584,14 +584,14 @@ export default function CommandCenter({ getToken, isLight }: {
                 )}
                 {content.topTrack && (
                   <p className="mt-3 text-sm">
-                    <span className="font-bold text-white/40">{t("command.content_top_track", { defaultValue: "Top track:" })} </span>
+                    <span className="font-bold text-white/50">{t("command.content_top_track", { defaultValue: "Top track:" })} </span>
                     <span className={`font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{content.topTrack.title}</span>
                     <span className="text-white/50 text-xs font-bold"> · {fmtInt(content.topTrack.playCount)} {t("command.content_plays", { defaultValue: "plays" })}</span>
                   </p>
                 )}
                 {content.topVideo && (
                   <p className="mt-1.5 text-sm">
-                    <span className="font-bold text-white/40">{t("command.content_top_video", { defaultValue: "Top video:" })} </span>
+                    <span className="font-bold text-white/50">{t("command.content_top_video", { defaultValue: "Top video:" })} </span>
                     <span className={`font-black ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{content.topVideo.title}</span>
                     <span className="text-white/50 text-xs font-bold"> · {fmtInt(content.topVideo.viewCount)} {t("command.content_views", { defaultValue: "views" })}</span>
                   </p>
