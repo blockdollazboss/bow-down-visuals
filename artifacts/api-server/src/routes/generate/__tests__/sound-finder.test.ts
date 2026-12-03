@@ -1,9 +1,11 @@
 /**
  * Money-integrity + data tests for the Viral Sound Finder.
  *
- * Covers: the pricing contract (AI match 1cr, browsing free), the 402
- * out-of-credits rule, the curated trending-sound database shape, and the
- * max_completion_tokens rule (never max_tokens).
+ * Covers: the pricing contract (AI match 1cr, browsing free), the
+ * curated trending-sound database shape, and the
+ * max_completion_tokens rule (never max_tokens). The route-driven
+ * 402 / charge / refund checkout lives in
+ * sound-finder-checkout.test.ts (S1000-R4-E22).
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -43,15 +45,11 @@ describe("sound finder pricing contract", () => {
     expect(postLine![0]).toContain("requireAuth");
   });
 
-  it("the route rejects when balance < cost (documents the 402 contract)", () => {
-    expect(99 < SOUND_MATCH_CREDIT_COST).toBe(true); // 99 → 402
-    expect(100 < SOUND_MATCH_CREDIT_COST).toBe(false); // exact balance → allowed
-  });
-
-  it("refunds credits when the match fails", () => {
-    expect(ROUTE_SRC).toContain("refundCredits");
-    expect(ROUTE_SRC).toContain("Refund (match failed)");
-  });
+  /* S1000-R4-E22: the 402 and refund legs used to be "pinned" here by
+     a literal expect(99 < COST) comparison and a source-string search
+     for "refundCredits" — neither drove the route. Both fakes are
+     removed; the real route-driven 402 / exact-balance / refund
+     behaviour is pinned in sound-finder-checkout.test.ts. */
 });
 
 describe("model-call rules", () => {
