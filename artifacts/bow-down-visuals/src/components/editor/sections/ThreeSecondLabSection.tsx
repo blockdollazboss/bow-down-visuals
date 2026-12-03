@@ -154,6 +154,7 @@ export function ThreeSecondLabSection({ openingHint, bare, onApplyOpening }: Thr
           <div className="flex items-center gap-3">
             <video
               src={clipUrl}
+              preload="none"
               className="h-16 w-24 rounded-lg border border-primary/30 object-cover shrink-0 bg-black"
               muted
               playsInline

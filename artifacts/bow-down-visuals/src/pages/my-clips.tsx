@@ -229,7 +229,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
           {/* Clip preview */}
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-black border border-white/[0.06] overflow-hidden shrink-0">
-              <video src={clip.video_url} className="w-full h-full object-cover" muted />
+              <video src={clip.video_url} poster={clip.thumbnail_url ?? undefined} preload="none" className="w-full h-full object-cover" muted />
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold text-white truncate">{clip.title || t("myClips.sceneClip")}</p>
@@ -582,7 +582,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
             <>
               <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 flex items-center gap-3">
                 <div className="h-10 w-10 rounded-lg bg-black border border-white/[0.06] overflow-hidden shrink-0">
-                  <video src={clip.video_url} className="w-full h-full object-cover" muted />
+                  <video src={clip.video_url} poster={clip.thumbnail_url ?? undefined} preload="none" className="w-full h-full object-cover" muted />
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-white truncate">{clip.title || t("myClips.sceneClip")}</p>

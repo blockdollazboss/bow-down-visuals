@@ -476,7 +476,7 @@ export default function Translate({ embedded }: { embedded?: boolean } = {}) {
               </label>
               {videoPreviewUrl && (
                 <div className="mt-4 flex items-center gap-4">
-                  <video src={videoPreviewUrl} className="h-24 rounded-lg border border-white/10" controls={false} />
+                  <video src={videoPreviewUrl} preload="none" className="h-24 rounded-lg border border-white/10" controls={false} />
                   <div className="text-sm text-white/60">
                     {t("translate.durationLabel")} <span className="font-semibold text-white">{formatDuration(durationSec)}</span>
                   </div>
