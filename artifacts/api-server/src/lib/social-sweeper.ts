@@ -4,6 +4,7 @@ import {
   type AttemptStore,
 } from "./social-idempotency";
 import { addCreditsToProfile } from "./supabase-admin";
+import { voidChargeIdempotencyKey } from "./credits";
 import { logger } from "./logger";
 
 /* Stale publish-attempt sweeper (Instagram auto-post).
@@ -56,10 +57,23 @@ const SWEEP_STARTUP_DELAY_MS =
 interface SweepDeps {
   store?: AttemptStore;
   refundCredits?: (userId: string, amount: number) => Promise<void>;
+  /* S1000-R5-E01/E02/E03: after a swept refund lands, the swept charge's
+     ledger idempotency key is voided so the retry charges fresh.
+     Injectable for tests; defaults to the real credits helper. */
+  voidChargeKey?: (key: string) => Promise<unknown>;
   creditCost?: number;
   staleMs?: number;
   now?: Date;
 }
+
+/* Charge-key prefix per keyed publish platform — mirrors the charge
+   sites in routes/social.ts. Instagram charges with NO ledger key, so
+   there is nothing to void for it; unknown platforms likewise. */
+const CHARGE_KEY_PREFIX_BY_PLATFORM: Record<string, string> = {
+  x: "x-post:",
+  tiktok: "tiktok-post:",
+  facebook: "facebook-post:",
+};
 
 interface SweepResult {
   claimed: number;
@@ -72,6 +86,7 @@ export async function sweepStalePublishAttempts(deps: SweepDeps = {}): Promise<S
     store = createDrizzleAttemptStore(),
     refundCredits = (userId, amount) =>
       addCreditsToProfile(userId, amount).then(() => undefined),
+    voidChargeKey = (key: string) => voidChargeIdempotencyKey(key),
     creditCost = SWEEP_CREDIT_COST,
     staleMs = SWEEP_STALE_MS,
     now = new Date(),
@@ -97,6 +112,12 @@ export async function sweepStalePublishAttempts(deps: SweepDeps = {}): Promise<S
     }
     try {
       await refundCredits(row.userId, creditCost);
+      /* The refund landed — void the swept charge's ledger key (same
+         CA-5/CA-6 pattern as the route refunds), otherwise the retry's
+         fresh charge is suppressed by the surviving key and the
+         re-delivered post is free. Instagram has no key to void. */
+      const prefix = row.platform ? CHARGE_KEY_PREFIX_BY_PLATFORM[row.platform] : undefined;
+      if (prefix) await voidChargeKey(`${prefix}${row.id}`).catch(() => false);
       refunded += 1;
       logger.info(
         { attemptId: row.id, userId: row.userId, creditsRefunded: creditCost },

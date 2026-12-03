@@ -20,10 +20,11 @@
  *   - insufficient balance → 402 before any claim, charge, or post;
  *   - an X provider failure refunds the 100 in full and the attempt
  *     lands `failed` (route answers 502 x_error);
- *   - a retry after that failure reclaims the attempt and posts —
- *     but see the DEFECT PIN case: the re-charge is suppressed by the
- *     attempt-scoped ledger key, so the delivered retry is free
- *     (route defect, recorded for the coordinator, not fixed here).
+ *   - a retry after that failure reclaims the attempt, charges
+ *     FRESH (the failure refund voided the attempt-scoped ledger
+ *     key — S1000-R5-E01, fixing the R4-E24 defect this file used
+ *     to pin), and posts — net charge exactly one 100 VB charge;
+ *   - a retry with insufficient funds answers a clean 402.
  */
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import express from "express";
@@ -484,22 +485,19 @@ describe("POST /social/x/publish charges the displayed 100 VB", () => {
     expect(dbState.attempts[0]?.status).toBe("failed");
   });
 
-  /* DEFECT PIN (R4-E24, recorded for the coordinator — do NOT "fix"
-     this test to hide it): claimPublishAttempt's design says a failed
-     attempt's retry "must charge fresh" because the failure was
-     refunded. But the X rail keys its charge by attemptId
-     (`x-post:${attemptId}`), the reclaim reuses the SAME attemptId,
-     and the failure refund rides addCreditsToProfile — which never
-     voids the ledger key (voidChargeIdempotencyKey is never called
-     for x-post:). The real chargeCredits therefore suppresses the
-     retry's charge as a duplicate of the first, refunded charge:
-     the retry posts for FREE and the user keeps the refund — net
-     charge 0 for a delivered post. The assertions below pin that
-     observed behaviour so the defect cannot regress silently; when
-     the route is fixed (void the x-post: key when the refund lands,
-     like the CA-5/CA-6 rails), this test must be updated to expect
-     2 deductions and a 100_000 - 100 balance. */
-  it("retry after a refunded failure posts — DEFECT PIN: re-charge is suppressed, net charge 0", async () => {
+  /* Was a DEFECT PIN (R4-E24) until S1000-R5-E01: the X rail keys
+     its charge by attemptId (`x-post:${attemptId}`), the reclaim
+     reuses the SAME attemptId, and the failure refund rode
+     addCreditsToProfile without voiding the ledger key, so the real
+     chargeCredits suppressed the retry's charge as a duplicate of
+     the first, refunded charge — the retry posted for FREE and the
+     user kept the refund (net charge 0 for a delivered post). The
+     pin asserted that broken behaviour (1 deduction, balance
+     100_000) so the defect could not regress silently. S1000-R5-E01
+     fixed the route: the refund path now voids the x-post: key
+     (CA-5/CA-6 pattern), so this case now asserts the CORRECTED
+     behaviour — the retry charges again, exactly once. */
+  it("retry after a refunded failure posts and charges again — net charge exactly one charge", async () => {
     providerState.fails = true;
     const failed = await postPublish(PUBLISH_BODY);
     expect(failed.status).toBe(502);
@@ -507,13 +505,32 @@ describe("POST /social/x/publish charges the displayed 100 VB", () => {
     const retried = await postPublish(PUBLISH_BODY);
     expect(retried.status).toBe(200);
     expect(retried.json?.tweetId).toBe("tweet-123");
-    /* The retry DID re-post (provider called twice) and the attempt
-       landed succeeded — but only ONE deduction ever landed while
-       the failure refund stands: the delivered post cost nothing. */
+    /* The retry re-posted (provider called twice) and the attempt
+       landed succeeded — and this time the retry's charge landed
+       too: 2 deductions, 1 refund, net exactly one 100 VB charge
+       for the one delivered post. No free delivery, no double
+       charge. */
     expect(providerState.calls).toBe(2);
     expect(dbState.attempts[0]?.status).toBe("succeeded");
-    expect(creditState.deductions).toHaveLength(1);
+    expect(creditState.deductions).toHaveLength(2);
     expect(creditState.refunds).toHaveLength(1);
-    expect(creditState.balance).toBe(100_000);
+    expect(creditState.balance).toBe(100_000 - 100);
+    expect(retried.json?.creditsRemaining).toBe(100_000 - 100);
+  });
+
+  it("retry after a refunded failure with insufficient funds → clean 402, no post, no charge", async () => {
+    providerState.fails = true;
+    const failed = await postPublish(PUBLISH_BODY);
+    expect(failed.status).toBe(502);
+    /* The refund landed, then the user spent down below the price. */
+    creditState.balance = 50;
+    testState.userCredits = 50;
+    providerState.fails = false;
+    const retried = await postPublish(PUBLISH_BODY);
+    expect(retried.status).toBe(402);
+    expect(retried.json?.error).toBe("out_of_credits");
+    expect(providerState.calls).toBe(1);
+    expect(creditState.deductions).toHaveLength(1);
+    expect(creditState.balance).toBe(50);
   });
 });

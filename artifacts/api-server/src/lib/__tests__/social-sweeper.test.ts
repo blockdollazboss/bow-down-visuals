@@ -57,7 +57,7 @@ function makeStore() {
           row.status = "failed";
           row.error = error;
           row.updated_at = new Date();
-          claimed.push({ id: row.id, userId: row.user_id, creditsDeducted: row.credits_deducted });
+          claimed.push({ id: row.id, userId: row.user_id, creditsDeducted: row.credits_deducted, platform: row.platform });
         }
       }
       return claimed;
@@ -217,6 +217,42 @@ describe("sweepStalePublishAttempts", () => {
     for (const k of ["key-a", "key-b", "key-c"]) {
       expect(rows.get(`user-1:${k}`)!.status).toBe("failed");
     }
+  });
+
+  /* S1000-R5-E01/E02/E03: a swept refund must also void the swept
+     charge's ledger key — otherwise the retry's fresh charge is
+     suppressed by the surviving key and the re-delivered post is
+     free. Keyed platforms void `<prefix><attemptId>`; Instagram
+     charges with no ledger key, so nothing is voided for it. */
+  it("voids the charge key of a swept keyed-platform attempt after refunding", async () => {
+    const { store, rows } = makeStore();
+    const claim = await claimPublishAttempt(store, { ...CLAIM, platform: "x" });
+    if (claim.outcome !== "claimed") throw new Error("expected claim");
+    await store.markCreditsDeducted(claim.attemptId);
+    ageRow(rows, "user-1:key-abc", STALE);
+
+    const refundCredits = vi.fn(async () => {});
+    const voidChargeKey = vi.fn(async () => true);
+    const result = await sweepStalePublishAttempts({ store, refundCredits, voidChargeKey, creditCost: 2 });
+
+    expect(result).toEqual({ claimed: 1, refunded: 1, refundFailures: 0 });
+    expect(voidChargeKey).toHaveBeenCalledTimes(1);
+    expect(voidChargeKey).toHaveBeenCalledWith(`x-post:${claim.attemptId}`);
+  });
+
+  it("does not void any key for a swept instagram attempt (no ledger key)", async () => {
+    const { store, rows } = makeStore();
+    const claim = await claimPublishAttempt(store, CLAIM);
+    if (claim.outcome !== "claimed") throw new Error("expected claim");
+    await store.markCreditsDeducted(claim.attemptId);
+    ageRow(rows, "user-1:key-abc", STALE);
+
+    const refundCredits = vi.fn(async () => {});
+    const voidChargeKey = vi.fn(async () => true);
+    const result = await sweepStalePublishAttempts({ store, refundCredits, voidChargeKey, creditCost: 2 });
+
+    expect(result).toEqual({ claimed: 1, refunded: 1, refundFailures: 0 });
+    expect(voidChargeKey).not.toHaveBeenCalled();
   });
 
   it("a refund failure is logged and doesn't stop the sweep", async () => {

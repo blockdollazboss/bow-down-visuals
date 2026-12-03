@@ -1281,6 +1281,11 @@ router.post("/social/x/publish", requireAuth, async (req: Request, res: Response
   const refund = async () => {
     try {
       await addCreditsToProfile(req.userId!, X_POST_CREDITS);
+      /* S1000-R5-E01: void the charge's idempotency key now the refund
+         has landed (CA-5/CA-6 pattern — shops.ts:2017, mastering.ts:292,
+         post-assist in this file) so a retry charges fresh instead of
+         being suppressed as a duplicate and delivering for net 0. */
+      await voidChargeIdempotencyKey(`x-post:${attemptId}`).catch(() => false);
       logger.info({ userId: req.userId }, "[social] refunded X post credits after X failure");
     } catch (refundErr) {
       logger.error({ userId: req.userId, err: refundErr }, "[social] FAILED to refund X post credits");

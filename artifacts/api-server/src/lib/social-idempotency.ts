@@ -85,7 +85,9 @@ export interface AttemptStore {
   claimStaleProcessing(
     cutoff: Date,
     error: string,
-  ): Promise<Array<{ id: string; userId: string; creditsDeducted: boolean }>>;
+  ): Promise<
+    Array<{ id: string; userId: string; creditsDeducted: boolean; platform?: string }>
+  >;
   markCreditsDeducted(id: string): Promise<void>;
   completeAttempt(id: string, result: PublishAttemptResult): Promise<void>;
   failAttempt(id: string, error: string): Promise<void>;
@@ -146,7 +148,12 @@ export function createDrizzleAttemptStore(db: Db = defaultDb): AttemptStore {
         .update(T)
         .set({ status: "failed", error, updated_at: new Date() })
         .where(and(eq(T.status, "processing"), lt(T.updated_at, cutoff)))
-        .returning({ id: T.id, userId: T.user_id, creditsDeducted: T.credits_deducted });
+        .returning({
+          id: T.id,
+          userId: T.user_id,
+          creditsDeducted: T.credits_deducted,
+          platform: T.platform,
+        });
       return rows;
     },
 
