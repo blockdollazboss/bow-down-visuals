@@ -33,7 +33,7 @@ export default function RemixKingSection() {
   const cardCls = isLight
     ? "rounded-2xl border border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]"
     : "rounded-2xl border border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]";
-  const inputCls = `w-full rounded-xl border px-4 py-2.5 outline-none focus:border-primary/60 ${isLight ? "border-[#C9A84C]/50 bg-white text-[#2A1E07] placeholder:text-[#2A1E07]/35" : "border-white/[0.12] bg-white/[0.03] text-white placeholder:text-white/50"}`;
+  const inputCls = `w-full rounded-xl border px-4 py-2.5 outline-none focus:border-primary/60 ${isLight ? "border-[#C9A84C]/50 bg-white text-[#2A1E07] placeholder:text-[#2A1E07]/50" : "border-white/[0.12] bg-white/[0.03] text-white placeholder:text-white/50"}`;
 
   const authHeaders = useCallback(async (): Promise<HeadersInit> => {
     const token = await getAccessToken();

@@ -84,8 +84,8 @@ export function VideoTemplateBench({
   const muted = isLight ? "text-[#2A2118]/60" : "text-[#F3E9D2]/55";
   const inputCls = `w-full rounded-lg border px-2.5 py-1.5 text-sm outline-none ${
     isLight
-      ? "border-black/15 bg-white/70 text-[#2A2118] placeholder:text-[#2A2118]/40"
-      : "border-white/15 bg-white/[0.04] text-[#F3E9D2] placeholder:text-[#F3E9D2]/40"
+      ? "border-black/15 bg-white/70 text-[#2A2118] placeholder:text-[#2A2118]/50"
+      : "border-white/15 bg-white/[0.04] text-[#F3E9D2] placeholder:text-[#F3E9D2]/50"
   }`;
   const chipCls = (active: boolean) =>
     `rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${

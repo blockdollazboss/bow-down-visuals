@@ -258,7 +258,7 @@ export function BeatMelodyRoll({ melody, onChange, currentStep, playing }: BeatM
             <div
               key={p}
               className={`flex items-center justify-end pr-1.5 text-[9px] font-mono ${
-                p % 12 === 0 ? "text-[#C9A84C] font-bold" : isLight ? "text-[#4A3B22]/40" : "text-white/50"
+                p % 12 === 0 ? "text-[#C9A84C] font-bold" : isLight ? "text-[#4A3B22]/60" : "text-white/50"
               }`}
               style={{ height: ROW_H }}
             >

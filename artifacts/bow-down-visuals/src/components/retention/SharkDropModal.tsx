@@ -162,7 +162,7 @@ export default function SharkDropModal({
           </>
         )}
 
-        <p className={`mt-4 flex items-center justify-center gap-1.5 text-[11px] ${isLight ? "text-[#4A3B22]/45" : "text-white/50"}`}>
+        <p className={`mt-4 flex items-center justify-center gap-1.5 text-[11px] ${isLight ? "text-[#4A3B22]/60" : "text-white/50"}`}>
           <Timer className="h-3 w-3" />{expiryLabel(drop.expiresAt, t)}
         </p>
       </div>

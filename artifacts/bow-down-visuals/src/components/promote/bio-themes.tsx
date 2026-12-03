@@ -234,7 +234,7 @@ export const BIO_THEMES: BioTheme[] = [
     featuredKind: "text-[#2A2118]/50",
     tipButton: "border-[#C9A84C]/60 bg-[#C9A84C]/10 text-[#7C5F16] hover:bg-[#C9A84C]/20",
     badge: "text-[#97751F] hover:text-[#6D5514]",
-    footerText: "text-[#2A2118]/45",
+    footerText: "text-[#2A2118]/60",
   },
   {
     key: "ivory-pearl",
@@ -259,7 +259,7 @@ export const BIO_THEMES: BioTheme[] = [
     featuredKind: "text-[#33302A]/50",
     tipButton: "border-[#C9A84C]/50 bg-[#C9A84C]/[0.07] text-[#7C5F16] hover:bg-[#C9A84C]/15",
     badge: "text-[#A5854B] hover:text-[#7C5F16]",
-    footerText: "text-[#33302A]/40",
+    footerText: "text-[#33302A]/60",
   },
   {
     key: "rose-champagne",
@@ -284,7 +284,7 @@ export const BIO_THEMES: BioTheme[] = [
     featuredKind: "text-[#3A2320]/50",
     tipButton: "border-[#C97E63]/50 bg-[#C97E63]/10 text-[#96503C] hover:bg-[#C97E63]/20",
     badge: "text-[#A9604B] hover:text-[#7E4433]",
-    footerText: "text-[#3A2320]/45",
+    footerText: "text-[#3A2320]/60",
   },
   {
     key: "cobalt-stage",
@@ -334,7 +334,7 @@ export const BIO_THEMES: BioTheme[] = [
     featuredKind: "text-[#1E2B22]/50",
     tipButton: "border-[#7FA98C]/60 bg-[#7FA98C]/10 text-[#2F5D3A] hover:bg-[#7FA98C]/20",
     badge: "text-[#97751F] hover:text-[#6D5514]",
-    footerText: "text-[#1E2B22]/45",
+    footerText: "text-[#1E2B22]/60",
   },
   {
     key: "amber-dusk",
@@ -409,7 +409,7 @@ export const BIO_THEMES: BioTheme[] = [
     featuredKind: "text-[#1B2A3D]/50",
     tipButton: "border-[#8FB4DC]/60 bg-[#8FB4DC]/10 text-[#24507E] hover:bg-[#8FB4DC]/20",
     badge: "text-[#97751F] hover:text-[#6D5514]",
-    footerText: "text-[#1B2A3D]/45",
+    footerText: "text-[#1B2A3D]/60",
   },
   {
     key: "sandstone-dune",
@@ -434,7 +434,7 @@ export const BIO_THEMES: BioTheme[] = [
     featuredKind: "text-[#3B2E20]/50",
     tipButton: "border-[#B4663A]/50 bg-[#B4663A]/10 text-[#8A4A26] hover:bg-[#B4663A]/20",
     badge: "text-[#A35A33] hover:text-[#7E4322]",
-    footerText: "text-[#3B2E20]/45",
+    footerText: "text-[#3B2E20]/60",
   },
   {
     key: "graphite-pro",

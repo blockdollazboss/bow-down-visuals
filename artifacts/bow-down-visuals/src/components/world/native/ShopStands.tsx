@@ -3797,7 +3797,7 @@ function StandManager({
                           <span className={`text-sm font-bold ${isLight ? "text-[#2a1e07]" : "text-white"}`}>{r.productTitle || "Product"}</span>
                           <span className="text-xs tracking-tight" aria-label={`${r.rating} / 5`}>
                             {starsFor(r.rating).map((slot, i) => (
-                              <span key={i} className={slot === "full" ? "text-[#d4af37]" : slot === "half" ? "text-[#d4af37]/60" : isLight ? "text-[#6B5B36]/40" : "text-white/50"}>★</span>
+                              <span key={i} className={slot === "full" ? "text-[#d4af37]" : slot === "half" ? "text-[#d4af37]/60" : isLight ? "text-[#6B5B36]/60" : "text-white/50"}>★</span>
                             ))}
                           </span>
                           <span className={`text-xs ${muted(isLight)}`}>{r.buyer.displayName}</span>

@@ -31,10 +31,10 @@ export function menuToneClasses(tone: "dark" | "light"): MenuToneClasses {
       divider: "bg-gradient-to-r from-transparent via-[#C9A84C]/50 to-transparent",
       row: "text-[#2A1E07]",
       rowHover: "hover:bg-[#C9A84C]/20 hover:text-[#7A5A12]",
-      rowDisabled: "text-[#6B5B36]/45 cursor-not-allowed",
+      rowDisabled: "text-[#6B5B36]/60 cursor-not-allowed",
       rowDanger: "text-red-700 hover:bg-red-500/10 hover:text-red-800 cursor-pointer",
       icon: "text-[#7A5A12]/80",
-      iconDisabled: "text-[#6B5B36]/40",
+      iconDisabled: "text-[#6B5B36]/60",
       check: "text-[#7A5A12]",
       chevron: "text-[#7A5A12]/60",
     };
