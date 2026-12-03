@@ -14,7 +14,7 @@ import { publicApiLimiter, generationLimiter, freeAiLimiter } from "../lib/rate-
 import { logger } from "../lib/logger";
 import { db, ugcAdsTable, ugcBriefsTable, shopProductsTable, generatedClipsTable } from "@workspace/db";
 import { and, desc, eq } from "drizzle-orm";
-import { chargeCredits, refundCredits, OutOfCreditsError, buildChargeIdempotencyKey } from "../lib/credits";
+import { chargeCredits, refundCredits, voidChargeIdempotencyKey, OutOfCreditsError, buildChargeIdempotencyKey } from "../lib/credits";
 import { getOpenAI, getTextModel } from "../lib/ai-clients";
 import { readBrandKit } from "../lib/brand-record";
 import {
@@ -453,6 +453,13 @@ const generateUgcPersonaHandler = async (req: Request, res: Response) => {
       await refundCredits(req.userId!, UGC_PERSONA_CREDIT_COST, {
         action: "UGC Persona Portrait — Refund (generation failed)",
       });
+      /* Void the charge's idempotency key now the refund has landed
+         (the avatar-presenter / mastering pattern): refundCredits
+         alone leaves the key standing over refunded money, so a retry
+         of the same persona description would be suppressed as a
+         replay and generated FREE. A failed refund skips the void —
+         the key stays landed over the charge that still stands. */
+      await voidChargeIdempotencyKey(key);
     } catch (refundErr) {
       logger.error({ err: refundErr, userId: req.userId }, "[ugc-ads] persona refund failed");
     }
