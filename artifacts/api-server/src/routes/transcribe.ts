@@ -14,6 +14,7 @@ import { freeAiLimiter } from "../lib/rate-limit";
 import {
   chargeCredits,
   refundCredits,
+  voidChargeIdempotencyKey,
   OutOfCreditsError,
   LedgerWriteError,
   buildChargeIdempotencyKey,
@@ -39,11 +40,13 @@ const router = Router();
 
 /**
  * Charge the length-based transcription price before the paid
- * provider call. Returns the balance after the charge, or null after
- * sending the standard error response (402 out_of_credits / 500
- * ledger) — the caller must return immediately on null. The
- * idempotency key is stable per (user, endpoint, request-intent): a
- * double-tap or retry of the same transcription can't double-charge.
+ * provider call. Returns the balance after the charge AND the
+ * idempotency key the charge landed under (the refund path needs it
+ * to void the key — see refundTranscription), or null after sending
+ * the standard error response (402 out_of_credits / 500 ledger) —
+ * the caller must return immediately on null. The idempotency key is
+ * stable per (user, endpoint, request-intent): a double-tap or retry
+ * of the same transcription can't double-charge.
  */
 async function chargeForTranscription(
   req: Request,
@@ -52,7 +55,7 @@ async function chargeForTranscription(
   clientKey: unknown,
   intent: unknown,
   cost: number,
-): Promise<number | null> {
+): Promise<{ creditsAfter: number; idempotencyKey: string } | null> {
   /* Balance fast-fail on the middleware balance (skipped in dev, the
      thumbnail-generator pattern); chargeCredits re-reads fresh and is
      authoritative. */
@@ -67,9 +70,10 @@ async function chargeForTranscription(
   }
   const idempotencyKey = buildChargeIdempotencyKey(scope, req.userId!, clientKey, intent);
   try {
-    return await chargeCredits(req.userId!, cost, {
+    const creditsAfter = await chargeCredits(req.userId!, cost, {
       action: scope === "transcribe" ? "Transcribe Audio" : "Transcribe",
     }, { idempotencyKey });
+    return { creditsAfter, idempotencyKey };
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
       res.status(402).json({
@@ -87,11 +91,31 @@ async function chargeForTranscription(
   }
 }
 
-/** Refund a transcription charge after a provider-side failure. */
-async function refundTranscription(req: Request, cost: number): Promise<void> {
-  await refundCredits(req.userId!, cost, {
-    action: "Transcribe — Refund (transcription failed)",
-  }).catch(() => {});
+/**
+ * Refund a transcription charge after a provider-side failure, then
+ * void the charge's idempotency key (the avatar-presenter / mastering
+ * pattern): refundCredits alone leaves the key standing over refunded
+ * money, so a retry of the same transcription would be suppressed as
+ * a replay and delivered FREE. Voiding only once the refund has
+ * landed keeps an unrefunded charge's key standing, so a retry after
+ * a FAILED refund is still funded by the charge that stands. One fix
+ * site covers both rails — /transcribe and /transcribe-url share
+ * this helper.
+ */
+async function refundTranscription(
+  req: Request,
+  cost: number,
+  idempotencyKey?: string | null,
+): Promise<void> {
+  try {
+    await refundCredits(req.userId!, cost, {
+      action: "Transcribe — Refund (transcription failed)",
+    });
+    if (idempotencyKey) await voidChargeIdempotencyKey(idempotencyKey);
+  } catch {
+    /* The refund itself failed — the charge stands, its key stays
+       landed, and the caller's failure response stays honest. */
+  }
 }
 
 /**
@@ -171,7 +195,7 @@ router.post("/transcribe", requireAuth, freeAiLimiter, upload.single("audio"), a
      double-charge. */
   const fileHash = createHash("sha256").update(req.file.buffer).digest("hex");
   const { cost } = await priceTranscription(req, req.file.buffer, req.file.originalname);
-  const creditsAfter = await chargeForTranscription(
+  const charge = await chargeForTranscription(
     req,
     res,
     "transcribe",
@@ -179,7 +203,8 @@ router.post("/transcribe", requireAuth, freeAiLimiter, upload.single("audio"), a
     { fileHash, name: req.file.originalname ?? "" },
     cost,
   );
-  if (creditsAfter === null) return; // error response already sent
+  if (charge === null) return; // error response already sent
+  const creditsAfter = charge.creditsAfter;
   try {
     /* Plain text only — this route returns just the transcript, so it
        runs on the plain-transcription model (gpt-transcribe). Files
@@ -211,8 +236,9 @@ router.post("/transcribe", requireAuth, freeAiLimiter, upload.single("audio"), a
     res.json({ transcript, creditsRemaining: creditsAfter });
   } catch (err) {
     req.log.error({ err }, "Transcription failed");
-    /* Provider failure after the charge — refund with a ledger trace. */
-    await refundTranscription(req, cost);
+    /* Provider failure after the charge — refund with a ledger trace
+       and void the charge key so the retry charges fresh. */
+    await refundTranscription(req, cost, charge.idempotencyKey);
     if (isTimeoutError(err)) {
       timeoutResponse(res);
       return;
@@ -264,6 +290,7 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
      length-based price varies per file. */
   let charged = false;
   let chargedCost = 0;
+  let chargedKey: string | null = null;
   try {
     /* ── HEAD request: check Content-Length before downloading ──
        Size no longer rejects the song — files over the provider's
@@ -317,7 +344,7 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
     const fileName = parsedUrl.pathname.split("/").pop() ?? "audio.mp3";
     const { cost } = await priceTranscription(req, buffer, fileName);
     chargedCost = cost;
-    const creditsAfter = await chargeForTranscription(
+    const charge = await chargeForTranscription(
       req,
       res,
       "transcribe-url",
@@ -325,7 +352,9 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
       { audioUrl },
       cost,
     );
-    if (creditsAfter === null) return; // error response already sent
+    if (charge === null) return; // error response already sent
+    const creditsAfter = charge.creditsAfter;
+    chargedKey = charge.idempotencyKey;
     charged = true;
 
     // Word-level timestamps (in addition to segment-level) give much
@@ -363,8 +392,9 @@ router.post("/transcribe-url", requireAuth, freeAiLimiter, async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "URL transcription failed");
-    /* Provider failure after the charge — refund with a ledger trace. */
-    if (charged) await refundTranscription(req, chargedCost);
+    /* Provider failure after the charge — refund with a ledger trace
+       and void the charge key so the retry charges fresh. */
+    if (charged) await refundTranscription(req, chargedCost, chargedKey);
     /* Admin-only lockdown (thrown by the charge): use the same shape
        the global error handler gives it, not a transcription 500. */
     if (err instanceof Error && err.name === "CreditsDisabledError") {
