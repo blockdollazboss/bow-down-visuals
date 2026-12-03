@@ -1,20 +1,20 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "c4c694e9aa908ec870c6ff4ac0084cf19e3ef2fa",
+  "baseCommit": "da395627ae0fa3f7de41f1e8f2ef1461268f9872",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-12-03",
   "counts": {
     "routesInApp": 249,
     "pageFiles": 179,
     "features": 258,
     "excludedRoutes": 76,
     "excludedPageFiles": 24,
-    "pricedActions": 331,
+    "pricedActions": 333,
     "routeFileEndpoints": 30,
     "guides": 11,
     "desks": 5,
@@ -23,8 +23,8 @@
     "withoutDescriptions": 0,
     "serverRouteFiles": 438,
     "serverEndpoints": 1809,
-    "serverEndpointsVisible": 1144,
-    "serverFilesClassified": 90
+    "serverEndpointsVisible": 1257,
+    "serverFilesClassified": 85
   },
   "packs": [
     {
@@ -319,6 +319,9 @@
       "endpoints": [
         "/api/admin/bow-challenge",
         "/api/admin/challenges",
+        "/api/admin/challenges/:param/judge",
+        "/api/admin/challenges/:param/lifecycle",
+        "/api/admin/challenges/:param/prizes",
         "/api/admin/community-grants/rounds",
         "/api/admin/community-grants/rounds/:param",
         "/api/admin/community-grants/rounds/:param/settle",
@@ -350,6 +353,9 @@
         "/api/admin/studio-gear/orders",
         "/api/admin/studio-gear/orders/:param/proof/send",
         "/api/admin/studio-gear/orders/:param/status",
+        "/api/admin/users/:param/:param",
+        "/api/admin/users/lookup",
+        "/api/challenges/:param",
         "/api/cheat-code/admin/events",
         "/api/cheat-code/admin/events/:param/:param",
         "/api/community-grants",
@@ -375,7 +381,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/albums/public.tsx",
       "component": "PublicAlbumPage",
-      "endpoints": [],
+      "endpoints": [
+        "/api/albums/public/:param"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "Listen to albums and EPs made with Bow Down Visuals on a public page built for sharing. Visitors can play every track in the tracklist, share the whole album or a single song, and follow the invitation to build and publish their own.",
@@ -397,6 +405,7 @@
         "/api/analytics/insights",
         "/api/analytics/overview",
         "/api/analytics/suggestions",
+        "/api/analytics/videos/:param/retention",
         "/api/analyze-hook",
         "/api/catalog-export",
         "/api/catalog-export/build",
@@ -531,6 +540,7 @@
         "/api/analytics/insights",
         "/api/analytics/overview",
         "/api/analytics/suggestions",
+        "/api/analytics/videos/:param/retention",
         "/api/catalog-export",
         "/api/catalog-export/build",
         "/api/channel-audit",
@@ -651,6 +661,7 @@
         "/api/analytics/insights",
         "/api/analytics/overview",
         "/api/analytics/suggestions",
+        "/api/analytics/videos/:param/retention",
         "/api/catalog-export",
         "/api/catalog-export/build",
         "/api/channel-audit",
@@ -771,6 +782,7 @@
         "/api/analytics/insights",
         "/api/analytics/overview",
         "/api/analytics/suggestions",
+        "/api/analytics/videos/:param/retention",
         "/api/catalog-export",
         "/api/catalog-export/build",
         "/api/channel-audit",
@@ -933,6 +945,11 @@
         "/api/ai-page-designer/vertical-hints",
         "/api/artist-vaults",
         "/api/creator-profiles",
+        "/api/creator-profiles/:param",
+        "/api/creator-profiles/:param/comments",
+        "/api/creator-profiles/:param/follow",
+        "/api/creator-profiles/:param/unfollow",
+        "/api/creator-profiles/check-slug",
         "/api/creator-profiles/me",
         "/api/credits/claim-trial",
         "/api/referrals/apply",
@@ -1013,10 +1030,12 @@
         "/api/generate-artist-image/:param",
         "/api/generate-runway-clip",
         "/api/generate-runway-clip/:param",
+        "/api/r2/list",
         "/api/r2/multipart/abort",
         "/api/r2/multipart/complete",
         "/api/r2/multipart/init",
         "/api/r2/multipart/part-url",
+        "/api/r2/multipart/parts",
         "/api/r2/object",
         "/api/r2/upload",
         "/api/referrals/apply",
@@ -1110,11 +1129,26 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/artist-public.tsx",
       "component": "ArtistPublic",
       "endpoints": [
+        "/api/challenges/wins/:param",
+        "/api/collections/:param",
         "/api/collections/me",
         "/api/collections/me/visibility",
         "/api/creator-profiles",
+        "/api/creator-profiles/:param",
+        "/api/creator-profiles/:param/achievements",
+        "/api/creator-profiles/:param/comments",
+        "/api/creator-profiles/:param/fan-art",
+        "/api/creator-profiles/:param/follow",
+        "/api/creator-profiles/:param/game-stats",
+        "/api/creator-profiles/:param/layout",
+        "/api/creator-profiles/:param/media",
+        "/api/creator-profiles/:param/party-tables",
+        "/api/creator-profiles/:param/spotlight",
+        "/api/creator-profiles/:param/store-catalog",
+        "/api/creator-profiles/:param/unfollow",
         "/api/creator-profiles/me",
         "/api/creator-profiles/me/fan-art",
+        "/api/creator-profiles/me/fan-art/:param",
         "/api/creator-profiles/me/layout",
         "/api/creator-profiles/me/spotlight",
         "/api/creator-profiles/me/template",
@@ -1123,8 +1157,14 @@
         "/api/creator-profiles/me/template/draft",
         "/api/creator-profiles/me/template/draft/layout",
         "/api/creator-profiles/me/theme-settings",
+        "/api/crowns/worn/:param",
+        "/api/embed/refcode/:param",
         "/api/fan-art/mine",
+        "/api/feature-verse/listings/by-creator/:param",
+        "/api/live-streams/profile/:param",
         "/api/memberships/checkout",
+        "/api/memberships/public/:param",
+        "/api/sponsors/creator/:param",
         "/api/sponsors/deals/:param/fund",
         "/api/sponsors/deals/:param/fund-intent",
         "/api/sponsors/escrow/confirm",
@@ -1193,6 +1233,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems?mode=instrumental",
         "/api/stems/:param",
@@ -1453,6 +1494,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems/:param",
         "/api/stems/:param/midi/:param",
@@ -1705,6 +1747,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems/:param",
         "/api/stems/:param/midi/:param",
@@ -1951,6 +1994,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems/:param",
         "/api/stems/:param/midi/:param",
@@ -2197,6 +2241,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems/:param",
         "/api/stems/:param/midi/:param",
@@ -2443,6 +2488,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems/:param",
         "/api/stems/:param/midi/:param",
@@ -2693,6 +2739,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems/:param",
         "/api/stems/:param/midi/:param",
@@ -2943,6 +2990,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems/:param",
         "/api/stems/:param/midi/:param",
@@ -3193,6 +3241,7 @@
         "/api/sfx/library",
         "/api/show-notes",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems/:param",
         "/api/stems/:param/midi/:param",
@@ -3463,6 +3512,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems/:param",
         "/api/stems/:param/midi/:param",
@@ -3694,6 +3744,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems?mode=instrumental",
         "/api/stems/:param",
@@ -3947,6 +3998,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems?mode=instrumental",
         "/api/stems/:param",
@@ -4203,6 +4255,7 @@
         "/api/sample-pack/zip",
         "/api/sfx/library",
         "/api/sound-finder/match",
+        "/api/sound-finder/trending",
         "/api/stems",
         "/api/stems/:param",
         "/api/stems/:param/midi/:param",
@@ -4485,9 +4538,11 @@
         "/api/beats/licenses/mine",
         "/api/beats/licenses/verify",
         "/api/beats/mine/dashboard",
+        "/api/content-id/claims/:param",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
         "/api/distribution/permanence/catalog",
+        "/api/distribution/releases/:param/permanence",
         "/api/dj/library",
         "/api/hub/project",
         "/api/loop-exchange/builds/:param/decision",
@@ -4500,7 +4555,10 @@
         "/api/publish/upload",
         "/api/referrals/apply",
         "/api/referrals/me",
-        "/api/sound-fit/:param"
+        "/api/sound-fit/:param",
+        "/api/tips/:param/checkout",
+        "/api/tips/:param/tip",
+        "/api/tips/page/:param"
       ],
       "prices": [
         {
@@ -4546,7 +4604,10 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/bio-public.tsx",
       "component": "BioPublic",
-      "endpoints": [],
+      "endpoints": [
+        "/api/bio-pages/public/:param",
+        "/api/bio-pages/public/:param/click"
+      ],
       "prices": [],
       "description": "A creator's public link-in-bio page, built with Bow Down Visuals. Fans find the creator's headline, bio, links, socials, and featured content in one place, and can share the page or drop a tip from it.",
       "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
@@ -6108,11 +6169,28 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/discovery/browse.tsx",
       "component": "Browse",
       "endpoints": [
+        "/api/creator-profiles/:param/:param",
+        "/api/creator-profiles/:param/media",
+        "/api/discovery/following",
+        "/api/discovery/reposts",
         "/api/discovery/verticals",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/referrals/me",
-        "/api/store/token"
+        "/api/store/token",
+        "/api/storefronts/slug/:param",
+        "/api/tracks/:param/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -6128,7 +6206,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/nfc-card-profile.tsx",
       "component": "NfcCardProfile",
-      "endpoints": [],
+      "endpoints": [
+        "/api/nfc-cards/profile/:param"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "This is the public profile behind a creator's tap-to-connect smart card. Anyone who taps or scans the card lands here to see the creator's name, photo, and links, save their contact details, and follow through to their profile, music, and shop.",
@@ -6257,6 +6337,8 @@
       "component": "ChallengePage",
       "endpoints": [
         "/api/admin/status",
+        "/api/challenges/:param",
+        "/api/challenges/:param/vote",
         "/api/challenges/trending",
         "/api/credits/claim-trial",
         "/api/referrals/apply"
@@ -6278,6 +6360,7 @@
       "endpoints": [
         "/api/admin/challenges/weekly-launch",
         "/api/admin/status",
+        "/api/challenges/:param/winners",
         "/api/challenges/hall-of-fame",
         "/api/challenges/weekly",
         "/api/credits/claim-trial",
@@ -6301,24 +6384,42 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/discovery/charts.tsx",
       "component": "Charts",
       "endpoints": [
+        "/api/creator-profiles/:param/:param",
+        "/api/creator-profiles/:param/media",
         "/api/discovery/brands",
         "/api/discovery/charts",
         "/api/discovery/charts/creators",
+        "/api/discovery/following",
         "/api/discovery/play",
         "/api/discovery/radio",
         "/api/discovery/radio/prefs",
+        "/api/discovery/reposts",
         "/api/discovery/rising",
         "/api/discovery/rising-earners",
         "/api/discovery/scenes",
+        "/api/discovery/scenes/:param",
         "/api/live-streams/status",
         "/api/loading-screen/inquire",
         "/api/loading-screen/offer",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/referrals/me",
         "/api/spotlight/inquire",
         "/api/spotlight/offer",
-        "/api/store/token"
+        "/api/store/token",
+        "/api/storefronts/slug/:param",
+        "/api/tracks/:param/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -6546,7 +6647,8 @@
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
         "/api/distribution/releases",
-        "/api/referrals/apply"
+        "/api/referrals/apply",
+        "/api/storefront/products"
       ],
       "prices": [
         {
@@ -6570,11 +6672,22 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/fan-collection.tsx",
       "component": "FanCollection",
       "endpoints": [
+        "/api/collections/:param",
         "/api/collections/me",
         "/api/collections/me/visibility",
         "/api/creator-profiles",
+        "/api/creator-profiles/:param",
+        "/api/creator-profiles/:param/comments",
+        "/api/creator-profiles/:param/fan-art",
+        "/api/creator-profiles/:param/follow",
+        "/api/creator-profiles/:param/layout",
+        "/api/creator-profiles/:param/media",
+        "/api/creator-profiles/:param/spotlight",
+        "/api/creator-profiles/:param/store-catalog",
+        "/api/creator-profiles/:param/unfollow",
         "/api/creator-profiles/me",
         "/api/creator-profiles/me/fan-art",
+        "/api/creator-profiles/me/fan-art/:param",
         "/api/creator-profiles/me/layout",
         "/api/creator-profiles/me/spotlight",
         "/api/creator-profiles/me/template",
@@ -6583,7 +6696,8 @@
         "/api/creator-profiles/me/template/draft",
         "/api/creator-profiles/me/template/draft/layout",
         "/api/creator-profiles/me/theme-settings",
-        "/api/fan-art/mine"
+        "/api/fan-art/mine",
+        "/api/memberships/public/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -6802,7 +6916,8 @@
         "/api/distribution/releases",
         "/api/referrals/apply",
         "/api/shops",
-        "/api/shops/:param/products"
+        "/api/shops/:param/products",
+        "/api/storefront/products"
       ],
       "prices": [
         {
@@ -8247,6 +8362,7 @@
         "/api/embedded-checkout/subscription/verify",
         "/api/membership-gifts/checkout",
         "/api/membership-gifts/mine",
+        "/api/membership-gifts/recipient",
         "/api/membership-gifts/verify",
         "/api/payments/config",
         "/api/public/stats",
@@ -8274,7 +8390,10 @@
         "/api/creator-tiers/portal",
         "/api/credits/claim-trial",
         "/api/domains",
+        "/api/domains/:param",
+        "/api/domains/:param/verify",
         "/api/domains/mine",
+        "/api/domains/resolve",
         "/api/referrals/apply"
       ],
       "prices": [],
@@ -8494,6 +8613,7 @@
         "/api/distribution/roster/invites",
         "/api/distribution/roster/invites/:param/access",
         "/api/distribution/roster/invites/:param/respond",
+        "/api/distribution/splits/statements:param",
         "/api/distribution/strategy",
         "/api/distribution/toolost/auth-url",
         "/api/distribution/toolost/releases/:param/submit",
@@ -8594,6 +8714,7 @@
         "/api/distribution/roster/invites",
         "/api/distribution/roster/invites/:param/access",
         "/api/distribution/roster/invites/:param/respond",
+        "/api/distribution/splits/statements:param",
         "/api/distribution/strategy",
         "/api/distribution/toolost/auth-url",
         "/api/distribution/toolost/releases/:param/submit",
@@ -8685,6 +8806,7 @@
         "/api/affiliates/codes/mine",
         "/api/affiliates/desk",
         "/api/affiliates/offers",
+        "/api/analytics/videos/:param/retention",
         "/api/catalog-export",
         "/api/catalog-export/build",
         "/api/connect/onboard",
@@ -8729,8 +8851,10 @@
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
+        "/api/email-list/fan-graph",
         "/api/email-list/lists",
         "/api/email-list/lists/:param",
+        "/api/email-list/lists/:param/automations",
         "/api/email-list/lists/:param/automations/:param",
         "/api/email-list/lists/:param/campaigns",
         "/api/email-list/lists/:param/export",
@@ -9057,7 +9181,11 @@
       "component": "GenrePage",
       "endpoints": [
         "/api/admin/status",
+        "/api/creator-profiles/:param/:param",
         "/api/credits/claim-trial",
+        "/api/discovery/following",
+        "/api/discovery/genre/:param",
+        "/api/discovery/reposts",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/retention/prefs",
@@ -9078,10 +9206,28 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/discovery/genres.tsx",
       "component": "Genres",
       "endpoints": [
+        "/api/creator-profiles/:param/:param",
+        "/api/creator-profiles/:param/media",
+        "/api/discovery/following",
+        "/api/discovery/genres:param",
+        "/api/discovery/reposts",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/referrals/me",
-        "/api/store/token"
+        "/api/store/token",
+        "/api/storefronts/slug/:param",
+        "/api/tracks/:param/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -9671,9 +9817,9 @@
         "/api/referrals/apply"
       ],
       "prices": [],
-      "nextSteps": [],
       "description": "The Stream Controller is a phone-friendly remote for a creator's live studio. Pair this screen with the studio and drive scenes, transitions, microphone, camera, and recording from the phone while the stream runs, instead of reaching back to the main broadcast screen.",
-      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
+      "nextSteps": []
     },
     {
       "id": "group--slug",
@@ -9684,7 +9830,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/group-public.tsx",
       "component": "GroupPublic",
-      "endpoints": [],
+      "endpoints": [
+        "/api/group-profiles/:param"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "A public page for a duo or group on Bow Down Visuals, under one shared group name. It credits every member with a link to their own creator page, shows the group's published split terms in the open, and sells through one shared store.",
@@ -9703,6 +9851,7 @@
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/groups",
+        "/api/groups:param",
         "/api/referrals/apply",
         "/api/referrals/me"
       ],
@@ -9762,7 +9911,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/hashtag.tsx",
       "component": "HashtagPage",
-      "endpoints": [],
+      "endpoints": [
+        "/api/hashtag/:param"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "A hashtag page gathers everything posted under that tag on Bow Down Visuals in one feed. Visitors and members open it to browse the posts and videos creators filed under the hashtag and to discover related work and creators through a shared topic.",
@@ -9784,6 +9935,7 @@
         "/api/credits/claim-trial",
         "/api/discovery/feed",
         "/api/discovery/feed/prefs",
+        "/api/discovery/search",
         "/api/feed",
         "/api/memberships/tiers",
         "/api/posts",
@@ -10469,7 +10621,9 @@
       "access": "members",
       "pageFile": "artifacts/bow-down-visuals/src/pages/invite.tsx",
       "component": "InvitePage",
-      "endpoints": [],
+      "endpoints": [
+        "/api/waitlist/invite/:param"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "A creator invited you to Bow Down Visuals. Join the waitlist through their link and you both move up — they jump 100 spots, you lock your place in line.",
@@ -10512,6 +10666,7 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/join.tsx",
       "component": "Join",
       "endpoints": [
+        "/api/email-list/join/:param",
         "/api/email-list/subscribe"
       ],
       "prices": [],
@@ -10533,9 +10688,11 @@
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
         "/api/label-pitch/kit",
+        "/api/label-pitch/labels",
         "/api/label-pitch/tracker",
         "/api/label-pitch/tracker/:param",
         "/api/money",
+        "/api/playlist-pitch/curators",
         "/api/playlist-pitch/deadlines",
         "/api/playlist-pitch/deadlines/:param",
         "/api/playlist-pitch/kit",
@@ -10678,7 +10835,8 @@
         "/api/saves/mine",
         "/api/shops/my-purchases",
         "/api/wishlists",
-        "/api/wishlists/:param/:param"
+        "/api/wishlists/:param/:param",
+        "/api/wishlists/check"
       ],
       "prices": [],
       "description": "Templates, presets, and fonts for creators, gathered in one library. Every item deep-links into the exact tool with it pre-loaded, and your recent picks, favorites, saved items, and purchases stay organized in their own tabs.",
@@ -10763,7 +10921,12 @@
       "component": "LiveWatch",
       "endpoints": [
         "/api/admin/status",
+        "/api/creator-profiles/:param/:param",
+        "/api/creator-profiles/:param/party-tables",
         "/api/credits/claim-trial",
+        "/api/discovery/following",
+        "/api/live-guest-invites/:param",
+        "/api/live-guest-invites/:param/join",
         "/api/live-guest/session",
         "/api/live-guest/session/backstage/messages",
         "/api/live-guest/session/heartbeat",
@@ -10821,6 +10984,8 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/live-guest.tsx",
       "component": "LiveGuest",
       "endpoints": [
+        "/api/live-guest-invites/:param",
+        "/api/live-guest-invites/:param/join",
         "/api/live-guest/session",
         "/api/live-guest/session/backstage/messages",
         "/api/live-guest/session/heartbeat",
@@ -10957,6 +11122,7 @@
         "/api/dm/:param/call",
         "/api/dm/:param/calls",
         "/api/dm/:param/decline",
+        "/api/dm/:param/draft",
         "/api/dm/:param/messages",
         "/api/dm/:param/send",
         "/api/dm/attachments/upload",
@@ -10968,6 +11134,8 @@
         "/api/priority-dms/inbox",
         "/api/priority-dms/my-settings",
         "/api/priority-dms/send",
+        "/api/priority-dms/status",
+        "/api/profiles/resolve",
         "/api/referrals/apply",
         "/api/referrals/me"
       ],
@@ -11563,6 +11731,7 @@
         "/api/admin/status",
         "/api/credits/claim-trial",
         "/api/dev/add-credits",
+        "/api/discovery/search",
         "/api/generate/alt-text",
         "/api/preorders/:param/cancel-physical",
         "/api/preorders/:param/confirm-charge",
@@ -11667,7 +11836,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/overlay-alerts.tsx",
       "component": "OverlayAlertsPage",
-      "endpoints": [],
+      "endpoints": [
+        "/api/overlay/state"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "A transparent overlay page creators add as a browser source in their streaming software. When a tip lands, a fan follows or a member joins, a card pops onto the stream so the moment is celebrated live.",
@@ -11682,7 +11853,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/overlay-goal.tsx",
       "component": "OverlayGoalPage",
-      "endpoints": [],
+      "endpoints": [
+        "/api/overlay/state"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "The Overlay Goal page is a clean, stream-ready view of a creator's current tip goal. It shows the goal bar for the live stream and fills in real time as tips land, so the creator can place it on their broadcast and viewers can watch progress toward the target.",
@@ -11697,7 +11870,10 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/overlay-now-playing.tsx",
       "component": "OverlayNowPlayingPage",
-      "endpoints": [],
+      "endpoints": [
+        "/api/overlay/now-playing",
+        "/api/overlay/state"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "The Bow Down Visuals overlay for OBS and Streamlabs: the track playing on the creator's stream right now, shown as their studio reports it — title, artist, and progress.",
@@ -11721,9 +11897,9 @@
         "/api/referrals/apply"
       ],
       "prices": [],
-      "nextSteps": [],
       "description": "Play Party Trivia and Court Battle duels live with other creators in server-run rooms. Create a room and share its code, or join with one — fast answers score higher, categories rotate, and the winner takes the crown.",
-      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
+      "nextSteps": []
     },
     {
       "id": "photo-preset--slug",
@@ -11734,7 +11910,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/photo-preset.tsx",
       "component": "PhotoPresetPage",
-      "endpoints": [],
+      "endpoints": [
+        "/api/photo-presets/public/:param"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "A shared photo look from a Bow Down Visuals creator: preview the preset on this public page, then open it in the photo editor, add your own photo, and apply the same develop look from the preset packs to make it yours.",
@@ -11773,7 +11951,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/plan-public.tsx",
       "component": "PlanPublic",
-      "endpoints": [],
+      "endpoints": [
+        "/api/content-plans/p/:param"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "A public content plan page shares the strategy behind a creator's next move. It presents the validated idea, the winning hook, the niche analysis, and the launch calendar in one readable page, so collaborators and fans can see what is coming and how it will roll out.",
@@ -11790,12 +11970,27 @@
       "component": "StreamPlaylistPage",
       "endpoints": [
         "/api/admin/status",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
+        "/api/embed/refcode/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/referrals/apply",
         "/api/referrals/me",
-        "/api/store/token"
+        "/api/store/token",
+        "/api/storefronts/slug/:param",
+        "/api/tracks/:param/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -11854,6 +12049,7 @@
         "/api/reach/close-friends",
         "/api/reach/close-friends/:param",
         "/api/reach/destinations",
+        "/api/reach/destinations/:param",
         "/api/reach/loyalty/:param",
         "/api/reach/loyalty/:param/redeem",
         "/api/reach/loyalty/:param/redemptions",
@@ -11889,6 +12085,13 @@
       "endpoints": [
         "/api/admin/status",
         "/api/credits/claim-trial",
+        "/api/distribution/presave/:param",
+        "/api/distribution/presave/:param/account-presave",
+        "/api/distribution/presave/:param/click",
+        "/api/distribution/presave/:param/follow",
+        "/api/distribution/presave/:param/share",
+        "/api/distribution/presave/:param/view",
+        "/api/distribution/spotify/auth-url",
         "/api/referrals/apply"
       ],
       "prices": [],
@@ -11920,6 +12123,7 @@
         "/api/press-kit/:param/regenerate-bio",
         "/api/press-kit/generate",
         "/api/press-kit/mine",
+        "/api/press-kit/public/:param",
         "/api/press-release",
         "/api/referrals/apply",
         "/api/referrals/me",
@@ -11984,7 +12188,8 @@
       "component": "PressPublic",
       "endpoints": [
         "/api/press-kit/:id/regenerate-bio",
-        "/api/press-kit/generate"
+        "/api/press-kit/generate",
+        "/api/press-kit/public/:param"
       ],
       "prices": [
         {
@@ -12076,6 +12281,7 @@
         "/api/drop-day-kits/mine",
         "/api/email-list/fan-segments",
         "/api/embed/mine",
+        "/api/embed/refcode/:param",
         "/api/overlay/me",
         "/api/overlay/test-alert",
         "/api/overlay/token/reset",
@@ -12142,6 +12348,8 @@
       "endpoints": [
         "/api/admin/status",
         "/api/artist-vaults",
+        "/api/challenges/:param",
+        "/api/challenges/:param/enter",
         "/api/challenges/live-now",
         "/api/cover-art",
         "/api/creator-profiles",
@@ -12164,15 +12372,15 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         }
       ],
+      "description": "Publish is where members send finished work out from Bow Down Visuals to their connected platforms. Bring a creation or upload audio or video, add its title, artwork, description, and tags, choose where it goes, and post it or keep it as a draft from one screen.",
+      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
       "nextSteps": [
         {
           "label": "Monetization Coach",
           "path": "/coach",
           "source": "CREATE → BRAND → PROMOTE → MONEY journey"
         }
-      ],
-      "description": "Publish is where members send finished work out from Bow Down Visuals to their connected platforms. Bring a creation or upload audio or video, add its title, artwork, description, and tags, choose where it goes, and post it or keep it as a draft from one screen.",
-      "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)"
+      ]
     },
     {
       "id": "qr-login",
@@ -12284,6 +12492,9 @@
         "/api/referrals/apply",
         "/api/review-links",
         "/api/review-links/:param",
+        "/api/review-links/:param/comments",
+        "/api/review-links/:param/manage",
+        "/api/review-links/:param/unlock",
         "/api/review-links/mine"
       ],
       "prices": [],
@@ -12332,7 +12543,9 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/discovery/scenes.tsx",
       "component": "ScenesDirectory",
       "endpoints": [
-        "/api/discovery/scenes"
+        "/api/discovery/reposts",
+        "/api/discovery/scenes",
+        "/api/discovery/scenes/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -12349,7 +12562,11 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/discovery/scene.tsx",
       "component": "SceneCityPage",
       "endpoints": [
-        "/api/discovery/scenes"
+        "/api/creator-profiles/:param/:param",
+        "/api/discovery/following",
+        "/api/discovery/reposts",
+        "/api/discovery/scenes",
+        "/api/discovery/scenes/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -12375,6 +12592,7 @@
         "/api/generate-community-post",
         "/api/hook-studio",
         "/api/hub/project",
+        "/api/provenance/:param/:param:param",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/scheduler/best-time",
@@ -12397,6 +12615,7 @@
         "/api/upload-clip/complete",
         "/api/upload-clip/session",
         "/api/wave8/calendar/autofill",
+        "/api/wave8/calendar/slots",
         "/api/wave8/calendar/slots/:param"
       ],
       "prices": [
@@ -12508,6 +12727,7 @@
         "/api/generate-community-post",
         "/api/hook-studio",
         "/api/hub/project",
+        "/api/provenance/:param/:param:param",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/scheduler/posts",
@@ -12529,6 +12749,7 @@
         "/api/upload-clip/complete",
         "/api/upload-clip/session",
         "/api/wave8/calendar/autofill",
+        "/api/wave8/calendar/slots",
         "/api/wave8/calendar/slots/:param"
       ],
       "prices": [
@@ -12634,6 +12855,7 @@
         "/api/generate-community-post",
         "/api/hook-studio",
         "/api/hub/project",
+        "/api/provenance/:param/:param:param",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/scheduler/posts",
@@ -12655,6 +12877,7 @@
         "/api/upload-clip/complete",
         "/api/upload-clip/session",
         "/api/wave8/calendar/autofill",
+        "/api/wave8/calendar/slots",
         "/api/wave8/calendar/slots/:param"
       ],
       "prices": [
@@ -12752,15 +12975,33 @@
       "component": "DiscoverySearch",
       "endpoints": [
         "/api/admin/status",
+        "/api/creator-profiles/:param/:param",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
+        "/api/discovery/following",
+        "/api/discovery/genres:param",
+        "/api/discovery/reposts",
         "/api/discovery/search",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/retention/prefs",
         "/api/shares",
-        "/api/store/token"
+        "/api/store/token",
+        "/api/storefronts/slug/:param",
+        "/api/tracks/:param/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -12817,6 +13058,7 @@
         "/api/account/vault",
         "/api/account/vault/:param",
         "/api/admin/status",
+        "/api/analytics/videos/:param/retention",
         "/api/api-keys",
         "/api/api-keys/:param",
         "/api/api-webhooks",
@@ -12980,12 +13222,16 @@
         "/api/preorders/physical/reserve",
         "/api/product-offers",
         "/api/product-offers/:param/act",
-        "/api/product-offers/mine",
+        "/api/product-offers/for-item",
         "/api/product-offers/received",
         "/api/product-reviews",
+        "/api/product-reviews/:param",
+        "/api/product-reviews/eligibility",
         "/api/referrals/apply",
+        "/api/shops/:param/discounts/validate",
         "/api/storefronts/checkout",
-        "/api/storefronts/checkout/verify"
+        "/api/storefronts/checkout/verify",
+        "/api/storefronts/slug/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -13006,20 +13252,28 @@
         "/api/audience-room",
         "/api/challenges/trending",
         "/api/collab-match",
+        "/api/collab-match/:param/mark",
+        "/api/creator-profiles/:param/:param",
         "/api/creator-profiles/me",
         "/api/credits/claim-trial",
         "/api/fan-links",
         "/api/fan-links/for-me",
         "/api/fan-links/mine",
+        "/api/media/video/:param/:param",
         "/api/media/video/:param/comments",
         "/api/media/video/:param/play",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/shorts",
+        "/api/shorts/:param",
         "/api/shorts/feed",
         "/api/shorts/king-duet",
         "/api/sounds/trending",
-        "/api/videos/:param/duet-settings"
+        "/api/tips/page/:param",
+        "/api/videos/:param/:param",
+        "/api/videos/:param/duet-settings",
+        "/api/videos/:param/duets",
+        "/api/videos/:param/king-feature"
       ],
       "prices": [],
       "nextSteps": [],
@@ -13047,6 +13301,7 @@
         "/api/shoutouts/requests/:param",
         "/api/shoutouts/requests/:param/checkout",
         "/api/shoutouts/requests/:param/checkout/verify",
+        "/api/shoutouts/requests:param",
         "/api/shoutouts/revenue",
         "/api/shoutouts/settings",
         "/api/upload-clip/complete",
@@ -13073,7 +13328,11 @@
       "access": "members",
       "pageFile": "artifacts/bow-down-visuals/src/pages/showcase/index.tsx",
       "component": "Showcase",
-      "endpoints": [],
+      "endpoints": [
+        "/api/showcase/:param/duel-click",
+        "/api/showcase/:param/duel-cover",
+        "/api/showcase:param"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "Browse real thumbnails, videos, and songs made by the Bow Down Visuals creator community. Get inspired by what other creators are publishing, then make your own and get featured in the showcase yourself.",
@@ -13101,7 +13360,11 @@
         "/api/showcase-items/:param/auto-chapters/off",
         "/api/showcase-items/:param/auto-chapters/on",
         "/api/showcase-items/:param/duel",
-        "/api/showcase-items/:param/duel/cancel"
+        "/api/showcase-items/:param/duel/cancel",
+        "/api/showcase/:param",
+        "/api/showcase/:param/auto-chapters",
+        "/api/showcase/:param/like",
+        "/api/showcase:param"
       ],
       "prices": [
         {
@@ -13147,7 +13410,8 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/sound.tsx",
       "component": "SoundDetailPage",
       "endpoints": [
-        "/api/shorts"
+        "/api/shorts",
+        "/api/sounds/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -13163,7 +13427,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/splits-agreement.tsx",
       "component": "SplitsAgreement",
-      "endpoints": [],
+      "endpoints": [
+        "/api/distribution/splits/:param"
+      ],
       "prices": [],
       "description": "A royalty splits agreement on Bow Down Visuals, showing the agreed shares for everyone credited on a work, from the artist and featured performers to producers, writers, and collaborators. Everyone named can see exactly how the split was set.",
       "descriptionSource": "scripts/generate-operator-knowledge.mjs REVIEWED_PROSE reviewed description (hand-written from the feature's own page and route code — supersedes the extracted page copy)",
@@ -13270,6 +13536,7 @@
         "/api/connect/refresh",
         "/api/connect/status",
         "/api/credits/claim-trial",
+        "/api/discovery/search",
         "/api/email-list/lists/:param/campaigns",
         "/api/generate/alt-text",
         "/api/gift-cards",
@@ -13296,6 +13563,7 @@
         "/api/store/licenses/:param/:param",
         "/api/store/log-to-tracker",
         "/api/store/price",
+        "/api/store/price-guide",
         "/api/store/products",
         "/api/store/sales",
         "/api/store/suggest-price",
@@ -13414,9 +13682,11 @@
         "/api/product-gifts/purchase",
         "/api/product-offers",
         "/api/product-offers/:param/act",
-        "/api/product-offers/mine",
+        "/api/product-offers/for-item",
         "/api/product-offers/received",
         "/api/product-reviews",
+        "/api/product-reviews/:param",
+        "/api/product-reviews/eligibility",
         "/api/referrals/apply",
         "/api/storefront",
         "/api/storefront/checkout",
@@ -13463,7 +13733,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/storefronts.tsx",
       "component": "Storefronts",
-      "endpoints": [],
+      "endpoints": [
+        "/api/storefronts"
+      ],
       "prices": [],
       "nextSteps": [
         {
@@ -13516,7 +13788,9 @@
       "access": "public",
       "pageFile": "artifacts/bow-down-visuals/src/pages/sync-one-sheet-public.tsx",
       "component": "SyncOneSheetPublic",
-      "endpoints": [],
+      "endpoints": [
+        "/api/sync-pitch/public/:param"
+      ],
       "prices": [],
       "nextSteps": [],
       "description": "A sync licensing one-sheet for an independent song, opened from a share link with no sign-in. Supervisors see the pitch at a glance — logline, mood, tempo and key, comparable artists, placement ideas, and whether stems or an instrumental are available — plus how to reach the creator.",
@@ -13705,6 +13979,7 @@
         "/api/photo-enhance",
         "/api/photo-presets",
         "/api/projects",
+        "/api/provenance/:param/:param:param",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/remove-background",
@@ -13868,6 +14143,7 @@
         "/api/photo-enhance",
         "/api/photo-presets",
         "/api/projects",
+        "/api/provenance/:param/:param:param",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/remove-background",
@@ -14050,6 +14326,7 @@
         "/api/photo-enhance",
         "/api/photo-presets",
         "/api/projects",
+        "/api/provenance/:param/:param:param",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/remove-background",
@@ -14238,6 +14515,7 @@
         "/api/photo-enhance",
         "/api/photo-presets",
         "/api/projects",
+        "/api/provenance/:param/:param:param",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/remove-background",
@@ -14394,6 +14672,7 @@
         "/api/referrals/apply",
         "/api/tips/dashboard",
         "/api/tips/goal",
+        "/api/tips/jar/:param",
         "/api/tips/settings"
       ],
       "prices": [],
@@ -14431,7 +14710,10 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/tip-page.tsx",
       "component": "TipPage",
       "endpoints": [
-        "/api/tips/checkout/verify"
+        "/api/tips/:param/checkout",
+        "/api/tips/:param/tip",
+        "/api/tips/checkout/verify",
+        "/api/tips/page/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -14590,12 +14872,27 @@
       "component": "StreamTrackPage",
       "endpoints": [
         "/api/admin/status",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
+        "/api/embed/refcode/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/referrals/apply",
         "/api/referrals/me",
-        "/api/store/token"
+        "/api/store/token",
+        "/api/storefronts/slug/:param",
+        "/api/tracks/:param/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -14637,6 +14934,9 @@
       "endpoints": [
         "/api/admin/status",
         "/api/credits/claim-trial",
+        "/api/promote/unlock-gates/:param",
+        "/api/promote/unlock-gates/:param/record-share",
+        "/api/promote/unlock-gates/:param/unlock",
         "/api/referrals/apply"
       ],
       "prices": [],
@@ -14655,15 +14955,32 @@
       "component": "VerticalPage",
       "endpoints": [
         "/api/admin/status",
+        "/api/creator-profiles/:param/:param",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
+        "/api/discovery/following",
+        "/api/discovery/reposts",
         "/api/discovery/vertical/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/referrals/apply",
         "/api/referrals/me",
         "/api/retention/prefs",
         "/api/shares",
-        "/api/store/token"
+        "/api/store/token",
+        "/api/storefronts/slug/:param",
+        "/api/tracks/:param/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -14701,6 +15018,7 @@
         "/api/cinematic-fx",
         "/api/clone-voice",
         "/api/color-grade",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
         "/api/export-final-video",
         "/api/export-multi-ratio",
@@ -14715,9 +15033,12 @@
         "/api/generate-runway-clip",
         "/api/generate-runway-clip/:param",
         "/api/generate-thumbnail",
+        "/api/global-drop/:param",
+        "/api/global-drop/:param/languages/:param",
         "/api/hub/project",
         "/api/improve-prompt",
         "/api/lip-sync/account-check",
+        "/api/lip-sync/check-inputs",
         "/api/lip-sync/check-provider-job/:param",
         "/api/lip-sync/health",
         "/api/lip-sync/job/:param",
@@ -14733,6 +15054,12 @@
         "/api/lyric-video/align",
         "/api/lyric-video/render",
         "/api/lyric-video/render/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/meme-machine/captions",
         "/api/mix-plan",
         "/api/motion-track/apply",
@@ -14741,6 +15068,11 @@
         "/api/music/export/job/:param",
         "/api/music/preview-render",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/pre-production/bible",
         "/api/pre-production/image",
@@ -14763,6 +15095,7 @@
         "/api/smart-clips/propose",
         "/api/song-replace-section",
         "/api/songs",
+        "/api/sounds/:param",
         "/api/speed-presets",
         "/api/split-screen/apply",
         "/api/stabilize",
@@ -14770,6 +15103,7 @@
         "/api/stock/import",
         "/api/stock/search",
         "/api/store/token",
+        "/api/storefronts/slug/:param",
         "/api/streamer-clips/analyze",
         "/api/streamer-clips/cut",
         "/api/streamer-clips/cut/:param",
@@ -14781,6 +15115,7 @@
         "/api/thumbnail-test/improve",
         "/api/thumbnails",
         "/api/thumbnails/:param",
+        "/api/tracks/:param/:param",
         "/api/transcribe-url",
         "/api/translate-captions",
         "/api/upload-watermark",
@@ -15059,6 +15394,12 @@
           "feature": "Remove Video Background",
           "vb": 500,
           "endpoint": "/api/remove-video-background",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Repurpose — Text Pack",
+          "vb": 200,
+          "endpoint": "/api/repurpose",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -15401,6 +15742,7 @@
         "/api/canvas/styles",
         "/api/caption-styler",
         "/api/caption-styler/:param",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
         "/api/freeze-frame",
         "/api/freeze-mask/job/:param",
@@ -15410,9 +15752,12 @@
         "/api/generate-runway-clip",
         "/api/generate-runway-clip/:param",
         "/api/generate-thumbnail",
+        "/api/global-drop/:param",
+        "/api/global-drop/:param/languages/:param",
         "/api/hub/project",
         "/api/improve-prompt",
         "/api/lip-sync/account-check",
+        "/api/lip-sync/check-inputs",
         "/api/lip-sync/check-provider-job/:param",
         "/api/lip-sync/health",
         "/api/lip-sync/job/:param",
@@ -15427,11 +15772,22 @@
         "/api/lyric-video/align",
         "/api/lyric-video/render",
         "/api/lyric-video/render/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/meme-machine/captions",
         "/api/music/export",
         "/api/music/export/job/:param",
         "/api/music/preview-render",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/pre-production/bible",
         "/api/pre-production/image",
@@ -15452,10 +15808,13 @@
         "/api/slow-motion",
         "/api/smart-clips/propose",
         "/api/songs",
+        "/api/sounds/:param",
         "/api/speed-presets",
         "/api/stabilize",
         "/api/stock/import",
+        "/api/stock/search",
         "/api/store/token",
+        "/api/storefronts/slug/:param",
         "/api/streamer-clips/analyze",
         "/api/streamer-clips/cut",
         "/api/streamer-clips/cut/:param",
@@ -15467,6 +15826,7 @@
         "/api/thumbnail-test/improve",
         "/api/thumbnails",
         "/api/thumbnails/:param",
+        "/api/tracks/:param/:param",
         "/api/transcribe-url",
         "/api/translate-captions",
         "/api/upload-watermark",
@@ -15644,6 +16004,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Repurpose — Text Pack",
+          "vb": 200,
+          "endpoint": "/api/repurpose",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Repurpose — Content Pack",
           "vb": 500,
           "endpoint": "/api/repurpose/analyze",
@@ -15683,6 +16049,12 @@
           "feature": "Stock Media Import",
           "vb": 50,
           "endpoint": "/api/stock/import",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Stock Media Search (free)",
+          "vb": 0,
+          "endpoint": "/api/stock/search",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -15855,6 +16227,7 @@
         "/api/canvas/styles",
         "/api/caption-styler",
         "/api/caption-styler/:param",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
         "/api/export-final-video",
         "/api/export-quality",
@@ -15867,9 +16240,12 @@
         "/api/generate-runway-clip",
         "/api/generate-runway-clip/:param",
         "/api/generate-thumbnail",
+        "/api/global-drop/:param",
+        "/api/global-drop/:param/languages/:param",
         "/api/hub/project",
         "/api/improve-prompt",
         "/api/lip-sync/account-check",
+        "/api/lip-sync/check-inputs",
         "/api/lip-sync/check-provider-job/:param",
         "/api/lip-sync/health",
         "/api/lip-sync/job/:param",
@@ -15884,11 +16260,22 @@
         "/api/lyric-video/align",
         "/api/lyric-video/render",
         "/api/lyric-video/render/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/meme-machine/captions",
         "/api/music/export",
         "/api/music/export/job/:param",
         "/api/music/preview-render",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/pre-production/bible",
         "/api/pre-production/image",
@@ -15909,10 +16296,13 @@
         "/api/slow-motion",
         "/api/smart-clips/propose",
         "/api/songs",
+        "/api/sounds/:param",
         "/api/speed-presets",
         "/api/stabilize",
         "/api/stock/import",
+        "/api/stock/search",
         "/api/store/token",
+        "/api/storefronts/slug/:param",
         "/api/streamer-clips/analyze",
         "/api/streamer-clips/cut",
         "/api/streamer-clips/cut/:param",
@@ -15924,6 +16314,7 @@
         "/api/thumbnail-test/improve",
         "/api/thumbnails",
         "/api/thumbnails/:param",
+        "/api/tracks/:param/:param",
         "/api/transcribe-url",
         "/api/translate-captions",
         "/api/upload-watermark",
@@ -16119,6 +16510,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Repurpose — Text Pack",
+          "vb": 200,
+          "endpoint": "/api/repurpose",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Repurpose — Content Pack",
           "vb": 500,
           "endpoint": "/api/repurpose/analyze",
@@ -16158,6 +16555,12 @@
           "feature": "Stock Media Import",
           "vb": 50,
           "endpoint": "/api/stock/import",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Stock Media Search (free)",
+          "vb": 0,
+          "endpoint": "/api/stock/search",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -16334,6 +16737,7 @@
         "/api/canvas/styles",
         "/api/caption-styler",
         "/api/caption-styler/:param",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
         "/api/export-final-video",
         "/api/export-quality",
@@ -16346,9 +16750,12 @@
         "/api/generate-runway-clip",
         "/api/generate-runway-clip/:param",
         "/api/generate-thumbnail",
+        "/api/global-drop/:param",
+        "/api/global-drop/:param/languages/:param",
         "/api/hub/project",
         "/api/improve-prompt",
         "/api/lip-sync/account-check",
+        "/api/lip-sync/check-inputs",
         "/api/lip-sync/check-provider-job/:param",
         "/api/lip-sync/health",
         "/api/lip-sync/job/:param",
@@ -16363,11 +16770,22 @@
         "/api/lyric-video/align",
         "/api/lyric-video/render",
         "/api/lyric-video/render/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/meme-machine/captions",
         "/api/music/export",
         "/api/music/export/job/:param",
         "/api/music/preview-render",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/pre-production/bible",
         "/api/pre-production/image",
@@ -16388,10 +16806,13 @@
         "/api/slow-motion",
         "/api/smart-clips/propose",
         "/api/songs",
+        "/api/sounds/:param",
         "/api/speed-presets",
         "/api/stabilize",
         "/api/stock/import",
+        "/api/stock/search",
         "/api/store/token",
+        "/api/storefronts/slug/:param",
         "/api/streamer-clips/analyze",
         "/api/streamer-clips/cut",
         "/api/streamer-clips/cut/:param",
@@ -16403,6 +16824,7 @@
         "/api/thumbnail-test/improve",
         "/api/thumbnails",
         "/api/thumbnails/:param",
+        "/api/tracks/:param/:param",
         "/api/transcribe-url",
         "/api/translate-captions",
         "/api/upload-watermark",
@@ -16598,6 +17020,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Repurpose — Text Pack",
+          "vb": 200,
+          "endpoint": "/api/repurpose",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Repurpose — Content Pack",
           "vb": 500,
           "endpoint": "/api/repurpose/analyze",
@@ -16637,6 +17065,12 @@
           "feature": "Stock Media Import",
           "vb": 50,
           "endpoint": "/api/stock/import",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Stock Media Search (free)",
+          "vb": 0,
+          "endpoint": "/api/stock/search",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -16818,6 +17252,7 @@
         "/api/canvas/styles",
         "/api/caption-styler",
         "/api/caption-styler/:param",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
         "/api/export-final-video",
         "/api/export-quality",
@@ -16830,9 +17265,12 @@
         "/api/generate-runway-clip",
         "/api/generate-runway-clip/:param",
         "/api/generate-thumbnail",
+        "/api/global-drop/:param",
+        "/api/global-drop/:param/languages/:param",
         "/api/hub/project",
         "/api/improve-prompt",
         "/api/lip-sync/account-check",
+        "/api/lip-sync/check-inputs",
         "/api/lip-sync/check-provider-job/:param",
         "/api/lip-sync/health",
         "/api/lip-sync/job/:param",
@@ -16847,11 +17285,22 @@
         "/api/lyric-video/align",
         "/api/lyric-video/render",
         "/api/lyric-video/render/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/meme-machine/captions",
         "/api/music/export",
         "/api/music/export/job/:param",
         "/api/music/preview-render",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/pre-production/bible",
         "/api/pre-production/image",
@@ -16872,10 +17321,13 @@
         "/api/slow-motion",
         "/api/smart-clips/propose",
         "/api/songs",
+        "/api/sounds/:param",
         "/api/speed-presets",
         "/api/stabilize",
         "/api/stock/import",
+        "/api/stock/search",
         "/api/store/token",
+        "/api/storefronts/slug/:param",
         "/api/streamer-clips/analyze",
         "/api/streamer-clips/cut",
         "/api/streamer-clips/cut/:param",
@@ -16887,6 +17339,7 @@
         "/api/thumbnail-test/improve",
         "/api/thumbnails",
         "/api/thumbnails/:param",
+        "/api/tracks/:param/:param",
         "/api/transcribe-url",
         "/api/translate-captions",
         "/api/upload-watermark",
@@ -17083,6 +17536,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Repurpose — Text Pack",
+          "vb": 200,
+          "endpoint": "/api/repurpose",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Repurpose — Content Pack",
           "vb": 500,
           "endpoint": "/api/repurpose/analyze",
@@ -17122,6 +17581,12 @@
           "feature": "Stock Media Import",
           "vb": 50,
           "endpoint": "/api/stock/import",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Stock Media Search (free)",
+          "vb": 0,
+          "endpoint": "/api/stock/search",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -17303,6 +17768,7 @@
         "/api/canvas/styles",
         "/api/caption-styler",
         "/api/caption-styler/:param",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
         "/api/export-final-video",
         "/api/export-quality",
@@ -17315,9 +17781,12 @@
         "/api/generate-runway-clip",
         "/api/generate-runway-clip/:param",
         "/api/generate-thumbnail",
+        "/api/global-drop/:param",
+        "/api/global-drop/:param/languages/:param",
         "/api/hub/project",
         "/api/improve-prompt",
         "/api/lip-sync/account-check",
+        "/api/lip-sync/check-inputs",
         "/api/lip-sync/check-provider-job/:param",
         "/api/lip-sync/health",
         "/api/lip-sync/job/:param",
@@ -17332,11 +17801,22 @@
         "/api/lyric-video/align",
         "/api/lyric-video/render",
         "/api/lyric-video/render/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/meme-machine/captions",
         "/api/music/export",
         "/api/music/export/job/:param",
         "/api/music/preview-render",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/pre-production/bible",
         "/api/pre-production/image",
@@ -17357,10 +17837,13 @@
         "/api/slow-motion",
         "/api/smart-clips/propose",
         "/api/songs",
+        "/api/sounds/:param",
         "/api/speed-presets",
         "/api/stabilize",
         "/api/stock/import",
+        "/api/stock/search",
         "/api/store/token",
+        "/api/storefronts/slug/:param",
         "/api/streamer-clips/analyze",
         "/api/streamer-clips/cut",
         "/api/streamer-clips/cut/:param",
@@ -17372,6 +17855,7 @@
         "/api/thumbnail-test/improve",
         "/api/thumbnails",
         "/api/thumbnails/:param",
+        "/api/tracks/:param/:param",
         "/api/transcribe-url",
         "/api/translate-captions",
         "/api/upload-watermark",
@@ -17567,6 +18051,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Repurpose — Text Pack",
+          "vb": 200,
+          "endpoint": "/api/repurpose",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Repurpose — Content Pack",
           "vb": 500,
           "endpoint": "/api/repurpose/analyze",
@@ -17606,6 +18096,12 @@
           "feature": "Stock Media Import",
           "vb": 50,
           "endpoint": "/api/stock/import",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Stock Media Search (free)",
+          "vb": 0,
+          "endpoint": "/api/stock/search",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -17782,6 +18278,7 @@
         "/api/canvas/styles",
         "/api/caption-styler",
         "/api/caption-styler/:param",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
         "/api/export-final-video",
         "/api/export-quality",
@@ -17794,9 +18291,12 @@
         "/api/generate-runway-clip",
         "/api/generate-runway-clip/:param",
         "/api/generate-thumbnail",
+        "/api/global-drop/:param",
+        "/api/global-drop/:param/languages/:param",
         "/api/hub/project",
         "/api/improve-prompt",
         "/api/lip-sync/account-check",
+        "/api/lip-sync/check-inputs",
         "/api/lip-sync/check-provider-job/:param",
         "/api/lip-sync/health",
         "/api/lip-sync/job/:param",
@@ -17811,11 +18311,22 @@
         "/api/lyric-video/align",
         "/api/lyric-video/render",
         "/api/lyric-video/render/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/meme-machine/captions",
         "/api/music/export",
         "/api/music/export/job/:param",
         "/api/music/preview-render",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/pre-production/bible",
         "/api/pre-production/image",
@@ -17836,10 +18347,13 @@
         "/api/slow-motion",
         "/api/smart-clips/propose",
         "/api/songs",
+        "/api/sounds/:param",
         "/api/speed-presets",
         "/api/stabilize",
         "/api/stock/import",
+        "/api/stock/search",
         "/api/store/token",
+        "/api/storefronts/slug/:param",
         "/api/streamer-clips/analyze",
         "/api/streamer-clips/cut",
         "/api/streamer-clips/cut/:param",
@@ -17851,6 +18365,7 @@
         "/api/thumbnail-test/improve",
         "/api/thumbnails",
         "/api/thumbnails/:param",
+        "/api/tracks/:param/:param",
         "/api/transcribe-url",
         "/api/translate-captions",
         "/api/upload-watermark",
@@ -18046,6 +18561,12 @@
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
+          "feature": "Repurpose — Text Pack",
+          "vb": 200,
+          "endpoint": "/api/repurpose",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
           "feature": "Repurpose — Content Pack",
           "vb": 500,
           "endpoint": "/api/repurpose/analyze",
@@ -18085,6 +18606,12 @@
           "feature": "Stock Media Import",
           "vb": 50,
           "endpoint": "/api/stock/import",
+          "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
+        },
+        {
+          "feature": "Stock Media Search (free)",
+          "vb": 0,
+          "endpoint": "/api/stock/search",
           "source": "artifacts/bow-down-visuals/src/lib/credit-costs.ts CREDIT_COSTS"
         },
         {
@@ -18291,12 +18818,30 @@
       "component": "StreamWatchPage",
       "endpoints": [
         "/api/admin/status",
+        "/api/creator-profiles/:param/media",
         "/api/credits/claim-trial",
+        "/api/embed/refcode/:param",
+        "/api/media/:param/:param/:param",
+        "/api/media/:param/:param/comments",
+        "/api/media/:param/:param/comments:param",
+        "/api/media/:param/:param/play",
+        "/api/media/track/:param",
+        "/api/media/video/:param",
         "/api/playlists",
+        "/api/playlists/:param",
+        "/api/playlists/:param/:param",
+        "/api/playlists/:param/buyers",
+        "/api/playlists/:param/items",
+        "/api/playlists/:param/series-assist",
         "/api/playlists/mine",
         "/api/referrals/apply",
         "/api/referrals/me",
-        "/api/store/token"
+        "/api/store/token",
+        "/api/storefronts/slug/:param",
+        "/api/tips/:param/checkout",
+        "/api/tips/:param/tip",
+        "/api/tips/page/:param",
+        "/api/tracks/:param/:param"
       ],
       "prices": [],
       "nextSteps": [],
@@ -18377,6 +18922,7 @@
       "endpoints": [
         "/api/admin/challenges/weekly-launch",
         "/api/admin/status",
+        "/api/challenges/:param/winners",
         "/api/challenges/hall-of-fame",
         "/api/challenges/weekly",
         "/api/credits/claim-trial",
@@ -18407,12 +18953,16 @@
         "/api/bonus/hourly-crate-status",
         "/api/bonus/spin-wheel",
         "/api/bonus/status",
+        "/api/challenges/:param/vote",
+        "/api/creator-profiles/:param/court",
         "/api/creator-profiles/me/court",
+        "/api/creator-profiles/me/court-candidates:param",
         "/api/credits/claim-trial",
         "/api/discovery/play",
         "/api/discovery/radio",
         "/api/discovery/radio/prefs",
         "/api/live-streams/status",
+        "/api/party/rooms/:param",
         "/api/projects",
         "/api/referrals/apply",
         "/api/retention/leaderboard",
@@ -18426,6 +18976,7 @@
         "/api/retention/streak",
         "/api/sound-prefs",
         "/api/world/creator-rooms",
+        "/api/world/creator-rooms/:param",
         "/api/world/directory",
         "/api/world/events",
         "/api/world/locks",
@@ -18433,18 +18984,21 @@
         "/api/world/locks/door/unlock",
         "/api/world/locks/person/lock",
         "/api/world/locks/person/unlock",
+        "/api/world/room-invites/:param/accept",
+        "/api/world/room-invites/:param/decline",
         "/api/world/room-invites/candidates",
         "/api/world/room-invites/mine",
         "/api/world/screen",
         "/api/world/screen-catalog",
+        "/api/world/shoutout-offer/:param",
         "/api/world/tutorial",
         "/api/world/tutorial/claim",
         "/api/world/voice-config"
       ],
       "prices": [],
-      "nextSteps": [],
       "description": "Step into the King's Plaza, the palace's front square. Six districts stand open around it: Stage Grounds, Listening Gardens, Creation Row, The Ateliers, The Boardwalk and Creator Heights. Inside, palace desks mirror the site's Create, Brand, Promote and Money features.",
-      "descriptionSource": "artifacts/bow-down-visuals/src/pages/world.tsx usePageTitle meta description"
+      "descriptionSource": "artifacts/bow-down-visuals/src/locales/en.json \"wave9.worldPage.pageDescription\" (page's own string)",
+      "nextSteps": []
     },
     {
       "id": "world-locks",
@@ -19108,14 +19662,13 @@
       {
         "file": "artifacts/api-server/src/routes/admin.ts",
         "endpoints": 22,
-        "visible": 16,
+        "visible": 17,
         "unseen": [
           "/api/admin/remove-duplicate-shark",
           "/api/admin/reports/:id/actions",
           "/api/admin/users/:id/ban",
           "/api/admin/users/:id/moderation",
-          "/api/admin/users/:id/unban",
-          "/api/admin/users/lookup"
+          "/api/admin/users/:id/unban"
         ]
       },
       {
@@ -19136,10 +19689,9 @@
       {
         "file": "artifacts/api-server/src/routes/albums.ts",
         "endpoints": 4,
-        "visible": 2,
+        "visible": 3,
         "unseen": [
-          "/api/album-publish/:id",
-          "/api/albums/public/:slug"
+          "/api/album-publish/:id"
         ]
       },
       {
@@ -19211,11 +19763,8 @@
       {
         "file": "artifacts/api-server/src/routes/bio-pages.ts",
         "endpoints": 8,
-        "visible": 6,
-        "unseen": [
-          "/api/bio-pages/public/:slug",
-          "/api/bio-pages/public/:slug/click"
-        ]
+        "visible": 8,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/bonus.ts",
@@ -19267,18 +19816,10 @@
       {
         "file": "artifacts/api-server/src/routes/challenge-engine.ts",
         "endpoints": 16,
-        "visible": 6,
+        "visible": 14,
         "unseen": [
-          "/api/admin/challenges/:slug/judge",
-          "/api/admin/challenges/:slug/lifecycle",
-          "/api/admin/challenges/:slug/prizes",
           "/api/challenges",
-          "/api/challenges/:slug",
-          "/api/challenges/:slug/enter",
-          "/api/challenges/:slug/prizes",
-          "/api/challenges/:slug/vote",
-          "/api/challenges/:slug/winners",
-          "/api/challenges/wins/:slug"
+          "/api/challenges/:slug/prizes"
         ]
       },
       {
@@ -19406,11 +19947,8 @@
       {
         "file": "artifacts/api-server/src/routes/community.ts",
         "endpoints": 34,
-        "visible": 32,
-        "unseen": [
-          "/api/dm/:id/draft",
-          "/api/profiles/resolve"
-        ]
+        "visible": 34,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/contact.ts",
@@ -19427,15 +19965,10 @@
       {
         "file": "artifacts/api-server/src/routes/content-plans.ts",
         "endpoints": 2,
-        "visible": 0,
+        "visible": 1,
         "unseen": [
-          "/api/content-plans/p/:slug",
           "/api/content-plans/publish"
-        ],
-        "classification": {
-          "surface": "creator-tools",
-          "reason": "Content-plan share rail (publish + token read) — Content Intelligence's public share link is the surface; no page feature of its own."
-        }
+        ]
       },
       {
         "file": "artifacts/api-server/src/routes/courses.ts",
@@ -19470,30 +20003,15 @@
       {
         "file": "artifacts/api-server/src/routes/creator-platform.ts",
         "endpoints": 30,
-        "visible": 5,
+        "visible": 20,
         "unseen": [
-          "/api/creator-profiles/:id/comments",
-          "/api/creator-profiles/:id/follow",
-          "/api/creator-profiles/:id/unfollow",
-          "/api/creator-profiles/:slug",
-          "/api/creator-profiles/:slug/achievements",
-          "/api/creator-profiles/:slug/media",
-          "/api/creator-profiles/check-slug",
-          "/api/media/:kind/:id/comments",
           "/api/media/:kind/:id/like",
-          "/api/media/:kind/:id/play",
           "/api/media/:kind/:id/unlike",
-          "/api/media/track/:id",
           "/api/media/track/:id/stems",
           "/api/media/track/:id/stems/playback",
-          "/api/media/video/:id",
           "/api/notifications",
           "/api/notifications/:id/read",
-          "/api/playlists/:id",
-          "/api/playlists/:id/buyers",
           "/api/playlists/:id/follow",
-          "/api/playlists/:id/items",
-          "/api/playlists/:id/series-assist",
           "/api/playlists/:id/unfollow",
           "/api/tracks/:id/repost",
           "/api/tracks/:id/unrepost"
@@ -19563,12 +20081,10 @@
       {
         "file": "artifacts/api-server/src/routes/discovery.ts",
         "endpoints": 26,
-        "visible": 13,
+        "visible": 16,
         "unseen": [
           "/api/discovery/charts/tracks",
           "/api/discovery/charts/videos",
-          "/api/discovery/following",
-          "/api/discovery/genre/:genre",
           "/api/discovery/genres",
           "/api/discovery/likes",
           "/api/discovery/new-this-week",
@@ -19576,24 +20092,19 @@
           "/api/discovery/notifications/read",
           "/api/discovery/notify",
           "/api/discovery/related/creators/:slug",
-          "/api/discovery/related/track/:id",
-          "/api/discovery/reposts"
+          "/api/discovery/related/track/:id"
         ]
       },
       {
         "file": "artifacts/api-server/src/routes/distribution-legacy.ts",
         "endpoints": 29,
-        "visible": 20,
+        "visible": 24,
         "unseen": [
           "/api/distribution/change-requests/:id",
-          "/api/distribution/presave/:slug/account-presave",
           "/api/distribution/splits/statements",
-          "/api/distribution/spotify/auth-url",
           "/api/distribution/spotify/callback",
           "/api/distribution/spotify/status",
-          "/api/distribution/toolost/callback",
-          "/api/promote/unlock-gates/:slug/record-share",
-          "/api/promote/unlock-gates/:slug/unlock"
+          "/api/distribution/toolost/callback"
         ]
       },
       {
@@ -19609,12 +20120,8 @@
       {
         "file": "artifacts/api-server/src/routes/domains.ts",
         "endpoints": 5,
-        "visible": 2,
-        "unseen": [
-          "/api/domains/:id",
-          "/api/domains/:id/verify",
-          "/api/domains/resolve"
-        ]
+        "visible": 5,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/drafts.ts",
@@ -19651,14 +20158,13 @@
       {
         "file": "artifacts/api-server/src/routes/embed.ts",
         "endpoints": 11,
-        "visible": 1,
+        "visible": 2,
         "unseen": [
           "/api/embed/latest/:slug",
           "/api/embed/live/:slug",
           "/api/embed/playlist/:id",
           "/api/embed/product/:id",
           "/api/embed/profile/:slug",
-          "/api/embed/refcode/:slug",
           "/api/embed/tips/:handle",
           "/api/embed/track/:id",
           "/api/embed/video/:id",
@@ -19697,19 +20203,15 @@
       {
         "file": "artifacts/api-server/src/routes/fan-art.ts",
         "endpoints": 4,
-        "visible": 2,
-        "unseen": [
-          "/api/creator-profiles/:slug/fan-art",
-          "/api/creator-profiles/me/fan-art/:pieceId"
-        ]
+        "visible": 4,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/feature-verse.ts",
         "endpoints": 13,
-        "visible": 0,
+        "visible": 1,
         "unseen": [
           "/api/feature-verse/listings",
-          "/api/feature-verse/listings/by-creator/:userId",
           "/api/feature-verse/listings/mine",
           "/api/feature-verse/orders",
           "/api/feature-verse/orders/:id",
@@ -19721,11 +20223,7 @@
           "/api/feature-verse/orders/:id/refund",
           "/api/feature-verse/orders/:id/sign",
           "/api/feature-verse/orders/:id/terms"
-        ],
-        "classification": {
-          "surface": "store",
-          "reason": "Feature Verse marketplace rails (listings / orders / confirm / deliver) — buying and selling a featured verse, behind the marketplace surfaces; no page of its own."
-        }
+        ]
       },
       {
         "file": "artifacts/api-server/src/routes/first100.ts",
@@ -20239,14 +20737,8 @@
       {
         "file": "artifacts/api-server/src/routes/generate/distribution.ts",
         "endpoints": 21,
-        "visible": 14,
+        "visible": 20,
         "unseen": [
-          "/api/distribution/presave/:slug",
-          "/api/distribution/presave/:slug/click",
-          "/api/distribution/presave/:slug/follow",
-          "/api/distribution/presave/:slug/share",
-          "/api/distribution/presave/:slug/view",
-          "/api/distribution/splits/:slug",
           "/api/distribution/webhooks/toolost"
         ]
       },
@@ -20259,10 +20751,8 @@
       {
         "file": "artifacts/api-server/src/routes/generate/email-list.ts",
         "endpoints": 20,
-        "visible": 13,
+        "visible": 15,
         "unseen": [
-          "/api/email-list/join/:handle",
-          "/api/email-list/lists/:id/automations",
           "/api/email-list/lists/:id/campaigns/:campaignId/queue",
           "/api/email-list/lists/:id/campaigns/:campaignId/send",
           "/api/email-list/lists/:id/segments/:segId/members",
@@ -20476,10 +20966,8 @@
       {
         "file": "artifacts/api-server/src/routes/generate/label-pitch.ts",
         "endpoints": 4,
-        "visible": 3,
-        "unseen": [
-          "/api/label-pitch/labels"
-        ]
+        "visible": 4,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/generate/link-to-hit.ts",
@@ -20674,10 +21162,9 @@
       {
         "file": "artifacts/api-server/src/routes/generate/photo-editor.ts",
         "endpoints": 5,
-        "visible": 3,
+        "visible": 4,
         "unseen": [
-          "/api/photo-presets/:id",
-          "/api/photo-presets/public/:slug"
+          "/api/photo-presets/:id"
         ]
       },
       {
@@ -20689,10 +21176,8 @@
       {
         "file": "artifacts/api-server/src/routes/generate/playlist-pitch.ts",
         "endpoints": 8,
-        "visible": 7,
-        "unseen": [
-          "/api/playlist-pitch/curators"
-        ]
+        "visible": 8,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/generate/podcast-dialogue.ts",
@@ -20740,10 +21225,8 @@
       {
         "file": "artifacts/api-server/src/routes/generate/press-kit.ts",
         "endpoints": 5,
-        "visible": 4,
-        "unseen": [
-          "/api/press-kit/public/:handle"
-        ]
+        "visible": 5,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/generate/press-release.ts",
@@ -20947,13 +21430,10 @@
       {
         "file": "artifacts/api-server/src/routes/generate/shops.ts",
         "endpoints": 25,
-        "visible": 20,
+        "visible": 23,
         "unseen": [
-          "/api/shops/:id/discounts/validate",
           "/api/shops/handle/:handle",
-          "/api/storefronts",
-          "/api/storefronts/checkout/status",
-          "/api/storefronts/slug/:slug"
+          "/api/storefronts/checkout/status"
         ]
       },
       {
@@ -21087,10 +21567,8 @@
       {
         "file": "artifacts/api-server/src/routes/generate/sound-finder.ts",
         "endpoints": 2,
-        "visible": 1,
-        "unseen": [
-          "/api/sound-finder/trending"
-        ]
+        "visible": 2,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/generate/speed-presets.ts",
@@ -21116,10 +21594,8 @@
       {
         "file": "artifacts/api-server/src/routes/generate/sponsors.ts",
         "endpoints": 21,
-        "visible": 20,
-        "unseen": [
-          "/api/sponsors/creator/:slug"
-        ]
+        "visible": 21,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/generate/sponsorship-outreach.ts",
@@ -21191,10 +21667,8 @@
       {
         "file": "artifacts/api-server/src/routes/generate/sync-pitch.ts",
         "endpoints": 9,
-        "visible": 8,
-        "unseen": [
-          "/api/sync-pitch/public/:token"
-        ]
+        "visible": 9,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/generate/testimonial.ts",
@@ -21295,12 +21769,8 @@
       {
         "file": "artifacts/api-server/src/routes/generate/tip-jar.ts",
         "endpoints": 8,
-        "visible": 5,
-        "unseen": [
-          "/api/tips/:handle/checkout",
-          "/api/tips/:handle/tip",
-          "/api/tips/jar/:handle"
-        ]
+        "visible": 8,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/generate/title-studio.ts",
@@ -21648,10 +22118,8 @@
       {
         "file": "artifacts/api-server/src/routes/group-profiles.ts",
         "endpoints": 3,
-        "visible": 2,
-        "unseen": [
-          "/api/group-profiles/:slug"
-        ]
+        "visible": 3,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/health.ts",
@@ -21708,10 +22176,9 @@
       {
         "file": "artifacts/api-server/src/routes/lip-sync.ts",
         "endpoints": 13,
-        "visible": 10,
+        "visible": 11,
         "unseen": [
           "/api/lip-sync-tests/:testId/download",
-          "/api/lip-sync/check-inputs",
           "/api/lip-sync/run/:runId"
         ]
       },
@@ -21777,10 +22244,8 @@
       {
         "file": "artifacts/api-server/src/routes/live-guests.ts",
         "endpoints": 13,
-        "visible": 12,
-        "unseen": [
-          "/api/live-guest-invites/:token/join"
-        ]
+        "visible": 13,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/live-highlights.ts",
@@ -21843,14 +22308,13 @@
       {
         "file": "artifacts/api-server/src/routes/live-streams.ts",
         "endpoints": 17,
-        "visible": 11,
+        "visible": 12,
         "unseen": [
           "/api/live-streams",
           "/api/live-streams/:id/class-roster",
           "/api/live-streams/:id/hls/:file",
           "/api/live-streams/:id/ingest/segment",
-          "/api/live-streams/:id/shop",
-          "/api/live-streams/profile/:slug"
+          "/api/live-streams/:id/shop"
         ]
       },
       {
@@ -21936,10 +22400,8 @@
       {
         "file": "artifacts/api-server/src/routes/membership-gifts.ts",
         "endpoints": 4,
-        "visible": 3,
-        "unseen": [
-          "/api/membership-gifts/recipient"
-        ]
+        "visible": 4,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/mic-band.ts",
@@ -21990,15 +22452,10 @@
       {
         "file": "artifacts/api-server/src/routes/now-playing.ts",
         "endpoints": 2,
-        "visible": 0,
+        "visible": 1,
         "unseen": [
-          "/api/live/:id/now-playing",
-          "/api/overlay/now-playing"
-        ],
-        "classification": {
-          "surface": "live",
-          "reason": "Now-playing rails (report / clear / token read) — the Go Live studio reports the track on its program and the /overlay/now-playing browser source reads it by overlay token (the C2 overlay family's feed); the calls ride the studio and overlay surfaces past the scan's one hop, so no feature entry carries these endpoints."
-        }
+          "/api/live/:id/now-playing"
+        ]
       },
       {
         "file": "artifacts/api-server/src/routes/open-verse.ts",
@@ -22009,10 +22466,8 @@
       {
         "file": "artifacts/api-server/src/routes/party.ts",
         "endpoints": 4,
-        "visible": 3,
-        "unseen": [
-          "/api/party/rooms/:code"
-        ]
+        "visible": 4,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/performance-bookings.ts",
@@ -22064,11 +22519,8 @@
       {
         "file": "artifacts/api-server/src/routes/player-upgrades.ts",
         "endpoints": 14,
-        "visible": 7,
+        "visible": 10,
         "unseen": [
-          "/api/showcase/:slug/auto-chapters",
-          "/api/showcase/:slug/duel-click",
-          "/api/showcase/:slug/duel-cover",
           "/api/showcase/duels/running",
           "/api/songs/:songId/karaoke",
           "/api/songs/:songId/karaoke-settings",
@@ -22107,11 +22559,10 @@
       {
         "file": "artifacts/api-server/src/routes/priority-dms.ts",
         "endpoints": 6,
-        "visible": 3,
+        "visible": 4,
         "unseen": [
           "/api/priority-dms/mine",
-          "/api/priority-dms/settle",
-          "/api/priority-dms/status"
+          "/api/priority-dms/settle"
         ]
       },
       {
@@ -22119,16 +22570,14 @@
         "endpoints": 5,
         "visible": 4,
         "unseen": [
-          "/api/product-offers/for-item"
+          "/api/product-offers/mine"
         ]
       },
       {
         "file": "artifacts/api-server/src/routes/product-reviews.ts",
         "endpoints": 8,
-        "visible": 4,
+        "visible": 6,
         "unseen": [
-          "/api/product-reviews/:id",
-          "/api/product-reviews/eligibility",
           "/api/product-reviews/seller",
           "/api/product-reviews/summary"
         ]
@@ -22142,15 +22591,8 @@
       {
         "file": "artifacts/api-server/src/routes/profile-website.ts",
         "endpoints": 16,
-        "visible": 10,
-        "unseen": [
-          "/api/collections/:slug",
-          "/api/creator-profiles/:slug/game-stats",
-          "/api/creator-profiles/:slug/layout",
-          "/api/creator-profiles/:slug/party-tables",
-          "/api/creator-profiles/:slug/spotlight",
-          "/api/creator-profiles/:slug/store-catalog"
-        ]
+        "visible": 16,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/projects.ts",
@@ -22161,16 +22603,11 @@
       {
         "file": "artifacts/api-server/src/routes/provenance.ts",
         "endpoints": 3,
-        "visible": 0,
+        "visible": 1,
         "unseen": [
-          "/api/provenance/:kind/:id",
           "/api/provenance/:kind/:id/certificate",
           "/api/provenance/:kind/:id/licence"
-        ],
-        "classification": {
-          "surface": "plumbing",
-          "reason": "Content provenance certificate/licence verification rails read off generation records; no page of its own."
-        }
+        ]
       },
       {
         "file": "artifacts/api-server/src/routes/proxy-editing.ts",
@@ -22256,19 +22693,15 @@
       {
         "file": "artifacts/api-server/src/routes/r2-upload.ts",
         "endpoints": 9,
-        "visible": 7,
-        "unseen": [
-          "/api/r2/list",
-          "/api/r2/multipart/parts"
-        ]
+        "visible": 9,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/reach.ts",
         "endpoints": 25,
-        "visible": 23,
+        "visible": 24,
         "unseen": [
-          "/api/reach/broadcast/by-profile/:profileId",
-          "/api/reach/destinations/:platform"
+          "/api/reach/broadcast/by-profile/:profileId"
         ]
       },
       {
@@ -22332,19 +22765,14 @@
       {
         "file": "artifacts/api-server/src/routes/review-links.ts",
         "endpoints": 7,
-        "visible": 4,
-        "unseen": [
-          "/api/review-links/:token/comments",
-          "/api/review-links/:token/manage",
-          "/api/review-links/:token/unlock"
-        ]
+        "visible": 7,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/royal-court.ts",
         "endpoints": 3,
-        "visible": 1,
+        "visible": 2,
         "unseen": [
-          "/api/creator-profiles/:slug/court",
           "/api/creator-profiles/me/court-candidates"
         ]
       },
@@ -22359,10 +22787,8 @@
       {
         "file": "artifacts/api-server/src/routes/scenes.ts",
         "endpoints": 2,
-        "visible": 1,
-        "unseen": [
-          "/api/discovery/scenes/:slug"
-        ]
+        "visible": 2,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/scheduler.ts",
@@ -22405,14 +22831,9 @@
       {
         "file": "artifacts/api-server/src/routes/shorts.ts",
         "endpoints": 13,
-        "visible": 5,
+        "visible": 10,
         "unseen": [
-          "/api/hashtag/:tag",
-          "/api/shorts/:id",
-          "/api/sounds/:id",
           "/api/videos/:id/duet",
-          "/api/videos/:id/duets",
-          "/api/videos/:id/king-feature",
           "/api/videos/:id/stitch",
           "/api/videos/:id/stitches"
         ]
@@ -22420,12 +22841,9 @@
       {
         "file": "artifacts/api-server/src/routes/showcase.ts",
         "endpoints": 6,
-        "visible": 2,
+        "visible": 5,
         "unseen": [
-          "/api/showcase",
-          "/api/showcase/:id",
-          "/api/showcase/:slug",
-          "/api/showcase/:slug/like"
+          "/api/showcase"
         ]
       },
       {
@@ -22510,12 +22928,11 @@
       {
         "file": "artifacts/api-server/src/routes/store.ts",
         "endpoints": 20,
-        "visible": 16,
+        "visible": 17,
         "unseen": [
           "/api/store/download/:token",
           "/api/store/licenses/:keyId/reissue",
-          "/api/store/licenses/:keyId/revoke",
-          "/api/store/price-guide"
+          "/api/store/licenses/:keyId/revoke"
         ]
       },
       {
@@ -22562,10 +22979,8 @@
       {
         "file": "artifacts/api-server/src/routes/stream-overlays.ts",
         "endpoints": 4,
-        "visible": 3,
-        "unseen": [
-          "/api/overlay/state"
-        ]
+        "visible": 4,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/stripe-connect.ts",
@@ -22625,15 +23040,10 @@
       {
         "file": "artifacts/api-server/src/routes/the-crowns.ts",
         "endpoints": 2,
-        "visible": 0,
+        "visible": 1,
         "unseen": [
-          "/api/crowns",
-          "/api/crowns/worn/:userId"
-        ],
-        "classification": {
-          "surface": "world",
-          "reason": "The Crowns rails (list + worn) — crown state read across profiles and the World; no page of its own."
-        }
+          "/api/crowns"
+        ]
       },
       {
         "file": "artifacts/api-server/src/routes/theme-kit.ts",
@@ -22682,9 +23092,8 @@
       {
         "file": "artifacts/api-server/src/routes/trust.ts",
         "endpoints": 26,
-        "visible": 19,
+        "visible": 20,
         "unseen": [
-          "/api/analytics/videos/:videoId/retention",
           "/api/catalog-export/:id",
           "/api/content-id/fingerprints",
           "/api/content-id/scan",
@@ -22721,9 +23130,8 @@
       {
         "file": "artifacts/api-server/src/routes/upg-fans.ts",
         "endpoints": 8,
-        "visible": 5,
+        "visible": 6,
         "unseen": [
-          "/api/collab-match/:id/mark",
           "/api/f/:code",
           "/api/fan-links/attribute-signup"
         ]
@@ -22757,9 +23165,8 @@
       {
         "file": "artifacts/api-server/src/routes/waitlist.ts",
         "endpoints": 3,
-        "visible": 1,
+        "visible": 2,
         "unseen": [
-          "/api/waitlist/invite/:code",
           "/api/waitlist/status"
         ]
       },
@@ -22780,10 +23187,8 @@
       {
         "file": "artifacts/api-server/src/routes/wave8-calendar.ts",
         "endpoints": 3,
-        "visible": 2,
-        "unseen": [
-          "/api/wave8/calendar/slots"
-        ]
+        "visible": 3,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/wave8-caption-styler.ts",
@@ -22882,10 +23287,8 @@
       {
         "file": "artifacts/api-server/src/routes/wishlists.ts",
         "endpoints": 3,
-        "visible": 2,
-        "unseen": [
-          "/api/wishlists/check"
-        ]
+        "visible": 3,
+        "unseen": []
       },
       {
         "file": "artifacts/api-server/src/routes/world-contests.ts",
@@ -22961,16 +23364,12 @@
       {
         "file": "artifacts/api-server/src/routes/world.ts",
         "endpoints": 20,
-        "visible": 12,
+        "visible": 16,
         "unseen": [
-          "/api/world/creator-rooms/:slug",
           "/api/world/creator-rooms/:slug/dressing",
           "/api/world/creator-rooms/:slug/invites",
           "/api/world/jukebox-catalog",
-          "/api/world/my-music",
-          "/api/world/room-invites/:id/accept",
-          "/api/world/room-invites/:id/decline",
-          "/api/world/shoutout-offer/:slug"
+          "/api/world/my-music"
         ]
       }
     ]

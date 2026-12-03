@@ -455,16 +455,13 @@ describe("operator knowledge — price carriage (no invisible registry prices)",
       "/api/pre-production/pack",
     ].map((key) => [key, "Stack-50 Wave 4 A4-17: charging rail with no FE screen caller — registry row is the price record; no feature exists to carry it"] as [string, string]),
     /* Stack-50 Wave 5 registration (A5-10): the bare POST /api/repurpose
-       text-pack rail was registered at its pinned 200 VB server constant
-       (credit-costs-rail-truth pin). The Repurpose screen calls only its
-       /analyze, /reroll and /reroll-thumbnail siblings (census-verified
-       in src/pages/repurpose.tsx) — the bare rail has no FE screen
-       caller, same as the A-23 backfill. Added by the Wave 5
-       certification lane when the joined-tree API suite caught the
-       registry row with no allowlist entry. */
-    ...[
-      "/api/repurpose",
-    ].map((key) => [key, "Stack-50 Wave 5 A5-10: charging rail with no FE screen caller — registry row is the price record; no feature exists to carry it"] as [string, string]),
+       text-pack rail stood here from its registration at the pinned
+       200 VB server constant until the S1000-R5 C01 operator-KB
+       regeneration, whose corrected template-span scan now has seven
+       features carrying the bare rail at its registry price — it
+       graduated off this allowlist (the exact-equality pin below is
+       what proves the graduation), same as /api/branding-shop/design
+       under A4-16 above. */
     /* Stack-50 Wave 9 registration (W9-A04): POST /api/intro-outro
        (ffmpeg rail, INTRO_OUTRO_COST 350) was registered at its pinned
        server constant. The Wave-9 census verified NO FE screen caller
@@ -1183,14 +1180,19 @@ describe("operator knowledge — Stack-26 open-world corrections", () => {
     return Number(m![1]);
   }
 
-  /* The description is the page's designated meta (deepening source:
-     usePageTitle's second argument), re-derived from world.tsx itself
-     so the base and the page can never drift apart silently again.
-     Wave 9 keyed the call — usePageTitle(t("wave9.worldPage.pageTitle"),
+  /* The description is the page's designated meta (usePageTitle's
+     second argument), re-derived from world.tsx itself so the base
+     and the page can never drift apart silently again. Wave 9 keyed
+     the call — usePageTitle(t("wave9.worldPage.pageTitle"),
      t("wave9.worldPage.pageDescription")) — so resolve the description
-     key through en.json, exactly as the generator's
-     descriptionFromPageTitle does. A plain literal still matches the
-     old shape. */
+     key through en.json, exactly as the generator does. A plain
+     literal still matches the old shape. Provenance: the entry used
+     to land through the deepening pass ("world.tsx usePageTitle meta
+     description"); since the S1000-R5 C01 regeneration the primary
+     page-text pass resolves the page's own t() key first, so the
+     source names the en.json key — the description TEXT is
+     byte-identical either way, and the equality pin below is the
+     assertion that carries the weight. */
   it("the World description is the page's own plaza meta — arrival is the plaza, not the hall", () => {
     const page = read(path.join(FE_SRC, "pages", "world.tsx"));
     const literal = page.match(/usePageTitle\(\s*"[^"]*",\s*"([^"]+)"\)/)?.[1];
@@ -1202,7 +1204,7 @@ describe("operator knowledge — Stack-26 open-world corrections", () => {
     }
     expect(meta).toBeTruthy();
     const f = worldEntry();
-    expect(f.descriptionSource).toContain("world.tsx usePageTitle meta description");
+    expect(f.descriptionSource).toContain("wave9.worldPage.pageDescription");
     expect(f.description).toBe(meta);
     expect(f.description).toContain("King's Plaza");
     expect(f.description).not.toContain("Step into the King's Hall");
