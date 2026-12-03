@@ -427,7 +427,7 @@ export default function CarouselMaker() {
                 <Label className="text-xs font-bold uppercase tracking-wider text-white/50">
                   <Type className="h-3 w-3 inline mr-1" />{t("carouselMaker.titleLabel")}
                 </Label>
-                <Input
+                <Input aria-label={t("carouselMaker.titlePlaceholder")}
                   value={activeSlide?.title ?? ""}
                   onChange={(e) => updateSlide(activeIdx, { title: e.target.value })}
                   placeholder={t("carouselMaker.titlePlaceholder")}
@@ -438,7 +438,7 @@ export default function CarouselMaker() {
 
               <div className="space-y-2">
                 <Label className="text-xs font-bold uppercase tracking-wider text-white/50">{t("carouselMaker.bodyLabel")}</Label>
-                <Textarea
+                <Textarea aria-label={t("carouselMaker.bodyPlaceholder")}
                   value={activeSlide?.body ?? ""}
                   onChange={(e) => updateSlide(activeIdx, { body: e.target.value })}
                   placeholder={t("carouselMaker.bodyPlaceholder")}
@@ -489,7 +489,7 @@ export default function CarouselMaker() {
                 <h3 className="text-sm font-bold">{t("carouselMaker.brandTitle")}</h3>
                 <div className="space-y-2">
                   <Label className="text-xs text-white/50">{t("carouselMaker.brandColorsLabel")}</Label>
-                  <Input
+                  <Input aria-label={t("carouselMaker.brandColorsLabel")}
                     value={brandColors}
                     onChange={(e) => setBrandColors(e.target.value)}
                     placeholder={activeArtist?.brand_colors || t("carouselMaker.brandColorsPlaceholder")}

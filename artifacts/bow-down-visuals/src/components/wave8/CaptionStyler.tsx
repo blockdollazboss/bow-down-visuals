@@ -203,7 +203,7 @@ export function CaptionStyler({ initialTranscript = "" }: { initialTranscript?: 
       <div className="mt-5 space-y-4">
         <div>
           <Label className="text-white/70 text-sm font-semibold">{t("wave8.captionStyler.transcriptLabel")}</Label>
-          <Textarea
+          <Textarea aria-label={t("wave8.captionStyler.transcriptPlaceholder")}
             value={transcript}
             onChange={(e) => setTranscript(e.target.value)}
             rows={4}

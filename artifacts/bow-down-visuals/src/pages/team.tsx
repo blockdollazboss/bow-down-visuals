@@ -362,7 +362,7 @@ export default function TeamPage() {
             {t("team.createTeamHint")}
           </p>
           <div className="flex gap-2">
-            <Input
+            <Input aria-label="Team name — e.g. Blockdollaz Media"
               value={newTeamName}
               onChange={(e) => setNewTeamName(e.target.value)}
               placeholder="Team name — e.g. Blockdollaz Media"
@@ -389,7 +389,7 @@ export default function TeamPage() {
               </div>
               {(activeTeam.myRole === "owner" || activeTeam.myRole === "admin") && (
                 <div className="flex gap-2 items-center">
-                  <Input
+                  <Input aria-label={t("team.fundPlaceholder")}
                     type="number"
                     min={1}
                     value={fundAmount}
@@ -431,7 +431,7 @@ export default function TeamPage() {
                 <UserPlus className="h-4 w-4 text-[#C9A84C]" /> {t("team.inviteTitle")}
               </h2>
               <div className="flex gap-2 flex-wrap">
-                <Input
+                <Input aria-label={t("team.inviteEmailPlaceholder")}
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder={t("team.inviteEmailPlaceholder")}

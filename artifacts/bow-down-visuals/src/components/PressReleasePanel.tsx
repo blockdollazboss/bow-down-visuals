@@ -345,7 +345,7 @@ export default function PressReleasePanel({
         <label htmlFor="press-release-fact-0" className="text-xs font-medium text-white/60 mb-2 block">{p("form.keyFacts")}</label>
         {keyFacts.map((f, i) => (
           <div key={i} className="flex gap-2 mb-2">
-            <Input id={`press-release-fact-${i}`} value={f} onChange={(e) => setKeyFacts((l) => l.map((x, j) => (j === i ? e.target.value : x)))}
+            <Input aria-label={p("placeholders.fact")} id={`press-release-fact-${i}`} value={f} onChange={(e) => setKeyFacts((l) => l.map((x, j) => (j === i ? e.target.value : x)))}
                    placeholder={p("placeholders.fact")} className={inputCls} />
             <Button size="sm" variant="ghost" aria-label="Remove fact" onClick={() => setKeyFacts((l) => l.filter((_, j) => j !== i))}
                     className="text-white/50 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>

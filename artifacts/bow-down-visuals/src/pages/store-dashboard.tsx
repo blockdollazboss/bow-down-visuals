@@ -1339,7 +1339,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
               <p className="mt-1 text-[11px] text-white/50">{t("myShop.preorderHelp")}</p>
               {form.isPreorder && (
                 <div className="mt-3">
-                  <label htmlFor={t("storeDashboard.storePreorderRelease")} className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
+                  <label htmlFor="store-preorder-release" className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
                   <input
                     id="store-preorder-release"
                     type="datetime-local"
@@ -1381,7 +1381,7 @@ function ProductsTab({ slug, onChanged }: { slug: string; onChanged: () => void 
                     <span className="text-sm font-bold text-white">{t("myShop.preorderProofToggle")}</span>
                   </label>
                   <div>
-                    <label htmlFor={t("storeDashboard.storePreorderReleasePhysical")} className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
+                    <label htmlFor="store-preorder-release-physical" className="text-xs font-semibold text-white/50">{t("myShop.preorderReleaseLabel")}</label>
                     <input
                       id="store-preorder-release-physical"
                       type="datetime-local"

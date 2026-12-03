@@ -248,7 +248,7 @@ export function ProducerTagMaker() {
 
         <div>
           <Label className="text-white/70 text-sm mb-2 block">{t("producerTag.textLabel")}</Label>
-          <Input
+          <Input aria-label={t("producerTag.textPlaceholder")}
             value={text}
             onChange={(e) => setText(e.target.value.slice(0, 120))}
             placeholder={t("producerTag.textPlaceholder")}

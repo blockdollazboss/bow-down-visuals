@@ -403,19 +403,19 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
           </div>
           <div>
             <Label>{t("books.title")}</Label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("books.myAmazingBook")} className="mt-1 bg-white/5 border-white/10" />
+            <Input aria-label={t("books.myAmazingBook")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("books.myAmazingBook")} className="mt-1 bg-white/5 border-white/10" />
           </div>
           <div>
             <Label>{t("books.authorName")}</Label>
-            <Input value={authorName} onChange={(e) => setAuthorName(e.target.value)} placeholder={t("books.penNameOrRealName")} className="mt-1 bg-white/5 border-white/10" />
+            <Input aria-label={t("books.penNameOrRealName")} value={authorName} onChange={(e) => setAuthorName(e.target.value)} placeholder={t("books.penNameOrRealName")} className="mt-1 bg-white/5 border-white/10" />
           </div>
           <div>
             <Label>{t("books.genre")}</Label>
-            <Input value={genre} onChange={(e) => setGenre(e.target.value)} placeholder={t("books.memoirBusinessFictionSelfHelp")} className="mt-1 bg-white/5 border-white/10" />
+            <Input aria-label={t("books.memoirBusinessFictionSelfHelp")} value={genre} onChange={(e) => setGenre(e.target.value)} placeholder={t("books.memoirBusinessFictionSelfHelp")} className="mt-1 bg-white/5 border-white/10" />
           </div>
           <div>
             <Label>{t("books.whatIsThisBookAbout")}</Label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("books.sentenceOrTwoAIUses")} rows={3} className="mt-1 bg-white/5 border-white/10" />
+            <Textarea aria-label={t("books.sentenceOrTwoAIUses")} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("books.sentenceOrTwoAIUses")} rows={3} className="mt-1 bg-white/5 border-white/10" />
           </div>
           <Button onClick={create} disabled={saving} className="w-full bg-[#C9A84C] text-black font-bold hover:bg-[#e8c86a]">
             {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
@@ -694,7 +694,7 @@ function BookEditor({
             ))}
           </div>
           <div className="mt-4 flex gap-2">
-            <Input
+            <Input aria-label={t("books.newChapterTitle")}
               value={newChapterTitle}
               onChange={(e) => setNewChapterTitle(e.target.value)}
               placeholder={t("books.newChapterTitle")}
@@ -711,7 +711,7 @@ function BookEditor({
         <div className="flex-1 min-w-0 p-6 overflow-y-auto">
           {activeChapter ? (
             <>
-              <Input
+              <Input aria-label={t("books.chapter")}
                 value={activeChapter.title}
                 onChange={(e) => {
                   const t = e.target.value;
@@ -741,7 +741,7 @@ function BookEditor({
                   <p className="text-white/55 text-sm leading-relaxed mt-1.5">{activeChapter.aiNotes}</p>
                 </div>
               )}
-              <Textarea
+              <Textarea aria-label={t("books.startWritingOrAskAI")}
                 value={content}
                 onChange={(e) => handleContentChange(e.target.value)}
                 placeholder={t("books.startWritingOrAskAI")}
@@ -940,7 +940,7 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label className="text-white/60 text-xs">{t("books.copies")}</Label>
-                <Input type="number" min={1} max={100} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))} className="bg-black/40 border-white/10" />
+                <Input aria-label={t("books.copies")} type="number" min={1} max={100} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))} className="bg-black/40 border-white/10" />
               </div>
               <div>
                 <Label className="text-white/60 text-xs">{t("books.interior")}</Label>
@@ -958,15 +958,15 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.fullName")}</Label><Input value={form.name} onChange={set("name")} className="bg-black/40 border-white/10" /></div>
-              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.streetAddress")}</Label><Input value={form.street1} onChange={set("street1")} className="bg-black/40 border-white/10" /></div>
-              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.aptSuiteOptional")}</Label><Input value={form.street2} onChange={set("street2")} className="bg-black/40 border-white/10" /></div>
-              <div><Label className="text-white/60 text-xs">{t("books.city")}</Label><Input value={form.city} onChange={set("city")} className="bg-black/40 border-white/10" /></div>
-              <div><Label className="text-white/60 text-xs">{t("books.state")}</Label><Input value={form.state_code} onChange={set("state_code")} className="bg-black/40 border-white/10" /></div>
-              <div><Label className="text-white/60 text-xs">{t("books.postalCode")}</Label><Input value={form.postcode} onChange={set("postcode")} className="bg-black/40 border-white/10" /></div>
-              <div><Label className="text-white/60 text-xs">{t("books.country")}</Label><Input value={form.country_code} onChange={set("country_code")} maxLength={2} className="bg-black/40 border-white/10" /></div>
-              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.phone")}</Label><Input value={form.phone_number} onChange={set("phone_number")} className="bg-black/40 border-white/10" /></div>
-              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.emailOrderUpdates")}</Label><Input type="email" value={form.contactEmail} onChange={set("contactEmail")} className="bg-black/40 border-white/10" /></div>
+              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.fullName")}</Label><Input aria-label={t("books.fullName")} value={form.name} onChange={set("name")} className="bg-black/40 border-white/10" /></div>
+              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.streetAddress")}</Label><Input aria-label={t("books.streetAddress")} value={form.street1} onChange={set("street1")} className="bg-black/40 border-white/10" /></div>
+              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.aptSuiteOptional")}</Label><Input aria-label={t("books.aptSuiteOptional")} value={form.street2} onChange={set("street2")} className="bg-black/40 border-white/10" /></div>
+              <div><Label className="text-white/60 text-xs">{t("books.city")}</Label><Input aria-label={t("books.city")} value={form.city} onChange={set("city")} className="bg-black/40 border-white/10" /></div>
+              <div><Label className="text-white/60 text-xs">{t("books.state")}</Label><Input aria-label={t("books.state")} value={form.state_code} onChange={set("state_code")} className="bg-black/40 border-white/10" /></div>
+              <div><Label className="text-white/60 text-xs">{t("books.postalCode")}</Label><Input aria-label={t("books.postalCode")} value={form.postcode} onChange={set("postcode")} className="bg-black/40 border-white/10" /></div>
+              <div><Label className="text-white/60 text-xs">{t("books.country")}</Label><Input aria-label={t("books.country")} value={form.country_code} onChange={set("country_code")} maxLength={2} className="bg-black/40 border-white/10" /></div>
+              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.phone")}</Label><Input aria-label={t("books.phone")} value={form.phone_number} onChange={set("phone_number")} className="bg-black/40 border-white/10" /></div>
+              <div className="col-span-2"><Label className="text-white/60 text-xs">{t("books.emailOrderUpdates")}</Label><Input aria-label={t("books.emailOrderUpdates")} type="email" value={form.contactEmail} onChange={set("contactEmail")} className="bg-black/40 border-white/10" /></div>
             </div>
             <Button onClick={getQuote} disabled={quoting} className="w-full bg-[#C9A84C] text-black hover:bg-[#b8963e] font-bold">
               {quoting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null} {t("books.getPrintQuote")} </Button>
@@ -1081,7 +1081,7 @@ function AiAssistPanel({
       </div>
       <p className="text-white/50 text-xs mb-4">{t("books.n100VisualBucsPerAssist")}</p>
 
-      <Textarea
+      <Textarea aria-label={t("books.optionalInstructionEGMake")}
         value={instruction}
         onChange={(e) => setInstruction(e.target.value)}
         placeholder={t("books.optionalInstructionEGMake")}

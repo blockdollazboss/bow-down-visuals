@@ -709,7 +709,7 @@ export function MakeSongModule() {
             {/* Row 1: Artist + Song Title */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <FieldWrapper label={t("makeSong.artistNameLabel")}>
-                <Input
+                <Input aria-label={t("makeSong.artistNamePlaceholder")}
                   {...register("artistName", { required: true })}
                   placeholder={t("makeSong.artistNamePlaceholder")}
                   className={inputClass + (errors.artistName ? " border-red-500/50" : "")}
@@ -717,7 +717,7 @@ export function MakeSongModule() {
                 {errors.artistName && <p className="text-red-400 text-xs mt-1">{t("makeSong.artistNameRequired")}</p>}
               </FieldWrapper>
               <FieldWrapper label={t("makeSong.songTitleLabel")}>
-                <Input
+                <Input aria-label={t("makeSong.songTitlePlaceholder")}
                   {...register("songTitle")}
                   placeholder={t("makeSong.songTitlePlaceholder")}
                   className={inputClass}
@@ -749,7 +749,7 @@ export function MakeSongModule() {
 
             {/* Row 3: Song Topic */}
             <FieldWrapper label={t("makeSong.songTopicLabel")} hint={t("makeSong.songTopicHint")}>
-              <Input
+              <Input aria-label={t("makeSong.songTopicPlaceholder")}
                 {...register("songTopic", { required: true })}
                 placeholder={t("makeSong.songTopicPlaceholder")}
                 className={inputClass + (errors.songTopic ? " border-red-500/50" : "")}
@@ -782,14 +782,14 @@ export function MakeSongModule() {
             {/* Row 5: Voice Style + Beat Style — tweak options (3) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5" data-min-stars="3">
               <FieldWrapper label={t("makeSong.voiceStyleLabel")} hint={t("makeSong.voiceStyleHint")}>
-                <Input
+                <Input aria-label={t("makeSong.voiceStylePlaceholder")}
                   {...register("voiceStyle")}
                   placeholder={t("makeSong.voiceStylePlaceholder")}
                   className={inputClass}
                 />
               </FieldWrapper>
               <FieldWrapper label={t("makeSong.beatStyleLabel")} hint={t("makeSong.beatStyleHint")}>
-                <Input
+                <Input aria-label={t("makeSong.beatStylePlaceholder")}
                   {...register("beatStyle")}
                   placeholder={t("makeSong.beatStylePlaceholder")}
                   className={inputClass}
@@ -800,7 +800,7 @@ export function MakeSongModule() {
             {/* Row 6: Special Instructions — manual prompt editing (4) */}
             <div data-min-stars="4">
               <FieldWrapper label={t("makeSong.specialInstructionsLabel")} hint={t("makeSong.specialInstructionsHint")}>
-                <Textarea
+                <Textarea aria-label={t("makeSong.specialInstructionsPlaceholder")}
                   {...register("specialInstructions")}
                   placeholder={t("makeSong.specialInstructionsPlaceholder")}
                   className="min-h-[100px] bg-[linear-gradient(180deg,hsl(0_0%_100%/0.04),hsl(0_0%_100%/0.015))] border border-white/[0.10] text-white px-3.5 py-3 placeholder:text-white/50 focus:border-[hsl(45_95%_55%/0.6)] focus:shadow-[0_0_0_3px_hsl(45_95%_50%/0.15),0_0_20px_-4px_hsl(45_95%_50%/0.35)] shadow-[inset_0_1px_2px_hsl(0_0%_0%/0.3)] transition-all duration-200 rounded-xl resize-none hover:border-white/[0.18]"

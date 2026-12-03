@@ -78,9 +78,9 @@ function DnaField({
     <div className="space-y-1.5">
       <Label className="text-[11px] font-bold text-white/50 uppercase tracking-widest">{label}</Label>
       {multiline ? (
-        <Textarea value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3} className={cls + " resize-none"} />
+        <Textarea aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3} className={cls + " resize-none"} />
       ) : (
-        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={cls} />
+        <Input aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={cls} />
       )}
     </div>
   );

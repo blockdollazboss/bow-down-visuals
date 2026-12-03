@@ -610,7 +610,7 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
 
         <div className="space-y-2">
           <label className="text-sm font-semibold text-white/65 uppercase tracking-wider">{t("create-simple.song_idea_or_lyrics")}</label>
-          <Textarea
+          <Textarea aria-label={t("create-simple.song_idea_or_lyrics")}
             value={idea}
             onChange={(e) => setIdea(e.target.value)}
             placeholder={t("create-simple.e_g_a_song_about_grinding_for_ye")}
@@ -1294,13 +1294,13 @@ export function SongAndVideoModule() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <FieldWrapper label={t("songAndVideo.fieldArtistName")}>
-                  <Input {...register("artistName", { required: true })}
+                  <Input aria-label={t("songAndVideo.artistNamePlaceholder")} {...register("artistName", { required: true })}
                     placeholder={t("songAndVideo.artistNamePlaceholder")}
                     className={inputCls + (errors.artistName ? " border-red-500/50" : "")} />
                   {errors.artistName && <p className="text-red-400 text-xs mt-1">{t("songAndVideo.requiredLabel")}</p>}
                 </FieldWrapper>
                 <FieldWrapper label={t("songAndVideo.fieldSongTitle")} hint={t("songAndVideo.optionalHint")}>
-                  <Input {...register("songTitle")} placeholder={t("songAndVideo.songTitlePlaceholder")} className={inputCls} />
+                  <Input aria-label={t("songAndVideo.songTitlePlaceholder")} {...register("songTitle")} placeholder={t("songAndVideo.songTitlePlaceholder")} className={inputCls} />
                 </FieldWrapper>
               </div>
 
@@ -1317,7 +1317,7 @@ export function SongAndVideoModule() {
               </div>
 
               <FieldWrapper label={t("songAndVideo.fieldSongTopic")}>
-                <Textarea {...register("songTopic", { required: true })}
+                <Textarea aria-label={t("songAndVideo.songTopicPlaceholder")} {...register("songTopic", { required: true })}
                   placeholder={t("songAndVideo.songTopicPlaceholder")}
                   className={textCls + (errors.songTopic ? " border-red-500/50" : "")}
                   style={{ minHeight: "110px" }} />
@@ -1331,17 +1331,17 @@ export function SongAndVideoModule() {
                     value={watched.cleanOrExplicit} onChange={(v) => setValue("cleanOrExplicit", v)} />
                 </FieldWrapper>
                 <FieldWrapper label={t("songAndVideo.fieldVoiceStyle")} hint={t("songAndVideo.optionalHint")}>
-                  <Input {...register("voiceStyle")} placeholder={t("songAndVideo.voiceStylePlaceholder")} className={inputCls} />
+                  <Input aria-label={t("songAndVideo.voiceStylePlaceholder")} {...register("voiceStyle")} placeholder={t("songAndVideo.voiceStylePlaceholder")} className={inputCls} />
                 </FieldWrapper>
                 <FieldWrapper label={t("songAndVideo.fieldSongLength")} hint={t("songAndVideo.optionalHint")}>
-                  <Input {...register("songLength")} placeholder={t("songAndVideo.songLengthPlaceholder")} className={inputCls} />
+                  <Input aria-label={t("songAndVideo.songLengthPlaceholder")} {...register("songLength")} placeholder={t("songAndVideo.songLengthPlaceholder")} className={inputCls} />
                 </FieldWrapper>
               </div>
 
               {/* Beat Style — tweak option (3) */}
               <div data-min-stars="3">
                 <FieldWrapper label={t("songAndVideo.fieldBeatStyle")} hint={t("songAndVideo.optionalHint")}>
-                  <Input {...register("beatStyle")} placeholder={t("songAndVideo.beatStylePlaceholder")} className={inputCls} />
+                  <Input aria-label={t("songAndVideo.beatStylePlaceholder")} {...register("beatStyle")} placeholder={t("songAndVideo.beatStylePlaceholder")} className={inputCls} />
                 </FieldWrapper>
               </div>
 
@@ -1355,7 +1355,7 @@ export function SongAndVideoModule() {
                   onTranscript={(text) => { setValue("existingLyrics", text); setSongStructure(null); }}
                   onFileUrl={reportSongAsset}
                 />
-                <Textarea {...register("existingLyrics")}
+                <Textarea aria-label={t("songAndVideo.existingLyricsPlaceholder")} {...register("existingLyrics")}
                   placeholder={t("songAndVideo.existingLyricsPlaceholder")}
                   className={textCls} style={{ minHeight: "120px" }} />
                 {watched.existingLyrics.length > 10 && (
@@ -1407,7 +1407,7 @@ export function SongAndVideoModule() {
                   </div>
 
                   <FieldWrapper label={t("songAndVideo.fieldArtistDescription")}>
-                    <Textarea {...register("artistDescription", { required: !loadedVault })}
+                    <Textarea aria-label={t("songAndVideo.artistDescriptionPlaceholder")} {...register("artistDescription", { required: !loadedVault })}
                       placeholder={t("songAndVideo.artistDescriptionPlaceholder")}
                       className={textCls + (errors.artistDescription ? " border-red-500/50" : "")}
                       style={{ minHeight: "120px" }} />
@@ -1417,7 +1417,7 @@ export function SongAndVideoModule() {
                   {/* Visual Style Rules — tweak options (3) */}
                   <div data-min-stars="3">
                     <FieldWrapper label={t("songAndVideo.fieldVisualStyleRules")} hint={t("songAndVideo.optionalHint")}>
-                      <Textarea {...register("visualStyleRules")}
+                      <Textarea aria-label={t("songAndVideo.visualStyleRulesPlaceholder")} {...register("visualStyleRules")}
                         placeholder={t("songAndVideo.visualStyleRulesPlaceholder")}
                         className={textCls} style={{ minHeight: "90px" }} />
                     </FieldWrapper>
@@ -1426,7 +1426,7 @@ export function SongAndVideoModule() {
                   {/* Brand Colors — tweak option (3) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5" data-min-stars="3">
                     <FieldWrapper label={t("songAndVideo.fieldBrandColors")} hint={t("songAndVideo.optionalHint")}>
-                      <Input {...register("brandColors")} placeholder={t("songAndVideo.brandColorsPlaceholder")} className={inputCls} />
+                      <Input aria-label={t("songAndVideo.brandColorsPlaceholder")} {...register("brandColors")} placeholder={t("songAndVideo.brandColorsPlaceholder")} className={inputCls} />
                     </FieldWrapper>
                     <div />
                   </div>
@@ -1434,7 +1434,7 @@ export function SongAndVideoModule() {
                   {/* Do Not Change Rules — manual overrides (4) */}
                   <div data-min-stars="4">
                     <FieldWrapper label={t("songAndVideo.fieldDoNotChangeRules")} hint={t("songAndVideo.optionalHint")}>
-                      <Textarea {...register("doNotChangeRules")}
+                      <Textarea aria-label={t("songAndVideo.doNotChangeRulesPlaceholder")} {...register("doNotChangeRules")}
                         placeholder={t("songAndVideo.doNotChangeRulesPlaceholder")}
                         className={textCls} style={{ minHeight: "80px" }} />
                     </FieldWrapper>
@@ -1474,7 +1474,7 @@ export function SongAndVideoModule() {
               {/* Video Length — tweak option (3) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5" data-min-stars="3">
                 <FieldWrapper label={t("songAndVideo.fieldVideoLength")} hint={t("songAndVideo.optionalHint")}>
-                  <Input {...register("videoLength")} placeholder={t("songAndVideo.videoLengthPlaceholder")} className={inputCls} />
+                  <Input aria-label={t("songAndVideo.videoLengthPlaceholder")} {...register("videoLength")} placeholder={t("songAndVideo.videoLengthPlaceholder")} className={inputCls} />
                 </FieldWrapper>
                 <div />
               </div>
@@ -1482,7 +1482,7 @@ export function SongAndVideoModule() {
               {/* Location Ideas — tweak options (3) */}
               <div data-min-stars="3">
                 <FieldWrapper label={t("songAndVideo.fieldLocationIdeas")} hint={t("songAndVideo.optionalHint")}>
-                  <Textarea {...register("locationIdeas")}
+                  <Textarea aria-label={t("songAndVideo.locationIdeasPlaceholder")} {...register("locationIdeas")}
                     placeholder={t("songAndVideo.locationIdeasPlaceholder")}
                     className={textCls} style={{ minHeight: "90px" }} />
                 </FieldWrapper>
@@ -1491,7 +1491,7 @@ export function SongAndVideoModule() {
               {/* Special Visual Instructions — manual prompt editing (4) */}
               <div data-min-stars="4">
                 <FieldWrapper label={t("songAndVideo.fieldSpecialInstructions")} hint={t("songAndVideo.optionalHint")}>
-                  <Textarea {...register("specialInstructions")}
+                  <Textarea aria-label={t("songAndVideo.specialInstructionsPlaceholder")} {...register("specialInstructions")}
                     placeholder={t("songAndVideo.specialInstructionsPlaceholder")}
                     className={textCls} style={{ minHeight: "90px" }} />
                 </FieldWrapper>

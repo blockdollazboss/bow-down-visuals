@@ -170,8 +170,8 @@ export default function Extension() {
               </div>
             ) : (
               <form onSubmit={submit} className="space-y-3">
-                <Input className={inputClass} placeholder={t("extension.your_name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
-                <Input className={inputClass} placeholder={t("extension.email_for_the_launch_link")} type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={160} />
+                <Input aria-label={t("extension.your_name")} className={inputClass} placeholder={t("extension.your_name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+                <Input aria-label={t("extension.email_for_the_launch_link")} className={inputClass} placeholder={t("extension.email_for_the_launch_link")} type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={160} />
                 <Button type="submit" disabled={state === "sending"} className="w-full h-12 rounded-xl bg-gradient-to-r from-[#fbbf24] to-[#d4a017] text-black font-bold text-base hover:brightness-110 transition">
                   <Bell className="h-4 w-4 mr-2" />
                   {state === "sending" ? t("extension.joining") : t("extension.notifyMeAtLaunch")}

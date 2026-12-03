@@ -305,7 +305,7 @@ function AiBeatTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => voi
       <div className={`rounded-2xl border p-6 space-y-5 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
         <div>
           <Label className="text-white/70 text-sm mb-2 block">{t("beatMaker.vibeLabel")}</Label>
-          <Textarea
+          <Textarea aria-label={t("beatMaker.vibePlaceholder")}
             value={vibe}
             onChange={(e) => setVibe(e.target.value)}
             placeholder={t("beatMaker.vibePlaceholder")}
@@ -339,7 +339,7 @@ function AiBeatTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => voi
             <Label className="text-white/70 text-sm mb-2 flex items-center gap-1.5">
               <Timer className="w-3.5 h-3.5" /> {t("beatMaker.bpmLabel")}
             </Label>
-            <Input
+            <Input aria-label={t("beatMaker.bpmLabel")}
               type="number" min={60} max={200} value={bpm}
               onChange={(e) => setBpm(Math.min(200, Math.max(60, Number(e.target.value) || 140)))}
               className={`${beatInputClass} w-full`}
@@ -369,7 +369,7 @@ function AiBeatTab({ onGenerated }: { onGenerated?: (beat: GeneratedBeat) => voi
           </div>
           <div>
             <Label className="text-white/70 text-sm mb-2 block">{t("beatMaker.titleLabel")}</Label>
-            <Input
+            <Input aria-label={t("beatMaker.titlePlaceholder")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t("beatMaker.titlePlaceholder")}

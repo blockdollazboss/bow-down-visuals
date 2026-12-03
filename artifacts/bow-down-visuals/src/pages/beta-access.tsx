@@ -248,7 +248,7 @@ export default function BetaAccess() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="text-sm font-semibold text-white/60 uppercase tracking-wider">{t("betaAccess.nameLabel")}</Label>
-                    <Input
+                    <Input aria-label={t("betaAccess.namePlaceholder")}
                       value={form.name}
                       onChange={(e) => update("name", e.target.value)}
                       placeholder={t("betaAccess.namePlaceholder")}
@@ -257,7 +257,7 @@ export default function BetaAccess() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-sm font-semibold text-white/60 uppercase tracking-wider">{t("betaAccess.emailLabel")}</Label>
-                    <Input
+                    <Input aria-label={t("betaAccess.emailLabel")}
                       type="email"
                       value={form.email}
                       onChange={(e) => update("email", e.target.value)}
@@ -270,7 +270,7 @@ export default function BetaAccess() {
                 {/* Artist / Creator Name */}
                 <div className="space-y-2">
                   <Label className="text-sm font-semibold text-white/60 uppercase tracking-wider">{t("betaAccess.creatorNameLabel")}</Label>
-                  <Input
+                  <Input aria-label={t("betaAccess.creatorNamePlaceholder")}
                     value={form.creatorName}
                     onChange={(e) => update("creatorName", e.target.value)}
                     placeholder={t("betaAccess.creatorNamePlaceholder")}
@@ -311,7 +311,7 @@ export default function BetaAccess() {
                 {/* Social Link */}
                 <div className="space-y-2">
                   <Label className="text-sm font-semibold text-white/60 uppercase tracking-wider">{t("betaAccess.socialLabel")}</Label>
-                  <Input
+                  <Input aria-label={t("betaAccess.socialPlaceholder")}
                     value={form.socialHandle}
                     onChange={(e) => update("socialHandle", e.target.value)}
                     placeholder={t("betaAccess.socialPlaceholder")}
@@ -324,7 +324,7 @@ export default function BetaAccess() {
                   <Label className="text-sm font-semibold text-white/60 uppercase tracking-wider">
                     {t("betaAccess.messageLabel")} <span className="text-white/50 font-normal normal-case tracking-normal">{t("betaAccess.optional")}</span>
                   </Label>
-                  <Textarea
+                  <Textarea aria-label={t("betaAccess.messagePlaceholder")}
                     value={form.message}
                     onChange={(e) => update("message", e.target.value)}
                     placeholder={t("betaAccess.messagePlaceholder")}

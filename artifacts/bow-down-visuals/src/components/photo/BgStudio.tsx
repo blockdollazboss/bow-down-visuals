@@ -487,7 +487,7 @@ export function BgStudio() {
             <Label className="text-xs text-white/60">
               {t("bgStudio.aggressiveness", { defaultValue: "Removal strength" })} — {Math.round(aggressiveness * 100)}%
             </Label>
-            <Input
+            <Input aria-label={t("bgStudio.aggressiveness", { defaultValue: "Removal strength" })}
               type="range" min={0} max={1} step={0.05}
               value={aggressiveness}
               onChange={(e) => setAggressiveness(Number(e.target.value))}
@@ -605,7 +605,7 @@ export function BgStudio() {
                 </div>
                 <div>
                   <Label className="text-xs text-white/60">{t("bgStudio.customPrompt", { defaultValue: "Custom backdrop prompt" })}</Label>
-                  <Textarea
+                  <Textarea aria-label={t("bgStudio.promptPlaceholder", { defaultValue: "Describe the backdrop — e.g. “golden desert dunes at dawn, soft light”" }) as string}
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}

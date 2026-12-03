@@ -659,36 +659,36 @@ export default function PressKitBuilder() {
                     <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.form.urlHandle")}</label>
                     <div className="flex items-center gap-1">
                       <span className="text-white/50 text-sm">/press/</span>
-                      <Input value={handle} onChange={(e) => setHandle(slugifyHandle(e.target.value))}
+                      <Input aria-label={t("press-kit.placeholders.handle")} value={handle} onChange={(e) => setHandle(slugifyHandle(e.target.value))}
                              placeholder={t("press-kit.placeholders.handle")} className={inputCls} />
                     </div>
                   </div>
                   <div>
                     <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.form.artistName")}</label>
-                    <Input value={artistName} onChange={(e) => setArtistName(e.target.value)}
+                    <Input aria-label={t("press-kit.placeholders.artistName")} value={artistName} onChange={(e) => setArtistName(e.target.value)}
                            placeholder={t("press-kit.placeholders.artistName")} className={inputCls} />
                   </div>
                   <div>
                     <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.form.tagline")}</label>
-                    <Input value={tagline} onChange={(e) => setTagline(e.target.value)}
+                    <Input aria-label={t("press-kit.placeholders.tagline")} value={tagline} onChange={(e) => setTagline(e.target.value)}
                            placeholder={t("press-kit.placeholders.tagline")} className={inputCls} />
                   </div>
                   <div>
                     <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.form.genre")}</label>
-                    <Input value={genre} onChange={(e) => setGenre(e.target.value)} placeholder={t("press-kit.placeholders.genre")} className={inputCls} />
+                    <Input aria-label={t("press-kit.placeholders.genre")} value={genre} onChange={(e) => setGenre(e.target.value)} placeholder={t("press-kit.placeholders.genre")} className={inputCls} />
                   </div>
                   <div>
                     <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.form.location")}</label>
-                    <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder={t("press-kit.placeholders.location")} className={inputCls} />
+                    <Input aria-label={t("press-kit.placeholders.location")} value={location} onChange={(e) => setLocation(e.target.value)} placeholder={t("press-kit.placeholders.location")} className={inputCls} />
                   </div>
                   <div>
                     <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.form.bookingEmail")}</label>
-                    <Input value={bookingEmail} onChange={(e) => setBookingEmail(e.target.value)}
+                    <Input aria-label={t("press-kit.placeholders.bookingEmail")} value={bookingEmail} onChange={(e) => setBookingEmail(e.target.value)}
                            placeholder={t("press-kit.placeholders.bookingEmail")} className={inputCls} />
                   </div>
                   <div>
                     <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.form.website")}</label>
-                    <Input value={website} onChange={(e) => setWebsite(e.target.value)}
+                    <Input aria-label={t("press-kit.placeholders.url")} value={website} onChange={(e) => setWebsite(e.target.value)}
                            placeholder={t("press-kit.placeholders.url")} className={inputCls} />
                   </div>
                 </div>
@@ -702,7 +702,7 @@ export default function PressKitBuilder() {
                   ].map(([label, val, set]) => (
                     <div key={label as string}>
                       <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.form.socialUrl", { platform: label as string })}</label>
-                      <Input value={val as string} onChange={(e) => (set as (v: string) => void)(e.target.value)}
+                      <Input aria-label={t("press-kit.placeholders.url")} value={val as string} onChange={(e) => (set as (v: string) => void)(e.target.value)}
                              placeholder={t("press-kit.placeholders.url")} className={inputCls} />
                     </div>
                   ))}
@@ -712,7 +712,7 @@ export default function PressKitBuilder() {
                   <label className="text-xs font-medium text-white/60 mb-2 block">{t("press-kit.form.achievementsLabel")}</label>
                   {achievements.map((a, i) => (
                     <div key={i} className="flex gap-2 mb-2">
-                      <Input value={a} onChange={(e) => setAchievements((l) => l.map((x, j) => (j === i ? e.target.value : x)))}
+                      <Input aria-label={t("press-kit.placeholders.achievement")} value={a} onChange={(e) => setAchievements((l) => l.map((x, j) => (j === i ? e.target.value : x)))}
                              placeholder={t("press-kit.placeholders.achievement")} className={inputCls} />
                       <Button size="sm" variant="ghost" onClick={() => setAchievements((l) => l.filter((_, j) => j !== i))}
                               className="text-white/50 hover:text-red-300 shrink-0"><Trash2 className="h-4 w-4" /></Button>
@@ -726,10 +726,10 @@ export default function PressKitBuilder() {
                   <label className="text-xs font-medium text-white/60 mb-2 block">{t("press-kit.form.quotesLabel")}</label>
                   {quotes.map((q, i) => (
                     <div key={i} className="flex gap-2 mb-2">
-                      <Input value={q.quote} placeholder={t("press-kit.placeholders.quote")}
+                      <Input aria-label={t("press-kit.placeholders.quote")} value={q.quote} placeholder={t("press-kit.placeholders.quote")}
                              onChange={(e) => setQuotes((l) => l.map((x, j) => (j === i ? { ...x, quote: e.target.value } : x)))}
                              className={inputCls} />
-                      <Input value={q.source} placeholder={t("press-kit.placeholders.source")}
+                      <Input aria-label={t("press-kit.placeholders.source")} value={q.source} placeholder={t("press-kit.placeholders.source")}
                              onChange={(e) => setQuotes((l) => l.map((x, j) => (j === i ? { ...x, source: e.target.value } : x)))}
                              className={`${inputCls} max-w-[160px]`} />
                       <Button size="sm" variant="ghost" onClick={() => setQuotes((l) => l.filter((_, j) => j !== i))}
@@ -744,10 +744,10 @@ export default function PressKitBuilder() {
                   <label className="text-xs font-medium text-white/60 mb-2 block">{t("press-kit.form.tracksLabel")}</label>
                   {tracks.map((track, i) => (
                     <div key={i} className="flex gap-2 mb-2">
-                      <Input value={track.title} placeholder={t("press-kit.placeholders.trackTitle")}
+                      <Input aria-label={t("press-kit.placeholders.trackTitle")} value={track.title} placeholder={t("press-kit.placeholders.trackTitle")}
                              onChange={(e) => setTracks((l) => l.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))}
                              className={inputCls} />
-                      <Input value={track.url} placeholder={t("press-kit.placeholders.url")}
+                      <Input aria-label={t("press-kit.placeholders.url")} value={track.url} placeholder={t("press-kit.placeholders.url")}
                              onChange={(e) => setTracks((l) => l.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))}
                              className={inputCls} />
                       <Button size="sm" variant="ghost" onClick={() => setTracks((l) => l.filter((_, j) => j !== i))}
@@ -760,7 +760,7 @@ export default function PressKitBuilder() {
 
                 <div>
                   <label className="text-xs font-medium text-white/60 mb-2 block">{t("press-kit.form.photoUrlsLabel")}</label>
-                  <Textarea value={photoUrls.join("\n")} onChange={(e) => setPhotoUrls(e.target.value.split("\n"))}
+                  <Textarea aria-label={t("press-kit.placeholders.photoUrls")} value={photoUrls.join("\n")} onChange={(e) => setPhotoUrls(e.target.value.split("\n"))}
                             placeholder={t("press-kit.placeholders.photoUrls")} rows={3} className={inputCls} />
                   <p className="text-xs text-white/50 mt-1">{t("press-kit.form.photoTip")}</p>
                 </div>
@@ -769,7 +769,7 @@ export default function PressKitBuilder() {
                   <>
                     <div>
                       <label className="text-xs font-medium text-white/60 mb-1 block">{t("press-kit.form.bioLabel")}</label>
-                      <Textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={6} className={inputCls} />
+                      <Textarea aria-label={t("press-kit.form.bioLabel")} value={bio} onChange={(e) => setBio(e.target.value)} rows={6} className={inputCls} />
                     </div>
                     <label className="flex items-center gap-2 text-sm text-white/70 cursor-pointer">
                       <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)}

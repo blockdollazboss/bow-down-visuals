@@ -1326,14 +1326,14 @@ function WardrobeSection({ vaultId, hasReferencePhoto, refreshKey, onGenerateOut
 
       {showAdd && !wardrobeFull && (
         <div className="rounded-lg border border-white/[0.08] bg-black/30 p-3 mb-3 space-y-2">
-          <Input
+          <Input aria-label={t("artistVault.outfitNamePlaceholder")}
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             placeholder={t("artistVault.outfitNamePlaceholder")}
             className="bg-white/[0.04] border-white/[0.10] text-white text-sm"
           />
           <div className="flex gap-2">
-            <Input
+            <Input aria-label={t("artistVault.imageUrlPlaceholder")}
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder={t("artistVault.imageUrlPlaceholder")}
@@ -1386,7 +1386,7 @@ function WardrobeSection({ vaultId, hasReferencePhoto, refreshKey, onGenerateOut
               <div className="p-2.5">
                 {editingId === o.id ? (
                   <div className="flex gap-1.5">
-                    <Input
+                    <Input aria-label={t("artistVault.outfitNamePlaceholder")}
                       value={editLabel}
                       onChange={(e) => setEditLabel(e.target.value)}
                       onKeyDown={(e) => { if (e.key === "Enter") saveLabel(o.id); if (e.key === "Escape") setEditingId(null); }}
@@ -1707,7 +1707,7 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
               ))}
             </select>
           </div>
-          <Input
+          <Input aria-label={t("artistVault.identityWardrobePlaceholder")}
             value={wardrobe}
             onChange={(e) => setWardrobe(e.target.value)}
             placeholder={t("artistVault.identityWardrobePlaceholder")}
@@ -1723,7 +1723,7 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
             {t("artistVault.identityGeneratedLabel")}
           </label>
           <div className="flex gap-2">
-            <Input
+            <Input aria-label={t("artistVault.imageUrlPlaceholder")}
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder={t("artistVault.imageUrlPlaceholder")}
@@ -1816,7 +1816,7 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
                     <option key={o.value} value={o.value} style={{ background: optionBg }}>{t(o.labelKey)}</option>
                   ))}
                 </select>
-                <Input
+                <Input aria-label={t("artistVault.identityWardrobePlaceholder")}
                   defaultValue={p.wardrobe ?? ""}
                   placeholder={t("artistVault.identityWardrobePlaceholder")}
                   className="bg-white/[0.04] border-white/[0.10] text-white text-xs h-8"
@@ -2793,7 +2793,7 @@ export default function ArtistVault() {
 
             {/* Row 1: Artist Name */}
             <FieldWrapper label={t("artistVault.fieldArtistName")}>
-              <Input
+              <Input aria-label={t("artistVault.stageNamePlaceholder")}
                 {...register("artistName", { required: true })}
                 placeholder={t("artistVault.stageNamePlaceholder")}
                 className={inputClass}
@@ -2835,7 +2835,7 @@ export default function ArtistVault() {
 
             {/* Personality */}
             <FieldWrapper label={t("artistVault.fieldPersonality")} hint={t("artistVault.fieldPersonalityHint")}>
-              <Textarea
+              <Textarea aria-label={t("artistVault.personalityPlaceholder")}
                 {...register("personality")}
                 placeholder={t("artistVault.personalityPlaceholder")}
                 className={textareaClass}
@@ -2845,7 +2845,7 @@ export default function ArtistVault() {
 
             {/* Artist Description */}
             <FieldWrapper id="field-artist-description" label={t("artistVault.fieldArtistDescription")} hint={t("artistVault.fieldArtistDescriptionHint")}>
-              <Textarea
+              <Textarea aria-label={t("artistVault.descriptionPlaceholder")}
                 {...register("artistDescription")}
                 placeholder={t("artistVault.descriptionPlaceholder")}
                 className={textareaClass}
@@ -2894,16 +2894,16 @@ export default function ArtistVault() {
               <p className="text-xs font-bold text-white/50 uppercase tracking-wider mb-4">{t("artistVault.appearanceSection")}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <FieldWrapper id="field-hair" label={t("artistVault.fieldHair")} hint={t("artistVault.fieldHairHint")}>
-                  <Input {...register("hair")} placeholder={t("artistVault.hairPlaceholder")} className={inputClass} />
+                  <Input aria-label={t("artistVault.hairPlaceholder")} {...register("hair")} placeholder={t("artistVault.hairPlaceholder")} className={inputClass} />
                 </FieldWrapper>
                 <FieldWrapper label={t("artistVault.fieldTattoos")} hint={t("artistVault.fieldTattoosHint")}>
-                  <Input {...register("tattoos")} placeholder={t("artistVault.tattoosPlaceholder")} className={inputClass} />
+                  <Input aria-label={t("artistVault.tattoosPlaceholder")} {...register("tattoos")} placeholder={t("artistVault.tattoosPlaceholder")} className={inputClass} />
                 </FieldWrapper>
                 <FieldWrapper id="field-jewelry" label={t("artistVault.fieldJewelry")} hint={t("artistVault.fieldJewelryHint")}>
-                  <Input {...register("jewelry")} placeholder={t("artistVault.jewelryPlaceholder")} className={inputClass} />
+                  <Input aria-label={t("artistVault.jewelryPlaceholder")} {...register("jewelry")} placeholder={t("artistVault.jewelryPlaceholder")} className={inputClass} />
                 </FieldWrapper>
                 <FieldWrapper id="field-clothing" label={t("artistVault.fieldClothing")} hint={t("artistVault.fieldClothingHint")}>
-                  <Input {...register("clothingStyle")} placeholder={t("artistVault.clothingPlaceholder")} className={inputClass} />
+                  <Input aria-label={t("artistVault.clothingPlaceholder")} {...register("clothingStyle")} placeholder={t("artistVault.clothingPlaceholder")} className={inputClass} />
                 </FieldWrapper>
               </div>
             </div>
@@ -2947,10 +2947,10 @@ export default function ArtistVault() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <FieldWrapper id="field-brand-colors" label={t("artistVault.fieldBrandColors")} hint={t("artistVault.fieldBrandColorsHint")}>
-                  <Input {...register("brandColors")} placeholder={t("artistVault.brandColorsPlaceholder")} className={inputClass} />
+                  <Input aria-label={t("artistVault.brandColorsPlaceholder")} {...register("brandColors")} placeholder={t("artistVault.brandColorsPlaceholder")} className={inputClass} />
                 </FieldWrapper>
                 <FieldWrapper label={t("artistVault.fieldVoiceStyle")} hint={t("artistVault.fieldVoiceStyleHint")}>
-                  <Input {...register("voiceStyle")} placeholder={t("artistVault.voiceStylePlaceholder")} className={inputClass} />
+                  <Input aria-label={t("artistVault.voiceStylePlaceholder")} {...register("voiceStyle")} placeholder={t("artistVault.voiceStylePlaceholder")} className={inputClass} />
                 </FieldWrapper>
               </div>
             </div>
@@ -3097,7 +3097,7 @@ export default function ArtistVault() {
             {/* Do Not Change Rules */}
             <div data-min-stars="4" className="rounded-xl border border-red-500/15 bg-red-500/[0.03] p-5">
               <FieldWrapper id="field-do-not-change" label={t("artistVault.doNotChangeTitle")} hint={t("artistVault.doNotChangeHint")}>
-                <Textarea
+                <Textarea aria-label={t("artistVault.doNotChangePlaceholder")}
                   {...register("doNotChangeRules")}
                   placeholder={t("artistVault.doNotChangePlaceholder")}
                   className={textareaClass}
@@ -3109,7 +3109,7 @@ export default function ArtistVault() {
             {/* Special Style Rules */}
             <div data-min-stars="4" className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
               <FieldWrapper id="field-special-style" label={t("artistVault.specialStyleTitle")} hint={t("artistVault.specialStyleHint")}>
-                <Textarea
+                <Textarea aria-label={t("artistVault.specialStylePlaceholder")}
                   {...register("specialStyleRules")}
                   placeholder={t("artistVault.specialStylePlaceholder")}
                   className={textareaClass}

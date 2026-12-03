@@ -992,7 +992,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="space-y-2">
                       <FieldLabel>{t("promo-clip.form.artistName")}</FieldLabel>
-                      <Input
+                      <Input aria-label={t("promo-clip.form.artistNamePlaceholder")}
                         {...register("artistName", { required: true })}
                         placeholder={t("promo-clip.form.artistNamePlaceholder")}
                         className={inputClass + (errors.artistName ? " border-red-500/50" : "")}
@@ -1001,7 +1001,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                     </div>
                     <div className="space-y-2">
                       <FieldLabel>{t("promo-clip.form.songTitle")}</FieldLabel>
-                      <Input {...register("songTitle")} placeholder={t("promo-clip.form.songTitlePlaceholder")} className={inputClass} />
+                      <Input aria-label={t("promo-clip.form.songTitlePlaceholder")} {...register("songTitle")} placeholder={t("promo-clip.form.songTitlePlaceholder")} className={inputClass} />
                     </div>
                   </div>
                 </div>
@@ -1047,7 +1047,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                   </div>
                   <div className="space-y-2">
                     <FieldLabel>{t("promo-clip.form.songHook")}</FieldLabel>
-                    <Textarea
+                    <Textarea aria-label={t("promo-clip.form.songHookPlaceholder")}
                       {...register("songHook", { required: true })}
                       placeholder={t("promo-clip.form.songHookPlaceholder")}
                       className={textareaClass + (errors.songHook ? " border-red-500/50" : "")}
@@ -1077,7 +1077,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                   </button>
                   {scratchAdvancedOpen && (
                     <div className="px-5 pb-5 pt-4 border-t border-white/[0.05]">
-                      <Textarea
+                      <Textarea aria-label={t("promo-clip.advanced.instructionsPlaceholderScratch")}
                         {...register("specialInstructions")}
                         placeholder={t("promo-clip.advanced.instructionsPlaceholderScratch")}
                         className={textareaClass + " w-full"}

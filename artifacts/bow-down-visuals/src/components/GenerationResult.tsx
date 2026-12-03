@@ -317,7 +317,7 @@ export function GenerationResult({ result, onReset, saveMetadata, initialScenes,
           <Save className="h-5 w-5 text-primary shrink-0 mt-0.5 sm:mt-0" />
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-white text-sm mb-2">{t("generationResult.savePanelHeading")}</p>
-            <Input
+            <Input aria-label={t("generationResult.projectTitlePlaceholder")}
               value={projectTitle}
               onChange={e => setProjectTitle(e.target.value)}
               placeholder={t("generationResult.projectTitlePlaceholder")}

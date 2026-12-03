@@ -713,7 +713,7 @@ export function HubModule() {
           <div className="flex items-center gap-3 flex-wrap">
             <FolderOpen className="w-4 h-4 text-primary shrink-0" />
             {editingName ? (
-              <Input
+              <Input aria-label="Project name"
                 autoFocus
                 value={nameDraft}
                 onChange={(e) => setNameDraft(e.target.value)}

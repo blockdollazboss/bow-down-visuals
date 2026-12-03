@@ -1085,7 +1085,7 @@ export function MakeVideoModule() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <FieldWrapper label={t("makeVideo.artistNameLabel")}>
-                  <Input
+                  <Input aria-label={t("makeVideo.artistNamePlaceholder")}
                     {...register("artistName", { required: true })}
                     placeholder={t("makeVideo.artistNamePlaceholder")}
                     className={inputClass + (errors.artistName ? " border-red-500/50" : "")}
@@ -1093,7 +1093,7 @@ export function MakeVideoModule() {
                   {errors.artistName && <p className="text-red-400 text-xs mt-1">{t("makeVideo.required")}</p>}
                 </FieldWrapper>
                 <FieldWrapper label={t("makeVideo.songTitleLabel")}>
-                  <Input {...register("songTitle")} placeholder={t("makeVideo.songTitlePlaceholder")} className={inputClass} />
+                  <Input aria-label={t("makeVideo.songTitlePlaceholder")} {...register("songTitle")} placeholder={t("makeVideo.songTitlePlaceholder")} className={inputClass} />
                 </FieldWrapper>
               </div>
 
@@ -1144,7 +1144,7 @@ export function MakeVideoModule() {
               </FieldWrapper>
 
               <FieldWrapper label={t("makeVideo.lyricsLabel")} hint={t("makeVideo.lyricsHint")}>
-                <Textarea
+                <Textarea aria-label={t("makeVideo.lyricsPlaceholder")}
                   {...register("lyrics")}
                   placeholder={t("makeVideo.lyricsPlaceholder")}
                   className={textareaClass}
@@ -1226,7 +1226,7 @@ export function MakeVideoModule() {
                   </div>
 
                   <FieldWrapper label={t("makeVideo.artistDescriptionLabel")}>
-                    <Textarea
+                    <Textarea aria-label={t("makeVideo.artistDescriptionPlaceholder")}
                       {...register("artistDescription", { required: !loadedVault })}
                       placeholder={t("makeVideo.artistDescriptionPlaceholder")}
                       className={textareaClass + (errors.artistDescription ? " border-red-500/50" : "")}
@@ -1238,7 +1238,7 @@ export function MakeVideoModule() {
                   {/* Brand Colors — tweak option (3) */}
                   <div data-min-stars="3">
                     <FieldWrapper label={t("makeVideo.brandColorsLabel")} hint={t("makeVideo.brandColorsHint")}>
-                      <Input
+                      <Input aria-label={t("makeVideo.brandColorsPlaceholder")}
                         {...register("brandColors")}
                         placeholder={t("makeVideo.brandColorsPlaceholder")}
                         className={inputClass}
@@ -1249,7 +1249,7 @@ export function MakeVideoModule() {
                   {/* Visual Style Rules — tweak options (3) */}
                   <div data-min-stars="3">
                     <FieldWrapper label={t("makeVideo.visualStyleRulesLabel")} hint={t("makeVideo.visualStyleRulesHint")}>
-                      <Textarea
+                      <Textarea aria-label={t("makeVideo.visualStyleRulesPlaceholder")}
                         {...register("visualStyleRules")}
                         placeholder={t("makeVideo.visualStyleRulesPlaceholder")}
                         className={textareaClass}
@@ -1261,7 +1261,7 @@ export function MakeVideoModule() {
                   {/* Do Not Change Rules — manual overrides (4) */}
                   <div data-min-stars="4">
                     <FieldWrapper label={t("makeVideo.doNotChangeRulesLabel")} hint={t("makeVideo.doNotChangeRulesHint")}>
-                      <Textarea
+                      <Textarea aria-label={t("makeVideo.doNotChangeRulesPlaceholder")}
                         {...register("doNotChangeRules")}
                         placeholder={t("makeVideo.doNotChangeRulesPlaceholder")}
                         className={textareaClass}
@@ -1305,7 +1305,7 @@ export function MakeVideoModule() {
               {/* Location Ideas — tweak options (3) */}
               <div data-min-stars="3">
                 <FieldWrapper label={t("makeVideo.locationIdeasLabel")} hint={t("makeVideo.locationIdeasHint")}>
-                  <Textarea
+                  <Textarea aria-label={t("makeVideo.locationIdeasPlaceholder")}
                     {...register("locationIdeas")}
                     placeholder={t("makeVideo.locationIdeasPlaceholder")}
                     className={textareaClass}
@@ -1317,7 +1317,7 @@ export function MakeVideoModule() {
               {/* Special Visual Instructions — manual prompt editing (4) */}
               <div data-min-stars="4">
                 <FieldWrapper label={t("makeVideo.specialInstructionsLabel")} hint={t("makeVideo.specialInstructionsHint")}>
-                  <Textarea
+                  <Textarea aria-label={t("makeVideo.specialInstructionsPlaceholder")}
                     {...register("specialInstructions")}
                     placeholder={t("makeVideo.specialInstructionsPlaceholder")}
                     className={textareaClass}

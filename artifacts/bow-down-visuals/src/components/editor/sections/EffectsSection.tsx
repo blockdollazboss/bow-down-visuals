@@ -563,6 +563,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               {t("effectsSection.waveformPositionLabel")}
             </label>
             <Dropdown
+              aria-label={t("effectsSection.waveformPositionLabel")}
               value={settings.waveformPosition ?? "bottom-safe"}
               options={["bottom-safe", "top", "bottom", "hidden"]}
               onChange={(v) => setSettings({ ...settings, waveformPosition: v })}
@@ -723,6 +724,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                   <span className="flex-1 min-w-0 text-xs text-white/55 truncate">{scene.section || scene.lyricLine || t("effectsSection.sceneLabel", { n: i + 1 })}</span>
                   <div className="w-44 shrink-0">
                     <Dropdown
+                      aria-label="Transition"
                       value={edit.transition}
                       options={i === 0 ? ["Cut"] : TRANSITIONS}
                       optionLabels={Object.fromEntries(TRANSITIONS.map((tr) => [tr, TRANSITION_LABEL_KEYS[tr] ? t(TRANSITION_LABEL_KEYS[tr]) : tr]))}
@@ -789,7 +791,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                   <span className="h-6 w-6 rounded-md bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0 text-[10px] font-black text-white/50">{i + 1}</span>
                   <span className="flex-1 min-w-0 text-xs text-white/55 truncate">{scene.section || scene.lyricLine || t("effectsSection.sceneLabel", { n: i + 1 })}</span>
                   <div className="w-44 shrink-0">
-                    <Dropdown value={edit.effect} options={["None", ...EFFECTS]} optionLabels={{ None: t("captionsSection.none"), ...Object.fromEntries(EFFECTS.map((fx) => [fx, EFFECT_LABEL_KEYS[fx] ? t(EFFECT_LABEL_KEYS[fx]) : fx])) }} onChange={(v) => patchClip(scene.id, { effect: v })} testId={`effect-${i}`} />
+                    <Dropdown aria-label="Effect" value={edit.effect} options={["None", ...EFFECTS]} optionLabels={{ None: t("captionsSection.none"), ...Object.fromEntries(EFFECTS.map((fx) => [fx, EFFECT_LABEL_KEYS[fx] ? t(EFFECT_LABEL_KEYS[fx]) : fx])) }} onChange={(v) => patchClip(scene.id, { effect: v })} testId={`effect-${i}`} />
                   </div>
                 </div>
               );

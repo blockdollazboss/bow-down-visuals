@@ -1515,7 +1515,7 @@ function SceneClipCard({
                   <Field label={t("clipGeneratorSection.replaceUrlLabel")}>
                     <div className="flex items-center gap-2">
                       <Link2 className="h-4 w-4 text-white/50 shrink-0" />
-                      <Input
+                      <Input aria-label={t("clipGeneratorSection.replaceUrlLabel")}
                         value={edit.replaceUrl ?? ""}
                         onChange={(e) => onPatchClip(scene.id, { replaceUrl: e.target.value || null })}
                         placeholder="https://…"

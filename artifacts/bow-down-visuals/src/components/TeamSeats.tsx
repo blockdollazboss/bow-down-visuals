@@ -280,7 +280,7 @@ export function TeamSeats() {
           <span className="font-semibold text-sm">{t("settings.teamInviteHeading")}</span>
         </div>
         <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto_auto]">
-          <Input
+          <Input aria-label={t("settings.teamEmailPlaceholder")}
             type="email"
             required
             value={email}
@@ -288,7 +288,7 @@ export function TeamSeats() {
             placeholder={t("settings.teamEmailPlaceholder")}
             className="bg-black/40 border-white/15"
           />
-          <Input
+          <Input aria-label={t("settings.teamNamePlaceholder")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("settings.teamNamePlaceholder")}

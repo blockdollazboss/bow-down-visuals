@@ -457,7 +457,7 @@ export function PhotoCanvasEditor() {
         <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}><ImageIcon className="mr-1.5 h-4 w-4" />{t("photoCanvasEditor.addPhoto")}</Button>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { addPhotoFromFile(e.target.files?.[0]); e.target.value = ""; }} />
         <div className="flex gap-1">
-          <Input value={imageUrlInput} onChange={(e) => setImageUrlInput(e.target.value)} placeholder={t("photoCanvasEditor.pasteUrlPlaceholder")} className="h-9 w-56" />
+          <Input aria-label={t("photoCanvasEditor.pasteUrlPlaceholder")} value={imageUrlInput} onChange={(e) => setImageUrlInput(e.target.value)} placeholder={t("photoCanvasEditor.pasteUrlPlaceholder")} className="h-9 w-56" />
           <Button size="sm" variant="outline" onClick={addPhotoFromUrl}><Plus className="h-4 w-4" /></Button>
         </div>
         <Button size="sm" variant="outline" onClick={() => setDoc((d) => addLayer(d, makeTextLayer("YOUR HEADLINE", d)))}><Type className="mr-1.5 h-4 w-4" />{t("photoCanvasEditor.addText")}</Button>
@@ -503,17 +503,17 @@ export function PhotoCanvasEditor() {
               {(["x", "y", "width", "height"] as const).map((k) => (
                 <div key={k} className="flex items-center gap-2">
                   <Label className="w-14 text-xs capitalize text-white/50">{k}</Label>
-                  <Input type="number" value={Math.round(selected.transform[k])} onChange={(e) => patchTransform(selected, { [k]: Number(e.target.value) })} className="h-8" />
+                  <Input aria-label={k} type="number" value={Math.round(selected.transform[k])} onChange={(e) => patchTransform(selected, { [k]: Number(e.target.value) })} className="h-8" />
                 </div>
               ))}
               <div className="flex items-center gap-2">
                 <Label className="w-14 text-xs text-white/50">{t("photoCanvasEditor.rotation")}</Label>
-                <Input type="range" min={-180} max={180} step={1} value={selected.transform.rotationDeg} onChange={(e) => patchTransform(selected, { rotationDeg: Number(e.target.value) })} className="accent-amber-400" />
+                <Input aria-label={t("photoCanvasEditor.rotation")} type="range" min={-180} max={180} step={1} value={selected.transform.rotationDeg} onChange={(e) => patchTransform(selected, { rotationDeg: Number(e.target.value) })} className="accent-amber-400" />
                 <span className="text-xs text-white/50">{selected.transform.rotationDeg}°</span>
               </div>
               <div className="flex items-center gap-2">
                 <Label className="w-14 text-xs text-white/50">{t("photoCanvasEditor.opacity")}</Label>
-                <Input type="range" min={0} max={1} step={0.05} value={selected.transform.opacity} onChange={(e) => patchTransform(selected, { opacity: Number(e.target.value) })} className="accent-amber-400" />
+                <Input aria-label={t("photoCanvasEditor.opacity")} type="range" min={0} max={1} step={0.05} value={selected.transform.opacity} onChange={(e) => patchTransform(selected, { opacity: Number(e.target.value) })} className="accent-amber-400" />
               </div>
 
               {selectedImage && (
@@ -533,7 +533,7 @@ export function PhotoCanvasEditor() {
               {selected.kind === "shape" && (
                 <div className="flex items-center gap-2">
                   <Label className="text-xs text-white/50">{t("photoCanvasEditor.fill")}</Label>
-                  <Input type="color" value={selected.fill} onChange={(e) => patch(selected, { fill: e.target.value } as Partial<PhotoLayer>)} className="h-8 w-16 p-0" />
+                  <Input aria-label={t("photoCanvasEditor.fill")} type="color" value={selected.fill} onChange={(e) => patch(selected, { fill: e.target.value } as Partial<PhotoLayer>)} className="h-8 w-16 p-0" />
                   <Button size="sm" variant="outline" onClick={() => patch(selected, { shape: selected.shape === "rect" ? "ellipse" : "rect" } as Partial<PhotoLayer>)}>{selected.shape === "rect" ? t("photoCanvasEditor.rectangle") : t("photoCanvasEditor.ellipse")}</Button>
                 </div>
               )}
@@ -550,7 +550,7 @@ export function PhotoCanvasEditor() {
               {DEVELOP_SLIDERS.map((s) => (
                 <div key={s.key} className="flex items-center gap-2">
                   <Label className="w-32 text-xs text-white/50">{t(DEVELOP_SLIDER_LABEL_KEYS[s.key]!)}</Label>
-                  <Input type="range" min={s.min} max={s.max} step={s.step}
+                  <Input aria-label={t(DEVELOP_SLIDER_LABEL_KEYS[s.key]!)} type="range" min={s.min} max={s.max} step={s.step}
                     value={activeImage.develop[s.key]}
                     onChange={(e) => patch(activeImage, { develop: clampDevelop({ ...activeImage.develop, [s.key]: Number(e.target.value) }) } as Partial<PhotoLayer>)}
                     className="accent-amber-400" />
@@ -629,7 +629,7 @@ export function PhotoCanvasEditor() {
           <h4 className="border-t border-white/10 pt-3 text-xs font-bold uppercase tracking-wide text-white/60">{t("photoCanvasEditor.savedPresetsTitle")}</h4>
           <p className="text-xs text-white/50">{t("photoCanvasEditor.savedPresetsDesc")}</p>
           <div className="flex gap-1">
-            <Input value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder={t("photoCanvasEditor.presetNamePlaceholder")} className="h-9" />
+            <Input aria-label={t("photoCanvasEditor.presetNamePlaceholder")} value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder={t("photoCanvasEditor.presetNamePlaceholder")} className="h-9" />
             <Button size="sm" onClick={() => void savePreset()} disabled={busy === "preset"}>{t("common.save")}</Button>
           </div>
           <label className="flex items-center gap-2 text-xs text-white/50">
@@ -694,7 +694,7 @@ function TextControls({ layer, onPatch }: { layer: TextLayer; onPatch: (p: Parti
   return (
     <div className="space-y-2 border-t border-white/10 pt-3">
       <Label className="text-xs text-white/50">{t("photoCanvasEditor.headlineTextLabel")}</Label>
-      <Input value={layer.text} onChange={(e) => onPatch({ text: e.target.value })} />
+      <Input aria-label={t("photoCanvasEditor.headlineTextLabel")} value={layer.text} onChange={(e) => onPatch({ text: e.target.value })} />
       <div className="flex items-center gap-2">
         <Label className="w-14 text-xs text-white/50">{t("photoCanvasEditor.font")}</Label>
         <select aria-label={t("photoCanvasEditor.font")} value={layer.fontId} onChange={(e) => onPatch({ fontId: e.target.value as TextLayer["fontId"] })} className="h-9 flex-1 rounded-lg border border-white/10 bg-black/40 px-2 text-sm text-white">
@@ -703,19 +703,19 @@ function TextControls({ layer, onPatch }: { layer: TextLayer; onPatch: (p: Parti
       </div>
       <div className="flex items-center gap-2">
         <Label className="w-14 text-xs text-white/50">{t("photoCanvasEditor.size")}</Label>
-        <Input type="number" value={layer.fontSize} onChange={(e) => onPatch({ fontSize: Number(e.target.value) })} className="h-8" />
+        <Input aria-label={t("photoCanvasEditor.size")} type="number" value={layer.fontSize} onChange={(e) => onPatch({ fontSize: Number(e.target.value) })} className="h-8" />
         <Label className="text-xs text-white/50">{t("photoCanvasEditor.color")}</Label>
-        <Input type="color" value={layer.color} onChange={(e) => onPatch({ color: e.target.value })} className="h-8 w-14 p-0" />
+        <Input aria-label={t("photoCanvasEditor.color")} type="color" value={layer.color} onChange={(e) => onPatch({ color: e.target.value })} className="h-8 w-14 p-0" />
       </div>
       <div className="flex items-center gap-2">
         <Label className="w-14 text-xs text-white/50">{t("photoCanvasEditor.stroke")}</Label>
-        <Input type="color" value={layer.strokeColor ?? "#000000"} onChange={(e) => onPatch({ strokeColor: e.target.value })} className="h-8 w-14 p-0" />
-        <Input type="number" value={layer.strokeWidth} onChange={(e) => onPatch({ strokeWidth: Number(e.target.value) })} className="h-8" />
+        <Input aria-label={t("photoCanvasEditor.stroke")} type="color" value={layer.strokeColor ?? "#000000"} onChange={(e) => onPatch({ strokeColor: e.target.value })} className="h-8 w-14 p-0" />
+        <Input aria-label={t("photoCanvasEditor.stroke")} type="number" value={layer.strokeWidth} onChange={(e) => onPatch({ strokeWidth: Number(e.target.value) })} className="h-8" />
         <Button size="sm" variant="ghost" onClick={() => onPatch({ strokeColor: layer.strokeColor ? null : "#000000" })}>{layer.strokeColor ? t("common.off") : t("common.on")}</Button>
       </div>
       <div className="flex items-center gap-2">
         <Label className="w-14 text-xs text-white/50">{t("photoCanvasEditor.shadow")}</Label>
-        <Input type="number" value={layer.shadowBlur} onChange={(e) => onPatch({ shadowBlur: Number(e.target.value) })} className="h-8" />
+        <Input aria-label={t("photoCanvasEditor.shadow")} type="number" value={layer.shadowBlur} onChange={(e) => onPatch({ shadowBlur: Number(e.target.value) })} className="h-8" />
         <Button size="sm" variant="ghost" onClick={() => onPatch({ shadowColor: layer.shadowColor ? null : "rgba(0,0,0,0.55)" })}>{layer.shadowColor ? t("common.off") : t("common.on")}</Button>
         <Button size="sm" variant="ghost" onClick={() => onPatch({ bold: !layer.bold })}>{layer.bold ? t("photoCanvasEditor.bold") : t("photoCanvasEditor.regular")}</Button>
       </div>
