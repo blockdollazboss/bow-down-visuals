@@ -59,7 +59,7 @@ describe("render: loading, then error-gated empty, then the posts", () => {
   });
 
   it("the error line renders above the list region", () => {
-    expect(desk).toContain('{error && <p className="mt-4 text-sm text-red-400">{error}</p>}');
+    expect(desk).toContain('{error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}');
     expect(desk.indexOf("{error &&")).toBeLessThan(desk.indexOf('t("wave9.openVerseDesk.noPosts")'));
   });
 });

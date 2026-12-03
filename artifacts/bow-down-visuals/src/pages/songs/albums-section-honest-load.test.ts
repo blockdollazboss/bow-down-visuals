@@ -28,7 +28,7 @@ describe("failure path — a failed albums load is never silent", () => {
   });
 
   it("the error line renders above the list, before the loading/empty branches", () => {
-    const errorAt = page.indexOf('{error && <p className="text-sm text-red-400 mb-4">{error}</p>}');
+    const errorAt = page.indexOf('{error && <p role="alert" className="text-sm text-red-400 mb-4">{error}</p>}');
     const loadingAt = page.indexOf("{loading ? (", errorAt);
     const emptyAt = page.indexOf(") : albums.length === 0 ? (", errorAt);
     expect(errorAt).toBeGreaterThan(-1);

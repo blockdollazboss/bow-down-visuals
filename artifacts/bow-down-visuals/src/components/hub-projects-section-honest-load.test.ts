@@ -51,7 +51,7 @@ describe("failure path — a failed projects load never reads as an empty list",
   });
 
   it("failure renders the error with a retry wired to the real load", () => {
-    expect(section).toContain('<p className="text-red-400 font-semibold">{loadError}</p>');
+    expect(section).toContain('<p role="alert" className="text-red-400 font-semibold">{loadError}</p>');
     expect(section).toContain("onClick={() => void load()}");
     expect(section).toContain('t("myProjects.tryAgain")');
   });

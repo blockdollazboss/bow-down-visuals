@@ -82,7 +82,7 @@ describe("wardrobe outfits — failure lands in the section's rendered error sta
   });
 
   it("the error state renders in-panel, and loading precedes the empty line", () => {
-    expect(section).toContain("{error && <p className=\"mt-2 text-xs text-red-400\">{error}</p>}");
+    expect(section).toContain("{error && <p role=\"alert\" className=\"mt-2 text-xs text-red-400\">{error}</p>}");
     const loadingAt = section.indexOf("{loading ? (");
     const emptyAt = section.indexOf(") : outfits.length === 0 ? (");
     expect(loadingAt).toBeGreaterThan(-1);
@@ -101,7 +101,7 @@ describe("identity-set photos — failure lands in the section's rendered error 
   });
 
   it("the error state renders in-panel, and loading precedes the empty line", () => {
-    expect(section).toContain("{error && <p className=\"mt-2 text-xs text-red-400\">{error}</p>}");
+    expect(section).toContain("{error && <p role=\"alert\" className=\"mt-2 text-xs text-red-400\">{error}</p>}");
     const loadingAt = section.indexOf("{loading ? (");
     const emptyAt = section.indexOf(") : photos.length === 0 && !mainPhotoUrl ? (");
     expect(loadingAt).toBeGreaterThan(-1);
@@ -120,7 +120,7 @@ describe("voice pickers — songs and voices loads fail into the same error line
   });
 
   it("the error renders in-panel alongside the pickers' empty lines", () => {
-    expect(section).toContain("{error && <p className=\"mt-2 text-xs text-red-400\">{error}</p>}");
+    expect(section).toContain("{error && <p role=\"alert\" className=\"mt-2 text-xs text-red-400\">{error}</p>}");
     expect(section).toContain('t("artistVault.noSongsYet")');
     expect(section).toContain('t("artistVault.noVoicesFound")');
   });

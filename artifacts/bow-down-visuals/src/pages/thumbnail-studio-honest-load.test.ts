@@ -37,7 +37,7 @@ describe("failure path — a failed library load never reads as an empty library
 
   it("failure renders in its own error block, apart from the list states", () => {
     expect(page).toContain("{error && (");
-    expect(page).toContain('<p className="text-red-400 text-sm font-medium">{error}</p>');
+    expect(page).toContain('<p role="alert" className="text-red-400 text-sm font-medium">{error}</p>');
   });
 });
 

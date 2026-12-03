@@ -49,6 +49,8 @@ const W1_NAMESPACES = ["brandDeals", "brandingShop", "contracts", "credit-histor
 const W1_LEGIT: ReadonlySet<string> = new Set([
   // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
   "royalties.insights.title",
+  // S1000-R4-F03: reset to current en verbatim (UNREVIEWED) — was a stale "Stripe Connect coming soon" checkout promise that named a provider; Tier-2 reviewed translation owed.
+  "shop.checkoutNote",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.
   "myShop.preorderToggle",
   "myShop.preorderHelp",
