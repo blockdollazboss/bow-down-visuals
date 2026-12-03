@@ -76,7 +76,7 @@ const CATEGORY_ICON: Record<PartyCategory, typeof Music2> = {
 const DUEL_ROUNDS_TO_WIN = 3;
 
 const KING_AVATAR = mediaUrl("cheat-code-avatar.webp");
-const COIN_IMG = mediaUrl("images/visual-bucs-coin-transparent.png");
+const COIN_IMG = mediaUrl("images/visual-bucs-coin-transparent.webp");
 
 /* ─── Stage motion (CSS only, namespaced — no global stylesheet edit) ── */
 const PARTY_FX_CSS = `

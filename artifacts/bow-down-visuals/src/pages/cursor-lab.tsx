@@ -45,7 +45,7 @@ function CursorPreview({ id }: { id: CursorId }) {
     case "bucs-coin":
       return (
         <div className={base}>
-          <img src={mediaUrl("images/visual-bucs-coin-transparent.png")} alt="" className="w-12 h-12 object-contain" style={{ filter: imgFilter }} draggable={false} />
+          <img src={mediaUrl("images/visual-bucs-coin-transparent.webp")} alt="" className="w-12 h-12 object-contain" style={{ filter: imgFilter }} draggable={false} />
         </div>
       );
     case "gold-trail":

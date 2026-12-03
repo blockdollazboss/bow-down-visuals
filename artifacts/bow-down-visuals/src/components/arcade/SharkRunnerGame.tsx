@@ -174,7 +174,7 @@ export default function SharkRunnerGame({
     avatar.onload = () => { imagesRef.current.avatar = avatar; };
     const coin = new Image();
     coin.crossOrigin = "anonymous";
-    coin.src = mediaUrl("images/visual-bucs-coin-transparent.png");
+    coin.src = mediaUrl("images/visual-bucs-coin-transparent.webp");
     coin.onload = () => { imagesRef.current.coin = coin; };
     // A standing state so the ready screen shows the King in the hall.
     if (!stateRef.current) stateRef.current = freshState();
