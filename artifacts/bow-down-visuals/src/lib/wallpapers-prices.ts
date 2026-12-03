@@ -60,7 +60,7 @@ export const WALLPAPER_CLEAN_PACK_COST: number = WALLPAPER_CLEAN_RENDER_COST * 2
 
 /** Screensaver loop render (POST /api/wallpapers/screensaver-render). */
 export const WALLPAPER_SCREENSAVER_RENDER_COST: number =
-  getCreditCost("/api/wallpapers/screensaver-render")?.cost ?? 400;
+  getCreditCost("/api/wallpapers/screensaver-render")?.cost ?? 300;
 
 /** Screensaver source video (POST /api/generate-runway-clip, gen4.5). */
 export const WALLPAPER_SCREENSAVER_VIDEO_COST: number =
