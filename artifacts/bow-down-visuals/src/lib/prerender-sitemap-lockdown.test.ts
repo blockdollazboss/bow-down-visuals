@@ -177,6 +177,10 @@ const PRERENDER_HEAD_ROUTES = [
   "/moderation",
   "/storefronts",
   "/app",
+  /* S1000-R4-C01: /free-tools was in SITEMAP_PUBLIC_SET (Final Stack
+     item 12) but missing here — the split this list pinned WAS the
+     defect. It now matches the sitemap set exactly. */
+  "/free-tools",
 ];
 
 describe("prerender list — trimmed to the static public set (Lane 4)", () => {

@@ -173,6 +173,19 @@ const ROUTES = [
     description:
       "Get the Bow Down Visuals app — download the Android APK or the Chrome extension, or install the web app on iPhone, iPad, Windows and Mac.",
   },
+  {
+    /* S1000-R4-C01: /free-tools joined the sitemap in Final Stack
+       item 12 but was never added here, so its non-JS copy shipped
+       the homepage's head. Title/description are the page's own
+       en.json strings (free-tools.tsx TITLE/DESCRIPTION), rendered
+       form — same words the og-preview rail already serves bots. */
+    path: "/free-tools",
+    outFile: "free-tools/index.html",
+    headOnly: true,
+    title: "Free Hook & Title Check — Score Your Video Opening Instantly | Bow Down Visuals",
+    description:
+      "Score your video's opening hook or title free — 3 instant checks a day, no account needed. See what's leaking views, then sign up for the full AI analysis and rewrites.",
+  },
 ]
 
 async function main() {

@@ -25,7 +25,11 @@ interface HubShop {
 
 export default function Storefronts() {
   const { t } = useTranslation();
-  usePageTitle(t("storefronts.pageTitle"));
+  /* S1000-R4-C02: the description argument was missing — the only
+     public page that set a title without one, so the meta/OG/Twitter
+     description never updated for this page. heroSubtitle is the
+     same string the prerender head and the og rail already carry. */
+  usePageTitle(t("storefronts.pageTitle"), t("storefronts.heroSubtitle"));
   const [shops, setShops] = useState<HubShop[]>([]);
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);

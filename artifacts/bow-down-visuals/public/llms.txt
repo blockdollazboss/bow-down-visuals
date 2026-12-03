@@ -35,6 +35,8 @@ These pages are readable without an account:
 - Press kits: /press/{handle} · Tip pages: /tips/{handle}
 - Fan funnels: /presave/{slug}, /unlock/{slug}, /splits/{slug}, /join/{handle}, /plan/{slug}
 - Challenges: /challenge/{slug} and /challenge/{slug}/winners
+- Showcase: /showcase/{slug}
+- City scenes: /scenes/{slug}
 - Photo presets: /photo-preset/{slug} · Collections: /collection/{slug}
 - Groups: /group/{slug}
 
