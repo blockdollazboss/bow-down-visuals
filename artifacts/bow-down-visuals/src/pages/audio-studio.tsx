@@ -836,7 +836,7 @@ function VocalOnlyPreset() {
           <Mic2 className="h-5 w-5" />
         </span>
         <div>
-          <h1 className="text-2xl font-black">{t("vocalRemoval.pageTitle")}</h1>
+          <h2 className="text-2xl font-black">{t("vocalRemoval.pageTitle")}</h2>
           <p className="text-sm text-white/50">{t("vocalRemoval.pageSub", { cost: VOCAL_CREDIT_COST * 100 })}</p>
         </div>
       </div>

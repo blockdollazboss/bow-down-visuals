@@ -282,7 +282,7 @@ export default function ShortsFeed() {
     return (
       <div className="flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-5 bg-black px-6 text-center">
         <AlertTriangle className="h-12 w-12 text-primary" />
-        <h1 className="text-2xl font-bold text-white">{t("shorts.loadErrorTitle")}</h1>
+        <h2 className="text-2xl font-bold text-white">{t("shorts.loadErrorTitle")}</h2>
         <p className="max-w-md text-white/60">
           {t("shorts.loadErrorDesc")}
         </p>
@@ -298,7 +298,7 @@ export default function ShortsFeed() {
     return (
       <div className="flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-5 bg-black px-6 text-center">
         <Sparkles className="h-12 w-12 text-primary" />
-        <h1 className="text-2xl font-bold text-white">{t("shorts.emptyTitle")}</h1>
+        <h2 className="text-2xl font-bold text-white">{t("shorts.emptyTitle")}</h2>
         <p className="max-w-md text-white/60">
           {t("shorts.emptyDesc")}
         </p>

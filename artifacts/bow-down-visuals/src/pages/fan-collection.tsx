@@ -142,7 +142,7 @@ export default function FanCollectionPage() {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
         <AlertTriangle className="h-10 w-10 text-amber-400" />
-        <h1 className="text-xl font-bold text-white">{t("fanCollection.couldn_t_load_this_collection")}</h1>
+        <h2 className="text-xl font-bold text-white">{t("fanCollection.couldn_t_load_this_collection")}</h2>
         <p className="max-w-sm text-sm text-white/50">
           {t("fanCollection.something_went_wrong_on_our_end_the")}
         </p>
@@ -161,7 +161,7 @@ export default function FanCollectionPage() {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-black px-4 text-center">
         <ShoppingBag className="h-10 w-10 text-white/50" />
-        <h1 className="text-xl font-bold text-white">{t("fanCollection.no_collection_at_this_address")}</h1>
+        <h2 className="text-xl font-bold text-white">{t("fanCollection.no_collection_at_this_address")}</h2>
         <p className="max-w-sm text-sm text-white/50">
           {t("fanCollection.this_fan_doesn_t_have_a_public_profile_yet")}
         </p>

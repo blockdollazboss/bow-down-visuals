@@ -491,7 +491,7 @@ export default function Scheduler() {
           <p className="relative mb-3 inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-primary">
             <CalendarDays className="h-3 w-3" aria-hidden="true" /> {t("scheduler.badge")}
           </p>
-          <h1 className="relative font-display text-4xl font-black">{t("scheduler.titlePrefix")} <span className="text-primary">{t("scheduler.titleSuffix")}</span></h1>
+          <h2 className="relative font-display text-4xl font-black">{t("scheduler.titlePrefix")} <span className="text-primary">{t("scheduler.titleSuffix")}</span></h2>
           <p className="relative mt-4 text-white/55">{t("scheduler.signInPrompt")}</p>
           <Button asChild className="relative mt-8 bg-primary text-black hover:bg-primary/90">
             <a href="/login">{t("scheduler.signIn")}</a>

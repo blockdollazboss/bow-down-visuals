@@ -232,7 +232,7 @@ export default function StoreBuy() {
         {error ? (
           <div className={`mt-8 rounded-2xl border border-amber-500/30 p-10 text-center ${isLight ? "bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "bg-gradient-to-b from-[#171204] to-[#0d0a04]"}`}>
             <div className="text-4xl">{notWired ? "🛠️" : "🔒"}</div>
-            <h1 className="mt-4 text-2xl font-bold text-amber-300">{t("storeBuy.notAvailableRightNow")}</h1>
+            <h2 className="mt-4 text-2xl font-bold text-amber-300">{t("storeBuy.notAvailableRightNow")}</h2>
             <p className="mt-2 text-amber-100/70">{error}</p>
           </div>
         ) : !data ? (

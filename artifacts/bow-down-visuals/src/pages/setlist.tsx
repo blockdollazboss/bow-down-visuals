@@ -418,7 +418,7 @@ export default function SetlistBuilder() {
           {/* ── right column: the setlist ── */}
           <div ref={printRef} className="print-area">
             <div className="hidden print:block mb-6">
-              <h1 className="text-2xl font-bold">{showTitle.trim() || t("setlist.setlistFallback")}</h1>
+              <h2 className="text-2xl font-bold">{showTitle.trim() || t("setlist.setlistFallback")}</h2>
               <p className="text-sm">
                 {t("setlist.printSummary", { count: songs.length, runtime: formatDuration(runtime) })}
                 {known < songs.length ? t("setlist.partialRuntime") : ""}

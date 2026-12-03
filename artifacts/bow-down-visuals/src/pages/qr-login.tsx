@@ -70,7 +70,7 @@ export default function QRLoginApprove() {
         {!user ? (
           <>
             <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-            <h1 className="text-xl font-bold mb-2">{t("qrLogin.please_sign_in_first")}</h1>
+            <h2 className="text-xl font-bold mb-2">{t("qrLogin.please_sign_in_first")}</h2>
             <p className="text-muted-foreground mb-6 text-sm">
               {t("qrLogin.you_need_to_be_logged_in_on_this_device_to")}
             </p>
@@ -100,7 +100,7 @@ export default function QRLoginApprove() {
         ) : status === "done" ? (
           <>
             <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
-            <h1 className="text-xl font-bold mb-2">{t("qrLogin.approved_2")}</h1>
+            <h2 className="text-xl font-bold mb-2">{t("qrLogin.approved_2")}</h2>
             <p className="text-muted-foreground mb-6 text-sm">{t("qrLogin.your_other_device_is_now_signing_in")}</p>
             {/* Without a door this success state is a dead end — the
                 phone that scanned the code has nowhere to go next. */}
@@ -111,7 +111,7 @@ export default function QRLoginApprove() {
         ) : (
           <>
             <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-            <h1 className="text-xl font-bold mb-2">{t("qrLogin.something_went_wrong")}</h1>
+            <h2 className="text-xl font-bold mb-2">{t("qrLogin.something_went_wrong")}</h2>
             <p className="text-muted-foreground mb-6 text-sm">{error}</p>
             {/* Mirror the signed-out state above: a retry plus the
                 sign-in door, so a failed scan never strands the user. */}

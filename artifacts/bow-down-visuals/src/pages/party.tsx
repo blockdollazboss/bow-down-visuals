@@ -859,9 +859,9 @@ export function RoomView({
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A84C]/70 to-transparent" />
         <div className="flex flex-wrap items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className={`inline-flex items-center gap-2.5 text-xl font-black md:text-2xl ${ink}`}>
+            <h2 className={`inline-flex items-center gap-2.5 text-xl font-black md:text-2xl ${ink}`}>
               <Meta.icon className="h-6 w-6 text-[#C9A84C]" /> {t(Meta.titleKey)}
-            </h1>
+            </h2>
             <p className={`mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm ${muted}`}>
               <span className="inline-flex items-center gap-1.5">
                 {t("partyPage.roomLabel")} <span className={`font-black tracking-[0.2em] ${ink}`}>{code}</span>

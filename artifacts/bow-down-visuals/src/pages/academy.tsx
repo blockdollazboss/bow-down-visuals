@@ -672,9 +672,9 @@ function CourseDetail(props: CourseDetailProps) {
  </span>
  )}
  </div>
- <h1 className="mt-3 font-display text-3xl font-black tracking-tight md:text-4xl">
+ <h2 className="mt-3 font-display text-3xl font-black tracking-tight md:text-4xl">
  {course.title}
- </h1>
+ </h2>
  <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-white/55">{course.description}</p>
 
  {outOfCredits && <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>}

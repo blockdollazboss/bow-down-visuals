@@ -52,7 +52,7 @@ export default function PhotoPresetPage() {
         {state === "loading" && <p className="mt-10 text-white/50">{t("photoPreset.loadingPreset")}</p>}
         {state === "missing" && (
           <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <h1 className="text-xl font-bold">{t("photoPreset.thisPresetIsnTPublic")}</h1>
+            <h2 className="text-xl font-bold">{t("photoPreset.thisPresetIsnTPublic")}</h2>
             <p className="mt-2 text-sm text-white/50">{t("photoPreset.ownerMayHaveMadeIt")}</p>
           </div>
         )}

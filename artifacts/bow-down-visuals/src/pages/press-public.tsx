@@ -84,7 +84,7 @@ export default function PublicPressKit() {
     return (
       <div className="min-h-screen bg-black text-white">
         <div className="max-w-xl mx-auto px-5 py-32 text-center" data-testid="press-load-error">
-          <h1 className="text-3xl font-bold mb-3">This press kit couldn't load</h1>
+          <h2 className="text-3xl font-bold mb-3">This press kit couldn't load</h2>
           <p className="text-white/50 mb-6">Something went wrong on our end — the kit may still be published.</p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="rounded-xl bg-[#d4af37] px-6 py-2.5 font-bold text-black hover:bg-[#e5c158]">Try again</button>
         </div>
@@ -96,7 +96,7 @@ export default function PublicPressKit() {
     return (
       <div className="min-h-screen bg-black text-white">
         <div className="max-w-xl mx-auto px-5 py-32 text-center">
-          <h1 className="text-3xl font-bold mb-3">{t("press-public.notFoundTitle")}</h1>
+          <h2 className="text-3xl font-bold mb-3">{t("press-public.notFoundTitle")}</h2>
           <p className="text-white/50 mb-6">{t("press-public.notFoundMessage")}</p>
           <Link href="/" className="text-[#d4af37] hover:underline">{t("press-public.backHome")}</Link>
         </div>

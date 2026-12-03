@@ -112,7 +112,7 @@ export default function BioPublic() {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 px-6 text-center text-white">
         <Link2Off className="w-10 h-10 text-zinc-400" />
-        <h1 className="text-2xl font-bold">{t("linkInBio.public.notFound")}</h1>
+        <h2 className="text-2xl font-bold">{t("linkInBio.public.notFound")}</h2>
         <p className="text-zinc-400 max-w-sm text-sm">{t("linkInBio.public.notFoundDetail")}</p>
         <a href="/" className="text-amber-400 hover:text-amber-300 font-medium">
           Bow Down Visuals

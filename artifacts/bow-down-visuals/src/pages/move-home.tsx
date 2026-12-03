@@ -191,7 +191,7 @@ export default function MoveHome() {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16 text-center">
         <Home className="mx-auto h-10 w-10 text-primary" />
-        <h1 className={`mt-4 text-2xl font-black ${head}`}>{t("moveHome.title")}</h1>
+        <h2 className={`mt-4 text-2xl font-black ${head}`}>{t("moveHome.title")}</h2>
         <p className={`mt-2 text-sm ${sub}`}>{t("moveHome.signInPrompt")}</p>
         <Link href="/login?next=/move-home" className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-black">
           {t("moveHome.signIn")} <ArrowRight className="h-4 w-4" />

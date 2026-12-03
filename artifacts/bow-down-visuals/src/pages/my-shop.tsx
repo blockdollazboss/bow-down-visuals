@@ -772,7 +772,7 @@ export default function MyShop() {
       <div className="min-h-screen bg-black text-white">
         <main className="max-w-3xl mx-auto px-5 py-24 text-center">
           <Store className="w-12 h-12 mx-auto text-amber-400/80" />
-          <h1 className="mt-6 text-4xl font-black tracking-tight">{t("myShop.ownStorefront")}</h1>
+          <h2 className="mt-6 text-4xl font-black tracking-tight">{t("myShop.ownStorefront")}</h2>
           <p className="mt-4 text-white/55">{t("myShop.signInPrompt")}</p>
           <Link href="/login" className={`${goldBtn} mt-8`}>{t("myShop.signIn")}</Link>
         </main>

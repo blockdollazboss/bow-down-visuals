@@ -201,14 +201,14 @@ export default function TipPage() {
         ) : loadError ? (
           <div className="pt-16 text-center" data-testid="tip-load-error">
             <HandCoins className="mx-auto h-12 w-12 text-white/50" />
-            <h1 className="mt-4 text-2xl font-bold">This tip page couldn't load</h1>
+            <h2 className="mt-4 text-2xl font-bold">This tip page couldn't load</h2>
             <p className="mt-2 text-white/50">Something went wrong on our end — the page may still be live.</p>
             <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-6 inline-block rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-white/70 hover:bg-white/[0.06]">Try again</button>
           </div>
         ) : notFound || !data ? (
           <div className="pt-16 text-center">
             <HandCoins className="mx-auto h-12 w-12 text-white/50" />
-            <h1 className="mt-4 text-2xl font-bold">{t("tipPage.notFoundTitle")}</h1>
+            <h2 className="mt-4 text-2xl font-bold">{t("tipPage.notFoundTitle")}</h2>
             <p className="mt-2 text-white/50">{t("tipPage.notFoundBody")}</p>
             <Link href="/" className="mt-6 inline-block rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-white/70 hover:bg-white/[0.06]">{t("tipPage.backHome")}</Link>
           </div>
@@ -217,7 +217,7 @@ export default function TipPage() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15">
               <Check className="h-8 w-8 text-emerald-400" />
             </div>
-            <h1 className="mt-4 text-2xl font-bold">{paidAmount != null ? t("tipPage.paidTitle") : t("tipPage.recordedTitle")}</h1>
+            <h2 className="mt-4 text-2xl font-bold">{paidAmount != null ? t("tipPage.paidTitle") : t("tipPage.recordedTitle")}</h2>
             <p className="mx-auto mt-2 max-w-sm text-white/55">
               {paidAmount != null
                 ? t("tipPage.paidBody", { name: data.page.displayName, amount: paidAmount.toFixed(2) })

@@ -151,7 +151,7 @@ export default function DiscordBotSetup() {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
         <ShieldAlert className="mx-auto mb-4 h-10 w-10 text-[#d4af37]" />
-        <h1 className="text-2xl font-bold">{t("discord-bot.admins_only")}</h1>
+        <h2 className="text-2xl font-bold">{t("discord-bot.admins_only")}</h2>
         <p className="mt-2 text-muted-foreground">{t("discord-bot.the_discord_bot_setup_is_only_av")}</p>
       </div>
     );

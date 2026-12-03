@@ -283,7 +283,7 @@ export default function LiveGuest() {
 
         {phase === "ended" && (
           <div className="py-12" data-testid="guest-ended">
-            <h1 className="text-2xl font-black">{t("liveGuests.endedTitle")}</h1>
+            <h2 className="text-2xl font-black">{t("liveGuests.endedTitle")}</h2>
             <p className="mt-2 max-w-md text-sm text-white/50">{endedReason || error || t("liveGuests.endedFallback")}</p>
             {info?.stream.watch_path && (
               <Link href={info.stream.watch_path} className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#d4a017] px-4 py-2 text-sm font-bold text-black">
@@ -335,7 +335,7 @@ export default function LiveGuest() {
 
         {phase === "backstage" && session && (
           <div data-testid="guest-backstage">
-            <h1 className="text-2xl font-black">{info?.stream.title ?? t("liveGuests.backstageFallbackTitle")}</h1>
+            <h2 className="text-2xl font-black">{info?.stream.title ?? t("liveGuests.backstageFallbackTitle")}</h2>
             <div
               className={`mt-3 rounded-xl border p-3 text-sm font-semibold ${
                 onStage

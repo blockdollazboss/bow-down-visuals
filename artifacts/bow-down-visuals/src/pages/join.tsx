@@ -77,7 +77,7 @@ export default function JoinList() {
         ) : notFound || !list ? (
           <div className={`rounded-2xl border p-8 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
             <AlertTriangle className="mx-auto h-10 w-10 text-amber-400/70" />
-            <h1 className="mt-3 font-display text-2xl font-black">{t("auth.listNotFound")}</h1>
+            <h2 className="mt-3 font-display text-2xl font-black">{t("auth.listNotFound")}</h2>
             <p className="mt-2 text-sm text-white/50">{t("auth.listNotFoundDetail")}</p>
             {/* A bad handle must not strand a new visitor — door home. */}
             <Link href="/" data-testid="join-notfound-home-door" className="mt-6 inline-block rounded-xl bg-gradient-to-r from-primary to-amber-500 px-6 py-3 text-sm font-black uppercase tracking-widest text-black transition hover:brightness-110">
@@ -87,7 +87,7 @@ export default function JoinList() {
         ) : done ? (
           <div className={`rounded-2xl border p-8 text-center ${isLight ? "border-emerald-600/40 bg-emerald-500/10" : "border-emerald-500/30 bg-gradient-to-b from-emerald-500/15 to-[#0d0a04]"}`}>
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" />
-            <h1 className="mt-3 font-display text-2xl font-black">{t("auth.joinedTitle")}</h1>
+            <h2 className="mt-3 font-display text-2xl font-black">{t("auth.joinedTitle")}</h2>
             <p className="mt-2 text-sm text-white/60">{t("auth.welcomeTo")}<span className="font-semibold text-white">{list.name}</span>{t("auth.watchInbox")}</p>
             {/* The fan just showed intent — give them the site, not a
                 dead end: Explore first, home second. */}

@@ -96,7 +96,7 @@ export default function ResetPassword() {
           ) : done ? (
             <>
               <CheckCircle className="h-12 w-12 text-green-500 mx-auto" />
-              <h1 className="text-2xl font-black text-white">{t("resetPassword.password_updated")}</h1>
+              <h2 className="text-2xl font-black text-white">{t("resetPassword.password_updated")}</h2>
               <p className="text-white/60 text-sm">
                 Your password has been changed. You're signed in — let's get back to creating.
               </p>
@@ -110,7 +110,7 @@ export default function ResetPassword() {
           ) : !valid ? (
             <>
               <XCircle className="h-12 w-12 text-destructive mx-auto" />
-              <h1 className="text-2xl font-black text-white">{t("resetPassword.link_expired_or_invalid")}</h1>
+              <h2 className="text-2xl font-black text-white">{t("resetPassword.link_expired_or_invalid")}</h2>
               <p className="text-white/60 text-sm">
                 This reset link is no longer valid. Request a new one from the sign-in page.
               </p>

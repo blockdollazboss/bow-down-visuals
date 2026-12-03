@@ -310,7 +310,7 @@ export default function CatalogImport() {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16 text-center">
         <Library className="mx-auto h-10 w-10 text-primary" />
-        <h1 className={`mt-4 text-2xl font-black ${head}`}>{t("catalogImport.title")}</h1>
+        <h2 className={`mt-4 text-2xl font-black ${head}`}>{t("catalogImport.title")}</h2>
         <p className={`mt-2 text-sm ${sub}`}>{t("catalogImport.signInPrompt")}</p>
         <Link href="/login?next=/catalog-import" className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-black">
           {t("catalogImport.signIn")} <ArrowRight className="h-4 w-4" />

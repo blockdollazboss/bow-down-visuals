@@ -596,7 +596,7 @@ function BookEditor({
         <div className="flex items-center gap-4">
           <button aria-label={t("books.back")} onClick={onBack} className="text-white/50 hover:text-white"><ChevronLeft className="h-6 w-6" /></button>
           <div>
-            <h1 className="text-xl font-bold text-[#C9A84C]" style={{ fontFamily: "Georgia, serif" }}>{book.title}</h1>
+            <h2 className="text-xl font-bold text-[#C9A84C]" style={{ fontFamily: "Georgia, serif" }}>{book.title}</h2>
             <p className="text-white/50 text-xs">{chapters.length} {t("books.chapters")} {totalWords.toLocaleString()} {t("books.words")} {saving && t("books.saving")}</p>
           </div>
         </div>

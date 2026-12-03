@@ -269,14 +269,14 @@ export default function StoreSuccess() {
           {state === "loading" && (
             <>
               <Loader2 className="mx-auto h-10 w-10 animate-spin text-amber-400" />
-              <h1 className="mt-4 text-2xl font-bold text-amber-200">{t("storeSuccess.lockingInYourPurchase")}</h1>
+              <h2 className="mt-4 text-2xl font-bold text-amber-200">{t("storeSuccess.lockingInYourPurchase")}</h2>
               <p className="mt-2 text-amber-100/60">{t("storeSuccess.confirmingYourPayment")}</p>
             </>
           )}
           {state === "error" && (
             <>
               <div className="text-5xl">😬</div>
-              <h1 className="mt-4 text-2xl font-bold text-amber-200">{t("storeSuccess.hmmThatDidnTConfirm")}</h1>
+              <h2 className="mt-4 text-2xl font-bold text-amber-200">{t("storeSuccess.hmmThatDidnTConfirm")}</h2>
               <p className="mt-2 text-amber-100/60">{error}</p>
               <Link
                 href="/my-music"
@@ -374,7 +374,7 @@ export default function StoreSuccess() {
           {state === "ok" && sfResult && (
             <>
               <PartyPopper className="mx-auto h-12 w-12 text-amber-300" />
-              <h1 className="mt-4 text-3xl font-bold text-amber-200">{t("storeSuccess.itSYours")}</h1>
+              <h2 className="mt-4 text-3xl font-bold text-amber-200">{t("storeSuccess.itSYours")}</h2>
               <p className="mt-2 text-amber-100/70"> {t("storeSuccess.paymentConfirmed2")}{sfResult.order.amount}{t("storeSuccess.yourOrderIsRecorded")} {sfResult.order.fulfillmentNote ? ` ${sfResult.order.fulfillmentNote}` : ""}
               </p>
               {sfResult.delivery && (

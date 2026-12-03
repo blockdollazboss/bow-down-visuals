@@ -276,7 +276,7 @@ export default function Earnings() {
   if (!authLoading && !user) {
     return (
       <div className="mx-auto max-w-3xl p-6" data-testid="earnings-signin">
-        <h1 className="text-2xl font-bold">{t("earnings.title")}</h1>
+        <h2 className="text-2xl font-bold">{t("earnings.title")}</h2>
         <p className="mt-4 text-muted-foreground">
           Sign in to see your earnings — sales, memberships, tips and brand deals, all in one picture.
         </p>
@@ -292,7 +292,7 @@ export default function Earnings() {
   if (failed) {
     return (
       <div className="mx-auto max-w-3xl p-6">
-        <h1 className="text-2xl font-bold">{t("earnings.title")}</h1>
+        <h2 className="text-2xl font-bold">{t("earnings.title")}</h2>
         <p className="mt-4 text-destructive">Couldn&apos;t load your earnings — try again in a moment.</p>
         <button
           type="button"
@@ -308,7 +308,7 @@ export default function Earnings() {
   if (!data) {
     return (
       <div className="mx-auto max-w-3xl p-6">
-        <h1 className="text-2xl font-bold">{t("earnings.title")}</h1>
+        <h2 className="text-2xl font-bold">{t("earnings.title")}</h2>
         <p className="mt-4 text-muted-foreground">Loading your money picture…</p>
         {retrying && (
           <p className="mt-1 text-sm text-muted-foreground">Still trying — a sleeping server can take a moment to wake.</p>

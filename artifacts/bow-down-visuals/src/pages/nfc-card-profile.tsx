@@ -76,7 +76,7 @@ export default function NfcCardProfile() {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 px-6 text-center" data-testid="nfc-load-error">
         <Link2Off className="w-10 h-10 text-zinc-400" />
-        <h1 className="text-2xl font-bold text-white">This card couldn't load</h1>
+        <h2 className="text-2xl font-bold text-white">This card couldn't load</h2>
         <p className="text-zinc-400 max-w-sm">Something went wrong on our end — the card may still be active.</p>
         <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="rounded-full bg-amber-400 px-6 py-2.5 font-bold text-black hover:bg-amber-300">
           Try again
@@ -89,7 +89,7 @@ export default function NfcCardProfile() {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 px-6 text-center">
         <Link2Off className="w-10 h-10 text-zinc-400" />
-        <h1 className="text-2xl font-bold text-white">{t("nfcCardProfile.notActive")}</h1>
+        <h2 className="text-2xl font-bold text-white">{t("nfcCardProfile.notActive")}</h2>
         <p className="text-zinc-400 max-w-sm">
           {t("nfcCardProfile.notActiveDetail")}
         </p>

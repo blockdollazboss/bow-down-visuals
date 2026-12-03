@@ -1646,9 +1646,9 @@ function PlaylistsPitchTab() {
         <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-primary">
           <ListMusic className="h-3 w-3" aria-hidden="true" /> {t("playlistPitch.heroBadge")}
         </p>
-        <h1 className="font-display text-4xl font-black tracking-tight md:text-5xl">
+        <h2 className="font-display text-4xl font-black tracking-tight md:text-5xl">
           {t("playlistPitch.heroTitle")} <span className="text-primary">{t("playlistPitch.heroTitleAccent")}</span>
-        </h1>
+        </h2>
         <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/55">
           {t("playlistPitch.heroDescription")}
         </p>

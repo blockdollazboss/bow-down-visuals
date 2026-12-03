@@ -552,7 +552,7 @@ export default function ShopStorefront() {
       ) : loadFailed ? (
         <main className="max-w-2xl mx-auto px-5 py-32 text-center">
           <Store className="w-12 h-12 mx-auto text-white/50" />
-          <h1 className="mt-6 text-3xl font-black">{t("shop.loadErrorTitle", { defaultValue: "We couldn't load this shop" })}</h1>
+          <h2 className="mt-6 text-3xl font-black">{t("shop.loadErrorTitle", { defaultValue: "We couldn't load this shop" })}</h2>
           <p className="mt-3 text-white/50 text-sm">{t("shop.loadErrorDesc", { defaultValue: "The shop may still be there — this page just couldn't reach it. Check your connection and try again." })}</p>
           <button
             type="button"
@@ -566,7 +566,7 @@ export default function ShopStorefront() {
       ) : notFound || !shop ? (
         <main className="max-w-2xl mx-auto px-5 py-32 text-center">
           <Store className="w-12 h-12 mx-auto text-white/50" />
-          <h1 className="mt-6 text-3xl font-black">{t("shop.notFoundTitle")}</h1>
+          <h2 className="mt-6 text-3xl font-black">{t("shop.notFoundTitle")}</h2>
           <p className="mt-3 text-white/50 text-sm">{t("shop.notFoundDescStart")} <span className="font-mono text-amber-300">/shop/{handle}</span> {t("shop.notFoundDescEnd")}</p>
           <Link href="/my-shop" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 px-5 py-3 text-sm font-bold text-black">
             <Store className="w-4 h-4" /> {t("shop.startMyShop")}

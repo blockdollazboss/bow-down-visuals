@@ -264,7 +264,7 @@ export default function ReviewPage() {
           <SectionBoundary name="review-error">
             <div className="mx-auto max-w-md mt-20 rounded-2xl border border-[#e8c86a]/25 bg-[#0d0d0d] p-8 text-center shadow-[0_0_60px_rgba(232,200,106,0.08)]">
               <XCircle className="h-12 w-12 mx-auto text-[#e8c86a]/70" />
-              <h1 className="mt-4 text-xl font-black">{t("review.unavailable")}</h1>
+              <h2 className="mt-4 text-xl font-black">{t("review.unavailable")}</h2>
               <p className="mt-2 text-sm text-white/50 leading-relaxed">{state.message}</p>
               <a href="/" className="mt-6 inline-block rounded-xl bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] px-6 py-2.5 text-sm font-bold text-black hover:brightness-110 transition-all">
                 {t("review.backHome")}
@@ -277,7 +277,7 @@ export default function ReviewPage() {
           <SectionBoundary name="review-locked">
           <div className="mx-auto max-w-md mt-20 rounded-2xl border border-[#e8c86a]/25 bg-[#0d0d0d] p-8 shadow-[0_0_60px_rgba(232,200,106,0.08)]">
             <Lock className="h-12 w-12 mx-auto text-[#e8c86a]" />
-            <h1 className="mt-4 text-xl font-black text-center">{t("review.passwordRequired")}</h1>
+            <h2 className="mt-4 text-xl font-black text-center">{t("review.passwordRequired")}</h2>
             <p className="mt-2 text-sm text-white/50 text-center leading-relaxed">{t("review.passwordHint")}</p>
             <div className="relative mt-6">
               <input aria-label={t("review.enterPassword")}
