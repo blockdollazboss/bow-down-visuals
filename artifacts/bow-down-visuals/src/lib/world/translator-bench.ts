@@ -56,7 +56,7 @@ export function worldTranslatorJobPath(jobId: string): string {
  *  language) — the rail's identity pin. The confirmed figure
  *  is the estimate below, never this constant alone. */
 export const WORLD_TRANSLATOR_REGISTRY_COST =
-  getCreditCost(WORLD_TRANSLATOR_PATH)?.cost ?? 0;
+  getCreditCost(WORLD_TRANSLATOR_PATH)?.cost ?? -1;
 
 /** The confirmation's feature name — the registry's own
  *  words, the exact string the 2D page passes as its

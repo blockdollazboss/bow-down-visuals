@@ -21,4 +21,4 @@ import { getCreditCost } from "./credit-costs";
 const GAMERS_IDEAS_ROW = getCreditCost("/api/gamers/ideas");
 
 /** Visual Bucs charged per Gamers idea-pack generation. */
-export const GAMERS_IDEAS_COST: number = GAMERS_IDEAS_ROW?.cost ?? 0;
+export const GAMERS_IDEAS_COST: number = GAMERS_IDEAS_ROW?.cost ?? -1;

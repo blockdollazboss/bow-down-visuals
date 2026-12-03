@@ -49,7 +49,7 @@ export const WORLD_PROMO_PROJECTS_PATH = "/api/projects";
  *  The confirmed figure is this same registry row, resolved
  *  by confirmedFetch at send time. */
 export const WORLD_PROMO_REGISTRY_COST =
-  getCreditCost(WORLD_PROMO_PATH)?.cost ?? 0;
+  getCreditCost(WORLD_PROMO_PATH)?.cost ?? -1;
 
 /** The confirmation's feature name — the registry's own
  *  words for this charge. */

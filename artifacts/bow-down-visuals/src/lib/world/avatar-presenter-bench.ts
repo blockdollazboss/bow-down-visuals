@@ -59,7 +59,7 @@ export const AVATAR_PRESENTER_STATUS_PATH = "/api/avatar-presenter/status";
  *  shows this rate; the confirmation's override is the
  *  per-script quote below. */
 export const AVATAR_PRESENTER_COST =
-  getCreditCost(AVATAR_PRESENTER_PATH)?.cost ?? 0;
+  getCreditCost(AVATAR_PRESENTER_PATH)?.cost ?? -1;
 export const AVATAR_PRESENTER_FEATURE =
   getCreditCost(AVATAR_PRESENTER_PATH)?.feature ?? "Avatar Presenter";
 

@@ -39,7 +39,7 @@ export function subjectReframeAspectSpec(
  * copy of the number), never a second hardcoded copy here.
  */
 export function subjectReframeCost(): number {
-  return getCreditCost(SUBJECT_REFRAME_ENDPOINT)?.cost ?? 0;
+  return getCreditCost(SUBJECT_REFRAME_ENDPOINT)?.cost ?? -1;
 }
 
 /** Request body — matches the route's zod contract exactly. */

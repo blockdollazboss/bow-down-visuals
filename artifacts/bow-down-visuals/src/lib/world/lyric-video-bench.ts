@@ -66,7 +66,7 @@ export const WORLD_LYRIC_RENDER_POLL_MS = 4000;
 /** The registry's row for the align rail (200) — the rail's
  *  identity pin, read through getCreditCost, never retyped. */
 export const WORLD_LYRIC_ALIGN_REGISTRY_COST =
-  getCreditCost(WORLD_LYRIC_ALIGN_PATH)?.cost ?? 0;
+  getCreditCost(WORLD_LYRIC_ALIGN_PATH)?.cost ?? -1;
 
 /** The confirmation's feature name for the align — the
  *  registry's own words. */

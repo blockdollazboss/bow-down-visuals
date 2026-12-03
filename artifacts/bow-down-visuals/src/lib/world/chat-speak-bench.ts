@@ -53,7 +53,7 @@ export const WORLD_SPEAK_STATUS_PATH = CHAT_SPEAK_STATUS_PATH;
  *  confirms is the status read's server figure, never this
  *  constant (the drawer's honesty rule #1). */
 export const WORLD_SPEAK_REGISTRY_COST =
-  getCreditCost(WORLD_SPEAK_PATH)?.cost ?? 0;
+  getCreditCost(WORLD_SPEAK_PATH)?.cost ?? -1;
 
 /** The confirmation's feature name — the exact words the 2D
  *  drawer's spend popup carries for this same charge. */
