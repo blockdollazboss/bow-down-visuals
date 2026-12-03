@@ -144,6 +144,7 @@ type ShareKind =
   | "bio"
   | "plan"
   | "review"
+  | "sync-one-sheet"
   | "sound"
   | "shop"
   | "templates"
@@ -226,6 +227,11 @@ const ROUTE_PATTERNS: Array<{ kind: ShareKind; re: RegExp }> = [
   { kind: "bio", re: new RegExp(`^/bio/(${SLUG_RE})$`) },
   { kind: "plan", re: new RegExp(`^/plan/(${SLUG_RE})$`) },
   { kind: "review", re: new RegExp(`^/review/(${ID_RE})$`) },
+  /* S1000-R4-C03: the shareable supervisor one-sheet link had no bot
+     card — previews fell through to the generic homepage card. Same
+     noindex token treatment as its siblings /review/:token and
+     /splits/:slug (robots.txt already disallows the path family). */
+  { kind: "sync-one-sheet", re: new RegExp(`^/sync-one-sheet/(${ID_RE})$`) },
   { kind: "sound", re: new RegExp(`^/sound/(${SLUG_RE})$`) },
   { kind: "shop", re: new RegExp(`^/shop/(${SLUG_RE})$`) },
   { kind: "templates", re: /^\/templates\/?$/ },
@@ -352,6 +358,7 @@ export function genericCard(match: ShareMatch, origin: string): ShareCard {
     bio: `/bio/${match.param}`,
     plan: `/plan/${match.param}`,
     review: `/review/${match.param}`,
+    "sync-one-sheet": `/sync-one-sheet/${match.param}`,
     sound: `/sound/${match.param}`,
     shop: `/shop/${match.param}`,
     templates: "/templates",
@@ -412,6 +419,7 @@ export function genericCard(match: ShareMatch, origin: string): ShareCard {
     bio: { title: "Link in bio on Bow Down Visuals", description: "A creator's link-in-bio page on Bow Down Visuals." },
     plan: { title: "Content plan on Bow Down Visuals", description: "A creator content plan on Bow Down Visuals." },
     review: { title: "Private review link", description: "A private video review link on Bow Down Visuals." },
+    "sync-one-sheet": { title: "Private sync one-sheet", description: "A private sync one-sheet link on Bow Down Visuals." },
     sound: { title: "Sound on Bow Down Visuals", description: "A trending sound on Bow Down Visuals — use it in your next video." },
     shop: { title: "Shop on Bow Down Visuals", description: "A creator shop on Bow Down Visuals." },
     templates: { title: "Templates — Bow Down Visuals", description: "Free creator templates on Bow Down Visuals — thumbnails, hooks, captions, video templates." },
@@ -446,10 +454,11 @@ export function genericCard(match: ShareMatch, origin: string): ShareCard {
     url: `${origin}${path}`,
     ogType: "website",
     twitterCard: "summary_large_image",
-    /* Review links and splits agreements are unguessable share slugs —
-       noindex like the review rail (D-6). */
+    /* Review links, splits agreements and sync one-sheets are
+       unguessable share slugs/tokens — noindex like the review rail
+       (D-6). */
     robots:
-      match.kind === "review" || match.kind === "splits"
+      match.kind === "review" || match.kind === "splits" || match.kind === "sync-one-sheet"
         ? "noindex, nofollow"
         : "index, follow",
   };
