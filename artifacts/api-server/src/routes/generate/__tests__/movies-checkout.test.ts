@@ -17,6 +17,11 @@
  *     (this rail has no balance pre-check — the ledger itself refuses);
  *   - a charge that refuses mid-flight → 402, no charge, no provider call;
  *   - a failed generation on either rail refunds the charge in full.
+ *
+ * The clip-detect rail carries the SAME full pattern (S1000-R3-E41):
+ * charge-once, replay-free, both 402 paths, full refund — its replay
+ * short-circuit (movies.ts clip-detect handler) and its 402 path are
+ * pinned, not just charge-once + refund.
  */
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import express from "express";
@@ -311,6 +316,41 @@ describe("POST /clip-detect charges the displayed 300 VB", () => {
       action: "Stream Clip Detection",
     });
     expect(providerState.calls).toBe(1);
+  });
+
+  it("a retry of the same clip-detect ask is NOT charged twice (durable replay, free)", async () => {
+    testState.userId = "user-movies-clip-retry";
+    const first = await post("/clip-detect", CLIP_BODY);
+    const second = await post("/clip-detect", CLIP_BODY);
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(second.json?.replayed).toBe(true);
+    expect(creditState.deductions).toHaveLength(1);
+    expect(creditState.balance).toBe(100_000 - 300);
+    expect(providerState.calls).toBe(1);
+  });
+
+  it("insufficient balance → standard 402, no charge, no provider call", async () => {
+    testState.userId = "user-movies-clip-broke";
+    testState.userCredits = 50;
+    /* This rail has no balance pre-check — the ledger itself refuses,
+       so the fake ledger's balance is the balance under test too. */
+    creditState.balance = 50;
+    const res = await post("/clip-detect", CLIP_BODY);
+    expect(res.status).toBe(402);
+    expect(res.json?.error).toBe("out_of_credits");
+    expect(creditState.deductions).toHaveLength(0);
+    expect(providerState.calls).toBe(0);
+  });
+
+  it("a charge that refuses mid-flight → 402, no charge, no provider call", async () => {
+    testState.userId = "user-movies-clip-refused";
+    creditState.failMode = "out_of_credits";
+    const res = await post("/clip-detect", CLIP_BODY);
+    expect(res.status).toBe(402);
+    expect(res.json?.error).toBe("out_of_credits");
+    expect(creditState.deductions).toHaveLength(0);
+    expect(providerState.calls).toBe(0);
   });
 
   it("a failed clip detection refunds the charge in full", async () => {
