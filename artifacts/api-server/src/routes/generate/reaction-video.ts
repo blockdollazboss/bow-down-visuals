@@ -146,8 +146,10 @@ router.post("/reaction-video", requireAuth, async (req, res) => {
     await download(reactionUrl, reactPath, "reaction");
 
     const { width, height } = await probeDimensions(mainPath);
-    const reactW = Math.round(width * size);
-    const reactH = Math.round((reactW * 9) / 16); // keep a 16:9 webcam box
+    /* yuv420p (4:2:0) rejects odd dimensions — round the inset to even
+       values or ffmpeg fails the composite (and the charge refunds). */
+    const reactW = Math.round((width * size) / 2) * 2;
+    const reactH = Math.round(((reactW * 9) / 16) / 2) * 2; // keep a 16:9 webcam box
     const border = borderWidth;
     const hex = borderColor.replace("#", "").toUpperCase();
 
