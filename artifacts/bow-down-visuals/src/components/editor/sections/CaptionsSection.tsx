@@ -1727,7 +1727,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     onClick={() => handleNudgeSelected(-0.5)}
                     disabled={!selectedCaptionId}
                     data-testid="btn-nudge-earlier"
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors disabled:opacity-35"
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors disabled:opacity-40"
                   >
                     <ChevronsLeft className="h-3.5 w-3.5" /> {t("captionsSection.nudgeEarlier")}
                   </button>
@@ -1736,7 +1736,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     onClick={() => handleNudgeSelected(0.5)}
                     disabled={!selectedCaptionId}
                     data-testid="btn-nudge-later"
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors disabled:opacity-35"
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-white/[0.02] text-xs font-bold text-white/55 hover:text-white/80 hover:border-white/20 transition-colors disabled:opacity-40"
                   >
                     {t("captionsSection.nudgeLater")} <ChevronsRight className="h-3.5 w-3.5" />
                   </button>

@@ -2510,7 +2510,7 @@ export function LipSyncSection({
                               type="button"
                               disabled={!canPreview}
                               onClick={() => resultUrl && setPreviewModalUrl(resultUrl)}
-                              className="flex items-center justify-center gap-1.5 py-2 rounded-lg border border-white/10 bg-white/[0.04] text-white/70 text-[11px] font-semibold hover:bg-white/10 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                              className="flex items-center justify-center gap-1.5 py-2 rounded-lg border border-white/10 bg-white/[0.04] text-white/70 text-[11px] font-semibold hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                             >
                               <Play className="h-3 w-3" /> {t("lipSyncSection.previewResultBtn")}
                             </button>
@@ -2523,7 +2523,7 @@ export function LipSyncSection({
                               type="button"
                               disabled={!canUse}
                               onClick={() => attachResult(true)}
-                              className="flex items-center justify-center gap-1.5 py-2 rounded-lg border border-primary/30 bg-primary/[0.06] text-primary text-[11px] font-semibold hover:bg-primary/[0.12] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                              className="flex items-center justify-center gap-1.5 py-2 rounded-lg border border-primary/30 bg-primary/[0.06] text-primary text-[11px] font-semibold hover:bg-primary/[0.12] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                             >
                               <CheckCircle2 className="h-3 w-3" /> {t("lipSyncSection.useInPlayerBtn")}
                             </button>
@@ -2536,7 +2536,7 @@ export function LipSyncSection({
                               type="button"
                               disabled={!canSave}
                               onClick={() => attachResult(false)}
-                              className="flex items-center justify-center gap-1.5 py-2 rounded-lg border border-white/10 bg-white/[0.04] text-white/70 text-[11px] font-semibold hover:bg-white/10 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                              className="flex items-center justify-center gap-1.5 py-2 rounded-lg border border-white/10 bg-white/[0.04] text-white/70 text-[11px] font-semibold hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                             >
                               <Save className="h-3 w-3" /> {t("lipSyncSection.saveToSceneBtn")}
                             </button>
@@ -2560,7 +2560,7 @@ export function LipSyncSection({
                           type="button"
                           disabled={!canUse}
                           onClick={() => attachResult(true)}
-                          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-primary/50 bg-primary/[0.10] text-primary text-[11px] font-bold hover:bg-primary/[0.18] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-primary/50 bg-primary/[0.10] text-primary text-[11px] font-bold hover:bg-primary/[0.18] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           {t("lipSyncSection.forceAttachBtn")}
@@ -3088,7 +3088,7 @@ export function LipSyncSection({
                       type="button"
                       onClick={() => void checkExistingJob()}
                       disabled={!selectedClipEdit?.lipSyncJobId || checkJobLoading}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-primary/30 bg-primary/[0.06] text-primary text-[11px] font-semibold hover:bg-primary/[0.12] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-primary/30 bg-primary/[0.06] text-primary text-[11px] font-semibold hover:bg-primary/[0.12] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                       {checkJobLoading
                         ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("lipSyncSection.checkingBtn")}</>
@@ -3098,7 +3098,7 @@ export function LipSyncSection({
                       type="button"
                       onClick={() => stopTrackingJob(selectedScene.id)}
                       disabled={!selectedClipEdit?.lipSyncJobId}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-red-500/20 bg-red-500/[0.04] text-red-400/70 text-[11px] font-semibold hover:bg-red-500/[0.08] disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-red-500/20 bg-red-500/[0.04] text-red-400/70 text-[11px] font-semibold hover:bg-red-500/[0.08] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
                       <X className="h-3.5 w-3.5" /> {t("lipSyncSection.stopTrackingBtn")}
                     </button>
