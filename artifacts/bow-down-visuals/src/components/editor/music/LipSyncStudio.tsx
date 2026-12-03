@@ -119,7 +119,7 @@ function ReadyRow({ icon, label, ready, value, hint }: ReadyRowProps) {
     <div className="flex items-center gap-2.5">
       <div
         className={`h-5 w-5 rounded-full flex items-center justify-center shrink-0 ${
-          ready ? "bg-green-500/15 text-green-400" : "bg-white/[0.04] text-white/25"
+          ready ? "bg-green-500/15 text-green-400" : "bg-white/[0.04] text-white/50"
         }`}
       >
         {icon}
@@ -637,11 +637,11 @@ export function LipSyncStudio({
       ) : (
         <div className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2.5">
           <div className="h-8 w-8 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0">
-            <User className="h-4 w-4 text-white/25" />
+            <User className="h-4 w-4 text-white/50" />
           </div>
           <div>
             <p className="text-xs font-bold text-white/40">{i18n.t("lipSyncStudio.noArtistTitle")}</p>
-            <p className="text-[10px] text-white/25">
+            <p className="text-[10px] text-white/50">
               {i18n.t("lipSyncStudio.noArtistSub")}
             </p>
           </div>

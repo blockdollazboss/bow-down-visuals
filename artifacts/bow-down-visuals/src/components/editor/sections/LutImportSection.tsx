@@ -315,7 +315,7 @@ export function LutImportSection({
     return (
       <EditorCard title={t("lutImportSection.cardTitle")} subtitle={t("lutImportSection.cardSubtitle")} icon={<Palette className="h-4 w-4" />}>
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-center">
-          <Film className="h-6 w-6 mx-auto text-white/25 mb-2" />
+          <Film className="h-6 w-6 mx-auto text-white/50 mb-2" />
           <p className="text-sm font-semibold text-white/80">{t("lutImportSection.emptyTitle")}</p>
           <p className="text-xs text-white/40 mt-1">{t("lutImportSection.emptyText")}</p>
         </div>
@@ -457,7 +457,7 @@ export function LutImportSection({
                     </button>
                     <button
                       onClick={() => void handleDeleteSaved(l.id)}
-                      className="p-1 rounded text-white/25 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
+                      className="p-1 rounded text-white/50 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
                       aria-label={t("lutImportSection.deleteLut")}
                       title={t("lutImportSection.deleteLut")}
                     >

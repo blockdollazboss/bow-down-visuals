@@ -90,7 +90,7 @@ export default function SoundPage() {
   if (!data && loadFailed) {
     return (
       <div className={`flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-4 px-6 text-center`}>
-        <Music2 className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/20"}`} />
+        <Music2 className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/50"}`} />
         <p className={isLight ? "text-[#6B5B36]" : "text-white/60"}>{t("sound.we_couldn_t_load_that_sound_it_may_still_be")}</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
@@ -109,7 +109,7 @@ export default function SoundPage() {
   if (!data) {
     return (
       <div className={`flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-4 px-6 text-center`}>
-        <Music2 className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/20"}`} />
+        <Music2 className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/50"}`} />
         <p className={isLight ? "text-[#6B5B36]" : "text-white/60"}>{t("sound.that_sound_s_not_on_the_map")}</p>
         <Link href="/shorts" className="rounded-full bg-primary px-6 py-2.5 font-bold text-black">{t("hashtag.back_to_shorts")}</Link>
       </div>

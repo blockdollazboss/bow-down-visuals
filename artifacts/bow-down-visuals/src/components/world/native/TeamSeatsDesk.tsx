@@ -383,7 +383,7 @@ export function TeamSeatsDesk({ isLight }: { isLight: boolean }) {
                             ) : (
                               <X
                                 className={`inline h-4 w-4 ${
-                                  isLight ? "text-[#6B5B36]/30" : "text-white/20"
+                                  isLight ? "text-[#6B5B36]/30" : "text-white/50"
                                 }`}
                               />
                             )}

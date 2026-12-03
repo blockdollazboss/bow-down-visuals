@@ -651,7 +651,7 @@ export default function LiveShopping() {
                             <img src={p.image_url} alt={p.name} className="h-32 w-full rounded-xl object-cover" loading="lazy" />
                           ) : (
                             <div className="flex h-32 w-full items-center justify-center rounded-xl bg-white/[0.04]">
-                              <ShoppingBag className="h-8 w-8 text-white/20" aria-hidden="true" />
+                              <ShoppingBag className="h-8 w-8 text-white/50" aria-hidden="true" />
                             </div>
                           )}
                           <div className="mt-3 flex items-start justify-between gap-2">
@@ -708,7 +708,7 @@ export default function LiveShopping() {
                             <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-xs font-bold">
                               <span className="h-2 w-2 animate-pulse rounded-full bg-white" /> {t("liveShopping.liveBadge")}
                             </div>
-                            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-white/25">
+                            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-white/50">
                               <Radio className="mx-auto h-10 w-10" aria-hidden="true" />
                               <p className="mt-2 text-xs">{t("liveShopping.streamScenePlaceholder")}</p>
                             </div>

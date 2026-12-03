@@ -112,7 +112,7 @@ export function LookRailsPanel({ scene, onPick }: {
   return (
     <div className="rounded-xl bg-white/[0.03] border border-white/[0.05] px-3.5 py-3 space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[9px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5">
+        <p className="text-[9px] font-black text-white/50 uppercase tracking-widest flex items-center gap-1.5">
           <Clapperboard className="h-2.5 w-2.5" /> {t("lookRailsPanel.directorSLook")} </p>
         <button
           onClick={() => void askDirector()}

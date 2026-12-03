@@ -468,12 +468,12 @@ export default function StreamPlaylistPage() {
               ) : (
                 <span className="text-[#e8c86a] font-semibold">{ownerName}</span>
               )}
-              <span className="mx-2 text-white/20">•</span>
+              <span className="mx-2 text-white/50">•</span>
               {t("playlist.itemsCount", { count: items.length })}
               {audioItems.length > 0 && videoCount > 0 && (
                 <span className="text-white/50"> {t("playlist.mixBreakdown", { audio: audioItems.length, video: videoCount })}</span>
               )}
-              {totalSecs > 0 && <><span className="mx-2 text-white/20">•</span>{formatDuration(totalSecs)}</>}
+              {totalSecs > 0 && <><span className="mx-2 text-white/50">•</span>{formatDuration(totalSecs)}</>}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-2.5">

@@ -383,7 +383,7 @@ export function StreamingPlayerBar() {
           </div>
           <div className="hidden lg:flex items-center gap-2 text-xs text-white/40 tabular-nums">
             <span>{formatDuration(p.currentTime)}</span>
-            <span className="text-white/20">/</span>
+            <span className="text-white/50">/</span>
             <span>{formatDuration(p.duration)}</span>
           </div>
           <div className="flex-1" />

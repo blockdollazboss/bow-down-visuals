@@ -218,7 +218,7 @@ export function ClipSequencePlayer({
               <p className="text-white/60 font-semibold text-sm">
                 {emptyTitle}
               </p>
-              <p className="text-white/25 text-xs">{emptyHint}</p>
+              <p className="text-white/50 text-xs">{emptyHint}</p>
             </div>
           </div>
         </div>
@@ -410,7 +410,7 @@ export function ClipSequencePlayer({
 
       {/* Scene pills */}
       <div className="flex items-center gap-2 px-4 py-3 border-t border-white/[0.04] overflow-x-auto">
-        <span className="text-[9px] font-black text-white/20 uppercase tracking-widest shrink-0">
+        <span className="text-[9px] font-black text-white/50 uppercase tracking-widest shrink-0">
           Scenes
         </span>
 
@@ -439,7 +439,7 @@ export function ClipSequencePlayer({
         })}
 
         {clips.length > 0 && (
-          <span className="ml-auto shrink-0 text-[9px] text-white/20">
+          <span className="ml-auto shrink-0 text-[9px] text-white/50">
             {clips.filter((c) => c.approved).length}/{clips.length} approved
           </span>
         )}

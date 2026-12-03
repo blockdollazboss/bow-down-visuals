@@ -465,15 +465,15 @@ export function MusicStudio({
                 <div key={i} className="flex items-start gap-2.5">
                   {step.done
                     ? <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-                    : <Circle className="h-3.5 w-3.5 text-white/20 shrink-0 mt-0.5" />}
+                    : <Circle className="h-3.5 w-3.5 text-white/50 shrink-0 mt-0.5" />}
                   <span className={`text-[11px] leading-snug ${step.done ? "text-white/50 line-through decoration-primary/40" : "text-white/55"}`}>
-                    <span className="font-bold text-white/25 mr-1">{i + 1}.</span>
+                    <span className="font-bold text-white/50 mr-1">{i + 1}.</span>
                     {step.label}
                   </span>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-white/25 leading-relaxed">{t("musicStudio.yourSongAudioRunsThrough")}</p>
+            <p className="text-[10px] text-white/50 leading-relaxed">{t("musicStudio.yourSongAudioRunsThrough")}</p>
           </div>
         )}
       </div>
@@ -543,7 +543,7 @@ export function MusicStudio({
       )}
 
       {/* ── Branding footer ── */}
-      <p className="text-center text-[10px] text-white/20 pt-1">{t("musicStudio.bowDownVisualsMusicStudio")}</p>
+      <p className="text-center text-[10px] text-white/50 pt-1">{t("musicStudio.bowDownVisualsMusicStudio")}</p>
     </div>
   );
 }

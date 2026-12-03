@@ -151,7 +151,7 @@ export function TimelineSection({
               <Film className="h-8 w-8 text-white/10" />
             </div>
             <p className="text-sm text-white/40">{t("timelineSection.emptyTitle")}</p>
-            <p className="text-[11px] text-white/25">{t("timelineSection.emptyNote")}</p>
+            <p className="text-[11px] text-white/50">{t("timelineSection.emptyNote")}</p>
             <button
               type="button"
               onClick={onGoToClips}

@@ -345,7 +345,7 @@ export default function GamersHub() {
                 />
               </div>
               <div>
-                <label htmlFor="gamers-niche" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">{t("gamers.niche_angle")}<span className="text-white/25">{t("gamers.optional")}</span>
+                <label htmlFor="gamers-niche" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">{t("gamers.niche_angle")}<span className="text-white/50">{t("gamers.optional")}</span>
                 </label>
                 <input
                   id="gamers-niche"

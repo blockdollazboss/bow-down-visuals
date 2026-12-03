@@ -181,7 +181,7 @@ export function AudioTranscribe({ onTranscript, onFileUrl, onFile, className = "
       )}
 
       {file && (
-        <p className="flex items-center gap-1.5 text-xs text-white/25">
+        <p className="flex items-center gap-1.5 text-xs text-white/50">
           <FileAudio className="h-3 w-3 shrink-0" />
           {(file.size / 1024 / 1024).toFixed(1)} MB · MP3, WAV, M4A, or any audio format
         </p>

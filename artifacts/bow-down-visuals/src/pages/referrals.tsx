@@ -35,7 +35,7 @@ function StarRow({ filled, total = 6 }: { filled: number; total?: number }) {
       {Array.from({ length: total }).map((_, i) => (
         <Star
           key={i}
-          className={`h-6 w-6 ${i < filled ? "text-primary fill-primary" : "text-white/20"}`}
+          className={`h-6 w-6 ${i < filled ? "text-primary fill-primary" : "text-white/50"}`}
           style={i < filled ? { filter: "drop-shadow(0 0 6px rgba(212,160,23,0.7))" } : undefined}
         />
       ))}
@@ -756,7 +756,7 @@ export default function Referrals() {
                           {Array.from({ length: tier.stars }).map((_, i) => (
                             <Star
                               key={i}
-                              className={`h-3.5 w-3.5 -ml-1 first:ml-0 ${unlocked ? "text-primary fill-primary" : "text-white/20"}`}
+                              className={`h-3.5 w-3.5 -ml-1 first:ml-0 ${unlocked ? "text-primary fill-primary" : "text-white/50"}`}
                             />
                           ))}
                         </div>
@@ -778,7 +778,7 @@ export default function Referrals() {
                         </div>
                       </div>
                       {!unlocked && (
-                        <Lock className="h-4 w-4 text-white/25 shrink-0" />
+                        <Lock className="h-4 w-4 text-white/50 shrink-0" />
                       )}
                     </div>
                   );

@@ -339,7 +339,7 @@ export function HelpPanel() {
               </button>
 
               {/* Footer note */}
-              <p className="text-[10px] text-white/20 leading-relaxed pb-2">
+              <p className="text-[10px] text-white/50 leading-relaxed pb-2">
                 This panel remembers its open/closed state. Tap anywhere outside or click Close Help to dismiss it.
               </p>
             </div>

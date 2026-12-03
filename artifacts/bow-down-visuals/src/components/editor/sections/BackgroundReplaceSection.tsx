@@ -888,7 +888,7 @@ export function BackgroundReplaceSection({
                     data-testid="wave9b-bgpreview"
                   />
                 ) : (
-                  <div className="h-40 flex items-center justify-center text-white/25 text-sm">
+                  <div className="h-40 flex items-center justify-center text-white/50 text-sm">
                     {t(`${ns}.noClipLoaded`)}
                   </div>
                 )}

@@ -579,7 +579,7 @@ function AllStepsView() {
                 </div>
               ) : (
                 <div className="rounded-xl border border-dashed border-white/15 p-10 text-center">
-                  <step.icon className="w-10 h-10 text-white/20 mx-auto mb-3" />
+                  <step.icon className="w-10 h-10 text-white/50 mx-auto mb-3" />
                   <p className="text-white/50 text-sm max-w-sm mx-auto">
                     {t("hub.nothingHereYet", { label: step.label.toLowerCase() })}
                   </p>

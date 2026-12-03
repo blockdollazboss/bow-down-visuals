@@ -950,7 +950,7 @@ const [engagementNonce, setEngagementNonce] = useState(0);
  loadErrorBox
  ) : !activeList ? (
  <div className={`${cardClass} text-center`}>
- <Inbox className="mx-auto h-10 w-10 text-white/25" />
+ <Inbox className="mx-auto h-10 w-10 text-white/50" />
  <p className="mt-3 font-semibold">{t("email-list.no_lists_yet")}</p>
  <p className="mt-1 text-sm text-white/50">{t("email-list.create_your_first_list_to_start")}</p>
  <button className={tabBtn(true) + " mt-4"} onClick={() => setTab("lists")}>

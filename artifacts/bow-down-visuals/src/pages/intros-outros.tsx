@@ -272,7 +272,7 @@ export function IntrosOutrosTool() {
 
             {/* Tagline */}
             <div>
-              <label className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("introsOutros.taglineLabel")} <span className="text-white/25 normal-case font-normal">{t("introsOutros.taglineOptional")}</span></label>
+              <label className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("introsOutros.taglineLabel")} <span className="text-white/50 normal-case font-normal">{t("introsOutros.taglineOptional")}</span></label>
               <input aria-label={t("introsOutros.taglineLabel")}
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
@@ -285,7 +285,7 @@ export function IntrosOutrosTool() {
             {/* Logo reference (optional) */}
             <div>
               <label className="text-xs font-bold text-white/40 uppercase tracking-wider">
-                {t("introsOutros.logoUrlLabel")} <span className="text-white/25 normal-case font-normal">{t("introsOutros.logoUrlOptional")}</span>
+                {t("introsOutros.logoUrlLabel")} <span className="text-white/50 normal-case font-normal">{t("introsOutros.logoUrlOptional")}</span>
               </label>
               <input aria-label={t("introsOutros.logoUrlLabel")}
                 value={logoUrl}

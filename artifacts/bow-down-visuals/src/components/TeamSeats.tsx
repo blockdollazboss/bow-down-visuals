@@ -262,7 +262,7 @@ export function TeamSeats() {
                       {PERMISSIONS_BY_ROLE[r][row.key] ? (
                         <Check className="h-4 w-4 text-primary inline" />
                       ) : (
-                        <X className="h-4 w-4 text-white/20 inline" />
+                        <X className="h-4 w-4 text-white/50 inline" />
                       )}
                     </td>
                   ))}

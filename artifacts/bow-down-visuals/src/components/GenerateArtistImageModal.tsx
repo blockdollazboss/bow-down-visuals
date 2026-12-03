@@ -452,7 +452,7 @@ export function GenerateArtistImageModal({ open, onClose, onGenerated, initialPr
           </div>
         )}
         {recent.length === 0 && !generating && (
-          <div className="mt-6 flex items-center gap-2 text-white/25 text-xs">
+          <div className="mt-6 flex items-center gap-2 text-white/50 text-xs">
             <ImageIcon className="h-4 w-4" /> Your generations will appear here for quick re-use.
           </div>
         )}

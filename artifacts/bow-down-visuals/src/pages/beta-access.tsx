@@ -351,7 +351,7 @@ export default function BetaAccess() {
                     : <><Zap className="h-5 w-5" /> {t("betaAccess.requestAccess")} <ArrowRight className="h-4 w-4" /></>}
                 </Button>
 
-                <p className="text-white/25 text-xs text-center">{t("betaAccess.noSpam")}</p>
+                <p className="text-white/50 text-xs text-center">{t("betaAccess.noSpam")}</p>
               </form>
             </div>
           )}

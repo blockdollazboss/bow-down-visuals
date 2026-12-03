@@ -74,7 +74,7 @@ export default function WishlistPanel({
   if (items.length === 0) {
     return (
       <div className="py-16 text-center">
-        <Heart className="mx-auto h-10 w-10 text-white/20" />
+        <Heart className="mx-auto h-10 w-10 text-white/50" />
         <p className="mt-4 font-bold text-white/70">
           {t("wishlist.emptyTitle", { defaultValue: "Nothing saved yet" })}
         </p>

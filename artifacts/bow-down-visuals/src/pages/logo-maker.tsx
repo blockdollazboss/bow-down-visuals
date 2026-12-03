@@ -295,7 +295,7 @@ export function LogoMakerTool() {
 
             {/* Tagline */}
             <div>
-              <label className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("logoMaker.taglineLabel")} <span className="text-white/25 normal-case font-normal">{t("logoMaker.optional")}</span></label>
+              <label className="text-xs font-bold text-white/40 uppercase tracking-wider">{t("logoMaker.taglineLabel")} <span className="text-white/50 normal-case font-normal">{t("logoMaker.optional")}</span></label>
               <input aria-label={t("logoMaker.taglineLabel")}
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}

@@ -2243,7 +2243,7 @@ function ReferenceUpload({
   return (
     <div data-min-stars="5">
       <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">
-        {t("mixMaster.referenceTrack")} <span className="text-white/25 normal-case font-medium">{t("audioStudio.optionalMatchItsLoudness")}</span>
+        {t("mixMaster.referenceTrack")} <span className="text-white/50 normal-case font-medium">{t("audioStudio.optionalMatchItsLoudness")}</span>
       </p>
       {file ? (
         <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-2.5">
@@ -2435,7 +2435,7 @@ function JobResult({
             )}
             {typeof stats.referenceLufs === "number" && (
               <p className="text-[11px] text-white/50">
-                {t("mixMaster.referenceLoudness")}: <span className="text-white/55 font-mono">{fmtLufs(stats.referenceLufs)}</span> <span className="text-white/25">{t("audioStudio.usedAsTarget")}</span>
+                {t("mixMaster.referenceLoudness")}: <span className="text-white/55 font-mono">{fmtLufs(stats.referenceLufs)}</span> <span className="text-white/50">{t("audioStudio.usedAsTarget")}</span>
               </p>
             )}
             {data.genre && (
@@ -2917,7 +2917,7 @@ function MixPanel() {
         <div className="mt-6 space-y-5">
           <div>
             <p className="text-xs font-bold text-white/40 uppercase tracking-wider mb-2">
-              {t("mixMaster.stemsLabel", { defaultValue: "Stems" })} <span className="text-white/25 normal-case font-medium">({stems.length}/{MASTER_MAX_STEMS})</span>
+              {t("mixMaster.stemsLabel", { defaultValue: "Stems" })} <span className="text-white/50 normal-case font-medium">({stems.length}/{MASTER_MAX_STEMS})</span>
             </p>
             <div
               onClick={() => fileInputRef.current?.click()}

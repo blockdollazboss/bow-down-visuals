@@ -268,7 +268,7 @@ export default function Movies() {
               </div>
 
               <label data-min-stars="3" className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
-                {t("movies.genreLabel")} <span className="text-white/25 normal-case">{t("movies.optional")}</span>
+                {t("movies.genreLabel")} <span className="text-white/50 normal-case">{t("movies.optional")}</span>
               </label>
               <input aria-label={t("movies.genreLabel")}
                 value={genre}
@@ -422,7 +422,7 @@ export default function Movies() {
           !detection ? (
             <div className={`rounded-2xl border p-6 md:p-8 max-w-3xl mx-auto ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
               <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
-                {t("movies.streamUrlLabel")} <span className="text-white/25 normal-case">{t("movies.optional")}</span>
+                {t("movies.streamUrlLabel")} <span className="text-white/50 normal-case">{t("movies.optional")}</span>
               </label>
               <input aria-label={t("movies.streamUrlLabel")}
                 value={streamUrl}

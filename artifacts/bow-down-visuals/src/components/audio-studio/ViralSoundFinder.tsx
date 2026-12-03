@@ -371,7 +371,7 @@ export default function ViralSoundFinder() {
             </div>
           ) : visibleSounds.length === 0 ? (
             <div className={`mt-8 rounded-2xl border p-12 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-              <AudioWaveform className="mx-auto mb-3 h-8 w-8 text-white/25" aria-hidden="true" />
+              <AudioWaveform className="mx-auto mb-3 h-8 w-8 text-white/50" aria-hidden="true" />
               <p className="text-white/50">
                 {showFavoritesOnly
                   ? t("sounds.emptySaved")

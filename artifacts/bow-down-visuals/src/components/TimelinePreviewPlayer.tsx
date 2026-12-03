@@ -665,13 +665,13 @@ function TimelinePreviewPlayer({
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#0f0a00] to-[#050505]">
             <div className="h-16 w-16 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center">
-              <Film className="h-7 w-7 text-white/20" />
+              <Film className="h-7 w-7 text-white/50" />
             </div>
             <p className="text-sm font-bold text-white/50">
               {t("timelinePreviewPlayer.scenePlaceholderLabel", { n: sceneIdx + 1, section: currentScene?.section || "—" })}
             </p>
             {currentScene?.lyricLine && (
-              <p className="text-xs text-white/25 italic text-center px-6 max-w-xs">
+              <p className="text-xs text-white/50 italic text-center px-6 max-w-xs">
                 &ldquo;{currentScene.lyricLine}&rdquo;
               </p>
             )}
@@ -680,7 +680,7 @@ function TimelinePreviewPlayer({
                 {fmt(currentTime - (offsets[sceneIdx] ?? 0))} / {fmt(durs[sceneIdx] ?? 5)}
               </p>
             )}
-            <p className="text-[10px] text-white/20">{t("timelinePreviewPlayer.noClipNote")}</p>
+            <p className="text-[10px] text-white/50">{t("timelinePreviewPlayer.noClipNote")}</p>
           </div>
         )}
 
@@ -768,7 +768,7 @@ function TimelinePreviewPlayer({
         {/* Caption overlay info */}
         {!isFullscreen && (
           <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.07] bg-white/[0.02] text-[10px] text-white/50 leading-relaxed">
-            <Info className="h-3 w-3 shrink-0 mt-0.5 text-white/25" />
+            <Info className="h-3 w-3 shrink-0 mt-0.5 text-white/50" />
             <span>
               {t("timelinePreviewPlayer.captionInfoLead")} <strong className="text-white/50">{t("timelinePreviewPlayer.captionInfoStrong")}</strong>{t("timelinePreviewPlayer.captionInfoMid")} {" "}
               <button type="button" onClick={toggleFullscreen} className="text-primary/60 underline hover:text-primary transition-colors">
@@ -857,7 +857,7 @@ function TimelinePreviewPlayer({
 
         {/* PiP warning */}
         <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.06] bg-white/[0.02] text-[10px] text-white/50 leading-relaxed">
-          <Tv2 className="h-3 w-3 shrink-0 mt-0.5 text-white/20" />
+          <Tv2 className="h-3 w-3 shrink-0 mt-0.5 text-white/50" />
           <span>
             <strong className="text-white/40">{t("timelinePreviewPlayer.pipStrong")}</strong>{t("timelinePreviewPlayer.pipTail")}
           </span>
@@ -926,7 +926,7 @@ function TimelinePreviewPlayer({
               }`}
             >
               <span>{s.section || `#${i + 1}`}</span>
-              <span className="text-white/20 text-[8px]">{fmt(offsets[i] ?? 0)}</span>
+              <span className="text-white/50 text-[8px]">{fmt(offsets[i] ?? 0)}</span>
               {!s.demoClipUrl && <span className="text-white/15 text-[8px]">{t("timelinePreviewPlayer.noClipLabel")}</span>}
             </button>
           ))}
@@ -982,7 +982,7 @@ function DR({
 }: { label: string; v: string; hi?: boolean; err?: boolean }) {
   return (
     <div className="flex gap-2 pt-0.5">
-      <span className="text-white/25 shrink-0 w-[150px]">{label}:</span>
+      <span className="text-white/50 shrink-0 w-[150px]">{label}:</span>
       <span className={err ? "text-red-400" : hi ? "text-primary/80" : "text-white/50"}>{v}</span>
     </div>
   );

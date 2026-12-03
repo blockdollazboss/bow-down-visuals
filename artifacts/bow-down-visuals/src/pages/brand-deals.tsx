@@ -491,7 +491,7 @@ export default function BrandDealFinder({ initialTab }: { initialTab?: "finder" 
                 ))}
               </div>
               <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40" data-min-stars="3">
-                {t("brandDeals.nameLabel")} <span className="text-white/25 normal-case tracking-normal">{t("brandDeals.nameLabelHint")}</span>
+                {t("brandDeals.nameLabel")} <span className="text-white/50 normal-case tracking-normal">{t("brandDeals.nameLabelHint")}</span>
               </p>
               <input aria-label={t("brandDeals.namePlaceholder")}
                 value={creatorName}

@@ -253,7 +253,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
             </div>
           ) : projects.length === 0 ? (
             <div className="text-center py-6">
-              <Layers className="h-8 w-8 text-white/20 mx-auto mb-2" />
+              <Layers className="h-8 w-8 text-white/50 mx-auto mb-2" />
               <p className="text-sm text-white/50 font-medium">{t("myClips.noProjects")}</p>
               <p className="text-[11px] text-white/50 mt-1">{t("myClips.noProjectsHint")}</p>
             </div>
@@ -338,7 +338,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
                               <p className="text-[10px] text-white/50">{scene.timestamp}</p>
                             )}
                             {scene.lyricLine && (
-                              <p className="text-[10px] text-white/25 truncate mt-0.5 italic">"{scene.lyricLine}"</p>
+                              <p className="text-[10px] text-white/50 truncate mt-0.5 italic">"{scene.lyricLine}"</p>
                             )}
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0 ml-2">
@@ -611,7 +611,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.tags")} <span className="normal-case font-normal text-white/25">{t("myClips.commaSeparated")}</span></label>
+                <label className="text-[11px] font-bold text-white/40 uppercase tracking-wider">{t("myClips.tags")} <span className="normal-case font-normal text-white/50">{t("myClips.commaSeparated")}</span></label>
                 <input aria-label={t("myClips.tagsCommaSeparated")}
                   value={tags}
                   onChange={(e) => setTags(e.target.value)}
@@ -1007,7 +1007,7 @@ function ClipCard({
               <button
                 aria-label={t("myClips.deleteClip")}
                 onClick={() => setConfirmDelete(true)}
-                className="h-7 w-7 flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.02] text-white/25 hover:text-red-400 hover:border-red-500/20 hover:bg-red-500/5 transition-colors"
+                className="h-7 w-7 flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.02] text-white/50 hover:text-red-400 hover:border-red-500/20 hover:bg-red-500/5 transition-colors"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -1167,7 +1167,7 @@ export default function MyClips() {
         {!loading && !error && clips.length === 0 && (
           <div className="text-center py-20">
             <div className="h-16 w-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mx-auto mb-4">
-              <Film className="h-7 w-7 text-white/20" />
+              <Film className="h-7 w-7 text-white/50" />
             </div>
             <h2 className="text-lg font-bold text-white/60 mb-2">{t("myClips.noClips")}</h2>
             <p className="text-sm text-white/50 mb-6 max-w-sm mx-auto">

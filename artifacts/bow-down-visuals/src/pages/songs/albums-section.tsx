@@ -387,7 +387,7 @@ export default function AlbumsSection({
             </label>
             {trackIds.length === 0 ? (
               <div className="rounded-xl border border-dashed border-white/15 p-6 text-center">
-                <Music2 className="h-8 w-8 text-white/20 mx-auto mb-2" />
+                <Music2 className="h-8 w-8 text-white/50 mx-auto mb-2" />
                 <p className="text-sm text-white/40 mb-3">{t("albumsSection.noTracksNote")}</p>
               </div>
             ) : (
@@ -485,7 +485,7 @@ export default function AlbumsSection({
         </div>
       ) : albums.length === 0 ? (
         <div className={`rounded-xl border border-dashed p-10 text-center ${isLight ? "border-[#C9A84C]/50 bg-[#F7ECD2]/60" : "border-white/15 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-          <AlbumIcon className="h-10 w-10 text-white/20 mx-auto mb-3" />
+          <AlbumIcon className="h-10 w-10 text-white/50 mx-auto mb-3" />
           <p className="text-sm text-white/50 mb-1 font-semibold">{t("albumsSection.noAlbumsTitle")}</p>
           <p className="text-xs text-white/50 mb-4">{t("albumsSection.noAlbumsDesc")}</p>
           <Button onClick={openNew} className="rounded-xl bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110">
@@ -504,7 +504,7 @@ export default function AlbumsSection({
                     <img src={album.cover_art_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={t("albumsSection.albumCoverAlt", { title: album.title })} className="w-16 h-16 rounded-lg object-cover border border-[#c9a84c]/30 shrink-0" />
                   ) : (
                     <div className="w-16 h-16 rounded-lg border border-white/10 bg-white/[0.02] flex items-center justify-center shrink-0">
-                      <Disc3 className="h-7 w-7 text-white/20" />
+                      <Disc3 className="h-7 w-7 text-white/50" />
                     </div>
                   )}
                   <div className="flex-1 min-w-0">

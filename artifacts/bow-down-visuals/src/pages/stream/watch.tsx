@@ -315,9 +315,9 @@ export default function StreamWatchPage() {
                 ) : (
                   <span className="text-[#e8c86a] font-semibold">{artistName}</span>
                 )}
-                <span className="mx-2 text-white/20">•</span>
+                <span className="mx-2 text-white/50">•</span>
                 <span data-min-stars="2" className="inline-flex items-center gap-1.5"><Eye className="h-4 w-4" /> {formatCount(video.view_count)} {t("streamWatch.views")}</span>
-                {video.duration_sec ? <><span className="mx-2 text-white/20">•</span>{formatDuration(video.duration_sec)}</> : null}
+                {video.duration_sec ? <><span className="mx-2 text-white/50">•</span>{formatDuration(video.duration_sec)}</> : null}
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-2.5">

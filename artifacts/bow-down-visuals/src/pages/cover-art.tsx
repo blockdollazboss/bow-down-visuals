@@ -275,7 +275,7 @@ export default function CoverArt() {
               onChange={(font) => setTitleFont(font.family)}
             />
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.mood_genre")}<span className="normal-case text-white/25">{t("cover-art.optional")}</span>
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.mood_genre")}<span className="normal-case text-white/50">{t("cover-art.optional")}</span>
               </label>
               <input aria-label={t("cover-art.mood_genre")}
                 value={mood}
@@ -328,7 +328,7 @@ export default function CoverArt() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.layout", { defaultValue: "Layout" })}<span className="normal-case text-white/25">{t("cover-art.optional")}</span>
+              <label className="text-xs font-semibold uppercase tracking-wider text-white/40">{t("cover-art.layout", { defaultValue: "Layout" })}<span className="normal-case text-white/50">{t("cover-art.optional")}</span>
               </label>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {/* Freeform — nothing is sent; the art director free-styles

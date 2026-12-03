@@ -380,7 +380,7 @@ export function DeverbPanel() {
           </div>
 
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-5 py-6 text-center">
-            <Sparkles className="h-7 w-7 text-white/25 mx-auto mb-3" />
+            <Sparkles className="h-7 w-7 text-white/50 mx-auto mb-3" />
             <p className="text-sm text-white/50 max-w-md mx-auto leading-relaxed">
               {t("deverb.gatedTeaser")}
             </p>

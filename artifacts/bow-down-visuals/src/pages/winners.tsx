@@ -284,7 +284,7 @@ export default function WinnersPage() {
           </div>
         ) : !announced || notFound ? (
           <div className={`rounded-2xl border border-dashed p-10 text-center ${isLight ? "border-[#C9A84C]/40" : "border-white/15"}`}>
-            <Crown className={`mx-auto h-10 w-10 ${isLight ? "text-[#C9A84C]" : "text-white/20"}`} />
+            <Crown className={`mx-auto h-10 w-10 ${isLight ? "text-[#C9A84C]" : "text-white/50"}`} />
             <p className={`mt-3 font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("winners.no_crowns_handed_out_yet")}</p>
             <p className={`mt-1 text-sm ${isLight ? "text-[#6B5B36]" : "text-white/50"}`}>
               {perChallenge

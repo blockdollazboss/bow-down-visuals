@@ -957,7 +957,7 @@ export function MakeVideoModule() {
                       <Download className="h-4 w-4" /> {t("makeVideo.downloadBackupJson")}
                     </button>
                     <button onClick={() => { void handleDiscardDraft(); }}
-                      className="w-full py-2 text-sm text-white/25 hover:text-white/50 transition-colors">
+                      className="w-full py-2 text-sm text-white/50 hover:text-white/50 transition-colors">
                       {t("makeVideo.discardDraft")}
                     </button>
                     <button onClick={handleDismissDraftPrompt}
@@ -1004,7 +1004,7 @@ export function MakeVideoModule() {
                       <Download className="h-4 w-4" /> {t("makeVideo.downloadBackupJson")}
                     </button>
                     <button onClick={() => { void handleDiscardDraft(); }}
-                      className="w-full py-2 text-sm text-white/25 hover:text-white/50 transition-colors">
+                      className="w-full py-2 text-sm text-white/50 hover:text-white/50 transition-colors">
                       {t("makeVideo.discardDraft")}
                     </button>
                     <button onClick={handleDismissDraftPrompt}
@@ -1396,7 +1396,7 @@ export function MakeVideoModule() {
                         ? <><Loader2 className="h-5 w-5 animate-spin" /> {t("makeVideo.buildingPlan")}</>
                         : <><Sparkles className="h-5 w-5" /> {t("makeVideo.createVideoPlan")}</>}
                     </Button>
-                    <p className="text-white/25 text-xs text-center">{t("makeVideo.usesCredits")}</p>
+                    <p className="text-white/50 text-xs text-center">{t("makeVideo.usesCredits")}</p>
                   </div>
                 </div>
               ) : (
@@ -1517,7 +1517,7 @@ export function MakeVideoModule() {
                 </>
               ) : (
                 <div className="lux-card-static px-6 py-10 text-center">
-                  <Clapperboard className="h-8 w-8 text-white/20 mx-auto mb-3" />
+                  <Clapperboard className="h-8 w-8 text-white/50 mx-auto mb-3" />
                   <p className="text-sm text-white/40">{t("makeVideo.noScenes")}</p>
                   <button
                     type="button"

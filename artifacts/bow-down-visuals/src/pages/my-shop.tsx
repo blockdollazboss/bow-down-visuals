@@ -868,7 +868,7 @@ export default function MyShop() {
           </div>
         ) : shops.length === 0 && !showCreate ? (
           <div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.02] p-12 text-center">
-            <ShoppingBag className="w-10 h-10 mx-auto text-white/25" />
+            <ShoppingBag className="w-10 h-10 mx-auto text-white/50" />
             <h2 className="mt-4 text-xl font-bold">{t("myShop.noShops")}</h2>
             <p className="mt-2 text-sm text-white/50">{t("myShop.noShopsHint")}</p>
           </div>
@@ -1438,7 +1438,7 @@ export default function MyShop() {
                             <img src={p.image_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={p.name} className="h-16 w-16 rounded-lg object-cover border border-white/10 shrink-0" />
                           ) : (
                             <div className="h-16 w-16 rounded-lg bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0">
-                              <ShoppingBag className="w-6 h-6 text-white/25" />
+                              <ShoppingBag className="w-6 h-6 text-white/50" />
                             </div>
                           )}
                           <div className="flex-1 min-w-0">

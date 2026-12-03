@@ -292,7 +292,7 @@ export default function InspoTab({
         >
           {analyzing ? <><Loader2 className="h-4 w-4 animate-spin" /> Decoding your vibe…</> : <><Sparkles className="h-4 w-4" /> Analyze my vibe — free</>}
         </Button>
-        <p className="text-white/25 text-xs mt-2">Vibe analysis is free. You only spend Visual Bucs when you generate the song.</p>
+        <p className="text-white/50 text-xs mt-2">Vibe analysis is free. You only spend Visual Bucs when you generate the song.</p>
       </div>
 
       {/* My Vibes presets */}
@@ -434,7 +434,7 @@ export default function InspoTab({
                   {copied ? "Copied!" : "Share vibe"}
                 </Button>
               </div>
-              <p className="text-white/25 text-xs">
+              <p className="text-white/50 text-xs">
                 <Music4 className="h-3 w-3 inline mr-1 -mt-0.5" />
                 Generates the full song package — lyrics, hook, AI music prompt, beat & vocal direction, cover art prompt, video idea, captions — and flows straight into lyric video and cover art.
               </p>

@@ -46,10 +46,10 @@ export function menuToneClasses(tone: "dark" | "light"): MenuToneClasses {
     divider: "bg-gradient-to-r from-transparent via-[#C9A84C]/30 to-transparent",
     row: "text-white/85",
     rowHover: "hover:bg-[#C9A84C]/15 hover:text-[#f3d98b]",
-    rowDisabled: "text-white/25 cursor-not-allowed",
+    rowDisabled: "text-white/50 cursor-not-allowed",
     rowDanger: "text-red-300/90 hover:bg-red-500/10 hover:text-red-200 cursor-pointer",
     icon: "text-[#C9A84C]/70",
-    iconDisabled: "text-white/20",
+    iconDisabled: "text-white/50",
     check: "text-[#C9A84C]",
     chevron: "text-[#C9A84C]/60",
   };

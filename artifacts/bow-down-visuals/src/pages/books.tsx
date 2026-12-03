@@ -209,7 +209,7 @@ export default function Books() {
                 <h3 className="font-bold text-lg mt-3 truncate">{book.title}</h3>
                 {book.genre && <p className="text-[#C9A84C]/80 text-xs font-semibold uppercase tracking-wider mt-1">{book.genre}</p>}
                 {book.description && <p className="text-white/40 text-sm mt-2 line-clamp-2">{book.description}</p>}
-                <p className="text-white/25 text-xs mt-3"> {t("books.updated")} {new Date(book.updatedAt).toLocaleDateString()}
+                <p className="text-white/50 text-xs mt-3"> {t("books.updated")} {new Date(book.updatedAt).toLocaleDateString()}
                 </p>
               </div>
             ))}
@@ -1124,7 +1124,7 @@ function AiAssistPanel({
       )}
 
       {!result && !running && (
-        <p className="text-white/25 text-xs leading-relaxed"> {t("books.pickActionAboveContinueWriting")} </p>
+        <p className="text-white/50 text-xs leading-relaxed"> {t("books.pickActionAboveContinueWriting")} </p>
       )}
     </div>
   );

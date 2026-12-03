@@ -372,7 +372,7 @@ export default function PitchFixPage() {
                   </h3>
                   {f.kind === "feedback" && f.rating != null && (
                     <p className="mt-1 flex gap-0.5" aria-label={t("pitchFix.feedbackRow", { rating: f.rating })}>
-                      {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`h-4 w-4 ${n <= (f.rating ?? 0) ? "fill-[#d4a017] text-[#d4a017]" : "text-white/25"}`} />)}
+                      {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`h-4 w-4 ${n <= (f.rating ?? 0) ? "fill-[#d4a017] text-[#d4a017]" : "text-white/50"}`} />)}
                     </p>
                   )}
                   {f.body && <p className={subCls}>{f.body}</p>}

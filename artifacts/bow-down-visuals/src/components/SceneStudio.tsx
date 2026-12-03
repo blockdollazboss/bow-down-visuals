@@ -926,7 +926,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
             </div>
           )}
           {taskId && (
-            <p className="text-[9px] text-white/20 font-mono mt-1">Task: {taskId.slice(0, 16)}…</p>
+            <p className="text-[9px] text-white/50 font-mono mt-1">Task: {taskId.slice(0, 16)}…</p>
           )}
         </div>
       </div>
@@ -989,7 +989,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
           ) : (
             <button
               onClick={() => setShowRemoveConfirm(true)}
-              className="text-[10px] text-white/25 hover:text-white/50 transition-colors flex items-center gap-1"
+              className="text-[10px] text-white/50 hover:text-white/50 transition-colors flex items-center gap-1"
             >
               <RotateCcw className="h-2.5 w-2.5" /> {t("sceneStudio.regenerate")}
             </button>
@@ -1463,7 +1463,7 @@ function EndFramePicker({ scene, onPick }: {
   return (
     <div className="relative">
       <div className="flex items-center gap-2">
-        <span className="text-[9px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5 shrink-0">
+        <span className="text-[9px] font-black text-white/50 uppercase tracking-widest flex items-center gap-1.5 shrink-0">
           <Flag className="h-2.5 w-2.5" /> {t("sceneStudio.endFrameLabel")}
         </span>
         {scene.endFrameImageUrl ? (
@@ -1623,7 +1623,7 @@ function LocationPicker({ scene, onPick }: {
   return (
     <div className="relative">
       <div className="flex items-center gap-2">
-        <span className="text-[9px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5 shrink-0">
+        <span className="text-[9px] font-black text-white/50 uppercase tracking-widest flex items-center gap-1.5 shrink-0">
           <MapPin className="h-2.5 w-2.5" /> {t("sceneStudio.locationLabel")}
         </span>
         {scene.locationImageUrl ? (
@@ -1935,7 +1935,7 @@ function SceneCard({ scene, index, onUpdate, artistVault, videoStyle, platform, 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {(scene.location || scene.action) && (
                   <div className="rounded-xl bg-white/[0.03] border border-white/[0.05] px-3.5 py-3 space-y-1.5">
-                    <p className="text-[9px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5">
+                    <p className="text-[9px] font-black text-white/50 uppercase tracking-widest flex items-center gap-1.5">
                       <MapPin className="h-2.5 w-2.5" /> {t("sceneStudio.visualDescription")}
                     </p>
                     {scene.location && (
@@ -1962,7 +1962,7 @@ function SceneCard({ scene, index, onUpdate, artistVault, videoStyle, platform, 
 
                 {(scene.cameraMovement || scene.lighting || scene.mood) && (
                   <div className="rounded-xl bg-white/[0.03] border border-white/[0.05] px-3.5 py-3 space-y-1.5">
-                    <p className="text-[9px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5">
+                    <p className="text-[9px] font-black text-white/50 uppercase tracking-widest flex items-center gap-1.5">
                       <Camera className="h-2.5 w-2.5" /> {t("sceneStudio.cameraDirection")}
                     </p>
                     {scene.cameraMovement && (
@@ -1999,7 +1999,7 @@ function SceneCard({ scene, index, onUpdate, artistVault, videoStyle, platform, 
                   onBlur={saveAiPrompt}
                   rows={4}
                   placeholder={t("sceneStudio.videoPromptPlaceholder")}
-                  className="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl px-3.5 py-3 text-sm text-white/80 leading-relaxed resize-none focus:outline-none focus:border-primary/40 transition-colors placeholder:text-white/20"
+                  className="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl px-3.5 py-3 text-sm text-white/80 leading-relaxed resize-none focus:outline-none focus:border-primary/40 transition-colors placeholder:text-white/50"
                   data-testid={`textarea-ai-prompt-${index}`}
                 />
               </div>

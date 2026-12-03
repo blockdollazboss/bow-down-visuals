@@ -505,7 +505,7 @@ export default function Pricing() {
             })}
           </div>
 
-          <p className="text-center text-xs text-white/25 font-medium mt-6 flex items-center justify-center gap-1.5">
+          <p className="text-center text-xs text-white/50 font-medium mt-6 flex items-center justify-center gap-1.5">
             <Lock className="h-3 w-3" />
             {showTestModeNote && <>{PRICING_TEST_MODE_NOTE}{" "}</>}{t("pricing.pricesApproved20261007")} </p>
           <CurrencyHonestyNote className="text-center max-w-xl mx-auto mt-8" />
@@ -534,7 +534,7 @@ export default function Pricing() {
             ))}
           </div>
 
-          <p className="text-center text-xs text-white/25 font-medium mt-5 flex items-center justify-center gap-1.5">
+          <p className="text-center text-xs text-white/50 font-medium mt-5 flex items-center justify-center gap-1.5">
             <Lock className="h-3 w-3" />
             {t("pricing.creditPacks.signInNote")}
           </p>

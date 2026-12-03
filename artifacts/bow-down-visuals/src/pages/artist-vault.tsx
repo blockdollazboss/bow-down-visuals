@@ -3036,7 +3036,7 @@ export default function ArtistVault() {
                     </div>
                   ) : (
                     <div className="h-24 w-24 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center">
-                      <ImageIcon className="h-8 w-8 text-white/20" />
+                      <ImageIcon className="h-8 w-8 text-white/50" />
                     </div>
                   )}
                 </div>
@@ -3189,7 +3189,7 @@ export default function ArtistVault() {
                   {t("artistVault.cancel")}
                 </Button>
               )}
-              <p className="w-full text-white/25 text-xs">{t("artistVault.freeNote")}</p>
+              <p className="w-full text-white/50 text-xs">{t("artistVault.freeNote")}</p>
             </div>
 
           </form>

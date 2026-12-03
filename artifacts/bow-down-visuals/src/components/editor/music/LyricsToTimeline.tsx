@@ -247,7 +247,7 @@ export function LyricsToTimeline({ lyrics, songTitle, durationSec }: LyricsToTim
                       className="w-16 rounded-lg border border-white/10 bg-black/60 px-1.5 py-1 text-[11px] text-center text-white outline-none focus:border-primary/50 tabular-nums"
                       aria-label={t("wave9.timeline.startLabel")}
                     />
-                    <span className="text-white/25 text-[11px]">–</span>
+                    <span className="text-white/50 text-[11px]">–</span>
                     <input
                       type="number"
                       step={0.1}
@@ -263,7 +263,7 @@ export function LyricsToTimeline({ lyrics, songTitle, durationSec }: LyricsToTim
                     <button
                       type="button"
                       onClick={() => removeLine(i)}
-                      className="text-white/25 hover:text-red-300 transition shrink-0"
+                      className="text-white/50 hover:text-red-300 transition shrink-0"
                       aria-label={t("wave9.timeline.remove")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

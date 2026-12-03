@@ -384,7 +384,7 @@ export default function CalendarAutofill({ onOpenComposer }: CalendarAutofillPro
                           >
                             <div className="flex items-start gap-1.5">
                               <GripVertical
-                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/25"
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/50"
                                 aria-hidden="true"
                               />
                               <p className="text-[13px] font-bold leading-snug text-white/90">

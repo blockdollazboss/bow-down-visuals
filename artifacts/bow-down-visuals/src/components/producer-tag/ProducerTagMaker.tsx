@@ -458,7 +458,7 @@ export function ProducerTagMaker() {
             </div>
           ) : (
             <div className="h-48 rounded-xl border border-dashed border-white/15 flex flex-col items-center justify-center text-center p-6">
-              <Tag className="w-8 h-8 text-white/20 mb-3" />
+              <Tag className="w-8 h-8 text-white/50 mb-3" />
               <p className="text-white/40 text-sm">{t("producerTag.libraryEmpty")}</p>
             </div>
           )

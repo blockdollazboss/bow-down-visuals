@@ -1222,7 +1222,7 @@ export function FinalVideoExport({
 
             <button
               onClick={() => { setStatus("idle"); setExportUrl(null); setConfirmed(false); setExportQualityMeta(null); setExportFinalDims(null); }}
-              className="w-full text-center text-[11px] text-white/25 hover:text-white/50 transition-colors"
+              className="w-full text-center text-[11px] text-white/50 hover:text-white/50 transition-colors"
               data-testid="btn-export-again"
             >
               {t("videoExport.exportAgain")}
@@ -1428,7 +1428,7 @@ export function FinalVideoExport({
             <div>
               <p className="text-sm font-bold text-white">{t("videoExport.exportingTitle")}</p>
               <p className="text-xs text-white/40 mt-1">{progressStep || t("videoExport.processing")}</p>
-              <p className="text-[11px] text-white/25 mt-2">{t("videoExport.keepPageOpen")}</p>
+              <p className="text-[11px] text-white/50 mt-2">{t("videoExport.keepPageOpen")}</p>
             </div>
             {/* Reserve visibility (rung 2, defect c): the A-07 hold is
                 shown while the render runs — branded exports state
@@ -1723,7 +1723,7 @@ export function FinalVideoExport({
                 {/* Prepared-session expiry indicator */}
                 {prepareAllReady && msUntilExpiry !== null && (
                   <p className={`text-center text-[10px] leading-relaxed ${
-                    isPrepareLikelyExpired ? "text-amber-400/80" : "text-white/25"
+                    isPrepareLikelyExpired ? "text-amber-400/80" : "text-white/50"
                   }`}>
                     {isPrepareLikelyExpired
                       ? t("videoExport.expiredNote")
@@ -1860,7 +1860,7 @@ export function FinalVideoExport({
 
                 {/* Block message when prepare not done */}
                 {prepareState === "idle" && (
-                  <p className="text-center text-[11px] text-white/25 leading-relaxed">
+                  <p className="text-center text-[11px] text-white/50 leading-relaxed">
                     {t("videoExport.idleNotePre")}<span className="text-white/45">{t("videoExport.debugSources")}</span>{t("videoExport.idleNoteMid")}<span className="text-white/45">{t("videoExport.prepareBtn")}</span>{t("videoExport.idleNotePost")}
                   </p>
                 )}
@@ -2043,7 +2043,7 @@ function QualityPanel({
                 data-testid="quality-slider"
                 aria-label={t("proFinishing.sliderAria")}
               />
-              <div className="flex justify-between text-[9px] text-white/25 mt-0.5">
+              <div className="flex justify-between text-[9px] text-white/50 mt-0.5">
                 <span>{t("proFinishing.sliderScaleMin")}</span>
                 <span>{t("proFinishing.sliderScaleMax")}</span>
               </div>
@@ -2140,7 +2140,7 @@ function QualityPanel({
                 {t("proFinishing.estimateFailed", { error: estimateError })}
               </p>
             ) : (
-              <p className="text-[11px] text-white/25">{t("proFinishing.estimateEmpty")}</p>
+              <p className="text-[11px] text-white/50">{t("proFinishing.estimateEmpty")}</p>
             )}
           </div>
 
@@ -2158,7 +2158,7 @@ function QualityPanel({
             )}
             {disabled ? t("proFinishing.repreparing") : t("proFinishing.exportCta")}
           </Button>
-          <p className="text-center text-[10px] text-white/25 -mt-2">
+          <p className="text-center text-[10px] text-white/50 -mt-2">
             {t("proFinishing.settingsSummary", {
               watermark: t(qWatermark ? "proFinishing.on" : "proFinishing.off"),
               resolution: qResolution === "4k" ? "4K" : qResolution,
@@ -2193,13 +2193,13 @@ function ClipsPanel({ scenes }: { scenes: SceneData[] }) {
       </div>
 
       <div className="grid grid-cols-[20px_1fr_60px_72px_44px_44px_40px] gap-x-2 px-3 py-1.5 bg-white/[0.02] border-b border-white/[0.04]">
-        <span className="text-[9px] font-bold text-white/20 uppercase">{t("videoExport.colNum")}</span>
-        <span className="text-[9px] font-bold text-white/20 uppercase">{t("videoExport.colDescription")}</span>
-        <span className="text-[9px] font-bold text-white/20 uppercase">{t("videoExport.colProvider")}</span>
-        <span className="text-[9px] font-bold text-white/20 uppercase">{t("videoExport.colStatus")}</span>
-        <span className="text-[9px] font-bold text-white/20 uppercase">{t("videoExport.colUrl")}</span>
-        <span className="text-[9px] font-bold text-white/20 uppercase">{t("videoExport.colSelected")}</span>
-        <span className="text-[9px] font-bold text-white/20 uppercase text-right">{t("videoExport.colDuration")}</span>
+        <span className="text-[9px] font-bold text-white/50 uppercase">{t("videoExport.colNum")}</span>
+        <span className="text-[9px] font-bold text-white/50 uppercase">{t("videoExport.colDescription")}</span>
+        <span className="text-[9px] font-bold text-white/50 uppercase">{t("videoExport.colProvider")}</span>
+        <span className="text-[9px] font-bold text-white/50 uppercase">{t("videoExport.colStatus")}</span>
+        <span className="text-[9px] font-bold text-white/50 uppercase">{t("videoExport.colUrl")}</span>
+        <span className="text-[9px] font-bold text-white/50 uppercase">{t("videoExport.colSelected")}</span>
+        <span className="text-[9px] font-bold text-white/50 uppercase text-right">{t("videoExport.colDuration")}</span>
       </div>
 
       <div className="divide-y divide-white/[0.04]">
@@ -2232,7 +2232,7 @@ function ClipsPanel({ scenes }: { scenes: SceneData[] }) {
                 </p>
                 {hasUrl && (
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className={`text-[9px] font-mono truncate ${isDupe ? "text-red-400/70" : "text-white/20"}`}>
+                    <span className={`text-[9px] font-mono truncate ${isDupe ? "text-red-400/70" : "text-white/50"}`}>
                       {"…" + scene.demoClipUrl!.replace(/[?#].*$/, "").slice(-36)}
                     </span>
                     <a
@@ -2249,7 +2249,7 @@ function ClipsPanel({ scenes }: { scenes: SceneData[] }) {
                 {skipReason && <p className="text-[9px] text-red-400/60 mt-0.5">{skipReason}</p>}
                 {isDupe && <p className="text-[9px] text-red-400 font-bold mt-0.5">{t("videoExport.dupeUrlNote")}</p>}
               </div>
-              <span className="text-[10px] font-bold pt-0.5 text-white/25">
+              <span className="text-[10px] font-bold pt-0.5 text-white/50">
                 {/* Provider names are internal data only — the displayed
                     label is the neutral scene-clip label for every
                     provider (no other company names on the site). */}
@@ -2259,10 +2259,10 @@ function ClipsPanel({ scenes }: { scenes: SceneData[] }) {
                 {statusLabel(scene, t)}
               </span>
               <span className="flex items-center pt-1">
-                {hasUrl ? <Check className="h-3 w-3 text-green-400" /> : <Minus className="h-3 w-3 text-white/20" />}
+                {hasUrl ? <Check className="h-3 w-3 text-green-400" /> : <Minus className="h-3 w-3 text-white/50" />}
               </span>
               <span className="flex items-center pt-1">
-                {selected ? <Check className="h-3 w-3 text-green-400" /> : <Minus className="h-3 w-3 text-white/20" />}
+                {selected ? <Check className="h-3 w-3 text-green-400" /> : <Minus className="h-3 w-3 text-white/50" />}
               </span>
               <span className="text-[10px] text-white/50 text-right pt-0.5">
                 {dur !== null ? `${dur}s` : "—"}
@@ -2273,7 +2273,7 @@ function ClipsPanel({ scenes }: { scenes: SceneData[] }) {
       </div>
 
       <div className="px-3 py-2 bg-white/[0.02] border-t border-white/[0.06] flex items-center justify-between gap-2">
-        <span className="text-[10px] text-white/25">
+        <span className="text-[10px] text-white/50">
           {selectedCount === 0
             ? t("videoExport.footerNone")
             : selectedCount === scenes.length
@@ -2306,7 +2306,7 @@ function ExportFileCheckTable({
     return s > 0 ? `${s.toFixed(1)}s` : "—";
   }
   function yn(v: boolean | null, forceShow = true): React.ReactElement {
-    if (v === null || (!forceShow && v === false)) return <span className="text-white/25">—</span>;
+    if (v === null || (!forceShow && v === false)) return <span className="text-white/50">—</span>;
     return v
       ? <span className="text-green-400 font-bold">{t("videoExport.yes")}</span>
       : <span className="text-red-400 font-bold">{t("videoExport.no")}</span>;
@@ -2374,7 +2374,7 @@ function ExportFileCheckTable({
                   {/* URL fields — full row */}
                   <div className="col-span-2 mt-1 mb-0.5 border-t border-white/[0.04] pt-1">
                     <div className="flex items-start gap-2">
-                      <span className="text-white/25 shrink-0 w-[130px]">{t("videoExport.fSourceField")}</span>
+                      <span className="text-white/50 shrink-0 w-[130px]">{t("videoExport.fSourceField")}</span>
                       <span className={`font-mono font-bold ${row.sourceFieldName ? "text-amber-300/80" : "text-red-400"}`}>
                         {row.sourceFieldName || t("videoExport.fNoneFound")}
                       </span>
@@ -2382,7 +2382,7 @@ function ExportFileCheckTable({
                   </div>
                   <div className="col-span-2 mb-0.5">
                     <div className="flex items-start gap-2">
-                      <span className="text-white/25 shrink-0 w-[130px]">{t("videoExport.fSourceValue")}</span>
+                      <span className="text-white/50 shrink-0 w-[130px]">{t("videoExport.fSourceValue")}</span>
                       {sourceUrlValue ? (
                         <div className="flex items-start gap-1 min-w-0">
                           <span className="font-mono text-white/40 break-all leading-tight">{sourceUrlValue}</span>
@@ -2415,16 +2415,16 @@ function ExportFileCheckTable({
 
                   <div className="col-span-2 mt-1 mb-0.5 border-t border-white/[0.04] pt-1">
                     <div className="flex items-start gap-2">
-                      <span className="text-white/25 shrink-0 w-[130px]">{t("videoExport.fHttpStatus")}</span>
-                      <span className={`font-mono font-bold ${row.responseStatus > 0 ? (httpOk ? "text-green-400" : "text-red-400") : "text-white/25"}`}>
+                      <span className="text-white/50 shrink-0 w-[130px]">{t("videoExport.fHttpStatus")}</span>
+                      <span className={`font-mono font-bold ${row.responseStatus > 0 ? (httpOk ? "text-green-400" : "text-red-400") : "text-white/50"}`}>
                         {row.responseStatus > 0 ? String(row.responseStatus) : "—"}
                       </span>
                     </div>
                   </div>
                   <div className="col-span-2 mb-0.5">
                     <div className="flex items-start gap-2">
-                      <span className="text-white/25 shrink-0 w-[130px]">{t("videoExport.fContentType")}</span>
-                      <span className={`font-mono ${ctShort ? (ctBad ? "text-red-400 font-bold" : "text-white/40") : "text-white/25"}`}>
+                      <span className="text-white/50 shrink-0 w-[130px]">{t("videoExport.fContentType")}</span>
+                      <span className={`font-mono ${ctShort ? (ctBad ? "text-red-400 font-bold" : "text-white/40") : "text-white/50"}`}>
                         {ctShort || "—"}
                       </span>
                     </div>
@@ -2432,7 +2432,7 @@ function ExportFileCheckTable({
 
                   <div className="col-span-2 mt-1 mb-0.5 border-t border-white/[0.04] pt-1">
                     <div className="flex items-start gap-2">
-                      <span className="text-white/25 shrink-0 w-[130px]">{t("videoExport.fLocalPath")}</span>
+                      <span className="text-white/50 shrink-0 w-[130px]">{t("videoExport.fLocalPath")}</span>
                       <span className="font-mono text-white/50 break-all leading-tight">
                         {row.localPath || "—"}
                       </span>
@@ -2441,7 +2441,7 @@ function ExportFileCheckTable({
                   <Field label={t("videoExport.fFileWritten")} node={yn(row.fileWritten)} />
                   <Field label={t("videoExport.fFileExists")} node={yn(row.fileExistsAfterWrite)} />
                   <Field label={t("videoExport.fFileSize")} value={row.fileSize > 0 ? t("videoExport.fileSizeValue", { bytes: row.fileSize.toLocaleString(), human: fmt(row.fileSize) }) : "0"} />
-                  <Field label={t("videoExport.fFfprobeValid")} node={row.fileSize > 0 ? yn(row.ffprobeValid) : <span className="text-white/25">—</span>} />
+                  <Field label={t("videoExport.fFfprobeValid")} node={row.fileSize > 0 ? yn(row.ffprobeValid) : <span className="text-white/50">—</span>} />
                   <Field label={t("videoExport.fDuration")} value={fmtDur(row.duration)} />
                   <Field label={t("videoExport.fResolution")} value={row.width > 0 ? `${row.width}×${row.height}` : "—"} />
                   <Field label={t("videoExport.fCodec")} value={row.codec || "—"} mono />
@@ -2455,7 +2455,7 @@ function ExportFileCheckTable({
                   {row.error && (
                     <div className="col-span-2 mt-1 pt-1 border-t border-red-500/20">
                       <div className="flex items-start gap-2">
-                        <span className="text-white/25 shrink-0 w-[130px]">{t("videoExport.fError")}</span>
+                        <span className="text-white/50 shrink-0 w-[130px]">{t("videoExport.fError")}</span>
                         <span className="text-red-400/80 break-words leading-snug">{row.error}</span>
                       </div>
                     </div>
@@ -2480,7 +2480,7 @@ function Field({
 }) {
   return (
     <div className="flex items-start gap-2">
-      <span className="text-white/25 shrink-0 w-[130px]">{label}</span>
+      <span className="text-white/50 shrink-0 w-[130px]">{label}</span>
       {node ?? (
         <span className={`${mono ? "font-mono" : ""} text-white/50 break-all leading-tight`}>
           {value ?? "—"}
@@ -2518,7 +2518,7 @@ function ExportAudioDebug({
         <Field label={t("videoExport.aFinalUsed")} value={effectiveAudioUrl ? t("videoExport.valueSet") : t("videoExport.valueNone")} />
         <div className="col-span-2 mb-0.5">
           <div className="flex items-start gap-2">
-            <span className="text-white/25 shrink-0 w-[150px]">{t("videoExport.aUrlValue")}</span>
+            <span className="text-white/50 shrink-0 w-[150px]">{t("videoExport.aUrlValue")}</span>
             {effectiveAudioUrl ? (
               <div className="flex items-start gap-1 min-w-0">
                 <span className="font-mono text-white/40 break-all leading-tight">{effectiveAudioUrl}</span>
@@ -2539,7 +2539,7 @@ function ExportAudioDebug({
         {audio?.error && (
           <div className="col-span-2 mt-1 pt-1 border-t border-red-500/20">
             <div className="flex items-start gap-2">
-              <span className="text-white/25 shrink-0 w-[150px]">{t("videoExport.aError")}</span>
+              <span className="text-white/50 shrink-0 w-[150px]">{t("videoExport.aError")}</span>
               <span className="text-red-400/80 break-words leading-snug">{audio.error}</span>
             </div>
           </div>
@@ -2606,7 +2606,7 @@ function statusColor(s: SceneData): string {
   if (s.generationStatus === "failed")    return "text-red-400";
   if (s.generationStatus === "pending")   return "text-amber-400";
   if (s.demoClipUrl)                      return "text-green-400";
-  return "text-white/25";
+  return "text-white/50";
 }
 
 function StatusBadge({ status }: { status: ExportStatus }) {

@@ -717,9 +717,9 @@ export default function Charts() {
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-sm">
         <span className="text-white/40">{t("charts.keep_digging")}</span>
         <Link href="/browse" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">{t("charts.browse_verticals")}</Link>
-        <span className="text-white/20">·</span>
+        <span className="text-white/50">·</span>
         <Link href="/genres" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">{t("charts.browse_genres")}</Link>
-        <span className="text-white/20">·</span>
+        <span className="text-white/50">·</span>
         <Link href="/search" className="py-3 -my-3 font-bold text-[#e8c86a] hover:underline">{t("charts.search_everything")}</Link>
       </div>
 

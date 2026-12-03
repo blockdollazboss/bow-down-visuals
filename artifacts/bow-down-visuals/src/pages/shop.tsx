@@ -485,7 +485,7 @@ export default function ShopStorefront() {
         <img src={p.image_url} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} alt={p.image_alt_text ?? p.name} className={layoutSpec.imageClass} />
       ) : (
         <div className={layoutSpec.placeholderClass}>
-          <ShoppingBag className="w-10 h-10 text-white/20" />
+          <ShoppingBag className="w-10 h-10 text-white/50" />
         </div>
       )}
       <div className="p-4 flex flex-1 flex-col">
@@ -527,7 +527,7 @@ export default function ShopStorefront() {
         <img src={p.image_url} loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} alt={p.image_alt_text ?? p.name} className="h-80 md:h-[26rem] w-full shrink-0 object-cover group-hover:scale-[1.02] transition" />
       ) : (
         <div className="h-80 md:h-[26rem] w-full shrink-0 bg-gradient-to-br from-white/[0.06] to-transparent flex items-center justify-center">
-          <ShoppingBag className="w-12 h-12 text-white/20" />
+          <ShoppingBag className="w-12 h-12 text-white/50" />
         </div>
       )}
       <div className="p-5 md:p-6 flex flex-1 flex-col">
@@ -551,7 +551,7 @@ export default function ShopStorefront() {
         <div className="py-32 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-amber-400" /></div>
       ) : loadFailed ? (
         <main className="max-w-2xl mx-auto px-5 py-32 text-center">
-          <Store className="w-12 h-12 mx-auto text-white/25" />
+          <Store className="w-12 h-12 mx-auto text-white/50" />
           <h1 className="mt-6 text-3xl font-black">{t("shop.loadErrorTitle", { defaultValue: "We couldn't load this shop" })}</h1>
           <p className="mt-3 text-white/50 text-sm">{t("shop.loadErrorDesc", { defaultValue: "The shop may still be there — this page just couldn't reach it. Check your connection and try again." })}</p>
           <button
@@ -565,7 +565,7 @@ export default function ShopStorefront() {
         </main>
       ) : notFound || !shop ? (
         <main className="max-w-2xl mx-auto px-5 py-32 text-center">
-          <Store className="w-12 h-12 mx-auto text-white/25" />
+          <Store className="w-12 h-12 mx-auto text-white/50" />
           <h1 className="mt-6 text-3xl font-black">{t("shop.notFoundTitle")}</h1>
           <p className="mt-3 text-white/50 text-sm">{t("shop.notFoundDescStart")} <span className="font-mono text-amber-300">/shop/{handle}</span> {t("shop.notFoundDescEnd")}</p>
           <Link href="/my-shop" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 px-5 py-3 text-sm font-bold text-black">
@@ -627,7 +627,7 @@ export default function ShopStorefront() {
           <div className={layoutSpec.contentClass}>
             {products.length === 0 ? (
               <div className={`rounded-2xl border p-12 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <ShoppingBag className="w-10 h-10 mx-auto text-white/25" />
+                <ShoppingBag className="w-10 h-10 mx-auto text-white/50" />
                 <p className="mt-4 text-white/50 text-sm">{t("shop.noProducts")}</p>
               </div>
             ) : layoutSpec.id === "hero" ? (
@@ -671,7 +671,7 @@ export default function ShopStorefront() {
               <img src={selected.image_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={selected.image_alt_text ?? selected.name} className="h-64 w-full object-cover" />
             ) : (
               <div className="h-40 w-full bg-gradient-to-br from-white/[0.06] to-transparent flex items-center justify-center">
-                <ShoppingBag className="w-10 h-10 text-white/20" />
+                <ShoppingBag className="w-10 h-10 text-white/50" />
               </div>
             )}
             {selected.pinned_ad?.video_url && (
@@ -795,7 +795,7 @@ export default function ShopStorefront() {
                       <img src={l.product!.image_url} onError={(e) => { e.currentTarget.style.display = "none"; }} alt={l.product!.image_alt_text ?? l.product!.name} className="h-14 w-14 rounded-lg object-cover shrink-0" />
                     ) : (
                       <div className="h-14 w-14 rounded-lg bg-white/[0.05] flex items-center justify-center shrink-0">
-                        <ShoppingBag className="w-5 h-5 text-white/25" />
+                        <ShoppingBag className="w-5 h-5 text-white/50" />
                       </div>
                     )}
                     <div className="flex-1 min-w-0">

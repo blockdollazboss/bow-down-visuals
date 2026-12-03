@@ -37,7 +37,7 @@ export function FloatingStarLevel() {
           {([1, 2, 3, 4, 5, 6] as const).map((s) => (
             <Star
               key={s}
-              className={`h-3.5 w-3.5 ${s <= stars ? "fill-primary text-primary" : "text-white/20"}`}
+              className={`h-3.5 w-3.5 ${s <= stars ? "fill-primary text-primary" : "text-white/50"}`}
             />
           ))}
         </div>

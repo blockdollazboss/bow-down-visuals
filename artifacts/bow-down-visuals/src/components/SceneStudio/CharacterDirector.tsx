@@ -472,7 +472,7 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
                     onChange={(e) => updateShot(shot.id, { action: e.target.value })}
                     rows={2}
                     placeholder={t(`${ns}.actionPlaceholder`)}
-                    className="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white/80 resize-none focus:outline-none focus:border-primary/40 transition-colors placeholder:text-white/20"
+                    className="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white/80 resize-none focus:outline-none focus:border-primary/40 transition-colors placeholder:text-white/50"
                     data-testid={`shot-action-${i}`}
                   />
                   {/* Camera note */}
@@ -494,14 +494,14 @@ export function CharacterDirector({ scenes, onScenesChange, artistVault }: Chara
               value={planName}
               onChange={(e) => setPlanName(e.target.value)}
               placeholder={t(`${ns}.planNamePlaceholder`)}
-              className="bg-white/[0.03] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white/80 focus:outline-none focus:border-primary/40 transition-colors placeholder:text-white/20"
+              className="bg-white/[0.03] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white/80 focus:outline-none focus:border-primary/40 transition-colors placeholder:text-white/50"
               data-testid="director-plan-name"
             />
             <input aria-label={t(`${ns}.sceneStylePlaceholder`)}
               value={sceneStyle}
               onChange={(e) => setSceneStyle(e.target.value)}
               placeholder={t(`${ns}.sceneStylePlaceholder`)}
-              className="bg-white/[0.03] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white/80 focus:outline-none focus:border-primary/40 transition-colors placeholder:text-white/20"
+              className="bg-white/[0.03] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white/80 focus:outline-none focus:border-primary/40 transition-colors placeholder:text-white/50"
               data-testid="director-scene-style"
             />
           </div>

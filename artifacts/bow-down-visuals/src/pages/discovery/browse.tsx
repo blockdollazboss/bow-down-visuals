@@ -111,11 +111,11 @@ export default function Browse() {
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3 text-sm">
         <span className="text-white/40">{t("discoveryBrowse.or_go_straight_to")}</span>
         <Link href="/charts" className="font-bold text-[#e8c86a] hover:underline">{t("worldStationPanel.stations.charts-desk.name")}</Link>
-        <span className="text-white/20">·</span>
+        <span className="text-white/50">·</span>
         <Link href="/genres" className="font-bold text-[#e8c86a] hover:underline">{t("worldDiscoveryBrowse.genresHeading")}</Link>
-        <span className="text-white/20">·</span>
+        <span className="text-white/50">·</span>
         <Link href="/search" className="font-bold text-[#e8c86a] hover:underline">{t("common.search")}</Link>
-        <span className="text-white/20">·</span>
+        <span className="text-white/50">·</span>
         <Link href="/remix" className="font-bold text-[#e8c86a] hover:underline">{t("nav.remix")}</Link>
       </div>
 

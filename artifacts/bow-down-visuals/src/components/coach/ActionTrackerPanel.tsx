@@ -237,7 +237,7 @@ export default function ActionTrackerPanel() {
         </div>
       ) : numbers && !numbers.hasData ? (
         <div className={`${cardCls(isLight)} text-center`}>
-          <Wallet className="mx-auto h-9 w-9 text-white/20" aria-hidden="true" />
+          <Wallet className="mx-auto h-9 w-9 text-white/50" aria-hidden="true" />
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-white/60">
             {t("coachTracker.notEnoughData", {
               defaultValue:

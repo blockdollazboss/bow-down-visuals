@@ -377,7 +377,7 @@ export default function PresaveLanding() {
               />
             ) : (
               <div className="mx-auto flex h-56 w-56 items-center justify-center rounded-3xl border border-white/10 bg-white/[0.03]">
-                <ImageIcon className="h-16 w-16 text-white/20" />
+                <ImageIcon className="h-16 w-16 text-white/50" />
               </div>
             )}
             <h1 className="mt-6 font-display text-3xl font-black">{data.title}</h1>

@@ -330,7 +330,7 @@ export function CaptionTemplatesSection({
 
                 <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
                   <p className="text-[10px] text-white/50 font-semibold">
-                    <span className="uppercase tracking-widest text-white/25">{t("captionTemplates.appliesAs")} </span>
+                    <span className="uppercase tracking-widest text-white/50">{t("captionTemplates.appliesAs")} </span>
                     {appliesAsLabel(tpl)}
                   </p>
                   <Button

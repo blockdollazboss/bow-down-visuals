@@ -1053,7 +1053,7 @@ export default function BrandingShop() {
             <div className="lg:col-span-3">
               {!design && !designing && (
                 <div className="flex h-full min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 p-8 text-center">
-                  <Palette className="mb-3 h-10 w-10 text-white/20" />
+                  <Palette className="mb-3 h-10 w-10 text-white/50" />
                   <p className="text-sm font-semibold text-white/50">{t("brandingShop.emptyDesignTitle")}</p>
                   <p className="mt-1 max-w-sm text-xs text-white/50">
                     {t("brandingShop.emptyDesignText")}
@@ -1138,7 +1138,7 @@ export default function BrandingShop() {
               </div>
             ) : ordersError ? (
               <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
-                <Package className="mx-auto mb-3 h-10 w-10 text-white/20" />
+                <Package className="mx-auto mb-3 h-10 w-10 text-white/50" />
                 <p className="text-sm font-semibold text-white/60">{t("brandingShop.ordersLoadError", { defaultValue: "We couldn't load your orders" })}</p>
                 <p className="mt-1 text-xs text-white/50">{t("brandingShop.ordersLoadErrorBody", { defaultValue: "Your orders are safe — this page just couldn't reach them. Check your connection and try again." })}</p>
                 <button
@@ -1152,7 +1152,7 @@ export default function BrandingShop() {
               </div>
             ) : orders.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
-                <Package className="mx-auto mb-3 h-10 w-10 text-white/20" />
+                <Package className="mx-auto mb-3 h-10 w-10 text-white/50" />
                 <p className="text-sm font-semibold text-white/50">{t("brandingShop.noOrdersTitle")}</p>
                 <p className="mt-1 text-xs text-white/50">{t("brandingShop.noOrdersText")}</p>
               </div>
@@ -1775,7 +1775,7 @@ function MerchTab() {
           </div>
           <div>
             <label className="text-xs font-bold text-white/40 uppercase tracking-wider">
-              {t("merch.describeLabel")} <span className="text-white/25 normal-case font-normal">{t("merch.describeHint")}</span>
+              {t("merch.describeLabel")} <span className="text-white/50 normal-case font-normal">{t("merch.describeHint")}</span>
             </label>
             <textarea aria-label={t("merch.describeLabel")}
               value={description}
@@ -1885,7 +1885,7 @@ function MerchTab() {
 
           {!storeLoading && designsError && (
             <div className="rounded-2xl border border-dashed border-white/[0.12] px-6 py-12 text-center">
-              <Store className="h-8 w-8 text-white/25 mx-auto mb-3" />
+              <Store className="h-8 w-8 text-white/50 mx-auto mb-3" />
               <p className="font-bold text-white/70">{t("merch.designsLoadError")}</p>
               <p className="text-sm text-white/40 mt-1">{t("merch.designsLoadErrorBody")}</p>
               <button
@@ -1901,7 +1901,7 @@ function MerchTab() {
 
           {!storeLoading && !designsError && designs.length === 0 && (
             <div className="rounded-2xl border border-dashed border-white/[0.12] px-6 py-12 text-center">
-              <Store className="h-8 w-8 text-white/25 mx-auto mb-3" />
+              <Store className="h-8 w-8 text-white/50 mx-auto mb-3" />
               <p className="font-bold text-white/70">{t("merch.noDesigns")}</p>
               <p className="text-sm text-white/40 mt-1">{t("merch.noDesignsDetail")}</p>
               <button

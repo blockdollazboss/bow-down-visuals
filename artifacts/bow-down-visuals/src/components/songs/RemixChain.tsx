@@ -269,7 +269,7 @@ export function RemixChain({ songId, songTitle, songAudioUrl }: RemixChainProps)
                       <button
                         type="button"
                         onClick={() => void remove(v.id)}
-                        className="text-white/25 hover:text-red-300 transition shrink-0"
+                        className="text-white/50 hover:text-red-300 transition shrink-0"
                         aria-label={t("wave9.remix.remove")}
                       >
                         <Trash2 className="h-3.5 w-3.5" />

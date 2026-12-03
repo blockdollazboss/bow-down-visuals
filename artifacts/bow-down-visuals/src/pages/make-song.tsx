@@ -829,7 +829,7 @@ export function MakeSongModule() {
                   </>
                 )}
               </Button>
-              <p className="text-white/25 text-xs mt-3">{t("makeSong.usesCredits")}</p>
+              <p className="text-white/50 text-xs mt-3">{t("makeSong.usesCredits")}</p>
             </div>
           </form>
           )}

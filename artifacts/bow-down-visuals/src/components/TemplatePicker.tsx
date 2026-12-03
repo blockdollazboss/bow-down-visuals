@@ -113,7 +113,7 @@ export default function TemplatePicker({ activeId, onSelect, onClose }: Template
                 />
                 <div className="flex items-start justify-between">
                   <span className="text-[#C9A84C]">{ICONS[t.icon]}</span>
-                  <GripVertical className="h-4 w-4 text-white/20 group-hover:text-white/50" />
+                  <GripVertical className="h-4 w-4 text-white/50 group-hover:text-white/50" />
                 </div>
                 <p className="text-sm font-black text-white mt-3">{t.name}</p>
                 <p className="text-[11px] font-bold text-[#C9A84C]/90 mt-0.5">{t.tagline}</p>
@@ -128,7 +128,7 @@ export default function TemplatePicker({ activeId, onSelect, onClose }: Template
           })}
         </div>
 
-        <p className="text-[10px] text-white/25 mt-4 text-center">
+        <p className="text-[10px] text-white/50 mt-4 text-center">
           Turbo builds it, you refine it — every clip, transition, caption, and overlay stays adjustable after you pick.
         </p>
       </div>

@@ -832,7 +832,7 @@ export default function SyncTab({
               ))}
               {!sheetsLoading && sheetsError && sheets.length === 0 && (
                 <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
-                  <FileText className="mx-auto h-8 w-8 text-white/25" aria-hidden="true" />
+                  <FileText className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                   <p className="mt-3 text-sm font-semibold text-white/60">{t("syncPitch.sheetsLoadError")}</p>
                   <p className="mt-1 text-sm text-white/40">{t("syncPitch.sheetsLoadErrorBody")}</p>
                   <button
@@ -847,7 +847,7 @@ export default function SyncTab({
               )}
               {!sheetsLoading && !sheetsError && sheets.length === 0 && (
                 <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
-                  <FileText className="mx-auto h-8 w-8 text-white/25" aria-hidden="true" />
+                  <FileText className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                   <p className="mt-3 text-sm text-white/50">{t("syncPitch.noSheets")}</p>
                 </div>
               )}
@@ -1044,7 +1044,7 @@ export default function SyncTab({
             })}
             {!briefsLoading && briefsError && briefs.length === 0 && (
               <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
-                <Briefcase className="mx-auto h-8 w-8 text-white/25" aria-hidden="true" />
+                <Briefcase className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold text-white/60">{t("syncPitch.briefsLoadError")}</p>
                 <p className="mt-1 text-sm text-white/40">{t("syncPitch.briefsLoadErrorBody")}</p>
                 <button
@@ -1059,7 +1059,7 @@ export default function SyncTab({
             )}
             {!briefsLoading && !briefsError && briefs.length === 0 && (
               <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
-                <Briefcase className="mx-auto h-8 w-8 text-white/25" aria-hidden="true" />
+                <Briefcase className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="mt-3 text-sm text-white/50">{t("syncPitch.noBriefs")}</p>
               </div>
             )}
@@ -1214,7 +1214,7 @@ export default function SyncTab({
             })}
             {!trackerLoading && trackerError && pitches.length === 0 && (
               <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
-                <ClipboardList className="mx-auto h-8 w-8 text-white/25" aria-hidden="true" />
+                <ClipboardList className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold text-white/60">{t("syncPitch.trackerLoadError")}</p>
                 <p className="mt-1 text-sm text-white/40">{t("syncPitch.trackerLoadErrorBody")}</p>
                 <button
@@ -1229,7 +1229,7 @@ export default function SyncTab({
             )}
             {!trackerLoading && !trackerError && pitches.length === 0 && (
               <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
-                <ClipboardList className="mx-auto h-8 w-8 text-white/25" aria-hidden="true" />
+                <ClipboardList className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="mt-3 text-sm text-white/50">{t("syncPitch.noPitches")}</p>
               </div>
             )}

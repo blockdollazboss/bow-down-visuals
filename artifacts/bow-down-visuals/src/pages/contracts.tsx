@@ -560,7 +560,7 @@ export default function Contracts() {
             </div>
 
             {/* Context */}
-            <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">{t("contracts.anything_we_should_know")}<span className="text-white/25 normal-case">{t("contracts.optional")}</span>
+            <label className="block text-xs font-bold uppercase tracking-widest text-white/40 mb-3">{t("contracts.anything_we_should_know")}<span className="text-white/50 normal-case">{t("contracts.optional")}</span>
             </label>
             <input aria-label={t("contracts.anything_we_should_know")}
               value={context}

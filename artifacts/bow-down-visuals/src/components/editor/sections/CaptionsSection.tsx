@@ -1242,7 +1242,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             placeholder={t("captionsSection.lyricsPlaceholder")}
             rows={9}
             data-testid="caption-lyrics-input"
-            className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
+            className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
           />
 
           {/* Caption split style */}
@@ -1527,7 +1527,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
 
           {/* Confidence legend */}
           <div className="flex flex-wrap gap-3 pt-1">
-            <p className="text-[10px] text-white/25 w-full">{t("captionsSection.confidenceLegendIntro")}</p>
+            <p className="text-[10px] text-white/50 w-full">{t("captionsSection.confidenceLegendIntro")}</p>
             {[
               { label: t("captionsSection.confidenceHigh"),         color: "bg-green-500" },
               { label: t("captionsSection.confidenceMedium"),       color: "bg-yellow-500" },
@@ -1599,9 +1599,9 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   value={vocalOffsetInput}
                   onChange={(e) => setVocalOffsetInput(e.target.value)}
                   placeholder="0"
-                  className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors pr-8"
+                  className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-primary/40 transition-colors pr-8"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/25 pointer-events-none">s</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/50 pointer-events-none">s</span>
               </div>
               <button
                 type="button"
@@ -1612,7 +1612,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                 {t("captionsSection.applyOffset")}
               </button>
             </div>
-            <p className="text-[10px] text-white/25 leading-relaxed">
+            <p className="text-[10px] text-white/50 leading-relaxed">
               {t("captionsSection.firstVocalOffsetHint")}
             </p>
           </div>
@@ -1638,7 +1638,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             >
               {beatGrid ? t("captionsSection.snapToBeatBpm", { bpm: beatGrid.bpm }) : t("captionsSection.snapToBeatDetecting")}
             </button>
-            <p className="text-[10px] text-white/25 leading-relaxed">
+            <p className="text-[10px] text-white/50 leading-relaxed">
               {t("captionsSection.beatSyncHint")}
             </p>
           </div>
@@ -1928,7 +1928,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                   <span className="text-white/55 font-semibold">{value}</span>
                 </div>
               ))}
-              <p className="text-[10px] text-white/25 pt-1 border-t border-white/[0.06]">
+              <p className="text-[10px] text-white/50 pt-1 border-t border-white/[0.06]">
                 {t("captionsSection.styleAppliedNote")}
               </p>
             </div>
@@ -2122,7 +2122,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               placeholder={t("captionsSection.fullLyricsPlaceholder")}
               rows={10}
               data-testid="caption-full-lyrics-input"
-              className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
+              className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
             />
             <p className="text-[11px] text-white/50">
               {t("captionsSection.fullLyricsHint")}
@@ -2139,7 +2139,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
             placeholder={t("captionsSection.hookPlaceholder")}
             rows={5}
             data-testid="caption-hook-input"
-            className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
+            className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
           />
         </EditorCard>
       )}
@@ -2153,7 +2153,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
               placeholder={t("captionsSection.bestBarPlaceholder")}
               rows={3}
               data-testid="caption-bestbar-input"
-              className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
+              className="w-full resize-y rounded-xl border border-white/[0.1] bg-white/[0.04] px-4 py-3 text-sm text-white/80 placeholder:text-white/50 focus:outline-none focus:border-primary/40 transition-colors leading-relaxed"
             />
             <p className="text-[11px] text-white/50">{t("captionsSection.bestBarHint")}</p>
           </div>
@@ -2365,7 +2365,7 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                       aria-label={t("captionsSection.deleteLineAria")}
                       onClick={(e) => { e.stopPropagation(); deleteLine(line.id); if (isSelected) onSelectCaption?.(null); }}
                       data-testid={`caption-line-${i}-delete`}
-                      className="text-white/20 hover:text-red-400 transition-colors p-1 opacity-0 group-hover:opacity-100"
+                      className="text-white/50 hover:text-red-400 transition-colors p-1 opacity-0 group-hover:opacity-100"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

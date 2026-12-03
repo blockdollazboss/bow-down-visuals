@@ -290,7 +290,7 @@ export function HighlightCutter({ vodUrlPrefill }: { vodUrlPrefill?: string | nu
                   </button>
                 );
               })}
-              <div className="absolute bottom-0.5 left-1 right-1 flex justify-between text-[9px] font-mono text-white/25 tabular-nums pointer-events-none">
+              <div className="absolute bottom-0.5 left-1 right-1 flex justify-between text-[9px] font-mono text-white/50 tabular-nums pointer-events-none">
                 <span>{fmt(0)}</span>
                 <span>{fmt(maxTime)}</span>
               </div>

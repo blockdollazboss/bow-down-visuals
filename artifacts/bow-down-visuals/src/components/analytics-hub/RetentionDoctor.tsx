@@ -390,7 +390,7 @@ export default function RetentionDoctor() {
               </p>
               <p className="mt-1 text-sm text-white/40">
                 {result.reportCard.score}
-                <span className="text-white/25">/100</span>
+                <span className="text-white/50">/100</span>
               </p>
               <p className="mx-auto mt-3 max-w-xl text-[15px] font-semibold leading-relaxed text-white">
                 {result.reportCard.headline}

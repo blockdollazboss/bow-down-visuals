@@ -464,7 +464,7 @@ export default function Login() {
                 >
                   {t("auth.forgotPassword")}
                 </button>
-                <span aria-hidden className="text-white/20">·</span>
+                <span aria-hidden className="text-white/50">·</span>
                 <button
                   type="button"
                   data-testid="link-resend-confirmation"
@@ -473,7 +473,7 @@ export default function Login() {
                 >
                   {t("auth.resendConfirmation", { defaultValue: "Resend confirmation email" })}
                 </button>
-                <span aria-hidden className="text-white/20">·</span>
+                <span aria-hidden className="text-white/50">·</span>
                 <button
                   type="button"
                   data-testid="link-magic-link"
@@ -482,7 +482,7 @@ export default function Login() {
                 >
                   {t("auth.magicLink", { defaultValue: "Email me a sign-in link" })}
                 </button>
-                <span aria-hidden className="text-white/20">·</span>
+                <span aria-hidden className="text-white/50">·</span>
                 <span>
                   {t("auth.noAccount")}{" "}
                   <Link href={signupHref} className="text-[#c9a84c] hover:underline font-medium inline-flex items-center py-2 -my-1">

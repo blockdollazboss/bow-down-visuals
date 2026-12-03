@@ -5854,7 +5854,7 @@ function MasterPreviewPlayer({
 
         {/* No-clip placeholder — over the (empty) video */}
         {!clipLoaded && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/20 pointer-events-none">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/50 pointer-events-none">
             <Film className="h-12 w-12" />
             <p className="text-sm font-medium text-center px-6">
               {scenes.length === 0
@@ -6158,7 +6158,7 @@ function MasterPreviewPlayer({
           </div>
           {/* Time display — current / total */}
           <span className="shrink-0 text-[11px] font-mono tabular-nums text-white/70">
-            {fmtSecs(currentTime)}<span className="text-white/25">/</span>{fmtSecs(duration || 0)}
+            {fmtSecs(currentTime)}<span className="text-white/50">/</span>{fmtSecs(duration || 0)}
           </span>
           {/* Mute */}
           <button type="button" onClick={toggleMute}
@@ -6237,8 +6237,8 @@ function MasterPreviewPlayer({
             ["pip active",    pipActive    ? "yes OK"   : "no"],
           ] as [string, string][]).map(([k, v]) => (
             <span key={k} className="flex items-center gap-1">
-              <span className="text-[11px] font-mono text-white/20">{k}</span>
-              <span className={`text-[11px] font-bold ${v.includes("OK") || v === "enabled" ? "text-green-400/50" : v === "—" || v === "no" || v === "off" ? "text-white/20" : "text-[#C9A84C]/50"}`}>{v}</span>
+              <span className="text-[11px] font-mono text-white/50">{k}</span>
+              <span className={`text-[11px] font-bold ${v.includes("OK") || v === "enabled" ? "text-green-400/50" : v === "—" || v === "no" || v === "off" ? "text-white/50" : "text-[#C9A84C]/50"}`}>{v}</span>
             </span>
           ))}
         </div>
@@ -6247,7 +6247,7 @@ function MasterPreviewPlayer({
       {/* Playback Animation Debug — dev-only diagnostics, hidden in fullscreen / while minimized */}
       {import.meta.env.DEV && !isFullscreen && !isMinimized && (
         <div className="px-4 py-1 border-t border-white/5 bg-black/20 flex flex-wrap items-center gap-x-4 gap-y-0.5">
-          <span className="text-[11px] font-bold text-white/20 uppercase tracking-widest shrink-0">{t("videoEditor.anim")}</span>
+          <span className="text-[11px] font-bold text-white/50 uppercase tracking-widest shrink-0">{t("videoEditor.anim")}</span>
           {([
             ["isPlaying",    (eng?.isPlaying ?? false) ? "yes OK" : "no"],
             ["isScrubbing",  isDraggingRef.current ? "yes" : "no"],
@@ -6260,10 +6260,10 @@ function MasterPreviewPlayer({
             ["effects",      (eng?.isPlaying ?? false) ? "running" : "paused OK"],
           ] as [string, string][]).map(([k, v]) => (
             <span key={k} className="flex items-center gap-1">
-              <span className="text-[11px] font-mono text-white/20">{k}</span>
+              <span className="text-[11px] font-mono text-white/50">{k}</span>
               <span className={`text-[11px] font-bold ${
                 v.includes("OK") ? "text-green-400/50"
-                : v === "no" || v === "paused" ? "text-white/20"
+                : v === "no" || v === "paused" ? "text-white/50"
                 : v === "yes" ? "text-yellow-400"
                 : "text-[#C9A84C]/50"
               }`}>{v}</span>
@@ -6318,7 +6318,7 @@ function NoProject() {
   return (
     <div className="py-20 text-center space-y-4">
       <div className="h-16 w-16 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex items-center justify-center mx-auto">
-        <Clapperboard className="h-8 w-8 text-white/20" />
+        <Clapperboard className="h-8 w-8 text-white/50" />
       </div>
       <div className="space-y-2">
         <h2 className="text-xl font-bold text-white">{t("videoEditor.noProjectSelected")}</h2>

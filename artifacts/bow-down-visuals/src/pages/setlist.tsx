@@ -462,7 +462,7 @@ export default function SetlistBuilder() {
                   >
                     <div className="flex items-center gap-3">
                       <span
-                        className="no-print cursor-grab active:cursor-grabbing text-white/25 hover:text-white/60 shrink-0"
+                        className="no-print cursor-grab active:cursor-grabbing text-white/50 hover:text-white/60 shrink-0"
                         title={t("setlist.dragToReorder")}
                       >
                         <GripVertical className="h-5 w-5" />

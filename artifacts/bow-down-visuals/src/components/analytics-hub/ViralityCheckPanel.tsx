@@ -319,7 +319,7 @@ export default function ViralityCheckPanel() {
 
  {/* hook line */}
  <p data-min-stars="3" className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
- {t("viralityCheck.hookLabel")} <span className="normal-case tracking-normal text-white/25">({t("viralityCheck.hookHint")})</span>
+ {t("viralityCheck.hookLabel")} <span className="normal-case tracking-normal text-white/50">({t("viralityCheck.hookHint")})</span>
  </p>
  <input aria-label={t("viralityCheck.hookPlaceholder")}
  data-min-stars="3"
@@ -345,7 +345,7 @@ export default function ViralityCheckPanel() {
 
  {/* hashtags */}
  <p data-min-stars="3" className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
- {t("viralityCheck.hashtagsLabel")} <span className="normal-case tracking-normal text-white/25">({t("viralityCheck.optional")})</span>
+ {t("viralityCheck.hashtagsLabel")} <span className="normal-case tracking-normal text-white/50">({t("viralityCheck.optional")})</span>
  </p>
  <input aria-label={t("viralityCheck.hashtagsPlaceholder")}
  data-min-stars="3"

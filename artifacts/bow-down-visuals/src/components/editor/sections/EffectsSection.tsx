@@ -77,7 +77,7 @@ function IntensityRow({
       <span className="text-[10px] font-mono text-white/40 w-8 text-right shrink-0">{value}%</span>
       <button
         onClick={onRemove}
-        className="shrink-0 text-white/25 hover:text-white/60 transition-colors text-xs leading-none px-0.5"
+        className="shrink-0 text-white/50 hover:text-white/60 transition-colors text-xs leading-none px-0.5"
         aria-label={t("effectsSection.removeAria", { label })}
         title={t("effectsSection.removeAria", { label })}
       >
@@ -415,7 +415,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
         )}
 
         {settings.overlays.length === 0 && (
-          <p className="text-[11px] text-white/25 mt-1">
+          <p className="text-[11px] text-white/50 mt-1">
             {t("effectsSection.overlaysEmpty")}
           </p>
         )}
@@ -454,7 +454,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 </div>
                 {/* Status rows */}
                 <div className="bg-white/[0.02] rounded px-2.5 py-2 border border-white/[0.06] space-y-1">
-                  <p className="text-[9px] font-black text-white/25 uppercase tracking-widest mb-1.5">{t("effectsSection.wmStatusTitle")}</p>
+                  <p className="text-[9px] font-black text-white/50 uppercase tracking-widest mb-1.5">{t("effectsSection.wmStatusTitle")}</p>
                   {([
                     ["source file", "bdv-watermark.webp"],
                     ["file type", "PNG"],
@@ -479,7 +479,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                   value={settings.watermarkText ?? "Bow Down Visuals"}
                   onChange={(e) => setSettings({ ...settings, watermarkText: e.target.value })}
                   placeholder={t("effectsSection.wmTextPlaceholder")}
-                  className="w-full bg-white/[0.04] border border-white/10 rounded-md px-2.5 py-1.5 text-xs text-white/80 placeholder:text-white/20 focus:outline-none focus:border-[#C9A84C]/40"
+                  className="w-full bg-white/[0.04] border border-white/10 rounded-md px-2.5 py-1.5 text-xs text-white/80 placeholder:text-white/50 focus:outline-none focus:border-[#C9A84C]/40"
                 />
               </div>
             )}
@@ -567,7 +567,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
               options={["bottom-safe", "top", "bottom", "hidden"]}
               onChange={(v) => setSettings({ ...settings, waveformPosition: v })}
             />
-            <p className="text-[10px] text-white/25 mt-1">
+            <p className="text-[10px] text-white/50 mt-1">
               {t("effectsSection.waveformNote")}
             </p>
           </div>
@@ -599,7 +599,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
                 </button>
               ))}
             </div>
-            <p className="text-[10px] text-white/25 mt-1">{t("effectsSection.overlayStrengthNote")}</p>
+            <p className="text-[10px] text-white/50 mt-1">{t("effectsSection.overlayStrengthNote")}</p>
           </div>
         )}
 
@@ -655,7 +655,7 @@ export function EffectsSection({ scenes, settings, setSettings, audioUrl, onTest
           ];
           return (
             <div className="mt-3 pt-2 border-t border-white/[0.06] space-y-1">
-              <p className="text-[10px] font-black text-white/25 uppercase tracking-widest mb-1.5">{t("effectsSection.overlayDebugTitle")}</p>
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">{t("effectsSection.overlayDebugTitle")}</p>
               <div className="bg-white/[0.02] rounded px-2.5 py-2 border border-white/[0.05] space-y-1">
                 {rows.map(([label, val, state]) => (
                   <div key={label} className="flex items-center justify-between gap-2">

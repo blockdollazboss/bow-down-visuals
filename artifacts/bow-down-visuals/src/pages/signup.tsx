@@ -313,7 +313,7 @@ export default function Signup() {
                 </Link>
               </span>
             </label>
-            <span aria-hidden className="text-white/20">·</span>
+            <span aria-hidden className="text-white/50">·</span>
             <span>
               {t("signup.alreadyHaveAccount")}{" "}
               <Link href={signInHref} className="text-[#c9a84c] hover:underline font-medium inline-flex items-center py-2 -my-2">

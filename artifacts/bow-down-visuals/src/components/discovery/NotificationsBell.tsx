@@ -187,7 +187,7 @@ export function NotificationsBell() {
               </div>
             ) : items.length === 0 ? (
               <div className="px-4 py-10 text-center">
-                <Bell className="mx-auto mb-3 h-8 w-8 text-white/20" />
+                <Bell className="mx-auto mb-3 h-8 w-8 text-white/50" />
                 <p className="text-sm font-semibold text-white/60">{t("notificationsBell.all_quiet_on_the_cheat_code_front")}</p>
                 <p className="mt-1 text-xs text-white/50">
                   {t("notificationsBell.follow_creators_and_you_ll_hear_about_every")}

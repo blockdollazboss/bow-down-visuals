@@ -421,7 +421,7 @@ export default function LlcGuide() {
               </select>
             </div>
             <div>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("llcGuide.businessName")}<span className="text-white/25">{t("llcGuide.businessNameOptional")}</span></p>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">{t("llcGuide.businessName")}<span className="text-white/50">{t("llcGuide.businessNameOptional")}</span></p>
               <input aria-label={t("llcGuide.businessNamePlaceholder")}
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
@@ -584,7 +584,7 @@ export default function LlcGuide() {
                 >
                   {done
                     ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                    : <Circle className="mt-0.5 h-5 w-5 shrink-0 text-white/25" aria-hidden="true" />}
+                    : <Circle className="mt-0.5 h-5 w-5 shrink-0 text-white/50" aria-hidden="true" />}
                   <span>
                     <span className={`block text-sm font-bold ${done ? "text-white/50 line-through" : "text-white"}`}>
                       {i + 1}. {step.title}
@@ -669,7 +669,7 @@ export default function LlcGuide() {
 
           {/* fee table */}
           <div className="relative mt-5">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" aria-hidden="true" />
             <input
               value={feeSearch}
               onChange={(e) => setFeeSearch(e.target.value)}

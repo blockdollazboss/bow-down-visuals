@@ -634,7 +634,7 @@ export default function LabelPitch() {
 
               <div className="mt-6 border-t border-white/10 pt-6">
                 <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
-                  {t("labelPitch.targetLabel")}<span className="text-white/25 normal-case tracking-normal">{t("labelPitch.targetLabelHint")}</span>
+                  {t("labelPitch.targetLabel")}<span className="text-white/50 normal-case tracking-normal">{t("labelPitch.targetLabelHint")}</span>
                 </p>
                 <input aria-label={t("labelPitch.labelNamePlaceholder")}
                   value={labelName}
@@ -879,7 +879,7 @@ export default function LabelPitch() {
               })}
               {!labelsLoading && labelsError && labels.length === 0 && (
                 <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                  <Building2 className="mx-auto mb-3 h-8 w-8 text-white/20" aria-hidden="true" />
+                  <Building2 className="mx-auto mb-3 h-8 w-8 text-white/50" aria-hidden="true" />
                   <p className="font-semibold text-white/60">{t("labelPitch.labelsLoadError")}</p>
                   <p className="mt-1 text-sm text-white/50">{t("labelPitch.labelsLoadErrorBody")}</p>
                   <button
@@ -991,7 +991,7 @@ export default function LabelPitch() {
               </div>
             ) : trackerError ? (
               <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <ClipboardList className="mx-auto mb-3 h-8 w-8 text-white/20" aria-hidden="true" />
+                <ClipboardList className="mx-auto mb-3 h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="font-semibold text-white/60">{t("labelPitch.trackerLoadError", { defaultValue: "We couldn't load your pitch tracker" })}</p>
                 <p className="mt-1 text-sm text-white/50">
                   {t("labelPitch.trackerLoadErrorBody", { defaultValue: "Your logged pitches are safe — this page just couldn't reach them. Check your connection and try again." })}
@@ -1007,7 +1007,7 @@ export default function LabelPitch() {
               </div>
             ) : submissions.length === 0 ? (
               <div className={`rounded-2xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <ClipboardList className="mx-auto mb-3 h-8 w-8 text-white/20" aria-hidden="true" />
+                <ClipboardList className="mx-auto mb-3 h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="font-semibold text-white/60">{t("labelPitch.noSubmissions")}</p>
                 <p className="mt-1 text-sm text-white/50">
                   {t("labelPitch.noSubmissionsHint")}
@@ -2035,7 +2035,7 @@ function PlaylistsPitchTab() {
             ))}
             {!curatorsLoading && curatorsError && curators.length === 0 && (
               <div className={`rounded-3xl border p-10 text-center ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-                <Users className="mx-auto mb-3 h-8 w-8 text-white/20" aria-hidden="true" />
+                <Users className="mx-auto mb-3 h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="font-semibold text-white/60">{t("playlistPitch.curatorsLoadError")}</p>
                 <p className="mt-1 text-sm text-white/50">{t("playlistPitch.curatorsLoadErrorBody")}</p>
                 <button
@@ -2580,7 +2580,7 @@ function PlaylistsPitchTab() {
             })}
             {!trackerLoading && trackerError && (
               <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
-                <ClipboardList className="mx-auto h-8 w-8 text-white/25" aria-hidden="true" />
+                <ClipboardList className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold text-white/60">
                   {t("playlistPitch.trackerLoadError", { defaultValue: "We couldn't load your pitch tracker" })}
                 </p>
@@ -2599,7 +2599,7 @@ function PlaylistsPitchTab() {
             )}
             {!trackerLoading && !trackerError && pitches.length === 0 && (
               <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
-                <ClipboardList className="mx-auto h-8 w-8 text-white/25" aria-hidden="true" />
+                <ClipboardList className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="mt-3 text-sm text-white/50">
                   {t("playlistPitch.noPitches")}
                 </p>

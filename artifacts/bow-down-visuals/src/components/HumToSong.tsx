@@ -663,7 +663,7 @@ export function HumToSong() {
               </>
             )}
           </Button>
-          <p className="text-white/25 text-xs mt-3">
+          <p className="text-white/50 text-xs mt-3">
             {t("humToSong.refundNote", { price: HUM_PRICE })}
           </p>
         </div>

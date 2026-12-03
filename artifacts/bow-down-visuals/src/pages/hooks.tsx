@@ -1412,7 +1412,7 @@ export default function HookStudio() {
 
  {/* topic */}
  <p className="mt-6 mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
- {t("hooks.aboutLabel")} <span className="normal-case tracking-normal text-white/25">{t("hooks.optionalTag")}</span>
+ {t("hooks.aboutLabel")} <span className="normal-case tracking-normal text-white/50">{t("hooks.optionalTag")}</span>
  </p>
  <input aria-label={t("hooks.topicPlaceholder", { example: activeVideoType.key === "music-promo" ? t("hooks.golden_tide") : "..." })}
  value={topic}

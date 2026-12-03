@@ -141,7 +141,7 @@ export default function PublicAlbumPage() {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <div className="text-center" data-testid="album-load-error">
-          <Disc3 className="h-12 w-12 text-white/20 mx-auto mb-4" />
+          <Disc3 className="h-12 w-12 text-white/50 mx-auto mb-4" />
           <p className="text-xl font-bold mb-2">{t("albumsPublic.this_album_couldn_t_load")}</p>
           <p className="text-white/40 text-sm mb-6">{t("albumsPublic.something_went_wrong_on_our_end_it_may")}</p>
           <Button variant="outline" className="border-white/15 text-white/70" onClick={() => setRetryNonce((n) => n + 1)}>
@@ -156,7 +156,7 @@ export default function PublicAlbumPage() {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <div className="text-center">
-          <Disc3 className="h-12 w-12 text-white/20 mx-auto mb-4" />
+          <Disc3 className="h-12 w-12 text-white/50 mx-auto mb-4" />
           <p className="text-xl font-bold mb-2">{t("albumsPublic.album_not_found")}</p>
           <p className="text-white/40 text-sm mb-6">{t("albumsPublic.it_may_have_been_removed_or_unpublished")}</p>
           <Link href="/songs">

@@ -452,7 +452,7 @@ export default function RoyaltyTrackerPanel() {
                         {t("royalties.platforms.connect")}
                       </button>
                     ) : (
-                      <Clock3 className="h-5 w-5 text-white/25" />
+                      <Clock3 className="h-5 w-5 text-white/50" />
                     )}
                   </div>
                 ))}

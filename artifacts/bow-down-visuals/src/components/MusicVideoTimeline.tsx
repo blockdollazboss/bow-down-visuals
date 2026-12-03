@@ -385,7 +385,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
       return (
         <div className="mt-4 space-y-3 border-t border-white/[0.04] pt-4">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[9px] font-black text-white/20 uppercase tracking-widest">
+            <span className="text-[9px] font-black text-white/50 uppercase tracking-widest">
               {t("musicVideoTimeline.sceneClipHeading")}
             </span>
 
@@ -422,7 +422,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
             </span>
 
             {scene.generatedAt && !isPolling && (
-              <span className="text-[9px] text-white/20">
+              <span className="text-[9px] text-white/50">
                 {new Date(scene.generatedAt).toLocaleDateString("en-US", {
                   month: "short",
                   day: "numeric",
@@ -454,7 +454,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                 )}
 
                 {IS_DEV && taskId && (
-                  <p className="text-[9px] font-mono text-white/20 mt-1">
+                  <p className="text-[9px] font-mono text-white/50 mt-1">
                     DEV · taskId: {taskId}
                   </p>
                 )}
@@ -584,7 +584,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           )}
 
           {isLocked && !isPolling && !scene.demoClipUrl && (
-            <p className="text-[11px] text-white/25 flex items-center gap-1.5 pl-0.5">
+            <p className="text-[11px] text-white/50 flex items-center gap-1.5 pl-0.5">
               <Loader2 className="h-3 w-3 animate-spin" />
               {t("musicVideoTimeline.lockedNote")}
             </p>
@@ -724,7 +724,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               )}
             </button>
 
-            <span className="text-xs font-black text-white/25 tabular-nums w-5 shrink-0">
+            <span className="text-xs font-black text-white/50 tabular-nums w-5 shrink-0">
               {String(index + 1).padStart(2, "0")}
             </span>
 
@@ -741,7 +741,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
             {scene.timestamp && (
               <span className="flex items-center gap-1 text-xs text-white/50 shrink-0">
                 <Clock className="h-3 w-3" /> {scene.timestamp}
-                {duration && <span className="text-white/20">· {duration}</span>}
+                {duration && <span className="text-white/50">· {duration}</span>}
               </span>
             )}
 
@@ -772,7 +772,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               <button aria-label={t("musicVideoTimeline.moveUpLabel")}
                 onClick={onMoveUp}
                 disabled={isFirst}
-                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/20 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                 title={t("musicVideoTimeline.moveUpLabel")}
                 data-testid={`timeline-move-up-${index}`}
               >
@@ -782,7 +782,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               <button aria-label={t("musicVideoTimeline.moveDownLabel")}
                 onClick={onMoveDown}
                 disabled={isLast}
-                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/20 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white/60 hover:bg-white/5 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                 title={t("musicVideoTimeline.moveDownLabel")}
                 data-testid={`timeline-move-down-${index}`}
               >
@@ -791,7 +791,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
               <button aria-label={t("musicVideoTimeline.removeSceneLabel")}
                 onClick={onRemove}
-                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/20 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                className="h-7 w-7 rounded-lg flex items-center justify-center text-white/50 hover:text-red-400 hover:bg-red-500/10 transition-colors"
                 title={t("musicVideoTimeline.removeSceneLabel")}
                 data-testid={`timeline-remove-${index}`}
               >
@@ -814,7 +814,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-white/[0.04]">
                 {(scene.action || scene.location) && (
                   <div className="space-y-1">
-                    <span className="text-[10px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="text-[10px] font-black text-white/50 uppercase tracking-widest flex items-center gap-1.5">
                       <Eye className="h-3 w-3" /> {t("musicVideoTimeline.visualDescriptionLabel")}
                     </span>
                     <p className="text-xs text-white/50 leading-relaxed">
@@ -825,7 +825,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
                 {scene.cameraMovement && (
                   <div className="space-y-1">
-                    <span className="text-[10px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="text-[10px] font-black text-white/50 uppercase tracking-widest flex items-center gap-1.5">
                       <Film className="h-3 w-3" /> {t("musicVideoTimeline.cameraDirectionLabel")}
                     </span>
                     <p className="text-xs text-white/50 leading-relaxed">
@@ -836,7 +836,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
                 {scene.lighting && (
                   <div className="space-y-1">
-                    <span className="text-[10px] font-black text-white/25 uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="text-[10px] font-black text-white/50 uppercase tracking-widest flex items-center gap-1.5">
                       <Music2 className="h-3 w-3" /> {t("musicVideoTimeline.lightingLabel")}
                     </span>
                     <p className="text-xs text-white/50 leading-relaxed">
@@ -873,7 +873,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
                   <button
                     onClick={handleCopyPrompt}
-                    className="flex items-center gap-1 text-[11px] text-white/25 hover:text-primary transition-colors px-1.5 py-0.5 rounded hover:bg-primary/10"
+                    className="flex items-center gap-1 text-[11px] text-white/50 hover:text-primary transition-colors px-1.5 py-0.5 rounded hover:bg-primary/10"
                   >
                     {copied ? (
                       <Check className="h-3 w-3 text-green-400" />
@@ -888,7 +888,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
                         setEditedPrompt(scene.aiVideoPrompt ?? "");
                         setEditing(true);
                       }}
-                      className="flex items-center gap-1 text-[11px] text-white/25 hover:text-primary transition-colors px-1.5 py-0.5 rounded hover:bg-primary/10"
+                      className="flex items-center gap-1 text-[11px] text-white/50 hover:text-primary transition-colors px-1.5 py-0.5 rounded hover:bg-primary/10"
                       data-testid={`timeline-edit-prompt-${index}`}
                     >
                       <Pencil className="h-3 w-3" /> {t("musicVideoTimeline.editLabel")}
@@ -931,7 +931,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
               ) : (
                 <p className="text-sm text-white/55 leading-relaxed bg-white/[0.02] rounded-lg px-3 py-2.5 border border-white/[0.05] min-h-[60px]">
                   {scene.aiVideoPrompt || (
-                    <span className="italic text-white/20">
+                    <span className="italic text-white/50">
                       {t("musicVideoTimeline.noPromptYet")}
                     </span>
                   )}
@@ -940,8 +940,8 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
             </div>
 
             {scene.negativePrompt && (
-              <p className="text-[11px] text-white/25 leading-relaxed bg-white/[0.02] rounded-lg px-3 py-2 border border-white/[0.04]">
-                <span className="font-black text-white/20 uppercase tracking-wider text-[9px]">
+              <p className="text-[11px] text-white/50 leading-relaxed bg-white/[0.02] rounded-lg px-3 py-2 border border-white/[0.04]">
+                <span className="font-black text-white/50 uppercase tracking-wider text-[9px]">
                   {t("musicVideoTimeline.negativeLabel")}
                 </span>
                 {scene.negativePrompt}
@@ -1305,7 +1305,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
           {audioUrl && (
             <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
-              <p className="text-[10px] font-black text-white/25 uppercase tracking-widest mb-2">
+              <p className="text-[10px] font-black text-white/50 uppercase tracking-widest mb-2">
                 {t("musicVideoTimeline.referenceAudioLabel")}
               </p>
 
@@ -1366,9 +1366,9 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
 
           {scenes.length === 0 ? (
             <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] p-8 text-center">
-              <Film className="h-8 w-8 text-white/20 mx-auto mb-3" />
+              <Film className="h-8 w-8 text-white/50 mx-auto mb-3" />
               <p className="text-sm font-bold text-white/50">{t("musicVideoTimeline.noScenesTitle")}</p>
-              <p className="text-xs text-white/25 mt-1">
+              <p className="text-xs text-white/50 mt-1">
                 {t("musicVideoTimeline.noScenesDesc")}
               </p>
             </div>

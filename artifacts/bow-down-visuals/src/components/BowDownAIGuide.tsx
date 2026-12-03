@@ -479,7 +479,7 @@ function PlaylistTracks() {
                     onClick={() => void handleDelete(track.name)}
                     aria-label={t("bowDownAiGuide.deleteTrackAria", { name: track.name })}
                     title={t("bowDownAiGuide.deleteTrackTitle")}
-                    className="h-6 w-6 flex items-center justify-center rounded-lg text-white/25 hover:text-red-400/90 transition-colors shrink-0"
+                    className="h-6 w-6 flex items-center justify-center rounded-lg text-white/50 hover:text-red-400/90 transition-colors shrink-0"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

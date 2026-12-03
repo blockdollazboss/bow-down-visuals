@@ -688,7 +688,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
                   ? "border-[#E8C468] bg-[#E8C468]/15 text-[#e8c86a]"
                   : s.unlocked
                     ? "border-white/10 bg-white/[0.03] text-white/60 hover:text-white hover:border-white/25"
-                    : "border-white/[0.06] bg-white/[0.02] text-white/25 cursor-not-allowed"
+                    : "border-white/[0.06] bg-white/[0.02] text-white/50 cursor-not-allowed"
               }`}
             >
               <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] ${
@@ -697,7 +697,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
               {s.icon}
               {s.label}
             </button>
-            {i < steps.length - 1 && <ChevronRight className="h-4 w-4 text-white/20" />}
+            {i < steps.length - 1 && <ChevronRight className="h-4 w-4 text-white/50" />}
           </div>
         ))}
       </div>
@@ -904,7 +904,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
         <div className="space-y-5">
           {!step2Unlocked ? (
             <div className="rounded-xl border border-dashed border-white/15 p-6 text-center">
-              <Wand2 className="h-6 w-6 text-white/25 mx-auto mb-2" />
+              <Wand2 className="h-6 w-6 text-white/50 mx-auto mb-2" />
               <p className="text-sm text-white/50">{t("captionSuite.lockedStep2")}</p>
               <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setStep(1)}>
                 <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />{t("captionSuite.backToGenerate")}
@@ -1150,7 +1150,7 @@ export function AiCaptionSuite({ getAccessToken, timelineVideos, onPushToTimelin
         <div className="space-y-5">
           {!step3Unlocked ? (
             <div className="rounded-xl border border-dashed border-white/15 p-6 text-center">
-              <Languages className="h-6 w-6 text-white/25 mx-auto mb-2" />
+              <Languages className="h-6 w-6 text-white/50 mx-auto mb-2" />
               <p className="text-sm text-white/50">{t("captionSuite.lockedStep3")}</p>
               <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setStep(step2Unlocked ? 2 : 1)}>
                 <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />{t("captionSuite.backToStyle")}

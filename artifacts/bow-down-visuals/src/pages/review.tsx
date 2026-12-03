@@ -507,7 +507,7 @@ export default function ReviewPage() {
                 </span>
               </a>
               <p className="text-[11px] text-white/50 text-center max-w-sm leading-relaxed">{t("review.madeWithHint")}</p>
-              <p className="flex items-center gap-1 text-[10px] text-white/20">
+              <p className="flex items-center gap-1 text-[10px] text-white/50">
                 <Lock className="h-3 w-3" /> {t("review.privateNote")}
               </p>
             </footer>

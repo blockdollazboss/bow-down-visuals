@@ -3728,15 +3728,15 @@ export function LipSyncSection({
 
                       {/* Detail rows */}
                       <div className="space-y-1 pt-1 border-t border-white/5">
-                        <p className="text-[9px] font-bold text-white/20 uppercase tracking-widest pt-0.5">Offset streams</p>
+                        <p className="text-[9px] font-bold text-white/50 uppercase tracking-widest pt-0.5">Offset streams</p>
                         <StatusRow label="offset applied to video"     value={doctorResult.offsetAppliedToVideo ? "yes ✓" : "no"} ok={doctorResult.offsetAppliedToVideo ? true : null} />
                         <StatusRow label="offset applied to audio"     value={doctorResult.offsetAppliedToAudio ? "yes ⚠" : "no — correct"} ok={doctorResult.offsetAppliedToAudio ? false : true} />
-                        <p className="text-[9px] font-bold text-white/20 uppercase tracking-widest pt-1">Export vs preview</p>
+                        <p className="text-[9px] font-bold text-white/50 uppercase tracking-widest pt-1">Export vs preview</p>
                         <StatusRow label="export matches preview"      value={doctorResult.exportMatchesPreview ? "yes ✓" : "no ⚠"} ok={doctorResult.exportMatchesPreview} />
                         <StatusRow label="offset missing in export"    value={doctorResult.offsetMissing       ? "yes ⚠" : "no"}   ok={doctorResult.offsetMissing       ? false : true} />
                         <StatusRow label="offset reversed"             value={doctorResult.offsetReversed      ? "yes ⚠" : "no"}   ok={doctorResult.offsetReversed      ? false : true} />
                         <StatusRow label="offset double-applied"       value={doctorResult.offsetDoubleApplied ? "yes ⚠" : "no"}   ok={doctorResult.offsetDoubleApplied ? false : true} />
-                        <p className="text-[9px] font-bold text-white/20 uppercase tracking-widest pt-1">FFmpeg filters</p>
+                        <p className="text-[9px] font-bold text-white/50 uppercase tracking-widest pt-1">FFmpeg filters</p>
                         <div className="space-y-0.5">
                           <div className="flex items-start justify-between gap-2 text-[10px]">
                             <span className="text-white/50 shrink-0">audio filter</span>
@@ -3883,7 +3883,7 @@ export function LipSyncSection({
                                 : i === cur
                                   ? <Loader2 className="h-2.5 w-2.5 text-indigo-400 animate-spin shrink-0" />
                                   : <div className="h-2.5 w-2.5 rounded-full border border-white/10 shrink-0" />}
-                              <span className={`text-[9px] ${i <= cur ? "text-white/60" : "text-white/20"}`}>{s}</span>
+                              <span className={`text-[9px] ${i <= cur ? "text-white/60" : "text-white/50"}`}>{s}</span>
                             </div>
                           ))}
                         </div>
@@ -3991,7 +3991,7 @@ export function LipSyncSection({
                       <span className="text-[10px] text-white/50 truncate">{scene.section || scene.lyricLine || `Scene ${scene.sceneNumber}`}</span>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
-                      {!hasClip && <span className="text-[9px] text-white/20">{t("lipSyncSection.stateNoClip")}</span>}
+                      {!hasClip && <span className="text-[9px] text-white/50">{t("lipSyncSection.stateNoClip")}</span>}
                       {hasClip && (
                         <>
                           {ce.lipSyncStatus === "done"       && <><CheckCircle2 className="h-3 w-3 text-green-400" /><span className="text-[9px] text-green-400/80 font-bold">{t("lipSyncSection.stateDone")}</span></>}
@@ -4004,7 +4004,7 @@ export function LipSyncSection({
                         <button
                           type="button"
                           onClick={() => clearLipSync(scene.id)}
-                          className="text-white/20 hover:text-red-400 transition-colors ml-1"
+                          className="text-white/50 hover:text-red-400 transition-colors ml-1"
                           aria-label={t("lipSyncSection.clearLipSyncAria")}
                           title={t("lipSyncSection.clearLipSyncAria")}
                         >

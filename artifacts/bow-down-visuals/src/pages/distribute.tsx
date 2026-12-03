@@ -868,7 +868,7 @@ function NewReleaseWizard(props: {
             <div className="flex h-44 w-44 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
               {artworkUrl
                 ? <img src={artworkUrl} alt={t("distribute.cover_art_preview")} className="h-full w-full object-cover" />
-                : <ImageIcon className="h-12 w-12 text-white/20" />}
+                : <ImageIcon className="h-12 w-12 text-white/50" />}
             </div>
             <div className="min-w-0 flex-1">
               <p className={labelClass}>{t("distribute.paste_an_image_url")}</p>
@@ -963,7 +963,7 @@ function NewReleaseWizard(props: {
             <div className="flex items-center gap-4">
               {artworkUrl
                 ? <img src={artworkUrl} alt={t("distribute.cover_art")} className="h-32 w-32 rounded-2xl border border-white/10 object-cover" />
-                : <div className="flex h-32 w-32 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]"><ImageIcon className="h-10 w-10 text-white/20" /></div>}
+                : <div className="flex h-32 w-32 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]"><ImageIcon className="h-10 w-10 text-white/50" /></div>}
               <div className="text-sm text-white/50">
                 <p className="flex items-center gap-1.5"><Hash className="h-3.5 w-3.5 text-primary/70" /> {tracks.length} {t("distribute.track")}{tracks.length === 1 ? "" : "s"}</p>
                 <p className="mt-1 flex items-center gap-1.5"><Music2 className="h-3.5 w-3.5 text-primary/70" /> {audioUrl ? t("distribute.audioAttached") : t("distribute.noAudio")}</p>
@@ -1387,7 +1387,7 @@ function ReleaseMetadataManager(props: {
                       {on && <Check className="h-3 w-3" />}
                     </span>
                     <span className="truncate">{c.name}</span>
-                    <span className="ml-auto shrink-0 text-white/25">{c.code}</span>
+                    <span className="ml-auto shrink-0 text-white/50">{c.code}</span>
                   </button>
                 );
               })}
@@ -2295,7 +2295,7 @@ function ReleaseDetail(props: {
               <img src={release.artworkUrl} alt={`${release.title} artwork`} className="h-20 w-20 rounded-2xl border border-white/10 object-cover" />
             ) : (
               <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]">
-                <ImageIcon className="h-8 w-8 text-white/25" />
+                <ImageIcon className="h-8 w-8 text-white/50" />
               </div>
             )}
             <div>
@@ -2438,7 +2438,7 @@ function ReleaseDetail(props: {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold">{platformLabel(ps.platform)}</p>
                     {ps.detail && <p className="mt-0.5 truncate text-xs text-white/40">{ps.detail}</p>}
-                    {ps.updatedAt && <p className="mt-0.5 text-[11px] text-white/25">{ps.updatedAt}</p>}
+                    {ps.updatedAt && <p className="mt-0.5 text-[11px] text-white/50">{ps.updatedAt}</p>}
                   </div>
                   <StatusPill status={ps.status} />
                 </div>
@@ -3177,7 +3177,7 @@ function ReleasePlanTab() {
                           {done ? (
                             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
                           ) : (
-                            <Circle className="mt-0.5 h-5 w-5 shrink-0 text-white/25" aria-hidden="true" />
+                            <Circle className="mt-0.5 h-5 w-5 shrink-0 text-white/50" aria-hidden="true" />
                           )}
                           <span className="flex-1">
                             <span className="flex flex-wrap items-center gap-2">

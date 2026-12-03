@@ -1342,7 +1342,7 @@ function CaptionExportCard({ mode, hasCaptions, onChange }: CaptionExportCardPro
         )}
 
         <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-white/[0.07] bg-white/[0.02] text-[10px] text-white/50 leading-relaxed">
-          <Eye className="h-3 w-3 shrink-0 mt-0.5 text-white/20" />
+          <Eye className="h-3 w-3 shrink-0 mt-0.5 text-white/50" />
           <span>
             {t("exportSection.previewNotePre")}{" "}
             <strong className="text-white/45">{t("exportSection.previewBurnedStyleName")}</strong>{t("exportSection.previewNotePost")}

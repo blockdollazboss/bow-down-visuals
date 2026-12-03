@@ -245,7 +245,7 @@ export function ArtistVaultSelector({ onLoad, loadedVaultId, loadedVault: loaded
   if (!loaded && loadError) {
     return (
       <div className={`mb-6 p-4 rounded-xl border flex items-center gap-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-        <Archive className="h-4 w-4 text-white/25 shrink-0" />
+        <Archive className="h-4 w-4 text-white/50 shrink-0" />
         <p className="text-sm text-white/40 flex-1">
           We couldn&apos;t load your subject profiles — your profiles are safe, this just couldn&apos;t reach them.
         </p>
@@ -264,7 +264,7 @@ export function ArtistVaultSelector({ onLoad, loadedVaultId, loadedVault: loaded
   if (!loaded && vaults.length === 0) {
     return (
       <div className={`mb-6 p-4 rounded-xl border flex items-center gap-3 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
-        <Archive className="h-4 w-4 text-white/25 shrink-0" />
+        <Archive className="h-4 w-4 text-white/50 shrink-0" />
         <p className="text-sm text-white/40">
           No subject profiles yet.{" "}
           <Link href="/artist-vault" className="text-primary hover:underline">

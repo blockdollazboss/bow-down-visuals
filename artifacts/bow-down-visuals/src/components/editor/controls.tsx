@@ -134,7 +134,7 @@ export function Field({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
         <label className="text-[10px] font-black text-white/45 uppercase tracking-widest">{label}</label>
-        {hint && <span className="text-[10px] text-white/25">{hint}</span>}
+        {hint && <span className="text-[10px] text-white/50">{hint}</span>}
       </div>
       {control}
     </div>

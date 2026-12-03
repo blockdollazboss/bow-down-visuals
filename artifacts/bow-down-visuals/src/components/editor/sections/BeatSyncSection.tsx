@@ -270,7 +270,7 @@ export function BeatSyncSection({
               <p className="text-sm font-bold text-white/80">
                 {t(`${ns}.markers`, { n: markers.length })}
                 {bpm != null && <span className="text-white/40 font-normal"> · ~{bpm} BPM</span>}
-                {method && <span className="text-white/25 font-normal"> · {method}</span>}
+                {method && <span className="text-white/50 font-normal"> · {method}</span>}
               </p>
               <div className="flex gap-2">
                 <button

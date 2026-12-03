@@ -81,7 +81,7 @@ export function DailyDropCard({ inWorld = false }: { inWorld?: boolean } = {}) {
       <button
         onClick={handleDismiss}
         aria-label={t("retention.dailyDrop.dismiss")}
-        className="absolute top-3.5 right-3.5 text-white/25 hover:text-white/60 transition-colors"
+        className="absolute top-3.5 right-3.5 text-white/50 hover:text-white/60 transition-colors"
       >
         <X className="h-4 w-4" />
       </button>
@@ -123,7 +123,7 @@ export function DailyDropCard({ inWorld = false }: { inWorld?: boolean } = {}) {
           </Link>
         )}
       </div>
-      <p className="relative text-[10px] text-white/25 mt-3 font-medium">{t("retention.dailyDrop.subtitle")}</p>
+      <p className="relative text-[10px] text-white/50 mt-3 font-medium">{t("retention.dailyDrop.subtitle")}</p>
     </section>
   );
 }

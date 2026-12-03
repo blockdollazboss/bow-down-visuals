@@ -106,7 +106,7 @@ export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: 
   if (!user) {
     return (
       <div className="py-16 text-center">
-        <ShoppingBag className="mx-auto h-10 w-10 text-white/25" />
+        <ShoppingBag className="mx-auto h-10 w-10 text-white/50" />
         <p className="mt-4 text-sm text-white/50">
           {t("library.purchasesSignIn", { defaultValue: "Sign in to see the digital products you've bought — downloads live here." })}
         </p>
@@ -138,7 +138,7 @@ export default function PurchasesPanel({ onCountChange }: { onCountChange?: (n: 
     return (
       <div className="mx-auto max-w-3xl">
         <div className="py-16 text-center">
-          <ShoppingBag className="mx-auto h-10 w-10 text-white/25" />
+          <ShoppingBag className="mx-auto h-10 w-10 text-white/50" />
           <p className="mt-4 text-sm text-white/50">
             {t("library.purchasesEmpty", { defaultValue: "Nothing here yet — digital products you buy from creator shops land here with their downloads." })}
           </p>

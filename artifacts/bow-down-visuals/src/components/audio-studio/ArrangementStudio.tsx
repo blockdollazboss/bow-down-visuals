@@ -1078,7 +1078,7 @@ export default function ArrangementStudio() {
                         })
                       )}
                       {track.kind === "audio" && segs.length === 0 && (
-                        <span className="absolute inset-0 flex items-center justify-center text-[11px] text-white/25">{t("arrangementStudio.noClips")}</span>
+                        <span className="absolute inset-0 flex items-center justify-center text-[11px] text-white/50">{t("arrangementStudio.noClips")}</span>
                       )}
                     </div>
                     {openPanel?.trackId === track.id && openPanel.kind === "auto" && (

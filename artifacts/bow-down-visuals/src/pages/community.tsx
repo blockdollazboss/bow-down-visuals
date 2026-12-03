@@ -304,7 +304,7 @@ function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string;
           data-min-stars="3"
           className="mt-8 mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40"
         >
-          {t("commentReplies.voiceNotesLabel")} <span className="normal-case text-white/25">({t("commentReplies.optional")})</span>
+          {t("commentReplies.voiceNotesLabel")} <span className="normal-case text-white/50">({t("commentReplies.optional")})</span>
         </label>
         <input
           id="voice-notes"

@@ -304,7 +304,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
                   dragIdx === i ? "border-primary/60 opacity-60" : "border-white/10"
                 }`}
               >
-                <GripVertical className="h-4 w-4 text-white/25 cursor-grab shrink-0" />
+                <GripVertical className="h-4 w-4 text-white/50 cursor-grab shrink-0" />
                 <span className="text-[10px] font-black text-white/50 w-5 shrink-0">{i + 1}</span>
                 <span className="text-[13px] font-black text-white flex-1 truncate">{s.type}</span>
                 <label className="flex items-center gap-1.5 text-[11px] text-white/45 shrink-0">
@@ -322,7 +322,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
                   type="button"
                   onClick={() => removeSection(s.key)}
                   disabled={sections.length <= 1}
-                  className="text-white/25 hover:text-red-300 disabled:opacity-20 transition shrink-0"
+                  className="text-white/50 hover:text-red-300 disabled:opacity-20 transition shrink-0"
                   aria-label={t("wave9.structure.remove")}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -455,7 +455,7 @@ export function SongStructureBuilder({ lyrics, songTitle, songId }: SongStructur
                     <button
                       type="button"
                       onClick={() => void deleteSaved(s.id)}
-                      className="text-white/25 hover:text-red-300 transition shrink-0"
+                      className="text-white/50 hover:text-red-300 transition shrink-0"
                       aria-label={t("wave9.structure.remove")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

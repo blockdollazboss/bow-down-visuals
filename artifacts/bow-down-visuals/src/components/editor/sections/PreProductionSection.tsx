@@ -338,7 +338,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
 
           {pp.storyboard.length === 0 ? (
             <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 text-center">
-              <Film className="w-8 h-8 text-white/20 mx-auto mb-2" />
+              <Film className="w-8 h-8 text-white/50 mx-auto mb-2" />
               <p className="text-white/40 text-sm">{t("preProductionSection.emptyStoryboard")}</p>
             </div>
           ) : (
@@ -460,7 +460,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
 
           {pp.assets.length === 0 ? (
             <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-6 text-center">
-              <Package className="w-8 h-8 text-white/20 mx-auto mb-2" />
+              <Package className="w-8 h-8 text-white/50 mx-auto mb-2" />
               <p className="text-white/40 text-sm">{t("preProductionSection.emptyAssets")}</p>
             </div>
           ) : (
@@ -500,7 +500,7 @@ export function PreProductionSection({ settings, setSettings, songTitle, genre, 
                   <div className="px-2 py-1.5 flex items-center justify-between">
                     <span className="text-[9px] font-black uppercase tracking-widest text-[#C9A84C]">{t(ASSET_CATEGORY_KEYS[a.category])}</span>
                     {a.imageUrl && (
-                      <button onClick={() => removeAsset(a.id)} className="text-white/25 hover:text-red-300" aria-label={t("preProductionSection.remove")}>
+                      <button onClick={() => removeAsset(a.id)} className="text-white/50 hover:text-red-300" aria-label={t("preProductionSection.remove")}>
                         <Trash2 className="w-3 h-3" />
                       </button>
                     )}

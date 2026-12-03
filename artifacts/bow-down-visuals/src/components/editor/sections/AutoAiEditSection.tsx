@@ -322,7 +322,7 @@ export function AutoAiEditSection({ scenes, settings, setSettings, audioUrl, onT
           </Button>
 
           {/* ── Credits note ── */}
-          <p className="text-[10px] text-white/25 text-center">
+          <p className="text-[10px] text-white/50 text-center">
             {t("autoAiEditSection.creditsNote")}
           </p>
 

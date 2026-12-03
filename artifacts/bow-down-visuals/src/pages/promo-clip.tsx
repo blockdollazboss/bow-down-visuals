@@ -659,7 +659,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                       {selectedProject.song_title ? ` — ${selectedProject.song_title}` : ""}
                     </p>
                     <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                      <span className="text-[10px] bg-white/[0.04] text-white/25 px-2 py-0.5 rounded-full">{selectedProject.project_type}</span>
+                      <span className="text-[10px] bg-white/[0.04] text-white/50 px-2 py-0.5 rounded-full">{selectedProject.project_type}</span>
                       {getClips(selectedProject).length > 0 && (
                         <span className="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
                           {t("promo-clip.clips.count", { count: getClips(selectedProject).length })}
@@ -705,13 +705,13 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                 <>
                   {/* Search */}
                   <div className="relative mb-4">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/25" />
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
                     <input aria-label={t("promo-clip.searchPlaceholder")}
                       type="text"
                       placeholder={t("promo-clip.searchPlaceholder")}
                       value={projectSearch}
                       onChange={(e) => setProjectSearch(e.target.value)}
-                      className="w-full h-10 pl-10 pr-4 rounded-xl bg-white/[0.04] border border-white/[0.07] text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-colors"
+                      className="w-full h-10 pl-10 pr-4 rounded-xl bg-white/[0.04] border border-white/[0.07] text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary/40 transition-colors"
                     />
                   </div>
 
@@ -744,7 +744,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                               {p.song_title || p.project_type}
                             </p>
                             <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                              <span className="text-[10px] bg-white/[0.04] text-white/25 px-2 py-0.5 rounded-full">{p.project_type}</span>
+                              <span className="text-[10px] bg-white/[0.04] text-white/50 px-2 py-0.5 rounded-full">{p.project_type}</span>
                               {clipCount > 0 && (
                                 <span className="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full">
                                   {t("promo-clip.clips.count", { count: clipCount })}
@@ -819,9 +819,9 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                       {t("promo-clip.clipsSelector.available", { count: projectClips.length })}
                     </MarketingBadge>
                   </div>
-                  {clipsOpen ? <ChevronUp className="h-4 w-4 text-white/25" /> : <ChevronDown className="h-4 w-4 text-white/25" />}
+                  {clipsOpen ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
                 </button>
-                <p className="text-xs text-white/25 mt-1 mb-4">
+                <p className="text-xs text-white/50 mt-1 mb-4">
                   {t("promo-clip.clipsSelector.hint")}
                 </p>
 
@@ -879,13 +879,13 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                   className="flex items-center justify-between w-full px-5 py-4"
                 >
                   <span className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("promo-clip.advanced.title")}</span>
-                  {advancedOpen ? <ChevronUp className="h-4 w-4 text-white/25" /> : <ChevronDown className="h-4 w-4 text-white/25" />}
+                  {advancedOpen ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
                 </button>
                 {advancedOpen && (
                   <div className="px-6 pb-6 space-y-5 border-t border-white/[0.05] pt-5">
                     <div className="space-y-2">
                       <FieldLabel>{t("promo-clip.advanced.hookOverride")}</FieldLabel>
-                      <p className="text-xs text-white/25">{t("promo-clip.advanced.hookOverrideHint")}</p>
+                      <p className="text-xs text-white/50">{t("promo-clip.advanced.hookOverrideHint")}</p>
                       <textarea aria-label={t("promo-clip.advanced.hookPlaceholder")}
                         value={hookOverride}
                         onChange={(e) => setHookOverride(e.target.value)}
@@ -924,13 +924,13 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                     {selectedProject?.artist_name}
                     {selectedProject?.song_title ? ` — ${selectedProject.song_title}` : ""}
                   </span>
-                  <span className="text-white/20">·</span>
+                  <span className="text-white/50">·</span>
                   <span className="text-primary font-semibold">{selectedPromoTypeLabel}</span>
-                  <span className="text-white/20">·</span>
+                  <span className="text-white/50">·</span>
                   <span className="text-white/60">{selectedPlatformLabel}</span>
                   {selectedClipIds.length > 0 && (
                     <>
-                      <span className="text-white/20">·</span>
+                      <span className="text-white/50">·</span>
                       <span className="text-blue-400 text-xs">{t("promo-clip.summary.clipsSelected", { count: selectedClipIds.length })}</span>
                     </>
                   )}
@@ -948,7 +948,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                       ? <><Loader2 className="h-5 w-5 animate-spin" /> {t("promo-clip.generating")}</>
                       : <><Megaphone className="h-5 w-5" /> {t("promo-clip.generate")}</>}
                   </Button>
-                  <p className="text-white/20 text-xs">{t("promo-clip.costNote")}</p>
+                  <p className="text-white/50 text-xs">{t("promo-clip.costNote")}</p>
                 </div>
               </div>
             )}
@@ -1073,7 +1073,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                     className="flex items-center justify-between w-full px-5 py-3.5"
                   >
                     <span className="text-xs font-bold text-white/50 uppercase tracking-wider">{t("promo-clip.advanced.specialInstructions")}</span>
-                    {scratchAdvancedOpen ? <ChevronUp className="h-4 w-4 text-white/25" /> : <ChevronDown className="h-4 w-4 text-white/25" />}
+                    {scratchAdvancedOpen ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
                   </button>
                   {scratchAdvancedOpen && (
                     <div className="px-5 pb-5 pt-4 border-t border-white/[0.05]">
@@ -1100,7 +1100,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
                       ? <><Loader2 className="h-5 w-5 animate-spin" /> {t("promo-clip.generating")}</>
                       : <><Megaphone className="h-5 w-5" /> {t("promo-clip.generate")}</>}
                   </Button>
-                  <p className="text-white/20 text-xs">{t("promo-clip.costNote")}</p>
+                  <p className="text-white/50 text-xs">{t("promo-clip.costNote")}</p>
                 </div>
 
               </form>

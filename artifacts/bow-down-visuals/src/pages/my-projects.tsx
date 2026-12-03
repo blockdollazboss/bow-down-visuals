@@ -642,7 +642,7 @@ function DraftCard({ draft, onDelete }: { draft: DraftRow; onDelete: (id: string
             <FileEdit className="h-3.5 w-3.5 text-yellow-400/70 shrink-0" />
             <span className="text-[11px] font-semibold text-yellow-400/60">{label}</span>
             <span className="text-white/15 text-xs">·</span>
-            <Clock className="h-3 w-3 text-white/25 shrink-0" />
+            <Clock className="h-3 w-3 text-white/50 shrink-0" />
             <span className="text-xs text-white/50">{date} {time}</span>
           </div>
           <h3 className="text-base font-bold text-white truncate">{title}</h3>
@@ -718,7 +718,7 @@ function ClipCard({ clip, onDelete }: { clip: ClipRow; onDelete: (id: string) =>
               </Link>
             )}
             <button aria-label="Delete project" onClick={handleDelete}
-              className="h-7 w-7 rounded-lg flex items-center justify-center text-white/20 hover:text-red-400 hover:bg-red-500/5 transition-colors">
+              className="h-7 w-7 rounded-lg flex items-center justify-center text-white/50 hover:text-red-400 hover:bg-red-500/5 transition-colors">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -1338,7 +1338,7 @@ export default function MyProjects() {
                         {!isClip && row.result_preview && (
                           <p className="text-[11px] text-white/50 line-clamp-2">{row.result_preview}</p>
                         )}
-                        <p className="text-[10px] text-white/20">{new Date(row.created_at).toLocaleString()}</p>
+                        <p className="text-[10px] text-white/50">{new Date(row.created_at).toLocaleString()}</p>
                       </div>
 
                       <div className="flex flex-row sm:flex-col gap-2 shrink-0 flex-wrap">

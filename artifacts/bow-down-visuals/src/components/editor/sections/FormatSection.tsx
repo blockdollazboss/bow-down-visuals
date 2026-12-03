@@ -81,7 +81,7 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
               <span className="min-w-0">
                 <span className={`block text-[11px] font-bold ${active ? "text-[#C9A84C]" : ""}`}>{vf.label}</span>
                 <span className="block text-[9px] text-white/50 leading-tight truncate">{t(vf.noteKey)}</span>
-                <span className="block text-[9px] text-white/25 font-mono">{fw}×{fh}</span>
+                <span className="block text-[9px] text-white/50 font-mono">{fw}×{fh}</span>
               </span>
             </button>
           );
@@ -119,7 +119,7 @@ export function FormatSection({ settings, setSettings }: FormatSectionProps) {
 
       {/* Status */}
       <div className="mt-3 pt-2 border-t border-white/[0.06]">
-        <p className="text-[9px] font-black text-white/25 uppercase tracking-widest mb-1.5">{t("formatSection.statusTitle")}</p>
+        <p className="text-[9px] font-black text-white/50 uppercase tracking-widest mb-1.5">{t("formatSection.statusTitle")}</p>
         <div className="space-y-0.5">
           {([
             [t("formatSection.status.formatName"),    t(label.nameKey)],

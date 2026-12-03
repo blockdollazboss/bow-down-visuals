@@ -134,7 +134,7 @@ function ClipValidRow({ v }: { v: ClipValidation }) {
         <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ${v.ready ? "bg-green-500/15 text-green-400" : "bg-amber-500/15 text-amber-400"}`}>
           {v.ready ? t("studioEditorSection.readyBadge") : t("studioEditorSection.notReadyBadge")}
         </span>
-        <span className="text-[8px] text-white/25 shrink-0">{open ? "▲" : "▼"}</span>
+        <span className="text-[8px] text-white/50 shrink-0">{open ? "▲" : "▼"}</span>
       </button>
       {open && (
         <div className="px-3 pb-2 grid grid-cols-2 gap-x-4 gap-y-1">
@@ -150,7 +150,7 @@ function ClipValidRow({ v }: { v: ClipValidation }) {
             ["studioEditorSection.detailExportDur",     t("studioEditorSection.seconds", { s: v.exportDur.toFixed(1) }),          v.exportDur > 0],
           ] as [string, string, boolean][]).map(([k, val, ok]) => (
             <div key={k} className="flex gap-2 text-[8px] font-mono items-baseline">
-              <span className="text-white/25 shrink-0 min-w-[80px]">{t(k)}</span>
+              <span className="text-white/50 shrink-0 min-w-[80px]">{t(k)}</span>
               <span className={ok ? "text-white/60" : "text-amber-400 font-bold"}>{val}</span>
             </div>
           ))}
@@ -366,7 +366,7 @@ function ClipRepairPanel({
           <div className="space-y-0.5">
             {debugRows.map(([k, v, ok]) => (
               <div key={k} className="flex gap-2 text-[8px] font-mono">
-                <span className={ok ? "text-green-400/60" : "text-white/25"}>{ok ? "✓" : "○"}</span>
+                <span className={ok ? "text-green-400/60" : "text-white/50"}>{ok ? "✓" : "○"}</span>
                 <span className="text-white/50 shrink-0 min-w-[140px]">{t(k)}</span>
                 <span className={ok ? "text-white/55" : "text-amber-400 break-all"}>{v}</span>
               </div>
@@ -635,7 +635,7 @@ export function StudioEditorSection({
         </div>
       )}
 
-      <p className="text-[9px] text-white/25 -mt-1">
+      <p className="text-[9px] text-white/50 -mt-1">
         {t("studioEditorSection.dockNote")}
       </p>
 
@@ -676,7 +676,7 @@ export function StudioEditorSection({
                 <div className="flex items-center gap-1.5">
                   {useLipSync && <span className="text-[8px] px-1.5 py-0.5 rounded-full border border-violet-500/30 bg-violet-500/10 text-violet-300">{t("studioEditorSection.lipSyncBadge")}</span>}
                   {!selScene.demoClipUrl && <span className="text-[8px] px-1.5 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300">{t("studioEditorSection.noClipBadge")}</span>}
-                  <button type="button" aria-label={t("studioEditorSection.clearSelectionAria")} onClick={() => setSelectedIdx(null)} className="text-[9px] text-white/25 hover:text-white/60 ml-1">✕</button>
+                  <button type="button" aria-label={t("studioEditorSection.clearSelectionAria")} onClick={() => setSelectedIdx(null)} className="text-[9px] text-white/50 hover:text-white/60 ml-1">✕</button>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center text-[9px]">
@@ -701,7 +701,7 @@ export function StudioEditorSection({
                         disabled={isLocked}
                         onChange={(e) => updateTrim(key, Number(e.target.value))}
                         className="w-full accent-primary disabled:opacity-40" />
-                      <p className="text-[8px] text-white/20 mt-0.5">{hint}</p>
+                      <p className="text-[8px] text-white/50 mt-0.5">{hint}</p>
                     </div>
                   );
                 })}
@@ -729,9 +729,9 @@ export function StudioEditorSection({
         <div className="space-y-1.5">
           {stableChecks.map((c) => (
             <div key={c.label} className="flex items-start gap-2 text-[9px]">
-              <span className={`shrink-0 mt-0.5 ${c.ok ? "text-green-400" : "text-white/25"}`}>{c.ok ? "✓" : "○"}</span>
+              <span className={`shrink-0 mt-0.5 ${c.ok ? "text-green-400" : "text-white/50"}`}>{c.ok ? "✓" : "○"}</span>
               <span className={`flex-1 ${c.ok ? "text-white/50" : "text-white/50"}`}>{c.label}</span>
-              <span className={`font-mono text-right max-w-[200px] ${c.ok ? "text-white/20" : "text-amber-400"}`}>{c.detail}</span>
+              <span className={`font-mono text-right max-w-[200px] ${c.ok ? "text-white/50" : "text-amber-400"}`}>{c.detail}</span>
             </div>
           ))}
         </div>
@@ -793,17 +793,17 @@ export function StudioEditorSection({
                   ["studioEditorSection.exportReadyLabel", isStable ? t("studioEditorSection.exportReadyYes") : t("studioEditorSection.exportReadyNo")],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-lg border border-white/[0.05] bg-white/[0.02] px-2 py-1.5">
-                    <p className="text-[8px] text-white/25 uppercase tracking-wider">{t(k)}</p>
+                    <p className="text-[8px] text-white/50 uppercase tracking-wider">{t(k)}</p>
                     <p className="text-[9px] font-mono text-white/60 mt-0.5">{v}</p>
                   </div>
                 ))}
               </div>
               <div className="space-y-0.5 mb-2 max-h-40 overflow-y-auto">
-                <p className="text-[8px] text-white/25 uppercase tracking-wider mb-1">{t("studioEditorSection.clipListLabel")}</p>
+                <p className="text-[8px] text-white/50 uppercase tracking-wider mb-1">{t("studioEditorSection.clipListLabel")}</p>
                 {lockedTimeline.clips.map((c) => (
                   <div key={c.sceneIdx}
                     className="grid grid-cols-[1.5rem_1fr_4rem_4rem_4rem] gap-1 px-1.5 py-1 rounded text-[8px] font-mono border border-white/5 bg-white/[0.02]">
-                    <span className="text-white/25">{c.sceneIdx + 1}</span>
+                    <span className="text-white/50">{c.sceneIdx + 1}</span>
                     <span className="text-white/50 truncate">{c.title}</span>
                     <span className="text-white/50 text-right">{fmt(c.startSec)}</span>
                     <span className="text-white/50 text-right">{c.dur.toFixed(1)}s</span>
@@ -814,7 +814,7 @@ export function StudioEditorSection({
                 ))}
               </div>
               <details>
-                <summary className="text-[8px] text-white/25 cursor-pointer hover:text-white/50 py-1">{t("studioEditorSection.showRawJson")}</summary>
+                <summary className="text-[8px] text-white/50 cursor-pointer hover:text-white/50 py-1">{t("studioEditorSection.showRawJson")}</summary>
                 <pre className="text-[7px] text-white/50 font-mono overflow-x-auto max-h-40 mt-1 leading-relaxed bg-black/30 rounded p-2">
                   {JSON.stringify(lockedTimeline, null, 2)}
                 </pre>
@@ -827,7 +827,7 @@ export function StudioEditorSection({
       {/* ── Debug panel ── */}
       <div className="rounded-xl border border-white/[0.05] bg-white/[0.02] overflow-hidden">
         <button aria-expanded={debugOpen} type="button" onClick={() => setDebugOpen(o => !o)}
-          className="w-full flex items-center justify-between px-3 py-2 text-[8px] font-black text-white/25 uppercase tracking-widest hover:text-white/40 transition-colors">
+          className="w-full flex items-center justify-between px-3 py-2 text-[8px] font-black text-white/50 uppercase tracking-widest hover:text-white/40 transition-colors">
           <span>{t("studioEditorSection.debugTitle")}</span>
           {debugOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
         </button>
@@ -845,7 +845,7 @@ export function StudioEditorSection({
             ] as [string, string, boolean][]).map(([k, v, ok]) => (
               <div key={k} className="flex gap-2 text-[8px] font-mono">
                 <span className={ok ? "text-green-400/60" : "text-amber-400"}>{ok ? "✓" : "○"}</span>
-                <span className="text-white/25 shrink-0 min-w-[130px]">{t(k)}</span>
+                <span className="text-white/50 shrink-0 min-w-[130px]">{t(k)}</span>
                 <span className={`${ok ? "text-white/50" : "text-amber-400"} break-all`}>{v}</span>
               </div>
             ))}

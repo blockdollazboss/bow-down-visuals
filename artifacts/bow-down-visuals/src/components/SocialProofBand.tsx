@@ -152,7 +152,7 @@ export function SocialProofBand({ variant = "full", vertical, className = "" }: 
               the media segment only appears once something is published. */}
           {stats.tracks_published + stats.videos_published > 0 && (
             <>
-              <span className="mx-2 text-white/20" aria-hidden>·</span>
+              <span className="mx-2 text-white/50" aria-hidden>·</span>
               <span className="text-white/45 font-medium">
                 <span className="text-primary/90 font-bold tabular-nums">{formatInt(media)}</span>{" "}
                 {t("socialProof.mediaPublished")}
@@ -220,7 +220,7 @@ export function SocialProofBand({ variant = "full", vertical, className = "" }: 
             </div>
           ))}
         </div>
-        <p className="mt-6 text-[11px] text-white/25">
+        <p className="mt-6 text-[11px] text-white/50">
           {t("socialProof.liveNote")}
         </p>
       </div>

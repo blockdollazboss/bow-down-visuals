@@ -112,7 +112,7 @@ export function StabilizeSection({
     return (
       <EditorCard title={t("stabilizeSection.cardTitle")} subtitle={t("stabilizeSection.cardSubtitle")} icon={<Video className="h-4 w-4" />}>
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5 text-center">
-          <Film className="h-6 w-6 mx-auto text-white/25 mb-2" />
+          <Film className="h-6 w-6 mx-auto text-white/50 mb-2" />
           <p className="text-sm font-semibold text-white/80">{t("stabilizeSection.emptyTitle")}</p>
           <p className="text-xs text-white/40 mt-1">{t("stabilizeSection.emptyText")}</p>
         </div>

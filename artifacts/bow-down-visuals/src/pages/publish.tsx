@@ -1113,7 +1113,7 @@ export default function Publish() {
               </div>
             )}
             <div className={showGenre ? "" : "sm:col-span-2"}>
-              <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.tagsLabel")} <span className="text-white/25 normal-case">{t("publish.commaSeparated")}</span></label>
+              <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.tagsLabel")} <span className="text-white/50 normal-case">{t("publish.commaSeparated")}</span></label>
               <input aria-label={t("publish.tagsAria")}
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
@@ -1125,7 +1125,7 @@ export default function Publish() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {showIsrc && (
               <div>
-                <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.isrcLabel")} <span className="text-white/25 normal-case">{t("publish.optionalSuffix")}</span></label>
+                <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.isrcLabel")} <span className="text-white/50 normal-case">{t("publish.optionalSuffix")}</span></label>
                 <input aria-label={t("publish.isrcAria")}
                   value={isrc}
                   onChange={(e) => setIsrc(e.target.value)}
@@ -1138,7 +1138,7 @@ export default function Publish() {
             {isFilmTv && (
               <>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.seasonLabel")} <span className="text-white/25 normal-case">{t("publish.optionalSuffix")}</span></label>
+                  <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.seasonLabel")} <span className="text-white/50 normal-case">{t("publish.optionalSuffix")}</span></label>
                   <input aria-label={t("publish.seasonAria")}
                     value={season}
                     onChange={(e) => setSeason(e.target.value.replace(/[^0-9]/g, ""))}
@@ -1147,7 +1147,7 @@ export default function Publish() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.episodeLabel")} <span className="text-white/25 normal-case">{t("publish.optionalSuffix")}</span></label>
+                  <label className="text-xs font-bold uppercase tracking-widest text-white/40">{t("publish.episodeLabel")} <span className="text-white/50 normal-case">{t("publish.optionalSuffix")}</span></label>
                   <input aria-label={t("publish.episodeAria")}
                     value={episode}
                     onChange={(e) => setEpisode(e.target.value.replace(/[^0-9]/g, ""))}

@@ -124,7 +124,7 @@ export function ShareForReviewButton({ videoUrl, title, sourceType = "other", so
                 </div>
                 <div>
                   <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider">
-                    {t("review.password")} <span className="text-white/25 normal-case">({t("review.optional")})</span>
+                    {t("review.password")} <span className="text-white/50 normal-case">({t("review.optional")})</span>
                   </label>
                   <div className="relative mt-1">
                     <input aria-label={t("review.password")}

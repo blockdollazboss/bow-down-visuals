@@ -176,7 +176,7 @@ export default function ChallengePage() {
   if (loadError) {
     return (
       <div className={`flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-4 px-6 text-center`} data-testid="challenge-load-error">
-        <Trophy className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/20"}`} />
+        <Trophy className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/50"}`} />
         <h1 className={`text-xl font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("challenge.this_challenge_couldn_t_load")}</h1>
         <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>{t("challenge.something_went_wrong_on_our_end_it_may")}</p>
         <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="rounded-full bg-primary px-6 py-2.5 font-bold text-black">{t("shop.retryLoad")}</button>
@@ -186,7 +186,7 @@ export default function ChallengePage() {
   if (!data || !challenge) {
     return (
       <div className={`flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-4 px-6 text-center`}>
-        <Trophy className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/20"}`} />
+        <Trophy className={`h-12 w-12 ${isLight ? "text-[#C9A84C]" : "text-white/50"}`} />
         <h1 className={`text-xl font-bold ${isLight ? "text-[#2A1E07]" : "text-white"}`}>{t("challenge.no_challenge_by_that_name")}</h1>
         <p className={isLight ? "text-[#6B5B36]" : "text-white/50"}>{t("challenge.start_it_yourself_the_crown_s_empty")}</p>
         <Link href="/shorts" className="rounded-full bg-primary px-6 py-2.5 font-bold text-black">{t("hashtag.back_to_shorts")}</Link>

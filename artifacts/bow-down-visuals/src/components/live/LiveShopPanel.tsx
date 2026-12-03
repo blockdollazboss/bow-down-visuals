@@ -324,7 +324,7 @@ export default function LiveShopPanel({
         <img src={p.imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
       ) : (
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/[0.05]">
-          <ShoppingBag className="h-5 w-5 text-white/25" />
+          <ShoppingBag className="h-5 w-5 text-white/50" />
         </span>
       )}
       <div className="min-w-0 flex-1">

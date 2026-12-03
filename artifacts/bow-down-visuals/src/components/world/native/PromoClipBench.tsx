@@ -350,7 +350,7 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
             ) : (
               <>
                 <div className="relative mb-3">
-                  <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" />
+                  <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/50" />
                   <input aria-label={t("promo-clip.searchPlaceholder")}
                     type="text"
                     placeholder={t("promo-clip.searchPlaceholder")}
@@ -431,7 +431,7 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
               <button type="button" aria-expanded={clipsOpen} onClick={() => setClipsOpen((v) => !v)}
                 className="flex w-full items-center justify-between bdv-touch-target">
                 <span className={labelCls}>{t("promo-clip.clipsSelector.title")}</span>
-                {clipsOpen ? <ChevronUp className="h-4 w-4 text-white/25" /> : <ChevronDown className="h-4 w-4 text-white/25" />}
+                {clipsOpen ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
               </button>
               <p className={`mb-1 mt-1 text-xs ${muted}`}>
                 {t("promo-clip.clipsSelector.available", { count: projectClips.length })} — {t("promo-clip.clipsSelector.hint")}
@@ -480,7 +480,7 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
               <button type="button" aria-expanded={advancedOpen} onClick={() => setAdvancedOpen((v) => !v)}
                 className="flex w-full items-center justify-between bdv-touch-target">
                 <span className={labelCls}>{t("promo-clip.advanced.title")}</span>
-                {advancedOpen ? <ChevronUp className="h-4 w-4 text-white/25" /> : <ChevronDown className="h-4 w-4 text-white/25" />}
+                {advancedOpen ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
               </button>
               {advancedOpen && (
                 <div className="mt-4 flex flex-col gap-4">
@@ -600,7 +600,7 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
               <button type="button" aria-expanded={scratchAdvancedOpen} onClick={() => setScratchAdvancedOpen((v) => !v)}
                 className="flex w-full items-center justify-between px-4 py-3 bdv-touch-target">
                 <span className={labelCls}>{t("promo-clip.advanced.specialInstructions")}</span>
-                {scratchAdvancedOpen ? <ChevronUp className="h-4 w-4 text-white/25" /> : <ChevronDown className="h-4 w-4 text-white/25" />}
+                {scratchAdvancedOpen ? <ChevronUp className="h-4 w-4 text-white/50" /> : <ChevronDown className="h-4 w-4 text-white/50" />}
               </button>
               {scratchAdvancedOpen && (
                 <div className={`border-t px-4 pb-4 pt-3 ${isLight ? "border-[#C9A84C]/20" : "border-white/[0.05]"}`}>

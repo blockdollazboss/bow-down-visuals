@@ -288,7 +288,7 @@ function CrownJewels({ won, light }: { won: number; light: boolean }) {
         i < won ? (
           <Gem key={i} className="party-pop-in h-4 w-4 fill-[#f0d878] text-[#C9A84C]" />
         ) : (
-          <Gem key={i} className={`h-4 w-4 ${light ? "text-[#7A5A12]/35" : "text-white/25"}`} />
+          <Gem key={i} className={`h-4 w-4 ${light ? "text-[#7A5A12]/35" : "text-white/50"}`} />
         ),
       )}
     </span>

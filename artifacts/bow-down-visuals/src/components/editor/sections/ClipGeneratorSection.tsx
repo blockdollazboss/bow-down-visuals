@@ -952,7 +952,7 @@ export function ClipGeneratorSection({
 
             {/* Debug status (collapsed) */}
             <details className="group">
-              <summary className="text-[9px] font-bold text-white/20 uppercase tracking-widest cursor-pointer list-none hover:text-white/40 transition-colors">
+              <summary className="text-[9px] font-bold text-white/50 uppercase tracking-widest cursor-pointer list-none hover:text-white/40 transition-colors">
                 {t("clipGeneratorSection.debugSummary")}
               </summary>
               <div className="pt-1.5 flex flex-wrap gap-x-4 gap-y-0.5">
@@ -964,8 +964,8 @@ export function ClipGeneratorSection({
                   ["drag reorder", "yes ✓"],
                 ] as [string, string][]).map(([k, v]) => (
                   <span key={k} className="flex items-center gap-1">
-                    <span className="text-[8px] font-mono text-white/20">{k}</span>
-                    <span className={`text-[8px] font-bold ${v.includes("✓") ? "text-green-400/50" : v === "none" ? "text-white/20" : "text-[#C9A84C]/50"}`}>{v}</span>
+                    <span className="text-[8px] font-mono text-white/50">{k}</span>
+                    <span className={`text-[8px] font-bold ${v.includes("✓") ? "text-green-400/50" : v === "none" ? "text-white/50" : "text-[#C9A84C]/50"}`}>{v}</span>
                   </span>
                 ))}
               </div>
@@ -1210,7 +1210,7 @@ function SceneClipCard({
           <div
             {...dragHandleProps}
             onClick={(e) => e.stopPropagation()}
-            className="shrink-0 cursor-grab active:cursor-grabbing text-white/20 hover:text-white/50 transition-colors touch-none"
+            className="shrink-0 cursor-grab active:cursor-grabbing text-white/50 hover:text-white/50 transition-colors touch-none"
             title={t("clipGeneratorSection.dragTitle")}
           >
             <GripVertical className="h-3.5 w-3.5" />
@@ -1280,7 +1280,7 @@ function SceneClipCard({
         )}
         {!hasClip && (
           <button type="button" onClick={() => setDetailOpen(true)} className="absolute inset-0 flex items-center justify-center">
-            <span className="text-[10px] text-white/20 hover:text-primary font-bold transition-colors">{t("clipGeneratorSection.generateClipCta")}</span>
+            <span className="text-[10px] text-white/50 hover:text-primary font-bold transition-colors">{t("clipGeneratorSection.generateClipCta")}</span>
           </button>
         )}
       </div>
@@ -1293,7 +1293,7 @@ function SceneClipCard({
             title={t("clipGeneratorSection.timingTitle")}
             data-testid={`timing-readout-${index}`}
           >
-            <Clock className="h-3 w-3 text-white/25" />
+            <Clock className="h-3 w-3 text-white/50" />
             {formatClock(timing.startSec)}–{formatClock(timing.endSec)}
           </span>
         )}
@@ -1382,7 +1382,7 @@ function SceneClipCard({
                   </p>
                 </div>
               </div>
-              <p className="text-[9px] text-white/25 mt-2 leading-snug">
+              <p className="text-[9px] text-white/50 mt-2 leading-snug">
                 {t("clipGeneratorSection.timingNote")}
               </p>
             </div>

@@ -139,7 +139,7 @@ export default function SavedPanel({ onCountChange }: { onCountChange?: (n: numb
   if (!user) {
     return (
       <div className="py-16 text-center">
-        <Bookmark className="mx-auto h-10 w-10 text-white/25" />
+        <Bookmark className="mx-auto h-10 w-10 text-white/50" />
         <p className="mt-4 text-sm text-white/50">
           {t("library.savedSignIn", { defaultValue: "Sign in to see everything you've saved — posts, sounds, videos, and creators live here." })}
         </p>
@@ -172,7 +172,7 @@ export default function SavedPanel({ onCountChange }: { onCountChange?: (n: numb
   if (items.length === 0) {
     return (
       <div className="py-16 text-center" data-testid="library-saved-empty">
-        <Bookmark className="mx-auto h-10 w-10 text-white/25" />
+        <Bookmark className="mx-auto h-10 w-10 text-white/50" />
         <p className="mt-4 font-bold">
           {t("library.savedEmptyTitle", { defaultValue: "Nothing saved yet" })}
         </p>

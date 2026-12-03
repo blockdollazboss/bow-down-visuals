@@ -121,7 +121,7 @@ function SeoBreadcrumb({
       <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/40">
         {trail.map((crumb, i) => (
           <li key={crumb.label} className="flex items-center gap-1.5">
-            {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-white/25" />}
+            {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-white/50" />}
             {crumb.href ? (
               <Link href={crumb.href} className="hover:text-[#e8c86a] transition-colors">
                 {crumb.label}

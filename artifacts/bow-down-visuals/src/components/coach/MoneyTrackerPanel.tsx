@@ -625,7 +625,7 @@ export default function MoneyTrackerPanel() {
             <p className={sectionTitle}>{t("moneyTracker.entriesThisMonth", { month: monthLabel })}</p>
             {monthEntries.length === 0 ? (
               <div className="py-10 text-center">
-                <Wallet className="mx-auto h-10 w-10 text-white/20" aria-hidden="true" />
+                <Wallet className="mx-auto h-10 w-10 text-white/50" aria-hidden="true" />
                 <p className="mt-3 text-sm text-white/50">{t("moneyTracker.emptyMonth")}</p>
                 <button
                   onClick={() => setShowForm(true)}

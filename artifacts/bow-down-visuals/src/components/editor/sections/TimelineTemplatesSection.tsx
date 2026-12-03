@@ -376,7 +376,7 @@ export function TimelineTemplatesSection({
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-white/80">{op.label}</p>
-                    <p className="text-[10px] font-mono text-white/25 mt-0.5">
+                    <p className="text-[10px] font-mono text-white/50 mt-0.5">
                       {op.op}
                       {op.target && op.target !== "timeline" ? ` · ${op.target}` : ""}
                     </p>

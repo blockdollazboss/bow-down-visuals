@@ -475,7 +475,7 @@ export default function MilestoneTracker() {
             </h3>
             {milestones.length === 0 ? (
               <div className="mt-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.01] p-10 text-center">
-                <Trophy className="mx-auto h-8 w-8 text-white/20" aria-hidden="true" />
+                <Trophy className="mx-auto h-8 w-8 text-white/50" aria-hidden="true" />
                 <p className="mt-3 text-sm text-white/50">{t("milestones.empty")}</p>
               </div>
             ) : (

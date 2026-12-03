@@ -167,7 +167,7 @@ function ModeToggle() {
             className={`h-5 w-5 ${
               s <= stars
                 ? "fill-primary text-primary drop-shadow-[0_0_6px_rgba(201,168,76,0.8)]"
-                : "fill-transparent text-white/20"
+                : "fill-transparent text-white/50"
             }`}
           />
         ))}

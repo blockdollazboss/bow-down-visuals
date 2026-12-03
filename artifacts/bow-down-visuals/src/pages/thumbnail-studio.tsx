@@ -317,18 +317,18 @@ function SingleShotCoverArt() {
             </div>
           </div>
           <div className="space-y-2" data-min-stars="3">
-            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-featured-text">{t("thumbnail.featuredTextLabel")}<span className={isLight ? "text-black/30 font-normal normal-case tracking-normal" : "text-white/25 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
+            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-featured-text">{t("thumbnail.featuredTextLabel")}<span className={isLight ? "text-black/30 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
             <Input id="thumbnail-featured-text" {...register("featuredText")} placeholder={t("thumbnail.featuredTextPlaceholder")} className={inputClass(isLight)} />
           </div>
           <div className="space-y-2" data-min-stars="4">
-            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-special-requests">{t("thumbnail.specialRequestsLabel")}<span className={isLight ? "text-black/30 font-normal normal-case tracking-normal" : "text-white/25 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
+            <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-special-requests">{t("thumbnail.specialRequestsLabel")}<span className={isLight ? "text-black/30 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnail.optionalNote")}</span></Label>
             <Textarea id="thumbnail-special-requests" {...register("specialRequests")} placeholder={t("thumbnail.specialRequestsPlaceholder")} className={textareaClass(isLight)} style={{ minHeight: "100px" }} />
           </div>
           <div className="pt-2">
             <Button type="submit" size="lg" disabled={loading} className="w-full sm:w-auto gold-glow font-bold text-base px-12 rounded-xl gap-3" style={{ height: "52px" }}>
               {loading ? <><Loader2 className="h-5 w-5 animate-spin" />{t("thumbnail.buildingPack")}</> : <><ImageIcon className="h-5 w-5" />{t("thumbnail.generateButton")}</>}
             </Button>
-            <p className={isLight ? "text-black/25 text-xs mt-3" : "text-white/25 text-xs mt-3"}>{t("thumbnail.costNote")}</p>
+            <p className={isLight ? "text-black/25 text-xs mt-3" : "text-white/50 text-xs mt-3"}>{t("thumbnail.costNote")}</p>
           </div>
         </form>
       </div>
@@ -831,7 +831,7 @@ export function ThumbnailMakerModule() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
               <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"} htmlFor="thumbnail-headline">
-                {t("thumbnailMaker.headlineLabel")} <span className={isLight ? "text-black/25 font-normal normal-case tracking-normal" : "text-white/25 font-normal normal-case tracking-normal"}>{t("thumbnailMaker.optionalNote")}</span>
+                {t("thumbnailMaker.headlineLabel")} <span className={isLight ? "text-black/25 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnailMaker.optionalNote")}</span>
               </Label>
               <Input
                 id="thumbnail-headline"
@@ -841,7 +841,7 @@ export function ThumbnailMakerModule() {
                 className={inputClass(isLight)}
                 maxLength={80}
               />
-              <p className={isLight ? "text-xs text-black/25" : "text-xs text-white/25"}>{t("thumbnailMaker.headlineHint")}</p>
+              <p className={isLight ? "text-xs text-black/25" : "text-xs text-white/50"}>{t("thumbnailMaker.headlineHint")}</p>
               <CreatorFontPicker
                 label={t("thumbnailMaker.headlineFont", { defaultValue: "Headline font" })}
                 value={headlineFont}
@@ -851,7 +851,7 @@ export function ThumbnailMakerModule() {
             </div>
             <div className="space-y-2">
               <Label className={isLight ? "text-sm font-semibold text-black/70 uppercase tracking-wider" : "text-sm font-semibold text-white/70 uppercase tracking-wider"}>
-                {t("thumbnailMaker.faceLabel")} <span className={isLight ? "text-black/25 font-normal normal-case tracking-normal" : "text-white/25 font-normal normal-case tracking-normal"}>{t("thumbnailMaker.identityLockNote")}</span>
+                {t("thumbnailMaker.faceLabel")} <span className={isLight ? "text-black/25 font-normal normal-case tracking-normal" : "text-white/50 font-normal normal-case tracking-normal"}>{t("thumbnailMaker.identityLockNote")}</span>
               </Label>
               {facePreview ? (
                 <div className="relative inline-block">
@@ -884,7 +884,7 @@ export function ThumbnailMakerModule() {
                 className="hidden"
                 onChange={handleFaceSelect}
               />
-              <p className={isLight ? "text-xs text-black/25" : "text-xs text-white/25"}>{t("thumbnailMaker.faceHint")}</p>
+              <p className={isLight ? "text-xs text-black/25" : "text-xs text-white/50"}>{t("thumbnailMaker.faceHint")}</p>
             </div>
           </div>
 
@@ -911,7 +911,7 @@ export function ThumbnailMakerModule() {
                   <ImageIcon className="h-5 w-5" />{t("thumbnailMaker.generateButton")} <CostBadge cost={200} className="ml-2" /></>
               )}
             </Button>
-            <p className={isLight ? "text-black/25 text-xs mt-3" : "text-white/25 text-xs mt-3"}>{t("thumbnailMaker.costNote")}</p>
+            <p className={isLight ? "text-black/25 text-xs mt-3" : "text-white/50 text-xs mt-3"}>{t("thumbnailMaker.costNote")}</p>
           </div>
           </div>
           )}
@@ -1774,7 +1774,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
                   </p>
                   <p className={isLight ? "text-black/40 text-xs mt-1 flex items-center gap-1.5" : "text-white/40 text-xs mt-1 flex items-center gap-1.5"}>
                     <Calendar className="h-3 w-3" /> {formatDate(thumb.created_at)}
-                    {thumb.artist_name && <span className={isLight ? "text-black/25" : "text-white/25"}>· {thumb.artist_name}</span>}
+                    {thumb.artist_name && <span className={isLight ? "text-black/25" : "text-white/50"}>· {thumb.artist_name}</span>}
                   </p>
                   <div className="flex items-center gap-2 mt-3">
                     {thumb.thumbnail_url && (

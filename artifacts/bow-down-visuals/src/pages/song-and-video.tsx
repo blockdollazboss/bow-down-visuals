@@ -171,15 +171,15 @@ function FieldWrapper({ label, hint, children }: { label: string; hint?: string;
     <div className="space-y-2">
       <Label className="text-sm font-semibold text-white/65 uppercase tracking-wider flex items-baseline gap-2">
         {label}
-        {hint && <span className="text-[10px] normal-case tracking-normal font-normal text-white/25">{hint}</span>}
+        {hint && <span className="text-[10px] normal-case tracking-normal font-normal text-white/50">{hint}</span>}
       </Label>
       {children}
     </div>
   );
 }
 
-const inputCls = "h-11 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20 focus:border-primary/50 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0 transition-colors rounded-xl";
-const textCls  = "bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20 focus:border-primary/50 focus:bg-white/[0.06] transition-colors rounded-xl resize-none";
+const inputCls = "h-11 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 focus:border-primary/50 focus:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-offset-0 transition-colors rounded-xl";
+const textCls  = "bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 focus:border-primary/50 focus:bg-white/[0.06] transition-colors rounded-xl resize-none";
 const selCls   = "h-11 w-full rounded-xl bg-white/[0.04] border border-white/[0.08] text-white px-3 text-sm focus:outline-none focus:border-primary/50 transition-colors appearance-none cursor-pointer";
 
 function Sel({ name, placeholder, options, value, onChange }: {
@@ -219,7 +219,7 @@ function ResultCard({ section, defaultOpen }: { section: ParsedSection; defaultO
     <div className={`rounded-xl border overflow-hidden ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
       <div className={`flex items-center justify-between px-5 py-3 border-b ${isLight ? "border-[#C9A84C]/25 bg-[#C9A84C]/10" : "bg-white/[0.03] border-white/[0.05]"}`}>
         <button aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex items-center gap-3 flex-1 text-left min-w-0">
-          {open ? <ChevronUp className="h-4 w-4 text-white/25 shrink-0" /> : <ChevronDown className="h-4 w-4 text-white/25 shrink-0" />}
+          {open ? <ChevronUp className="h-4 w-4 text-white/50 shrink-0" /> : <ChevronDown className="h-4 w-4 text-white/50 shrink-0" />}
           <h4 className="text-sm font-bold text-white uppercase tracking-wide truncate">{section.title}</h4>
         </button>
         <CopyBtn text={section.content} />
@@ -257,12 +257,12 @@ function Stepper({ step }: { step: number }) {
               <div className={`h-8 w-8 rounded-full flex items-center justify-center border-2 transition-all shrink-0 ${
                 done   ? "border-primary bg-primary text-white" :
                 active ? "border-primary bg-primary/20 text-primary" :
-                         "border-white/[0.10] bg-transparent text-white/20"
+                         "border-white/[0.10] bg-transparent text-white/50"
               }`}>
                 {done ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
               </div>
               <span className={`text-[10px] font-bold uppercase tracking-wide text-center leading-tight hidden sm:block transition-colors ${
-                active ? "text-primary" : done ? "text-white/50" : "text-white/20"
+                active ? "text-primary" : done ? "text-white/50" : "text-white/50"
               }`}>{t(s.labelKey)}</span>
             </div>
           );
@@ -591,7 +591,7 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
 
       <div className={`space-y-6 rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#FCF7EA] to-[#F4E7C3]" : "border-primary/25 bg-gradient-to-b from-[#14100a] to-[#0d0a04]"}`}>
         <div className="space-y-2">
-          <label className="text-sm font-semibold text-white/65 uppercase tracking-wider">{t("create-simple.upload_your_song")}<span className="text-white/25 font-normal normal-case tracking-normal">{t("create-simple.optional")}</span>
+          <label className="text-sm font-semibold text-white/65 uppercase tracking-wider">{t("create-simple.upload_your_song")}<span className="text-white/50 font-normal normal-case tracking-normal">{t("create-simple.optional")}</span>
           </label>
           <AudioTranscribe
             onTranscript={setTranscript}
@@ -614,7 +614,7 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
             onChange={(e) => setIdea(e.target.value)}
             placeholder={t("create-simple.e_g_a_song_about_grinding_for_ye")}
             rows={5}
-            className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/20 focus:border-primary/50 rounded-xl resize-none"
+            className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-white/50 focus:border-primary/50 rounded-xl resize-none"
           />
         </div>
 
@@ -1193,7 +1193,7 @@ export function SongAndVideoModule() {
                       <Download className="h-4 w-4" /> {t("songAndVideo.downloadBackupJson")}
                     </button>
                     <button onClick={() => { void handleDiscardDraft(); }}
-                      className="w-full py-2 text-sm text-white/25 hover:text-white/50 transition-colors">
+                      className="w-full py-2 text-sm text-white/50 hover:text-white/50 transition-colors">
                       {t("songAndVideo.discardDraftButton")}
                     </button>
                     <button onClick={handleDismissDraftPrompt}
@@ -1240,7 +1240,7 @@ export function SongAndVideoModule() {
                       <Download className="h-4 w-4" /> {t("songAndVideo.downloadBackupJson")}
                     </button>
                     <button onClick={() => { void handleDiscardDraft(); }}
-                      className="w-full py-2 text-sm text-white/25 hover:text-white/50 transition-colors">
+                      className="w-full py-2 text-sm text-white/50 hover:text-white/50 transition-colors">
                       {t("songAndVideo.discardDraftButton")}
                     </button>
                     <button onClick={handleDismissDraftPrompt}
@@ -1347,7 +1347,7 @@ export function SongAndVideoModule() {
               <div className="space-y-2 pt-1">
                 <Label className="text-sm font-semibold text-white/65 uppercase tracking-wider flex items-baseline gap-2">
                   {t("songAndVideo.fieldExistingLyrics")}
-                  <span className="text-[10px] normal-case tracking-normal font-normal text-white/25">{t("songAndVideo.existingLyricsNote")}</span>
+                  <span className="text-[10px] normal-case tracking-normal font-normal text-white/50">{t("songAndVideo.existingLyricsNote")}</span>
                 </Label>
                 <AudioTranscribe
                   onTranscript={(text) => { setValue("existingLyrics", text); setSongStructure(null); }}
@@ -1543,7 +1543,7 @@ export function SongAndVideoModule() {
               </div>
 
               <div className="flex items-center justify-between pt-2">
-                <p className="text-xs text-white/25 flex items-center gap-1.5">
+                <p className="text-xs text-white/50 flex items-center gap-1.5">
                   <Zap className="h-3 w-3 text-primary" /> {t("songAndVideo.usesCreditsNote")}
                 </p>
               </div>
@@ -1736,7 +1736,7 @@ export function SongAndVideoModule() {
               {/* Start over */}
               <div className="pt-2 border-t border-white/[0.05]">
                 <button onClick={handleReset}
-                  className="text-xs text-white/20 hover:text-white/50 transition-colors">
+                  className="text-xs text-white/50 hover:text-white/50 transition-colors">
                   {t("songAndVideo.startNewButton")}
                 </button>
               </div>

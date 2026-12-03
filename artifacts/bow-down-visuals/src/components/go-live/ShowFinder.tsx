@@ -399,7 +399,7 @@ export default function ShowFinder() {
             </div>
             <div>
               <p className="mb-3 text-[11px] font-bold uppercase tracking-widest text-white/40">
-                {t("shows.artistNameLabel")} <span className="text-white/25 normal-case tracking-normal">{t("shows.forPitchesNote")}</span>
+                {t("shows.artistNameLabel")} <span className="text-white/50 normal-case tracking-normal">{t("shows.forPitchesNote")}</span>
               </p>
               <input aria-label={t("shows.artistNamePlaceholder")}
                 value={creatorName}
@@ -412,7 +412,7 @@ export default function ShowFinder() {
           </div>
 
           <p className="mb-3 mt-6 text-[11px] font-bold uppercase tracking-widest text-white/40">
-            {t("shows.quickBioLabel")} <span className="text-white/25 normal-case tracking-normal">{t("shows.quickBioNote")}</span>
+            {t("shows.quickBioLabel")} <span className="text-white/50 normal-case tracking-normal">{t("shows.quickBioNote")}</span>
           </p>
           <textarea aria-label={t("shows.bioPlaceholder")}
             value={artistBio}

@@ -455,7 +455,7 @@ export default function MediaDetector() {
         </div>
 
         {queue.length === 0 && (
-          <div className="text-center py-16 text-white/25">
+          <div className="text-center py-16 text-white/50">
             <ScanSearch className="h-12 w-12 mx-auto mb-4 opacity-40" />
             <p className="font-bold">{t("mediaDetector.emptyTitle")}</p>
             <p className="text-sm mt-1">{t("mediaDetector.emptySubtitle")}</p>

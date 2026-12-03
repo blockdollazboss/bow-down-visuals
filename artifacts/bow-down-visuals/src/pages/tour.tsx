@@ -382,7 +382,7 @@ export default function Tour() {
             </div>
             <div>
               <label htmlFor="tour-notes" className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-white/40">
-                {t("tour.notesLabel")} <span className="normal-case text-white/25">{t("tour.optionalNote")}</span>
+                {t("tour.notesLabel")} <span className="normal-case text-white/50">{t("tour.optionalNote")}</span>
               </label>
               <input
                 id="tour-notes"

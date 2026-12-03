@@ -92,7 +92,7 @@ export default function SyncOneSheetPublic() {
   if (loadError) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-black px-5 text-center text-white" data-testid="sync-sheet-load-error">
-        <Link2Off className="h-10 w-10 text-white/25" aria-hidden="true" />
+        <Link2Off className="h-10 w-10 text-white/50" aria-hidden="true" />
         <h1 className="mt-4 text-2xl font-black">This one-sheet couldn't load</h1>
         <p className="mt-2 max-w-sm text-sm text-white/50">Something went wrong on our end — the pitch may still be live.</p>
         <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-6 rounded-xl bg-primary px-6 py-3 text-sm font-black text-black transition hover:brightness-110">
@@ -105,7 +105,7 @@ export default function SyncOneSheetPublic() {
   if (notFound || !sheet) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-black px-5 text-center text-white">
-        <Link2Off className="h-10 w-10 text-white/25" aria-hidden="true" />
+        <Link2Off className="h-10 w-10 text-white/50" aria-hidden="true" />
         <h1 className="mt-4 text-2xl font-black">{t("syncPitch.publicNotFound")}</h1>
         <p className="mt-2 max-w-sm text-sm text-white/50">{t("syncPitch.publicNotFoundDesc")}</p>
         <a

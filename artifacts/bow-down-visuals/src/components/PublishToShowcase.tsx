@@ -98,7 +98,7 @@ export function PublishToShowcase({ mediaType, mediaUrl, thumbnailUrl, defaultTi
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("showcasePublish.descLabel")} <span className="text-white/25 normal-case">{t("showcasePublish.optionalTag")}</span></label>
+            <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("showcasePublish.descLabel")} <span className="text-white/50 normal-case">{t("showcasePublish.optionalTag")}</span></label>
             <textarea aria-label={t("showcasePublish.descLabel")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -109,7 +109,7 @@ export function PublishToShowcase({ mediaType, mediaUrl, thumbnailUrl, defaultTi
             />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("showcasePublish.creatorLabel")} <span className="text-white/25 normal-case">{t("showcasePublish.optionalTag")}</span></label>
+            <label className="text-[11px] font-bold text-white/50 uppercase tracking-wider">{t("showcasePublish.creatorLabel")} <span className="text-white/50 normal-case">{t("showcasePublish.optionalTag")}</span></label>
             <input aria-label={t("showcasePublish.creatorLabel")}
               value={creatorName}
               onChange={(e) => setCreatorName(e.target.value)}

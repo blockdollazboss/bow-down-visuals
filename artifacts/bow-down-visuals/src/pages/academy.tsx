@@ -709,7 +709,7 @@ function CourseDetail(props: CourseDetailProps) {
  >
  {done
  ? <CheckCircle2 className="h-6 w-6 text-primary" aria-hidden="true" />
- : <Circle className="h-6 w-6 text-white/25 transition hover:text-primary/70" aria-hidden="true" />}
+ : <Circle className="h-6 w-6 text-white/50 transition hover:text-primary/70" aria-hidden="true" />}
  </button>
  <button onClick={() => onOpenLesson(lesson.id)} className="min-w-0 flex-1 text-left">
  <p className="flex items-center gap-2 text-[15px] font-bold text-white">
