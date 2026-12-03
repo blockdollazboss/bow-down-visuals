@@ -707,7 +707,7 @@ router.post("/generate-music-audio/extend", requireAuth, async (req, res) => {
     creditsAfter = await chargeCredits(req.userId!, creditCost, { action: "Extend Audio" }, { idempotencyKey: extKey });
   } catch (deductErr) {
     if (deductErr instanceof OutOfCreditsError) {
-      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs." });
+      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
       return;
     }
     if (deductErr instanceof LedgerWriteError) {

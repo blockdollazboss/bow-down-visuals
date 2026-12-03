@@ -533,7 +533,7 @@ async function startJob(
       await chargeCredits(req.userId!, cost, { action: label }, { idempotencyKey });
     } catch (err) {
       if (err instanceof OutOfCreditsError) {
-        return { status: 402, body: { error: "out_of_credits", message: "Not enough Visual Bucs." } };
+        return { status: 402, body: { error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." } };
       }
       throw err;
     }

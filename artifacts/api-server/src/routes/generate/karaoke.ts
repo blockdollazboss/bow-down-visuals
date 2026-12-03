@@ -334,7 +334,7 @@ async function runKaraokeVideo(
     }, { idempotencyKey });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      return { __status: 402, error: "out_of_credits", message: "Not enough Visual Bucs." };
+      return { __status: 402, error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." };
     }
     throw err;
   }

@@ -543,7 +543,7 @@ router.post("/wallpapers/render", requireAuth, async (req, res) => {
       chargedClean = true;
     } catch (err) {
       if (err instanceof OutOfCreditsError) {
-        res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs." });
+        res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
         return;
       }
       throw err;
@@ -680,7 +680,7 @@ router.post("/wallpapers/screensaver-render", requireAuth, async (req, res) => {
     }, { idempotencyKey: screensaverKey });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs." });
+      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
       return;
     }
     throw err;
@@ -824,7 +824,7 @@ router.post("/wallpapers/pack-of-10", requireAuth, async (req, res) => {
     }, { idempotencyKey: packKey });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs." });
+      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
       return;
     }
     throw err;

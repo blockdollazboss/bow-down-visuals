@@ -169,7 +169,7 @@ router.post("/clone-voice", requireAuth, async (req, res) => {
     creditsAfter = await chargeCredits(req.userId!, CLONE_COST, { action: "Voice Clone" }, { idempotencyKey });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      throw new ReplayShortCircuit(402, { error: "out_of_credits", message: "Not enough Visual Bucs." });
+      throw new ReplayShortCircuit(402, { error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
     }
     throw err;
   }
@@ -331,7 +331,7 @@ router.post("/speak-as", requireAuth, async (req, res) => {
     creditsAfter = await chargeCredits(req.userId!, SPEAK_COST, { action: `Speak As (${voice.name})` }, { idempotencyKey });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      throw new ReplayShortCircuit(402, { error: "out_of_credits", message: "Not enough Visual Bucs." });
+      throw new ReplayShortCircuit(402, { error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
     }
     throw err;
   }

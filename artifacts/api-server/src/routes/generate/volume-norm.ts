@@ -85,7 +85,7 @@ router.post("/normalize-volume", requireAuth, async (req, res) => {
     }, { idempotencyKey });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      throw new ReplayShortCircuit(402, { error: "out_of_credits", message: "Not enough Visual Bucs." });
+      throw new ReplayShortCircuit(402, { error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
     }
     throw err;
   }

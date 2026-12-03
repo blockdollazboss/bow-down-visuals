@@ -826,7 +826,7 @@ async function chargeForAnalyze(
     return { ok: true, creditsRemaining };
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      return { ok: false, status: 402, body: { error: "out_of_credits", message: "Not enough Visual Bucs." } };
+      return { ok: false, status: 402, body: { error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." } };
     }
     if (err instanceof LedgerWriteError) {
       return { ok: false, status: 500, body: { error: "Could not record the Visual Buc charge. Please try again." } };

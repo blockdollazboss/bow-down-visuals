@@ -516,7 +516,7 @@ router.post("/motion-track/track", requireAuth, async (req, res) => {
     }, { idempotencyKey: `motion-track:${trackJobId}` });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs." });
+      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
       return;
     }
     throw err;
@@ -629,7 +629,7 @@ router.post("/motion-track/apply", requireAuth, async (req, res) => {
       charged = true;
     } catch (err) {
       if (err instanceof OutOfCreditsError) {
-        res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs." });
+        res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
         return;
       }
       throw err;

@@ -146,7 +146,7 @@ router.post("/showcase-items/:itemId/auto-chapters/generate", requireAuth, async
     creditsAfter = await chargeCredits(req.userId!, AUTO_CHAPTERS_COST, { action: "Auto Chapters" }, { idempotencyKey: key });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
-      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs." });
+      res.status(402).json({ error: "out_of_credits", message: "Not enough Visual Bucs. Buy more Visual Bucs to keep creating." });
       return;
     }
     throw err;
