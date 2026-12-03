@@ -29,7 +29,7 @@ describe("guard loops", () => {
     const male = loopForGuardVariant("male");
     expect(male.key).toBe("guard-male");
     expect(male.videoPath).toBe("/world/loops/palace-guard-male-idle-loop.mp4");
-    expect(male.posterPath).toBe("/world/loops/palace-guard-male-idle-poster.png");
+    expect(male.posterPath).toBe("/world/loops/palace-guard-male-idle-poster.webp");
     expect(male.masked).toBe(true);
     expect(male.stillWhileSpeaking).toBe(false);
     const female = loopForGuardVariant("female");

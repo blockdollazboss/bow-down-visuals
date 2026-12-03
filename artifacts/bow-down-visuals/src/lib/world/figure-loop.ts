@@ -85,11 +85,11 @@ export interface FigureLoopDef {
 const GUARD_LOOP_PATHS: Record<GuardVariant, { video: string; poster: string }> = {
   male: {
     video: "/world/loops/palace-guard-male-idle-loop.mp4",
-    poster: "/world/loops/palace-guard-male-idle-poster.png",
+    poster: "/world/loops/palace-guard-male-idle-poster.webp",
   },
   female: {
     video: "/world/loops/palace-guard-female-idle-loop.mp4",
-    poster: "/world/loops/palace-guard-female-idle-poster.png",
+    poster: "/world/loops/palace-guard-female-idle-poster.webp",
   },
 };
 
