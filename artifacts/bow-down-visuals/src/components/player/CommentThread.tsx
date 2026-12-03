@@ -117,7 +117,7 @@ export function CommentThread({ kind, mediaId }: { kind: MediaKind; mediaId: str
           {t("commentThread.sign_in_to_join_the_conversation_the_loud")}
         </p>
       )}
-      {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-red-400">{error}</p>}
       {heldNotice && (
         <p className="mt-2 text-sm text-[#e8c86a] rounded-xl bg-[#e8c86a]/10 border border-[#e8c86a]/30 px-4 py-3">
           {t("commentThread.your_comment_was_posted_and_it_s_being_held")} {heldNotice}

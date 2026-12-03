@@ -317,7 +317,7 @@ export default function LoopExchangePanel() {
         {t("loopExchange.intro", { defaultValue: "Post a loop or hook for other creators to build on. Your split terms are agreed up front — the original poster is credited and paid on every downstream sale of a build, at the share they posted. Test mode: Visual Bucs only, never cash." })}
       </p>
 
-      {error && <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
       {notice && <p className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">{notice}</p>}
 
       {!user ? (

@@ -796,7 +796,7 @@ function CreatorPacksWorldSection({ isLight }: { isLight: boolean }) {
               onChange={(e) => setName(e.target.value)}
               maxLength={80}
               className={fieldCls(isLight)}
-              placeholder={t("worldThemePacksDesk.creatorNamePlaceholder")}
+              placeholder={t("worldThemePacksDesk.creatorNamePlaceholder")} aria-label={t("worldThemePacksDesk.creatorNamePlaceholder")}
             />
           </label>
           <label className={`flex flex-col gap-1 text-[11px] font-semibold ${muted(isLight)}`}>

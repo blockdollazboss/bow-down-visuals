@@ -359,7 +359,7 @@ export function SetlistDesk({ isLight }: { isLight: boolean }) {
           maxLength={500}
           value={showNotes}
           onChange={(e) => setShowNotes(e.target.value)}
-          placeholder={t("worldScheduleRelease.setShowNotesPlaceholder")}
+          placeholder={t("worldScheduleRelease.setShowNotesPlaceholder")} aria-label={t("worldScheduleRelease.setShowNotesPlaceholder")}
         />
       </label>
 

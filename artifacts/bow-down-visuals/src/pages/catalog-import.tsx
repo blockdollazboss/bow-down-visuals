@@ -358,7 +358,7 @@ export default function CatalogImport() {
       </div>
 
       {error && (
-        <div className="mt-5 rounded-2xl border border-red-500/30 bg-red-500/[0.08] px-4 py-3 text-sm font-semibold text-red-300">{error}</div>
+        <div role="alert" className="mt-5 rounded-2xl border border-red-500/30 bg-red-500/[0.08] px-4 py-3 text-sm font-semibold text-red-300">{error}</div>
       )}
       {notice && !error && (
         <div className="mt-5 rounded-2xl border border-primary/30 bg-primary/[0.07] px-4 py-3 text-sm font-semibold text-primary">{notice}</div>

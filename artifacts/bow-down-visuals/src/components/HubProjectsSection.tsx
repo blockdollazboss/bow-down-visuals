@@ -129,7 +129,7 @@ export default function HubProjectsSection() {
         </div>
       ) : loadError ? (
         <div className="py-8 text-center space-y-3">
-          <p className="text-red-400 font-semibold">{loadError}</p>
+          <p role="alert" className="text-red-400 font-semibold">{loadError}</p>
           <Button onClick={() => void load()} variant="outline" size="sm"
             className="border-white/10 bg-white/5 text-white hover:bg-white/10">{t("myProjects.tryAgain")}</Button>
         </div>

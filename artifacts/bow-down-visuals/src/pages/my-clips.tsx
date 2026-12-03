@@ -193,7 +193,7 @@ function AttachModal({ clip, onClose, getAccessToken, onSuccess }: AttachModalPr
   const scenes = selectedProject?.output_data?.scenes ?? [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
@@ -547,7 +547,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
   const needsDescFix = result !== null && result.dimensions.descriptionQuality < 70;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
 
@@ -650,7 +650,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
 
               {error && (
                 <div className="rounded-xl border border-red-400/20 bg-red-400/[0.05] px-3 py-2.5">
-                  <p className="text-[11px] text-red-300">{error}</p>
+                  <p role="alert" className="text-[11px] text-red-300">{error}</p>
                 </div>
               )}
 
@@ -789,7 +789,7 @@ function SeoScoreModal({ clip, onClose }: { clip: GeneratedClip; onClose: () => 
 
               {error && (
                 <div className="rounded-xl border border-red-400/20 bg-red-400/[0.05] px-3 py-2.5">
-                  <p className="text-[11px] text-red-300">{error}</p>
+                  <p role="alert" className="text-[11px] text-red-300">{error}</p>
                 </div>
               )}
 
@@ -1159,7 +1159,7 @@ export default function MyClips() {
         {error && (
           <div className="flex items-start gap-3 p-4 rounded-xl border border-red-500/25 bg-red-500/5">
             <AlertCircle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
-            <p className="text-sm text-red-300">{error}</p>
+            <p role="alert" className="text-sm text-red-300">{error}</p>
           </div>
         )}
 

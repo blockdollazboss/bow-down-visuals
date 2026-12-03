@@ -275,7 +275,7 @@ export function GamersDesk({ isLight }: { isLight: boolean }) {
         </p>
       )}
       {error && !outOfCredits && (
-        <p className={`mt-3 rounded-xl border px-3 py-2 text-sm ${isLight ? "border-red-600/30 bg-red-100/60 text-red-900" : "border-red-500/30 bg-red-500/10 text-red-300"}`} data-testid="world-gamers-error">
+        <p role="alert" className={`mt-3 rounded-xl border px-3 py-2 text-sm ${isLight ? "border-red-600/30 bg-red-100/60 text-red-900" : "border-red-500/30 bg-red-500/10 text-red-300"}`} data-testid="world-gamers-error">
           {error}
         </p>
       )}

@@ -234,7 +234,7 @@ export function ThreeSecondLabSection({ openingHint, bare, onApplyOpening }: Thr
         <input aria-label={t("videoEditor.labNiche", { defaultValue: "Niche (optional)" })} value={niche} onChange={(e) => setNiche(e.target.value)} className={`${inputClass} mt-1`} maxLength={120} />
       </div>
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
       {outOfCredits && <OutOfCredits />}
 
       <button

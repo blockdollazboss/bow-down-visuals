@@ -376,7 +376,7 @@ export function VideoStudioDesk({ isLight }: { isLight: boolean }) {
         )}
       </button>
       {error ? (
-        <p className="text-sm text-red-500" data-testid="world-video-studio-desk-error">
+        <p role="alert" className="text-sm text-red-500" data-testid="world-video-studio-desk-error">
           {error}
         </p>
       ) : null}

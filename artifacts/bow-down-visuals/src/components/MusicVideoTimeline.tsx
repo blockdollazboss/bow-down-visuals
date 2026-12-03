@@ -465,7 +465,7 @@ import { apiErrorMessage, apiThrowMessage, plainErrorText } from "../lib/api-err
           {!isPolling && error && (
             <div className="flex gap-2 px-4 py-3 rounded-xl border border-red-500/30 bg-red-500/5">
               <AlertCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-              <p className="text-[11px] text-red-300/70 leading-relaxed break-words flex-1">
+              <p role="alert" className="text-[11px] text-red-300/70 leading-relaxed break-words flex-1">
                 {error}
               </p>
             </div>

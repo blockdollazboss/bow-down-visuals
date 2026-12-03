@@ -115,7 +115,7 @@ export default function Contact() {
 
                 {error && (
                   <div className="p-3 rounded-xl border border-red-500/20 bg-red-500/5">
-                    <p className="text-red-400 text-sm">{error}</p>
+                    <p role="alert" className="text-red-400 text-sm">{error}</p>
                   </div>
                 )}
 

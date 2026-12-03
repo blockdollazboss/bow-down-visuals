@@ -498,7 +498,7 @@ export function SongRequestDesk() {
             value={minTip}
             onChange={(e) => setMinTip(e.target.value.replace(/[^0-9]/g, ""))}
             inputMode="numeric"
-            placeholder={t("songRequests.noMinimum")}
+            placeholder={t("songRequests.noMinimum")} aria-label={t("songRequests.noMinimum")}
             className={`w-full rounded-xl border px-3 py-2 text-sm ${
               isLight ? "border-[#C9A84C]/40 bg-white/70 text-[#2A1E07]" : "border-white/15 bg-black/50 text-white"
             }`}

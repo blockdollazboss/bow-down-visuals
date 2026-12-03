@@ -327,7 +327,7 @@ export function NicheAnalyzerSection({ isLight }: { isLight: boolean }) {
               value={inputs.niche}
               maxLength={120}
               onChange={(e) => setInputs({ ...inputs, niche: e.target.value })}
-              placeholder={t("worldCoachMoney.cpNichePlaceholder")}
+              placeholder={t("worldCoachMoney.cpNichePlaceholder")} aria-label={t("worldCoachMoney.cpNichePlaceholder")}
             />
           </label>
           <label className="block">
@@ -396,7 +396,7 @@ export function NicheAnalyzerSection({ isLight }: { isLight: boolean }) {
           </p>
         ) : null}
         {error ? (
-          <p data-testid="world-coach-niche-error" className={`text-sm font-semibold ${isLight ? "text-red-700" : "text-red-300"}`}>
+          <p role="alert" data-testid="world-coach-niche-error" className={`text-sm font-semibold ${isLight ? "text-red-700" : "text-red-300"}`}>
             {error}
           </p>
         ) : null}
@@ -1138,7 +1138,7 @@ export function MoneyActionTrackerSection({ isLight }: { isLight: boolean }) {
                           value={draft.source}
                           maxLength={120}
                           onChange={(e) => setDraft({ ...draft, source: e.target.value })}
-                          placeholder={t("worldCoachMoney.cpSourcePlaceholder")}
+                          placeholder={t("worldCoachMoney.cpSourcePlaceholder")} aria-label={t("worldCoachMoney.cpSourcePlaceholder")}
                         />
                       </label>
                       <label className="block sm:col-span-2">
@@ -1149,7 +1149,7 @@ export function MoneyActionTrackerSection({ isLight }: { isLight: boolean }) {
                           value={draft.note}
                           maxLength={280}
                           onChange={(e) => setDraft({ ...draft, note: e.target.value })}
-                          placeholder={t("worldCoachMoney.cpNotePlaceholder")}
+                          placeholder={t("worldCoachMoney.cpNotePlaceholder")} aria-label={t("worldCoachMoney.cpNotePlaceholder")}
                         />
                       </label>
                       {draft.type === "income" && releaseOptions.length > 0 ? (
@@ -1171,7 +1171,7 @@ export function MoneyActionTrackerSection({ isLight }: { isLight: boolean }) {
                       ) : null}
                     </div>
                     {formError ? (
-                      <p className={`text-sm font-semibold ${isLight ? "text-red-700" : "text-red-300"}`}>{formError}</p>
+                      <p role="alert" className={`text-sm font-semibold ${isLight ? "text-red-700" : "text-red-300"}`}>{formError}</p>
                     ) : null}
                     <button type="button" data-testid="world-coach-money-save" className={goldBtn} disabled={saving} onClick={() => void saveEntry()}>
                       {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wallet className="h-4 w-4" />}

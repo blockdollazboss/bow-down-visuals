@@ -241,7 +241,7 @@ export default function ProductReviews({
                 aria-label={t("productReviews.yourReview")}
                 className="mt-2 w-full rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-sm outline-none placeholder:text-white/50 focus:border-amber-400/60"
               />
-              {formError && <p className="mt-2 text-sm font-bold text-red-300">{formError}</p>}
+              {formError && <p role="alert" className="mt-2 text-sm font-bold text-red-300">{formError}</p>}
               <button
                 onClick={submit}
                 disabled={saving || body.trim().length === 0}

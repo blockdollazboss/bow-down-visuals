@@ -619,7 +619,7 @@ function SimpleModeIntake({ onSwitchGuided }: { onSwitchGuided: () => void }) {
         </div>
 
         {error && (
-          <p className="text-sm text-red-400 font-medium">{error}</p>
+          <p role="alert" className="text-sm text-red-400 font-medium">{error}</p>
         )}
 
         <Button
@@ -1173,7 +1173,7 @@ export function SongAndVideoModule() {
     <>
         {/* ── Draft Recovery Modal ── */}
         {draftState !== "idle" && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={handleDismissDraftPrompt} />
             <div className="relative z-10 w-full max-w-sm rounded-2xl border border-white/10 bg-zinc-900 shadow-2xl overflow-hidden">
               {draftState === "found" && (
@@ -1553,7 +1553,7 @@ export function SongAndVideoModule() {
             {outOfCredits && <OutOfCredits />}
             {error && (
               <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/5">
-                <p className="text-red-400 text-sm font-medium">{error}</p>
+                <p role="alert" className="text-red-400 text-sm font-medium">{error}</p>
               </div>
             )}
 

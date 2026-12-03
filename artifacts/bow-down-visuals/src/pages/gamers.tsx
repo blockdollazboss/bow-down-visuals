@@ -400,7 +400,7 @@ export default function GamersHub() {
               <div className="mx-auto mt-4 max-w-md"><OutOfCredits /></div>
             )}
             {error && !outOfCredits && (
-              <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">{error}</p>
+              <p role="alert" className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">{error}</p>
             )}
 
             {/* results */}

@@ -312,7 +312,7 @@ export default function SetlistBuilder() {
         {error && (
           <div className="no-print mb-6 flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/5 p-4">
             <AlertTriangle className="h-4 w-4 text-red-400 mt-0.5 shrink-0" />
-            <p className="text-red-300 text-sm">{error}</p>
+            <p role="alert" className="text-red-300 text-sm">{error}</p>
           </div>
         )}
         {notice && (
@@ -644,7 +644,7 @@ export default function SetlistBuilder() {
 
       {/* ── library picker modal ── */}
       {libraryOpen && (
-        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setLibraryOpen(false)}>
+        <div role="dialog" aria-modal="true" className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setLibraryOpen(false)}>
           <div
             className={`w-full max-w-lg rounded-2xl border p-6 max-h-[80vh] overflow-y-auto ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "border-white/10 bg-[#0c0c0c]"}`}
             onClick={(e) => e.stopPropagation()}

@@ -1549,7 +1549,7 @@ function LoyaltySection({ isLight, token }: { isLight: boolean; token: () => Pro
               </select>
             </label>
             <label className={`${rowCls} md:col-span-2`}>{t("worldLivePromo.loyaltyCustomLabel")}
-              <input value={form.customLabel} onChange={(e) => setForm({ ...form, customLabel: e.target.value })} placeholder={t("worldLivePromo.loyaltyCustomPlaceholder")} className={`${inputCls(isLight)} min-w-0 flex-1`} data-testid="world-live-loyalty-custom-label" />
+              <input value={form.customLabel} onChange={(e) => setForm({ ...form, customLabel: e.target.value })} placeholder={t("worldLivePromo.loyaltyCustomPlaceholder")} aria-label={t("worldLivePromo.loyaltyCustomPlaceholder")} className={`${inputCls(isLight)} min-w-0 flex-1`} data-testid="world-live-loyalty-custom-label" />
               <select value={form.customCost} onChange={(e) => setForm({ ...form, customCost: Number(e.target.value) })} className={selectCls(isLight)} data-testid="world-live-loyalty-custom-cost">
                 {LOYALTY_CUSTOM_COST_MENU.map((v) => <option key={v} value={v}>{t("worldLivePromo.loyaltyCustomCost", { cost: v })}</option>)}
               </select>
@@ -1805,7 +1805,7 @@ export function LiveBackstageDesk({ isLight }: { isLight: boolean }) {
           <div className="flex flex-wrap items-end gap-2">
             <label className="min-w-40 flex-1">
               <span className={`text-xs font-bold ${muted}`}>{t("worldLivePromo.inviteLabelLabel")}</span>
-              <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("worldLivePromo.inviteLabelPlaceholder")} maxLength={60} className={inputCls(isLight)} data-testid="world-live-invite-label" />
+              <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("worldLivePromo.inviteLabelPlaceholder")} aria-label={t("worldLivePromo.inviteLabelPlaceholder")} maxLength={60} className={inputCls(isLight)} data-testid="world-live-invite-label" />
             </label>
             <label>
               <span className={`text-xs font-bold ${muted}`}>{t("worldLivePromo.inviteExpiresLabel")}</span>
@@ -1815,7 +1815,7 @@ export function LiveBackstageDesk({ isLight }: { isLight: boolean }) {
             </label>
             <label className="w-28">
               <span className={`text-xs font-bold ${muted}`}>{t("worldLivePromo.inviteMaxJoinsLabel")}</span>
-              <input value={maxJoins} onChange={(e) => setMaxJoins(e.target.value.replace(/[^0-9]/g, ""))} placeholder={t("worldLivePromo.inviteMaxJoinsPlaceholder")} inputMode="numeric" className={inputCls(isLight)} data-testid="world-live-invite-maxjoins" />
+              <input value={maxJoins} onChange={(e) => setMaxJoins(e.target.value.replace(/[^0-9]/g, ""))} placeholder={t("worldLivePromo.inviteMaxJoinsPlaceholder")} aria-label={t("worldLivePromo.inviteMaxJoinsPlaceholder")} inputMode="numeric" className={inputCls(isLight)} data-testid="world-live-invite-maxjoins" />
             </label>
             <button type="button" onClick={() => void handleMint()} disabled={minting} className={goldBtn} data-testid="world-live-invite-mint">
               {minting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="h-3.5 w-3.5" />} {t("worldLivePromo.inviteMint")}

@@ -176,7 +176,7 @@ export default function Extension() {
                   <Bell className="h-4 w-4 mr-2" />
                   {state === "sending" ? t("extension.joining") : t("extension.notifyMeAtLaunch")}
                 </Button>
-                {state === "error" && <p className="text-red-400/90 text-sm">{error}</p>}
+                {state === "error" && <p role="alert" className="text-red-400/90 text-sm">{error}</p>}
                 <p className="text-white/50 text-xs">{t("extension.one_email_when_it_launches_no_sp")}</p>
               </form>
             )}

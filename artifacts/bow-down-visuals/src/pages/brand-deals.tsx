@@ -1124,7 +1124,7 @@ function PitchKitTab({ onFindDeals }: { onFindDeals: () => void }) {
           {loading ? t("outreach.writingKit") : t("outreach.generateKit", { cost: PITCH_KIT_COST })}
         </button>
         {!user && <p className="mt-3 text-xs text-white/50">{t("outreach.signInPrompt")}</p>}
-        {error && <p className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
         {outOfCredits && (
           <div className="mx-auto mt-4 max-w-md">
             <OutOfCredits />
@@ -1488,7 +1488,7 @@ function MarketplaceTab({ onManage, onPost }: { onManage: () => void; onPost: ()
       </div>
 
       {error && (
-        <p className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>
+        <p role="alert" className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>
       )}
 
       {/* filter */}

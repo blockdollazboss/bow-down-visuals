@@ -530,7 +530,7 @@ export default function FanSegmentsPanel() {
                 onChange={(e) => setBody(e.target.value)}
               />
               {sendResult && <p className="mt-3 text-sm font-semibold text-emerald-300">{sendResult}</p>}
-              {sendError && <p className="mt-3 text-sm text-red-300">{sendError}</p>}
+              {sendError && <p role="alert" className="mt-3 text-sm text-red-300">{sendError}</p>}
               <button
                 type="button"
                 className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-amber-500 px-5 py-2.5 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-40"

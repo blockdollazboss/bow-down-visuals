@@ -623,7 +623,7 @@ export function CameraMovePlanner({ scenes, onScenesChange }: CameraMovePlannerP
           {error && (
             <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl border border-red-500/30 bg-red-500/5">
               <AlertCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-              <p className="text-xs text-red-300">{error}</p>
+              <p role="alert" className="text-xs text-red-300">{error}</p>
             </div>
           )}
 

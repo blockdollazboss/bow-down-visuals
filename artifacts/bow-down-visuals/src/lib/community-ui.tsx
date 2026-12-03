@@ -158,7 +158,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
   const { t } = useTranslation();
   return (
     <div className="mx-auto max-w-xl rounded-xl border border-red-500/30 bg-red-950/30 p-6 text-center">
-      <p className="text-red-200">{message}</p>
+      <p role="alert" className="text-red-200">{message}</p>
       {onRetry && (
         <button
           type="button"

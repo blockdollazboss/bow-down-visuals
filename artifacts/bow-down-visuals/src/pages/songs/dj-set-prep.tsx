@@ -359,7 +359,7 @@ export default function DjSetPrep({ authHeaders }: { authHeaders: AuthHeaders })
         <p className="mt-1 text-xs text-primary/80">{t("djSets.freeNote")}</p>
       </div>
 
-      {error && <p className="text-sm text-red-400 mb-4">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-400 mb-4">{error}</p>}
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* ── Library: tracks + analysis ─────────────────────────── */}

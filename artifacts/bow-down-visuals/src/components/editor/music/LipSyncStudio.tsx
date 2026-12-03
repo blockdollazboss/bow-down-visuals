@@ -741,7 +741,7 @@ export function LipSyncStudio({
           {error && (
             <div className="flex items-start gap-2 rounded-lg border border-red-500/25 bg-red-500/[0.07] px-3 py-2.5">
               <XCircle className="h-3.5 w-3.5 text-red-400 shrink-0 mt-0.5" />
-              <p className="text-[11px] text-red-200/80 leading-relaxed">{error}</p>
+              <p role="alert" className="text-[11px] text-red-200/80 leading-relaxed">{error}</p>
             </div>
           )}
 

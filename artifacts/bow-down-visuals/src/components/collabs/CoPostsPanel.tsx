@@ -209,7 +209,7 @@ export function CoPostsPanel({
         </div>
       ) : loadError ? (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
-          <p className="text-sm text-red-300">{loadError}</p>
+          <p role="alert" className="text-sm text-red-300">{loadError}</p>
           <button onClick={load} className={`${ghostBtn} mt-3`}>{t("coPosts.retry")}</button>
         </div>
       ) : setupPending ? (

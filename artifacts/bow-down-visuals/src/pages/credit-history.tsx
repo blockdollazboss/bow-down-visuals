@@ -235,7 +235,7 @@ export default function CreditHistory() {
         )}
 
         {error && (
-          <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-red-400 text-sm">
+          <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-red-400 text-sm">
             {error}
             <div>
               <button

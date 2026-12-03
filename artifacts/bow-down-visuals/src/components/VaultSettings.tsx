@@ -175,7 +175,7 @@ export function VaultSettings() {
         {phase === "failed" && view?.error ? (
           <p className="mt-3 text-sm text-red-400">{view.error}</p>
         ) : null}
-        {error ? <p className="mt-3 text-sm text-red-400">{error}</p> : null}
+        {error ? <p role="alert" className="mt-3 text-sm text-red-400">{error}</p> : null}
       </div>
     </section>
   );

@@ -160,7 +160,7 @@ function UpsellCard({
           ? t("storeSuccess.oneClickChargesYourCard", { card: offer.paymentMethod.brand ?? "card", last4: offer.paymentMethod.last4 })
           : t("storeSuccess.oneClickChargesCardYou")}
       </p>
-      {error && <p className="mt-2 text-sm text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-red-300">{error}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           onClick={onAccept}

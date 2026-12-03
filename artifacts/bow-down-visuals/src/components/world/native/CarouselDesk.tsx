@@ -360,7 +360,7 @@ export function CarouselDesk(props: CreateDeskProps) {
           <textarea
             value={activeSlide?.body ?? ""}
             onChange={(e) => setSlides((prev) => updateCarouselSlide(prev, activeIdx, { body: e.target.value.slice(0, CAROUSEL_BODY_MAX) }))}
-            placeholder={t("carouselMaker.bodyPlaceholder")}
+            placeholder={t("carouselMaker.bodyPlaceholder")} aria-label={t("carouselMaker.bodyPlaceholder")}
             rows={4}
             className={deskInputCls(isLight)}
           />

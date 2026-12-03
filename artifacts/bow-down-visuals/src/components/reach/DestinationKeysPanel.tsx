@@ -80,7 +80,7 @@ export default function DestinationKeysPanel() {
         <p className="mt-1 text-sm text-white/50">
           {t("wave9.destinationKeysPanel.blurb")}
         </p>
-        {loadError && <p className="mt-3 text-sm text-red-300">{loadError}</p>}
+        {loadError && <p role="alert" className="mt-3 text-sm text-red-300">{loadError}</p>}
 
         {savedDestinations.length > 0 && (
           <ul className="mt-4 space-y-2">

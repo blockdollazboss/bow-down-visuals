@@ -151,7 +151,7 @@ export default function MyMusic() {
             <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
           </div>
         ) : error ? (
-          <div className="mt-8 rounded-xl border border-red-500/30 bg-red-950/30 p-6 text-center text-red-200">
+          <div role="alert" className="mt-8 rounded-xl border border-red-500/30 bg-red-950/30 p-6 text-center text-red-200">
             {error}
           </div>
         ) : purchases.length === 0 ? (

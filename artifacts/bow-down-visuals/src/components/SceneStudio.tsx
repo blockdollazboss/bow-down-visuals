@@ -945,7 +945,7 @@ export function InlineRunwayGenerator({ scene, onUpdate, artistVault, projectId,
         <AlertCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
           <p className="text-xs font-bold text-red-300">{t("sceneStudio.generationFailed")}</p>
-          <p className="text-[11px] text-red-400/70 mt-0.5 break-words">{error}</p>
+          <p role="alert" className="text-[11px] text-red-400/70 mt-0.5 break-words">{error}</p>
         </div>
         <button
           aria-label={t("sceneStudio.dismissAria")}

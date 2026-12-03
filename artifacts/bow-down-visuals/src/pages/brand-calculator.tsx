@@ -384,7 +384,7 @@ export default function BrandDealCalculator() {
         {outOfCredits && <div className="mt-6"><OutOfCredits /></div>}
         {error && (
           <div className="mt-6 rounded-2xl border border-red-500/30 bg-red-500/5 p-4">
-            <p className="text-sm font-semibold text-red-300">{error}</p>
+            <p role="alert" className="text-sm font-semibold text-red-300">{error}</p>
           </div>
         )}
 

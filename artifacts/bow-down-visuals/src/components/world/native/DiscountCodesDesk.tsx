@@ -272,7 +272,7 @@ export function DiscountCodesDesk({ isLight, isGuest }: { isLight: boolean; isGu
                 <input
                   className={`${inputCls} mt-1`}
                   inputMode="numeric"
-                  placeholder={t("worldCommerceStands.discountsNoLimitPlaceholder")}
+                  placeholder={t("worldCommerceStands.discountsNoLimitPlaceholder")} aria-label={t("worldCommerceStands.discountsNoLimitPlaceholder")}
                   value={form.maxUses}
                   onChange={(e) => set({ maxUses: e.target.value })}
                 />

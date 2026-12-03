@@ -224,7 +224,7 @@ export function BrandCalculatorDesk({ isLight, isGuest }: { isLight: boolean; is
         <input
           className={`${inputCls} mt-1`}
           data-testid="world-brand-calc-desk-niche"
-          placeholder={t("worldCoachMoney.bcNichePlaceholder")}
+          placeholder={t("worldCoachMoney.bcNichePlaceholder")} aria-label={t("worldCoachMoney.bcNichePlaceholder")}
           maxLength={120}
           value={form.niche}
           onChange={(e) => set({ niche: e.target.value })}

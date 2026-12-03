@@ -243,7 +243,7 @@ export function GroupProfileSettings({ teamId, myRole }: Props) {
       </p>
 
       {msg && <p className="mt-3 rounded-lg bg-green-500/10 px-4 py-2 text-sm text-green-300">✓ {msg}</p>}
-      {error && <p className="mt-3 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-3 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-300">{error}</p>}
 
       {!canManage ? (
         <div className={`mt-4 text-sm ${isLight ? "text-[#4A3F22]" : "text-white/60"}`}>

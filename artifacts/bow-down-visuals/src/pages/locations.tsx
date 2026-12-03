@@ -194,7 +194,7 @@ export default function LocationsPage({ embedded }: { embedded?: boolean } = {})
         </div>
       </div>
 
-      {error && <p className="text-sm text-red-400 mb-4">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-400 mb-4">{error}</p>}
 
       {/* Gallery */}
       {loading ? (

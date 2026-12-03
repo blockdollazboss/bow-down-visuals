@@ -258,7 +258,7 @@ export default function VaultDripSection() {
               </div>
             ))}
           </div>
-          {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
+          {error && <p role="alert" className="mb-4 text-sm text-red-400">{error}</p>}
           <button
             type="button"
             onClick={createDrafts}

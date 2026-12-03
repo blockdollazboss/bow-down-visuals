@@ -265,9 +265,9 @@ export default function ProfileLayoutEditor() {
             </div>
           )}
 
-          {saveError && <p className="mt-3 text-xs font-semibold text-red-300">{saveError}</p>}
+          {saveError && <p role="alert" className="mt-3 text-xs font-semibold text-red-300">{saveError}</p>}
           {savedSummary && (
-            <p className="mt-3 flex items-start gap-1.5 text-xs font-semibold text-emerald-300">
+            <p role="status" className="mt-3 flex items-start gap-1.5 text-xs font-semibold text-emerald-300">
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t("profileLayoutEditor.layout_saved")} {savedSummary}
             </p>
           )}

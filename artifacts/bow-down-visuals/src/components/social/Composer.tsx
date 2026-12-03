@@ -603,7 +603,7 @@ export function Composer({
         </div>
       )}
 
-      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-400">{error}</p>}
 
       {/* action row — posting is never gated */}
       <div className="mt-3 flex items-center justify-between border-t border-[#1f1f1f] pt-3">

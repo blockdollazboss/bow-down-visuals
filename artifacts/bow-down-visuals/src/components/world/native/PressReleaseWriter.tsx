@@ -289,7 +289,7 @@ export function PressReleaseWriter({
         </p>
       ) : null}
       {error ? (
-        <p className={`text-xs ${isLight ? "text-[#8a2f1b]" : "text-red-300"}`}>{error}</p>
+        <p role="alert" className={`text-xs ${isLight ? "text-[#8a2f1b]" : "text-red-300"}`}>{error}</p>
       ) : null}
       {savedNote ? <p className={`text-xs font-semibold ${strong}`}>{savedNote}</p> : null}
 

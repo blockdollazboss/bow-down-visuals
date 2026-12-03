@@ -503,7 +503,7 @@ function CoursesShelf({ isLight }: { isLight: boolean }) {
           </p>
         )}
         {error && !outOfCredits && (
-          <p className="mt-3 text-sm font-semibold text-red-400">{error}</p>
+          <p role="alert" className="mt-3 text-sm font-semibold text-red-400">{error}</p>
         )}
         {learningPath && (
           <div data-testid="world-academy-path-result" className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4">
@@ -641,7 +641,7 @@ function CourseDetail(props: {
             {t("worldRemainder.acdOutOfCredits")}
           </p>
         )}
-        {error && !outOfCredits && <p className="mt-3 text-sm font-semibold text-red-400">{error}</p>}
+        {error && !outOfCredits && <p role="alert" className="mt-3 text-sm font-semibold text-red-400">{error}</p>}
 
         <div className="mt-4 flex flex-col gap-2">
           {course.lessons.map((lesson, i) => {

@@ -478,7 +478,7 @@ export function PlainWordsDeals({ isLight }: { isLight: boolean }) {
             <p className="text-sm text-white/50 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> {t("plainWordsDeals.loadingYourDeals")}</p>
           ) : loadError ? (
             <div>
-              <p className="text-sm text-red-300">{loadError}</p>
+              <p role="alert" className="text-sm text-red-300">{loadError}</p>
               <button
                 type="button"
                 onClick={() => void load()}

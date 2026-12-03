@@ -73,7 +73,7 @@ export function LandingContentPanel({ releaseId }: { releaseId: string }) {
       <p className="mt-1 text-sm text-white/55">
         {t("distributionLegacyPanels.landingDesc")}
       </p>
-      {err && <p className="mt-2 text-sm text-red-300">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-sm text-red-300">{err}</p>}
       {msg && <p className="mt-2 text-sm text-emerald-300">{msg}</p>}
       <div className="mt-4 grid gap-3">
         <div><p className={label}>{t("distributionLegacyPanels.videoLinkLabel")}</p><input aria-label={t("distributionLegacyPanels.videoLinkAria")} className={input + " mt-1"} value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder={t("distributionLegacyPanels.urlPlaceholder")} /></div>
@@ -131,7 +131,7 @@ export function LyricsPackagePanel({ releaseId }: { releaseId: string }) {
       <p className="mt-1 text-sm text-white/55">
         {t("distributionLegacyPanels.lyricsDesc")}
       </p>
-      {err && <p className="mt-2 text-sm text-red-300">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-sm text-red-300">{err}</p>}
       {msg && <p className="mt-2 text-sm text-emerald-300">{msg}</p>}
       <div className="mt-4 grid gap-3">
         <textarea aria-label={t("distributionLegacyPanels.lyricsPlaceholder")} className={input} rows={6} value={lyrics} onChange={(e) => setLyrics(e.target.value)} placeholder={t("distributionLegacyPanels.lyricsPlaceholder")} />
@@ -179,7 +179,7 @@ export function ChangeRequestsPanel({ releaseId }: { releaseId: string }) {
       <p className="mt-1 text-sm text-white/55">
         {t("distributionLegacyPanels.changeRequestsDesc")}
       </p>
-      {err && <p className="mt-2 text-sm text-red-300">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-sm text-red-300">{err}</p>}
       {msg && <p className="mt-2 text-sm text-emerald-300">{msg}</p>}
       <div className="mt-4 grid gap-3">
         <div className="flex gap-2">
@@ -276,7 +276,7 @@ export function SplitStatementsPanel() {
         <input className={input + " w-44"} type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} aria-label={t("distributionLegacyPanels.periodEndAria")} />
         <button type="button" className={ghost} onClick={load}>{t("distributionLegacyPanels.applyPeriodBtn")}</button>
       </div>
-      {err && <p className="mt-2 text-sm text-red-300">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-sm text-red-300">{err}</p>}
       {data && !data.hasData && <p className="mt-3 text-sm text-white/50">{t("distributionLegacyPanels.statementsNoDataNote")}</p>}
       {data?.statements?.map((s: any) => (
         <div key={`${s.releaseId}-${s.payeeName}`} className="mt-4 rounded-xl border border-white/10 bg-black/40 p-4 text-sm">
@@ -346,7 +346,7 @@ export function RosterPanel() {
     <section className={card}>
       <h3 className="text-lg font-black">{t("distributionLegacyPanels.rosterTitle")}</h3>
       <p className="mt-1 text-sm text-white/55">{rule || t("distributionLegacyPanels.rosterDefaultRule")}</p>
-      {err && <p className="mt-2 text-sm text-red-300">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-sm text-red-300">{err}</p>}
       {msg && <p className="mt-2 text-sm text-emerald-300">{msg}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         <input aria-label={t("distributionLegacyPanels.artistNamePlaceholder")} className={input + " w-52"} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("distributionLegacyPanels.artistNamePlaceholder")} />
@@ -429,7 +429,7 @@ export function DistributionConnectionPanel() {
       <p className="mt-1 text-sm text-white/55">
         {t("distributionLegacyPanels.connectionDesc")}
       </p>
-      {err && <p className="mt-2 text-sm text-red-300">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-sm text-red-300">{err}</p>}
       {msg && <p className="mt-2 text-sm text-emerald-300">{msg}</p>}
       <div className="mt-4">
         {status === null ? (

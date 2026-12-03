@@ -365,7 +365,7 @@ export function AlbumsDesk({ isLight }: { isLight: boolean }) {
   return (
     <NativeCard isLight={isLight} title={t("worldCatalogLibrary.albumsTitle")}>
       <div data-testid="world-albums-desk" className="space-y-3">
-        {error ? <p className={`text-xs ${isLight ? "text-[#8a2f1b]" : "text-red-300"}`}>{error}</p> : null}
+        {error ? <p role="alert" className={`text-xs ${isLight ? "text-[#8a2f1b]" : "text-red-300"}`}>{error}</p> : null}
         {note ? <p className={`text-xs font-semibold ${strong}`}>{note}</p> : null}
 
         {openId === null ? (

@@ -164,7 +164,7 @@ export default function SellerOffersInbox({
       <p className="mt-1 text-xs text-amber-100/50">
         Accept and the buyer checks out at that price through the regular checkout — your net is the agreed price minus the usual flat 5% fee. Nothing is charged until they buy.
       </p>
-      {error && <p className="mt-3 text-sm text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
       {loadFailed && (
         <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-red-300" data-testid="seller-offers-reload-error">
           {t("offersInbox.loadError")}

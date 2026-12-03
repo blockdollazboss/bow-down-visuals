@@ -447,7 +447,7 @@ export default function AlbumsSection({
           </div>
         </div>
 
-        {error && <p className="text-sm text-red-400 mt-4">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-400 mt-4">{error}</p>}
 
         <div className="flex flex-wrap gap-2 mt-6">
           <Button onClick={() => void handleSave()} disabled={saving} className="rounded-xl bg-gradient-to-b from-[#e8c86a] to-[#b08d3e] text-black hover:brightness-110">
@@ -477,7 +477,7 @@ export default function AlbumsSection({
         </Button>
       </div>
 
-      {error && <p className="text-sm text-red-400 mb-4">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-400 mb-4">{error}</p>}
 
       {loading ? (
         <div className="flex justify-center py-12">

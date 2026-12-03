@@ -123,7 +123,7 @@ export default function SellerReviewsPanel({
         <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm text-white/50"> {t("sellerReviewsPanel.noReviewsYetWhenVerified")} </div>
       ) : (
         <div className="mt-4 space-y-3">
-          {actionError && <p className="text-sm font-bold text-red-300">{actionError}</p>}
+          {actionError && <p role="alert" className="text-sm font-bold text-red-300">{actionError}</p>}
           {queue.reviews.map((r) => {
             const hidden = r.moderation.status === "hidden_pending_review";
             const flagged = r.moderation.flagged;

@@ -339,7 +339,7 @@ function NewBookModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-[#111] border border-[#C9A84C]/30 rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-[#C9A84C]" style={{ fontFamily: "Georgia, serif" }}>{t("books.newBook")}</h2>
@@ -919,7 +919,7 @@ function PrintBookModal({ book, onClose }: { book: Book; onClose: () => void }) 
   const totalVb = Math.ceil(totalUsd * 100 * 2 * (quote?.markup ?? 1.5));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
       <div
         className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-[#C9A84C]/30 bg-[#141414] p-6"
         onClick={(e) => e.stopPropagation()}

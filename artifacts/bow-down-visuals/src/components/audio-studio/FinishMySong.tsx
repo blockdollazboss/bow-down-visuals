@@ -148,7 +148,7 @@ export function FinishMySong() {
             className={`${inputClass} mt-1.5`} maxLength={500} />
         </div>
 
-        {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
         {outOfCredits && <div className="mt-4"><OutOfCredits /></div>}
 
         <button type="button" onClick={finish} disabled={loading || !file}

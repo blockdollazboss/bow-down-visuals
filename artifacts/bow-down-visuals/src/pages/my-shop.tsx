@@ -818,7 +818,7 @@ export default function MyShop() {
         <SellerOffersInbox itemKind="shop_product" className="mt-6" />
 
         {error && (
-          <div className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>
+          <div role="alert" className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>
         )}
         {outOfCredits && <div className="mt-6"><OutOfCredits /></div>}
 
@@ -1634,7 +1634,7 @@ function DiscountCodesCard({
           {creating ? t("myShop.discountCreating") : t("myShop.discountCreate")}
         </button>
       </div>
-      {err && <p className="mt-2 text-xs text-red-300">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-xs text-red-300">{err}</p>}
 
       {loadFailed ? (
         <p className="mt-4 text-sm text-red-300">{t("myShop.discountLoadFailed")}</p>
@@ -1753,7 +1753,7 @@ function DomainManager({
         )}
       </div>
 
-      {error && <p className="mt-2 text-xs text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-300">{error}</p>}
 
       {!shop.custom_domain ? (
         <div className="mt-3">

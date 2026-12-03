@@ -306,7 +306,7 @@ export default function TipPage() {
               </div>
 
               {error && (
-                <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</div>
+                <div role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</div>
               )}
 
               <button onClick={sendTip} disabled={sending}

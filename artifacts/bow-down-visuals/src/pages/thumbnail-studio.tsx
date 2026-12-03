@@ -364,7 +364,7 @@ function SingleShotCoverArt() {
 
       {error && (
         <div className="mt-6 p-4 rounded-xl border border-red-500/20 bg-red-500/5">
-          <p className="text-red-400 text-sm font-medium">{error}</p>
+          <p role="alert" className="text-red-400 text-sm font-medium">{error}</p>
         </div>
       )}
 
@@ -921,7 +921,7 @@ export function ThumbnailMakerModule() {
 
         {error && (
           <div className="mt-6 p-4 rounded-xl border border-red-500/20 bg-red-500/5">
-            <p className="text-red-400 text-sm font-medium">{error}</p>
+            <p role="alert" className="text-red-400 text-sm font-medium">{error}</p>
           </div>
         )}
 
@@ -1160,7 +1160,7 @@ export function ThumbnailMakerModule() {
       </div>
       {/* Lightbox */}
       {lightbox && (
-        <div
+        <div role="dialog" aria-modal="true"
           className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
           onClick={() => setLightbox(null)}
         >
@@ -1728,7 +1728,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
 
         {error && (
           <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/5">
-            <p className="text-red-400 text-sm font-medium">{error}</p>
+            <p role="alert" className="text-red-400 text-sm font-medium">{error}</p>
           </div>
         )}
 
@@ -1829,7 +1829,7 @@ function ThumbnailLibrary({ onGoGenerate }: { onGoGenerate: () => void }) {
 
       {/* Lightbox */}
       {lightbox && (
-        <div
+        <div role="dialog" aria-modal="true"
           className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
           onClick={() => setLightbox(null)}
         >

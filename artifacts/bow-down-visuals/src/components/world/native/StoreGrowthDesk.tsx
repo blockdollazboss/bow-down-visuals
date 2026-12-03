@@ -292,7 +292,7 @@ function LeadMagnetsSection({
       <p className={`text-xs ${muted(isLight)}`}>
         {t("worldCommerceStands.growthLeadIntro")}
       </p>
-      {error && <p className="text-xs font-semibold text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-xs font-semibold text-red-400">{error}</p>}
       {note && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{note}</p>}
 
       <div className="space-y-1.5">
@@ -522,7 +522,7 @@ function AddonSection({
           {t("worldCommerceStands.growthUpsellIntro", { fee: feeLabel })}
         </p>
       )}
-      {error && <p className="text-xs font-semibold text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-xs font-semibold text-red-400">{error}</p>}
       {note && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{note}</p>}
 
       <div className="space-y-1.5">

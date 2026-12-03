@@ -263,7 +263,7 @@ export default function OpenVerseDesk() {
           {t("wave9.openVerseDesk.notSwitchedOn")}
         </p>
       )}
-      {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
       {notice && <p className="mt-4 text-sm text-emerald-300">{notice}</p>}
 
       {/* Post my song with an open verse slot */}

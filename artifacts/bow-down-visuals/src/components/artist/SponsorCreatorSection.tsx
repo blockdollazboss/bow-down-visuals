@@ -320,7 +320,7 @@ export default function SponsorCreatorSection({
                 {money(serverSplit.feeCents)} ({serverSplit.feePct}%)
               </p>
             )}
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
             <Elements stripe={getStripePromise()} options={{ clientSecret }}>
               <CardStep
                 dealId={dealId}
@@ -339,7 +339,7 @@ export default function SponsorCreatorSection({
                   value={brandName}
                   onChange={(e) => setBrandName(e.target.value)}
                   maxLength={120}
-                  placeholder={t("sponsorCreatorSection.eGVoltEnergy")}
+                  placeholder={t("sponsorCreatorSection.eGVoltEnergy")} aria-label={t("sponsorCreatorSection.eGVoltEnergy")}
                   className="mt-1 w-full rounded-xl border px-3 py-2 text-sm normal-case tracking-normal outline-none"
                   style={inputStyle}
                   data-testid="sponsor-brand-name"
@@ -360,7 +360,7 @@ export default function SponsorCreatorSection({
                 value={deliverables}
                 onChange={(e) => setDeliverables(e.target.value)}
                 maxLength={500}
-                placeholder={t("sponsorCreatorSection.logoOnStreamOneShoutout")}
+                placeholder={t("sponsorCreatorSection.logoOnStreamOneShoutout")} aria-label={t("sponsorCreatorSection.logoOnStreamOneShoutout")}
                 className="mt-1 w-full rounded-xl border px-3 py-2 text-sm normal-case tracking-normal outline-none"
                 style={inputStyle}
                 data-testid="sponsor-deliverables"
@@ -370,7 +370,7 @@ export default function SponsorCreatorSection({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 maxLength={2000}
-                placeholder={t("sponsorCreatorSection.whyYouReBackingThem")}
+                placeholder={t("sponsorCreatorSection.whyYouReBackingThem")} aria-label={t("sponsorCreatorSection.whyYouReBackingThem")}
                 className="mt-1 w-full rounded-xl border px-3 py-2 text-sm normal-case tracking-normal outline-none"
                 style={inputStyle}
               />
@@ -381,7 +381,7 @@ export default function SponsorCreatorSection({
                 {money(preview.feeCents)} ({quote.feePct}%)
               </p>
             )}
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
             <button
               type="button"
               onClick={() => void startSponsorship()}

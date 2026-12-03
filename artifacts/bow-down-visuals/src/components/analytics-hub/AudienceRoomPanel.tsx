@@ -70,7 +70,7 @@ export function AudienceRoomPanel() {
   if (error) {
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-red-400/30 bg-red-400/5 p-6 text-center">
-        <p className="text-sm text-red-200">{error}</p>
+        <p role="alert" className="text-sm text-red-200">{error}</p>
         <button
           onClick={load}
           className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-bold text-white/80 transition hover:border-primary/50 hover:text-white"

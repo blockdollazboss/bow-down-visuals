@@ -345,7 +345,7 @@ export default function SponsorReadPanel() {
           {loading ? t("outreach.sponsorReadWriting") : t("outreach.sponsorReadGenerate", { cost: READ_COST })}
         </button>
         {!user && <p className="mt-3 text-xs text-white/50">{t("outreach.signInPrompt")}</p>}
-        {error && <p className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
         {notice && <p className="mx-auto mt-4 max-w-md text-sm text-emerald-400">{notice}</p>}
         {outOfCredits && (
           <div className="mx-auto mt-4 max-w-md">

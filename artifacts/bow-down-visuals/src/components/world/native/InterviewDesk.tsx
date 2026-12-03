@@ -248,7 +248,7 @@ export function InterviewDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
             value={form.artistName}
             maxLength={100}
             onChange={(e) => set({ artistName: e.target.value })}
-            placeholder={t("worldSponsorPress.ivNamePlaceholder")}
+            placeholder={t("worldSponsorPress.ivNamePlaceholder")} aria-label={t("worldSponsorPress.ivNamePlaceholder")}
           />
         </label>
         <label className={`block text-xs ${muted}`}>
@@ -259,7 +259,7 @@ export function InterviewDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
             value={form.genre}
             maxLength={100}
             onChange={(e) => set({ genre: e.target.value })}
-            placeholder={t("worldSponsorPress.ivGenrePlaceholder")}
+            placeholder={t("worldSponsorPress.ivGenrePlaceholder")} aria-label={t("worldSponsorPress.ivGenrePlaceholder")}
           />
         </label>
         <label className={`block text-xs ${muted}`}>
@@ -270,7 +270,7 @@ export function InterviewDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
             value={form.latestProject}
             maxLength={300}
             onChange={(e) => set({ latestProject: e.target.value })}
-            placeholder={t("worldSponsorPress.ivProjectPlaceholder")}
+            placeholder={t("worldSponsorPress.ivProjectPlaceholder")} aria-label={t("worldSponsorPress.ivProjectPlaceholder")}
           />
         </label>
         <label className={`block text-xs ${muted}`}>
@@ -281,7 +281,7 @@ export function InterviewDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
             value={form.audienceSize}
             maxLength={50}
             onChange={(e) => set({ audienceSize: e.target.value })}
-            placeholder={t("worldSponsorPress.ivAudiencePlaceholder")}
+            placeholder={t("worldSponsorPress.ivAudiencePlaceholder")} aria-label={t("worldSponsorPress.ivAudiencePlaceholder")}
           />
         </label>
       </div>
@@ -294,7 +294,7 @@ export function InterviewDesk({ isLight, isGuest }: { isLight: boolean; isGuest:
           maxLength={500}
           value={form.currentStory}
           onChange={(e) => set({ currentStory: e.target.value })}
-          placeholder={t("worldSponsorPress.ivStoryPlaceholder")}
+          placeholder={t("worldSponsorPress.ivStoryPlaceholder")} aria-label={t("worldSponsorPress.ivStoryPlaceholder")}
         />
       </label>
 

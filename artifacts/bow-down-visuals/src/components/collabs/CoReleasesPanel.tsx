@@ -246,7 +246,7 @@ export function CoReleasesPanel({
           <Package className="h-4 w-4 text-primary" aria-hidden="true" /> {t("coReleases.yourTitle")}
         </h4>
         {loading && <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t("coReleases.loading")}</p>}
-        {loadError && <p className="text-sm text-red-300">{loadError}</p>}
+        {loadError && <p role="alert" className="text-sm text-red-300">{loadError}</p>}
         {!loading && !loadError && items.length === 0 && <p className="text-sm text-white/50">{t("coReleases.empty")}</p>}        <div className="space-y-3">
           {items.map((item) => {
             const actions = coReleaseViewerActions(item);

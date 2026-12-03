@@ -3361,7 +3361,7 @@ export default function VideoEditor() {
           <WittyLoader onComplete={() => setBarcodeDone(true)} />
         ) : loadError ? (
           <div className="py-20 text-center space-y-3">
-            <p className="text-red-400 font-semibold">{loadError}</p>
+            <p role="alert" className="text-red-400 font-semibold">{loadError}</p>
             <Link href="/my-projects"><Button variant="outline" className="vv-border vv-wash-5 vv-ink vv-hover-wash-10">{t("videoEditor.backToProjects")}</Button></Link>
           </div>
         ) : (

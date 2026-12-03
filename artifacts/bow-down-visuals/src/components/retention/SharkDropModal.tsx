@@ -151,7 +151,7 @@ export default function SharkDropModal({
                 ? t("retentionDelight.sharkDrop_claiming")
                 : t("retentionDelight.sharkDrop_claim", { amount: formatVB(drop.amount) })}
             </button>
-            {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+            {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
             <button
               type="button"
               onClick={onDismiss}

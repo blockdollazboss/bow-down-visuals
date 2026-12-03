@@ -54,7 +54,7 @@ export default function CloseFriendsPanel() {
       <p className="mt-1 text-xs text-neutral-400">
         {t("closeFriendsPanel.only_your_circle_sees_posts_and_stories_set")}
       </p>
-      {error && <p className="mt-2 text-xs text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-300">{error}</p>}
       {friends.length === 0 && !error && <p className="mt-3 text-sm text-neutral-400">{t("closeFriendsPanel.your_circle_is_empty_for_now")}</p>}
       <ul className="mt-3 space-y-2">
         {friends.map((f) => (

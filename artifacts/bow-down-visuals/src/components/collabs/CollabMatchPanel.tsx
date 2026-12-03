@@ -95,7 +95,7 @@ export function CollabMatchPanel({ authed }: { authed: AuthedFn }) {
 
       {loadError && (
         <div className="rounded-2xl border border-red-400/30 bg-red-400/5 p-6 text-center">
-          <p className="text-sm text-red-200">{loadError}</p>
+          <p role="alert" className="text-sm text-red-200">{loadError}</p>
           <button onClick={load} className={`${ghostBtn} mt-4`}>{t("wave9.collabMatchPanel.tryAgain")}</button>
         </div>
       )}
@@ -116,7 +116,7 @@ export function CollabMatchPanel({ authed }: { authed: AuthedFn }) {
         </div>
       )}
 
-      {actionError && <p className="mb-4 text-center text-sm text-red-300">{actionError}</p>}
+      {actionError && <p role="alert" className="mb-4 text-center text-sm text-red-300">{actionError}</p>}
 
       <div className="space-y-4">
         {data?.suggestions.map((s) => {

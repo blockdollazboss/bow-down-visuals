@@ -83,7 +83,7 @@ export function UnlockGatesPanel() {
         {translate("wave9.unlockGatesPanel.introBlurb")}
       </p>
       {err && (
-        <p className="mt-2 text-sm text-red-300">
+        <p role="alert" className="mt-2 text-sm text-red-300">
           {err}
           {loadFailed && (
             <button

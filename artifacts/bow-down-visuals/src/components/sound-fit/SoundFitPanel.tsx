@@ -263,7 +263,7 @@ export default function SoundFitPanel() {
             </button>
           </div>
 
-          {error && <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
+          {error && <p role="alert" className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
 
           {(fit || stack) && (
             <p className="mt-4 text-xs text-white/50">

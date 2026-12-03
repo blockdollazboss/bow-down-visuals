@@ -271,7 +271,7 @@ export function SchedulePremiereForm({ onScheduled }: { onScheduled?: (p: Premie
     >
       <h2 className="flex items-center gap-2 text-lg font-black"><Clapperboard className="h-5 w-5 text-[#e8c86a]" /> {t("worldLivePromo.premiereTitle")}</h2>
       <p className="mt-1 text-sm text-white/50">{t("premiere.a_finished_video_shown_first_at_a_set_time")}</p>
-      {loadError && <p className="mt-3 text-sm text-red-300">{loadError}</p>}
+      {loadError && <p role="alert" className="mt-3 text-sm text-red-300">{loadError}</p>}
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <select aria-label={t("premiere.finished_video")} value={clipId} onChange={(e) => setClipId(e.target.value)} className="rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none">
           <option value="">{t("worldLivePromo.premiereClipPlaceholder")}</option>

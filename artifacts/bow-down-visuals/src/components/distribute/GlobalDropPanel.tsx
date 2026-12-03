@@ -230,7 +230,7 @@ export function GlobalDropPanel({ releaseId, authFetch }: { releaseId: string; a
       )}
 
       {notice && <p className="mt-3 text-xs text-emerald-300">{notice}</p>}
-      {error && <p className="mt-3 text-xs text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-xs text-red-300">{error}</p>}
     </div>
   );
 }

@@ -301,7 +301,7 @@ export function CommunityGrantsAdmin({ authHeaders }: { authHeaders: () => Promi
       </div>
       <p className="text-sm text-white/60 mb-4">{t("admin.grants.description")}</p>
 
-      {actionError && <p className="mb-3 text-sm font-bold text-red-400">{actionError}</p>}
+      {actionError && <p role="alert" className="mb-3 text-sm font-bold text-red-400">{actionError}</p>}
 
       {/* ── Open a round ─────────────────────────────────────────── */}
       <div className="rounded-xl border border-white/[0.08] bg-black/30 p-4">

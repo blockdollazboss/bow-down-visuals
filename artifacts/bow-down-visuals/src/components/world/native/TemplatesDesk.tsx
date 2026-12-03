@@ -112,7 +112,7 @@ export function TemplatesDesk({
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("worldDeskRemainder.tplSearchPlaceholder")}
+          placeholder={t("worldDeskRemainder.tplSearchPlaceholder")} aria-label={t("worldDeskRemainder.tplSearchPlaceholder")}
           className={`w-full bg-transparent text-sm outline-none ${text} placeholder:opacity-50`}
           data-testid="world-templates-desk-search"
         />

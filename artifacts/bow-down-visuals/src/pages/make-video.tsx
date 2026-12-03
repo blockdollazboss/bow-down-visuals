@@ -937,7 +937,7 @@ export function MakeVideoModule() {
     <>
         {/* ── Draft Recovery Modal ── */}
         {draftState !== "idle" && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={handleDismissDraftPrompt} />
             <div className="relative z-10 w-full max-w-sm rounded-2xl border border-white/10 bg-zinc-900 shadow-2xl overflow-hidden">
               {draftState === "found" && (
@@ -1066,7 +1066,7 @@ export function MakeVideoModule() {
         {outOfCredits && <div className="mb-6"><OutOfCredits /></div>}
         {error && (
           <div className="mb-6 p-4 rounded-xl border border-red-500/20 bg-red-500/5">
-            <p className="text-red-400 text-sm font-medium">{error}</p>
+            <p role="alert" className="text-red-400 text-sm font-medium">{error}</p>
           </div>
         )}
 
@@ -1575,7 +1575,7 @@ export function MakeVideoModule() {
                         {saving ? <><Loader2 className="h-4 w-4 animate-spin" /> {t("makeVideo.saving")}</> : <><Save className="h-4 w-4" /> {t("makeVideo.saveProject")}</>}
                       </Button>
                       {saveError && (
-                        <p className="text-[11px] text-red-400 text-right max-w-[200px]">{t("makeVideo.saveFailedPrefix")}{saveError}</p>
+                        <p role="alert" className="text-[11px] text-red-400 text-right max-w-[200px]">{t("makeVideo.saveFailedPrefix")}{saveError}</p>
                       )}
                     </div>
                   )}

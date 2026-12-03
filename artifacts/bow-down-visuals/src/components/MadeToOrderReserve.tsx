@@ -101,7 +101,7 @@ export default function MadeToOrderReserve({
         {field("zip", "shop.addressZip")}
         {field("country", "shop.addressCountry")}
       </div>
-      {error && <p className="mt-2 text-xs text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-300">{error}</p>}
       <button
         type="button"
         disabled={busy || !complete}

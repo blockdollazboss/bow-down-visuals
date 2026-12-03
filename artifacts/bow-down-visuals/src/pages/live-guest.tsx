@@ -315,12 +315,12 @@ export default function LiveGuest() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={40}
-                placeholder={t("liveGuests.namePlaceholder")}
+                placeholder={t("liveGuests.namePlaceholder")} aria-label={t("liveGuests.namePlaceholder")}
                 className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-2.5 text-sm placeholder:text-white/50 focus:border-amber-400/60 focus:outline-none"
                 data-testid="input-guest-name"
               />
             </label>
-            {error && <p className="mt-3 text-sm font-semibold text-red-300">{error}</p>}
+            {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-300">{error}</p>}
             <Button
               onClick={() => void handleJoin()}
               disabled={phase === "joining" || !name.trim()}

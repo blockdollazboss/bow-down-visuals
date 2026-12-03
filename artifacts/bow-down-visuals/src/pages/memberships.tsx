@@ -822,7 +822,7 @@ export default function Memberships() {
         ) : (
           <div className="space-y-10">
             {error && (
-              <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300 flex items-center justify-between">
+              <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300 flex items-center justify-between">
                 {error}
                 <button onClick={() => setError(null)} aria-label={t("memberships.dismiss")}><X className="h-4 w-4" /></button>
               </div>

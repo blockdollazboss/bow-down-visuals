@@ -425,7 +425,7 @@ export default function NfcCards() {
                     <CreditCard className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
                     {t("nfcCards.reserveFreeNote")}
                   </p>
-                  {formError && <p className="text-red-400 text-sm">{formError}</p>}
+                  {formError && <p role="alert" className="text-red-400 text-sm">{formError}</p>}
                 </div>
               )}
 
@@ -595,7 +595,7 @@ export default function NfcCards() {
 
       {/* ── Edit drawer ── */}
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 p-4" onClick={() => setEditing(null)}>
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 p-4" onClick={() => setEditing(null)}>
           <div className={`${isLight ? "w-full max-w-lg rounded-3xl border p-6 space-y-4 border-[#C9A84C]/30 bg-[#FCF7EA]" : "w-full max-w-lg rounded-3xl border border-zinc-800 bg-zinc-950 p-6 space-y-4"}`} onClick={(e) => e.stopPropagation()}>
             <h3 className="text-xl font-bold">{t("nfcCards.editDigitalCard")}</h3>
             <input aria-label={t("nfcCards.displayName")} className="w-full rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-3" value={editing.display_name}

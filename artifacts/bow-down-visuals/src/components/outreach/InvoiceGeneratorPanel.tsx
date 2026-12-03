@@ -541,7 +541,7 @@ export default function InvoiceGeneratorPanel({ prefillBrand, prefillCreator }: 
           {t("outreach.invoice.autoNumber")}
         </p>
         {!user && <p className="mt-3 text-xs text-white/50">{t("outreach.invoice.signInPrompt")}</p>}
-        {error && <p className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
         {notice && (
           <p className="mx-auto mt-4 flex max-w-md items-center justify-center gap-1.5 text-sm text-emerald-400">
             <Check className="h-4 w-4" /> {notice}

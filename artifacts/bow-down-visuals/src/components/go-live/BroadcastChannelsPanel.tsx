@@ -154,7 +154,7 @@ export default function BroadcastChannelsPanel() {
             <input aria-label={t("broadcast.channelAboutLabel")} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("broadcast.channelAboutLabel")} className="rounded-lg border border-white/15 bg-black px-3 py-2 text-sm focus:border-[#e8c86a] focus:outline-none" />
           </div>
           <button type="submit" disabled={!name.trim()} className="mt-3 rounded-full bg-[#e8c86a] px-5 py-2 text-sm font-bold text-black transition enabled:hover:scale-[1.02] disabled:opacity-50">{t("broadcast.openChannelButton")}</button>
-          {note && <p className="mt-2 text-sm text-red-300">{note}</p>}
+          {note && <p role="alert" className="mt-2 text-sm text-red-300">{note}</p>}
         </form>
       )}
 

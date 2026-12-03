@@ -185,7 +185,7 @@ export function GameLinksSettings() {
           </ul>
         )}
         {actionError ? (
-          <p data-testid="game-links-action-error" className="mt-3 text-sm font-semibold text-red-400">
+          <p role="alert" data-testid="game-links-action-error" className="mt-3 text-sm font-semibold text-red-400">
             {actionError}
           </p>
         ) : null}

@@ -295,7 +295,7 @@ export function FacebookPostModal({ open, onClose, videoUrl, accounts }: Props) 
             </div>
 
             {error && (
-              <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2.5">
+              <p role="alert" className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2.5">
                 {error}
               </p>
             )}

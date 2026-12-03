@@ -158,7 +158,7 @@ export default function IngestKeyPanel() {
           </>
         )}
 
-        {loadError && <p className="mt-3 text-sm text-red-300">{loadError}</p>}
+        {loadError && <p role="alert" className="mt-3 text-sm text-red-300">{loadError}</p>}
         {note && <p className="mt-3 text-sm text-[#e8c86a]">{note}</p>}
 
         {ingest && !ingest.enabled && (

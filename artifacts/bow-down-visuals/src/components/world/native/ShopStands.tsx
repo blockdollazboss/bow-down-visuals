@@ -947,7 +947,7 @@ function WorldMadeToOrderReserve({ productId, isLight, isGuest }: { productId: s
         {field("zip", "shop.addressZip")}
         {field("country", "shop.addressCountry")}
       </div>
-      {error && <p className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
       <button
         type="button"
         disabled={busy || !reserveAddressComplete(addr)}
@@ -1032,7 +1032,7 @@ function StandCreateShop({
         <p className={`text-xs ${muted(isLight)}`}>
           {t("worldCommerceStands.shopCreateIntro")}
         </p>
-        {error && <p className="text-xs font-semibold text-red-400">{error}</p>}
+        {error && <p role="alert" className="text-xs font-semibold text-red-400">{error}</p>}
         {note && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{note}</p>}
         {!open ? (
           <button type="button" data-testid="world-shop-create-open" onClick={() => { setOpen(true); setError(null); }} className={goldBtn()}>
@@ -1284,7 +1284,7 @@ function ShopDomainSection({
         )}
       </div>
 
-      {error && <p className="text-xs font-semibold text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-xs font-semibold text-red-400">{error}</p>}
 
       {status === "none" && (
         <>
@@ -4335,7 +4335,7 @@ function BrandingShopStand({ isLight, isGuest }: { isLight: boolean; isGuest: bo
           {t("worldCommerceStands.brandGuestNote")}
         </p>
       )}
-      {error && <p className="px-1 text-xs font-semibold text-red-400">{error}</p>}
+      {error && <p role="alert" className="px-1 text-xs font-semibold text-red-400">{error}</p>}
       {note && <p className={`px-1 text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{note}</p>}
       {outOfCredits && (
         <p className="px-1 text-xs font-semibold text-red-400">

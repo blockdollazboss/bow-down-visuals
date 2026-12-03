@@ -340,7 +340,7 @@ function EmailSection({ isLight }: { isLight: boolean }) {
         </form>
       )}
       {error && (
-        <p data-testid="world-settings-email-error" className="mt-2 text-sm font-semibold text-red-400">
+        <p role="alert" data-testid="world-settings-email-error" className="mt-2 text-sm font-semibold text-red-400">
           {error}
         </p>
       )}
@@ -654,7 +654,7 @@ function SoundSection({ isLight }: { isLight: boolean }) {
           </div>
           <p className={`mt-1 text-xs ${muted}`}>{t("settings.sounds.deviceNote")}</p>
           {note && (
-            <p className={`mt-1 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-sounds-note">
+            <p role="alert" className={`mt-1 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-sounds-note">
               {note}
             </p>
           )}
@@ -756,7 +756,7 @@ function EnabledToggleSection({
             />
           </SwitchRow>
           {note && (
-            <p className={`mt-1 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid={`${testid}-note`}>
+            <p role="alert" className={`mt-1 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid={`${testid}-note`}>
               {note}
             </p>
           )}
@@ -956,7 +956,7 @@ function SecondLifeSection({ isLight }: { isLight: boolean }) {
             <p className={`mt-2 text-xs leading-relaxed ${muted}`}>{t("settings.secondLife.neverAutoPost")}</p>
           </div>
           {note && (
-            <p className={`mt-1 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-second-life-note">
+            <p role="alert" className={`mt-1 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-second-life-note">
               {note}
             </p>
           )}
@@ -1147,7 +1147,7 @@ function GroupDigestSection({ isLight }: { isLight: boolean }) {
           </div>
           <p className={`mt-1 text-xs leading-relaxed ${muted}`}>{t("settings.groupDigest.note")}</p>
           {note && (
-            <p className={`mt-1 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-group-digest-note">
+            <p role="alert" className={`mt-1 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-group-digest-note">
               {note}
             </p>
           )}
@@ -1244,7 +1244,7 @@ function ContentWarningSection({ isLight }: { isLight: boolean }) {
             </SwitchRow>
           ))}
           {note && (
-            <p className={`mt-1 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-content-warnings-note">
+            <p role="alert" className={`mt-1 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-content-warnings-note">
               {note}
             </p>
           )}
@@ -1571,7 +1571,7 @@ function DiscordRoleSyncSection({ isLight }: { isLight: boolean }) {
         </div>
       )}
       {note && (
-        <p className={`mt-2 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-discord-roles-note">
+        <p role="alert" className={`mt-2 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-discord-roles-note">
           {note}
         </p>
       )}
@@ -1750,7 +1750,7 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
                 <input
                   value={channelName}
                   onChange={(e) => setChannelName(e.target.value)}
-                  placeholder={t("discordLive.channelPlaceholder")}
+                  placeholder={t("discordLive.channelPlaceholder")} aria-label={t("discordLive.channelPlaceholder")}
                   className={`${inputCls(isLight)} mt-1.5`}
                   data-testid="world-settings-discord-channel"
                 />
@@ -1795,7 +1795,7 @@ function DiscordSection({ isLight }: { isLight: boolean }) {
         </>
       )}
       {note && (
-        <p className={`mt-2 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-discord-note">
+        <p role="alert" className={`mt-2 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-discord-note">
           {note}
         </p>
       )}
@@ -2047,7 +2047,7 @@ function DeveloperSection({ isLight }: { isLight: boolean }) {
         </div>
       )}
       {note && (
-        <p className={`mt-2 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-developer-note">
+        <p role="alert" className={`mt-2 ${noteFailed ? "text-xs font-semibold text-red-400" : noteCls(isLight)}`} data-testid="world-settings-developer-note">
           {note}
         </p>
       )}
@@ -2363,7 +2363,7 @@ function DeveloperWebhooks({
         </div>
       )}
       {note && (
-        <p className="mt-2 text-xs font-semibold text-red-400" data-testid="world-settings-webhooks-note">
+        <p role="alert" className="mt-2 text-xs font-semibold text-red-400" data-testid="world-settings-webhooks-note">
           {note}
         </p>
       )}
@@ -2510,7 +2510,7 @@ function VaultSection({ isLight }: { isLight: boolean }) {
       {phase === "failed" && view?.error ? (
         <p className="mt-3 text-sm text-red-400">{view.error}</p>
       ) : null}
-      {error ? <p className="mt-3 text-sm text-red-400" data-testid="world-settings-vault-error">{error}</p> : null}
+      {error ? <p role="alert" className="mt-3 text-sm text-red-400" data-testid="world-settings-vault-error">{error}</p> : null}
     </SectionShell>
   );
 }

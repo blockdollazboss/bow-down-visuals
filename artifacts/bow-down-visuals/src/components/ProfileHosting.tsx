@@ -342,7 +342,7 @@ export default function ProfileHosting({ isLight }: { isLight: boolean }) {
       )}
 
       {error && (
-        <div className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>
+        <div role="alert" className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>
       )}
 
       {clientSecret && (

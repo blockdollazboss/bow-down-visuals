@@ -767,7 +767,7 @@ export function LockedVoiceSection({ vault, onChanged }: {
         </div>
       )}
 
-      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-400">{error}</p>}
       {!vault.voice_id && (
         <p className="mt-2 text-[11px] text-white/50">
           {t("artistVault.voiceTip")}
@@ -1002,7 +1002,7 @@ export function ReferenceVideoSection({ vault, onChanged }: {
         </div>
       )}
 
-      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-400">{error}</p>}
     </div>
   );
 }
@@ -1131,7 +1131,7 @@ function VaultModelSection({ vault, onChanged }: {
           if (f) void handleFile(f);
         }}
       />
-      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-400">{error}</p>}
     </div>
   );
 }
@@ -1437,7 +1437,7 @@ function WardrobeSection({ vaultId, hasReferencePhoto, refreshKey, onGenerateOut
         </div>
       )}
 
-      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-400">{error}</p>}
       {!hasReferencePhoto && (
         <p className="mt-2 text-[11px] text-white/50">{t("artistVault.savePhotoForOutfit")}</p>
       )}
@@ -1832,7 +1832,7 @@ function IdentitySetSection({ vaultId, mainPhotoUrl }: {
         </div>
       )}
 
-      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-400">{error}</p>}
     </div>
   );
 }

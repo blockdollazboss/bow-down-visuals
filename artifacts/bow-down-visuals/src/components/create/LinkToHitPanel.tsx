@@ -245,7 +245,7 @@ export default function LinkToHitPanel() {
           </div>
         </div>
 
-        {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
         {outOfCredits && <div className="mt-4"><OutOfCredits /></div>}
 
         <button type="button" onClick={generate}

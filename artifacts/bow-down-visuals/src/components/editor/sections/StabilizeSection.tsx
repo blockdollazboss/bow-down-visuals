@@ -218,7 +218,7 @@ export function StabilizeSection({
         {error && (
           <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2.5">
             <XCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-            <p className="text-xs text-red-200">{error}</p>
+            <p role="alert" className="text-xs text-red-200">{error}</p>
           </div>
         )}
 

@@ -445,7 +445,7 @@ export default function InspoTab({
 
       {error && (
         <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/5">
-          <p className="text-red-400 text-sm font-medium">{error}</p>
+          <p role="alert" className="text-red-400 text-sm font-medium">{error}</p>
         </div>
       )}
     </div>

@@ -607,7 +607,7 @@ function ConnectedAiCard({
             className={deskInputCls(isLight)}
             value={niche}
             onChange={(e) => setNiche(e.target.value)}
-            placeholder={t("worldDeskRemainder.anlNichePlaceholder")}
+            placeholder={t("worldDeskRemainder.anlNichePlaceholder")} aria-label={t("worldDeskRemainder.anlNichePlaceholder")}
             maxLength={80}
           />
         </label>
@@ -994,7 +994,7 @@ function ChannelAuditCard({ isLight }: { isLight: boolean }) {
               className={deskInputCls(isLight)}
               value={form.niche}
               onChange={(e) => set("niche", e.target.value)}
-              placeholder={t("worldDeskRemainder.anlAuditNichePlaceholder")}
+              placeholder={t("worldDeskRemainder.anlAuditNichePlaceholder")} aria-label={t("worldDeskRemainder.anlAuditNichePlaceholder")}
               maxLength={120}
             />
           </label>
@@ -1005,7 +1005,7 @@ function ChannelAuditCard({ isLight }: { isLight: boolean }) {
                 className={deskInputCls(isLight)}
                 value={form.handle}
                 onChange={(e) => set("handle", e.target.value)}
-                placeholder={t("worldDeskRemainder.anlHandlePlaceholder")}
+                placeholder={t("worldDeskRemainder.anlHandlePlaceholder")} aria-label={t("worldDeskRemainder.anlHandlePlaceholder")}
                 maxLength={80}
               />
             </label>
@@ -1031,7 +1031,7 @@ function ChannelAuditCard({ isLight }: { isLight: boolean }) {
               rows={2}
               value={form.bio}
               onChange={(e) => set("bio", e.target.value)}
-              placeholder={t("worldDeskRemainder.anlBioPlaceholder")}
+              placeholder={t("worldDeskRemainder.anlBioPlaceholder")} aria-label={t("worldDeskRemainder.anlBioPlaceholder")}
               maxLength={500}
             />
           </label>
@@ -1041,7 +1041,7 @@ function ChannelAuditCard({ isLight }: { isLight: boolean }) {
               className={deskInputCls(isLight)}
               value={form.postsPerWeek}
               onChange={(e) => set("postsPerWeek", e.target.value)}
-              placeholder={t("worldDeskRemainder.anlPostFreqPlaceholder")}
+              placeholder={t("worldDeskRemainder.anlPostFreqPlaceholder")} aria-label={t("worldDeskRemainder.anlPostFreqPlaceholder")}
               maxLength={40}
             />
           </label>
@@ -1054,7 +1054,7 @@ function ChannelAuditCard({ isLight }: { isLight: boolean }) {
               rows={4}
               value={form.recentPostsText}
               onChange={(e) => set("recentPostsText", e.target.value)}
-              placeholder={t("worldDeskRemainder.anlRecentPostsPlaceholder")}
+              placeholder={t("worldDeskRemainder.anlRecentPostsPlaceholder")} aria-label={t("worldDeskRemainder.anlRecentPostsPlaceholder")}
             />
           </label>
         </div>
@@ -1258,7 +1258,7 @@ function ViralityCard({ isLight }: { isLight: boolean }) {
               rows={3}
               value={form.caption}
               onChange={(e) => set("caption", e.target.value)}
-              placeholder={t("worldDeskRemainder.anlCaptionPlaceholder")}
+              placeholder={t("worldDeskRemainder.anlCaptionPlaceholder")} aria-label={t("worldDeskRemainder.anlCaptionPlaceholder")}
               maxLength={2000}
             />
           </label>
@@ -1268,7 +1268,7 @@ function ViralityCard({ isLight }: { isLight: boolean }) {
               className={deskInputCls(isLight)}
               value={form.hookLine}
               onChange={(e) => set("hookLine", e.target.value)}
-              placeholder={t("worldDeskRemainder.anlHookLinePlaceholder")}
+              placeholder={t("worldDeskRemainder.anlHookLinePlaceholder")} aria-label={t("worldDeskRemainder.anlHookLinePlaceholder")}
               maxLength={300}
             />
           </label>
@@ -1278,7 +1278,7 @@ function ViralityCard({ isLight }: { isLight: boolean }) {
               className={deskInputCls(isLight)}
               value={form.hashtags}
               onChange={(e) => set("hashtags", e.target.value)}
-              placeholder={t("worldDeskRemainder.anlHashtagsPlaceholder")}
+              placeholder={t("worldDeskRemainder.anlHashtagsPlaceholder")} aria-label={t("worldDeskRemainder.anlHashtagsPlaceholder")}
               maxLength={500}
             />
           </label>
@@ -1411,7 +1411,7 @@ function CompetitorCard({ isLight }: { isLight: boolean }) {
                 className={deskInputCls(isLight)}
                 value={form.name}
                 onChange={(e) => set("name", e.target.value)}
-                placeholder={t("worldDeskRemainder.anlCompetitorNamePlaceholder")}
+                placeholder={t("worldDeskRemainder.anlCompetitorNamePlaceholder")} aria-label={t("worldDeskRemainder.anlCompetitorNamePlaceholder")}
                 maxLength={120}
               />
             </label>
@@ -1421,7 +1421,7 @@ function CompetitorCard({ isLight }: { isLight: boolean }) {
                 className={deskInputCls(isLight)}
                 value={form.url}
                 onChange={(e) => set("url", e.target.value)}
-                placeholder={t("worldDeskRemainder.anlChannelUrlPlaceholder")}
+                placeholder={t("worldDeskRemainder.anlChannelUrlPlaceholder")} aria-label={t("worldDeskRemainder.anlChannelUrlPlaceholder")}
                 maxLength={2048}
               />
             </label>
@@ -1432,7 +1432,7 @@ function CompetitorCard({ isLight }: { isLight: boolean }) {
               className={deskInputCls(isLight)}
               value={form.niche}
               onChange={(e) => set("niche", e.target.value)}
-              placeholder={t("worldDeskRemainder.anlSharedNichePlaceholder")}
+              placeholder={t("worldDeskRemainder.anlSharedNichePlaceholder")} aria-label={t("worldDeskRemainder.anlSharedNichePlaceholder")}
               maxLength={120}
             />
           </label>

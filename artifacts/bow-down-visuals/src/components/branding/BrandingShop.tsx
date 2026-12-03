@@ -708,7 +708,7 @@ export default function BrandingShop() {
         </div>
 
         {error && (
-          <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div role="alert" className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
             {error}
           </div>
         )}
@@ -1284,7 +1284,7 @@ export default function BrandingShop() {
 
       {/* ── CART DRAWER ─────────────────────────────────────────── */}
       {cartOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex justify-end">
           <div className="absolute inset-0 bg-black/70" onClick={() => setCartOpen(false)} />
           <div className="relative flex h-full w-full max-w-md flex-col bg-neutral-950 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 p-5">
@@ -1708,7 +1708,7 @@ function MerchTab() {
       {error && (
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/5 px-4 py-3">
           <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-          <p className="text-sm text-red-200/80">{error}</p>
+          <p role="alert" className="text-sm text-red-200/80">{error}</p>
         </div>
       )}
 

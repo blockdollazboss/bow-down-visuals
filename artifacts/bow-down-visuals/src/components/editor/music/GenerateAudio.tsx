@@ -1713,7 +1713,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         {error && (
           <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-red-500/[0.08] border border-red-500/25">
             <AlertCircle className="h-3.5 w-3.5 text-red-400 shrink-0 mt-0.5" />
-            <p className="text-[11px] text-red-200/90 leading-relaxed">{error}</p>
+            <p role="alert" className="text-[11px] text-red-200/90 leading-relaxed">{error}</p>
           </div>
         )}
 
@@ -2090,7 +2090,7 @@ export function GenerateAudio({ settings, onChange, artistName, songTitle, artis
         {uploadError && (
           <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-red-500/[0.08] border border-red-500/25">
             <AlertCircle className="h-3.5 w-3.5 text-red-400 shrink-0 mt-0.5" />
-            <p className="text-[11px] text-red-200/90 leading-relaxed">{uploadError}</p>
+            <p role="alert" className="text-[11px] text-red-200/90 leading-relaxed">{uploadError}</p>
           </div>
         )}
 

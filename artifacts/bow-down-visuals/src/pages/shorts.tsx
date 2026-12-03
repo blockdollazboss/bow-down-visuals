@@ -1004,7 +1004,7 @@ function KingDuetPanel({ isHouse, authHeaders }: {
         <Crown className="h-4 w-4" /> {t("shorts.duetTheKing")}
       </button>
       {open && (
-        <div className="fixed inset-0 z-40 flex justify-end bg-black/70" onClick={() => setOpen(false)}>
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-40 flex justify-end bg-black/70" onClick={() => setOpen(false)}>
           <div className="flex h-full w-96 max-w-[88vw] flex-col border-l border-primary/30 bg-zinc-950 p-4" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
               <p className="flex items-center gap-2 font-black text-white">
@@ -1194,7 +1194,7 @@ function ShortsMenu() {
         <Trophy className="h-4 w-4" /> {t("shorts.trending")}
       </button>
       {open && (
-        <div className="fixed inset-0 z-40 flex justify-end bg-black/70" onClick={() => setOpen(false)}>
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-40 flex justify-end bg-black/70" onClick={() => setOpen(false)}>
           <div className="flex h-full w-80 max-w-[85vw] flex-col border-l border-primary/30 bg-zinc-950 p-4" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <div className="flex gap-2">

@@ -395,7 +395,7 @@ export function SongReworkPanel({ source, compact = false }: SongReworkPanelProp
 
       {error && (
         <div className="mt-4 rounded-xl border border-red-500/25 bg-red-500/[0.06] px-4 py-3">
-          <p className="text-sm text-red-300">{error}</p>
+          <p role="alert" className="text-sm text-red-300">{error}</p>
         </div>
       )}
 

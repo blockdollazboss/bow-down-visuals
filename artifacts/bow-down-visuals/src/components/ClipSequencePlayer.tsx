@@ -249,6 +249,10 @@ export function ClipSequencePlayer({
         className="relative aspect-video bg-black cursor-pointer group"
         data-dark-lock
         onClick={togglePlay}
+        role="button"
+        tabIndex={0}
+        aria-label={playing ? "Pause" : "Play"}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePlay(); } }}
         onMouseMove={revealControls}
         data-testid="preview-player"
       >

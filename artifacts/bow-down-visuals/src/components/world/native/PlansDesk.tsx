@@ -465,7 +465,7 @@ export function PlansDesk({ isLight }: { isLight: boolean }) {
             )}
             {note && <p className={`text-[11px] ${muted}`}>{note}</p>}
             {openedNote && <p className={`text-xs font-semibold ${isLight ? "text-[#92600a]" : "text-amber-300"}`}>{openedNote}</p>}
-            {error && <p className="text-xs font-semibold text-red-400">{error}</p>}
+            {error && <p role="alert" className="text-xs font-semibold text-red-400">{error}</p>}
           </>
         )}
       </div>

@@ -141,7 +141,7 @@ export default function GiftThisProductPanel({ productId, productKind, priceCent
                 />
               </div>
               <p className={`text-xs ${subtle}`}> {t("giftThisProductPanel.youPay")} <strong>{totalCredits.toLocaleString()} {t("giftThisProductPanel.visualBucs")}</strong> {t("giftThisProductPanel.thisProductSRealListed")}{(priceCents / 100).toFixed(2)}{quantity > 1 ? ` × ${quantity}` : ""}{t("giftThisProductPanel.noMarkupNoExtraGift")} </p>
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
               <button
                 type="button"
                 onClick={sendGift}

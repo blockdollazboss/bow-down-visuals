@@ -136,7 +136,7 @@ export function ShortsBuy({ videoId, isLight, isGuest }: { videoId: string; isLi
           {t("worldShorts.buyButton", { price: item.price })}
         </button>
       )}
-      {error && <p className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
       {embeddedSecret && (
         <div className="mt-2 space-y-2 border-t border-[#d4af37]/25 pt-3" data-testid="world-shorts-buy-embedded-checkout">
           <EmbeddedSessionCheckout clientSecret={embeddedSecret} />

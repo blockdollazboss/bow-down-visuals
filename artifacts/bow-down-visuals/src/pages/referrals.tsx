@@ -526,7 +526,7 @@ export default function Referrals() {
           </div>
         ) : error ? (
           <div className="text-center">
-            <p className="text-red-400">{error}</p>
+            <p role="alert" className="text-red-400">{error}</p>
             <button
               type="button"
               onClick={() => setRetryNonce((n) => n + 1)}

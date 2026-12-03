@@ -576,7 +576,7 @@ export default function LiveShopping() {
             {error && (
               <div className="mx-auto mt-6 flex max-w-2xl items-start gap-2 rounded-xl border border-red-400/30 bg-red-400/[0.06] px-4 py-3">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" aria-hidden="true" />
-                <p className="text-xs text-red-100/80">{error}</p>
+                <p role="alert" className="text-xs text-red-100/80">{error}</p>
                 <button onClick={() => setError(null)} className="ml-auto text-white/50 hover:text-white" aria-label={t("liveShopping.dismissAria")}>
                   <X className="h-4 w-4" />
                 </button>

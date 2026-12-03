@@ -127,7 +127,7 @@ export function BenchNotices({
         (onRetry ? (
           <NativeErrorState isLight={isLight} message={error} onRetry={onRetry} />
         ) : (
-          <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
+          <p role="alert" className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
         ))}
     </>
   );
@@ -294,7 +294,7 @@ export function Wave9StructureBench({ isLight }: { isLight: boolean }) {
         <textarea
           value={lyrics}
           onChange={(e) => setLyrics(e.target.value)}
-          placeholder={t("wave9.structure.lyricsPlaceholder")}
+          placeholder={t("wave9.structure.lyricsPlaceholder")} aria-label={t("wave9.structure.lyricsPlaceholder")}
           rows={4}
           className={deskInputCls(isLight)}
         />
@@ -417,7 +417,7 @@ export function Wave9LyricsBench({ isLight }: { isLight: boolean }) {
         <textarea
           value={lyrics}
           onChange={(e) => setLyrics(e.target.value)}
-          placeholder={t("wave9.timeline.lyricsPlaceholder")}
+          placeholder={t("wave9.timeline.lyricsPlaceholder")} aria-label={t("wave9.timeline.lyricsPlaceholder")}
           rows={5}
           className={deskInputCls(isLight)}
         />

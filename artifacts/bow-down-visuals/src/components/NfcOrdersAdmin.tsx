@@ -98,7 +98,7 @@ export function NfcOrdersAdmin({ authHeaders }: { authHeaders: () => Promise<Hea
       {loading ? (
         <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-white/50" /></div>
       ) : error ? (
-        <p className="text-sm text-red-400">{error}</p>
+        <p role="alert" className="text-sm text-red-400">{error}</p>
       ) : orders.length === 0 ? (
         <p className="text-sm text-white/50">No NFC card orders yet.</p>
       ) : (

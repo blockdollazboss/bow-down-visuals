@@ -259,7 +259,7 @@ export function PodcastTranscriptEditor() {
         </Button>
       </div>
 
-      {error && <p className="text-[11px] text-red-300/90 leading-relaxed" data-testid="podcast-error">{error}</p>}
+      {error && <p role="alert" className="text-[11px] text-red-300/90 leading-relaxed" data-testid="podcast-error">{error}</p>}
 
       {phase !== "idle" && result && (
         <div className="space-y-3">

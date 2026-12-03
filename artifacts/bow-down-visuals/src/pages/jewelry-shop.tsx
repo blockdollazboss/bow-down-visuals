@@ -343,7 +343,7 @@ export default function JewelryShop() {
                     <CreditCard className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
                     {t("jewelryShop.reserveNote")}
                   </p>
-                  {formError && <p className="text-red-400 text-sm">{formError}</p>}
+                  {formError && <p role="alert" className="text-red-400 text-sm">{formError}</p>}
                 </div>
               )}
 

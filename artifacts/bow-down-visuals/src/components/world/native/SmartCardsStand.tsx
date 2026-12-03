@@ -256,7 +256,7 @@ export function SmartCardsStand({ isLight, isGuest }: { isLight: boolean; isGues
   return (
     <div className="space-y-3" data-testid="world-smart-cards-stand">
       {formError ? (
-        <p className="px-1 text-xs font-semibold text-red-400" data-testid="world-smart-cards-error">{formError}</p>
+        <p role="alert" className="px-1 text-xs font-semibold text-red-400" data-testid="world-smart-cards-error">{formError}</p>
       ) : null}
 
       <NativeCard isLight={isLight} title={t("worldCommerceStands.cardsStep1Title")}>

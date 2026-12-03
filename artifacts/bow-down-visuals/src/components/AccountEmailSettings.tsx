@@ -132,7 +132,7 @@ export function AccountEmailSettings() {
       )}
 
       {error && (
-        <p data-testid="account-email-error" className={`mt-3 text-sm ${isLight ? "text-red-700" : "text-red-400"}`}>
+        <p role="alert" data-testid="account-email-error" className={`mt-3 text-sm ${isLight ? "text-red-700" : "text-red-400"}`}>
           {error}
         </p>
       )}

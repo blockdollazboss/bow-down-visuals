@@ -83,7 +83,7 @@ export default function UnlockGatePage() {
                now a retry that refetches plus a door home. */
             <div data-testid="unlock-load-error">
               <AlertTriangle className="mx-auto h-10 w-10 text-red-300" />
-              <p className="mt-4 text-sm text-red-300">{error}</p>
+              <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <button type="button" onClick={() => setRetryNonce((n) => n + 1)} data-testid="unlock-retry-door" className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-black text-black transition hover:brightness-110">
                   <RotateCcw className="h-4 w-4" /> {t("shop.retryLoad")}

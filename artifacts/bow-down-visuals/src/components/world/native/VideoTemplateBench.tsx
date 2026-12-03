@@ -451,7 +451,7 @@ export function VideoTemplateBench({
               </div>
 
               {notice ? (
-                <p className="text-xs font-medium text-red-500" data-testid="world-video-template-bench-notice">
+                <p role="alert" className="text-xs font-medium text-red-500" data-testid="world-video-template-bench-notice">
                   {notice}
                 </p>
               ) : null}

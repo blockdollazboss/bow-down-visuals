@@ -488,13 +488,13 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
                     <span className={`mb-1 block ${labelCls}`}>{t("promo-clip.advanced.hookOverride")}</span>
                     <span className={`mb-2 block text-xs ${muted}`}>{t("promo-clip.advanced.hookOverrideHint")}</span>
                     <textarea value={hookOverride} onChange={(e) => setHookOverride(e.target.value)}
-                      placeholder={t("promo-clip.advanced.hookPlaceholder")}
+                      placeholder={t("promo-clip.advanced.hookPlaceholder")} aria-label={t("promo-clip.advanced.hookPlaceholder")}
                       className={`${deskInputCls(isLight)} min-h-[70px] resize-none`} />
                   </label>
                   <label className="block">
                     <span className={`mb-1 block ${labelCls}`}>{t("promo-clip.advanced.specialInstructions")}</span>
                     <textarea value={projInstructions} onChange={(e) => setProjInstructions(e.target.value)}
-                      placeholder={t("promo-clip.advanced.instructionsPlaceholder")}
+                      placeholder={t("promo-clip.advanced.instructionsPlaceholder")} aria-label={t("promo-clip.advanced.instructionsPlaceholder")}
                       className={`${deskInputCls(isLight)} min-h-[70px] resize-none`} />
                   </label>
                 </div>
@@ -529,12 +529,12 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
               <label className="block">
                 <span className={`mb-1 block ${labelCls}`}>{t("promo-clip.form.artistName")}</span>
                 <input value={scratch.artistName} onChange={(e) => setScratch((s) => ({ ...s, artistName: e.target.value }))}
-                  placeholder={t("promo-clip.form.artistNamePlaceholder")} className={deskInputCls(isLight)} />
+                  placeholder={t("promo-clip.form.artistNamePlaceholder")} aria-label={t("promo-clip.form.artistNamePlaceholder")} className={deskInputCls(isLight)} />
               </label>
               <label className="block">
                 <span className={`mb-1 block ${labelCls}`}>{t("promo-clip.form.songTitle")}</span>
                 <input value={scratch.songTitle} onChange={(e) => setScratch((s) => ({ ...s, songTitle: e.target.value }))}
-                  placeholder={t("promo-clip.form.songTitlePlaceholder")} className={deskInputCls(isLight)} />
+                  placeholder={t("promo-clip.form.songTitlePlaceholder")} aria-label={t("promo-clip.form.songTitlePlaceholder")} className={deskInputCls(isLight)} />
               </label>
             </div>
           </div>
@@ -591,7 +591,7 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
               <span className={`mb-1 block ${labelCls}`}>{t("promo-clip.form.songHook")}</span>
               <textarea value={scratch.songHook}
                 onChange={(e) => { setScratch((s) => ({ ...s, songHook: e.target.value })); setHookError(false); }}
-                placeholder={t("promo-clip.form.songHookPlaceholder")}
+                placeholder={t("promo-clip.form.songHookPlaceholder")} aria-label={t("promo-clip.form.songHookPlaceholder")}
                 className={`${deskInputCls(isLight)} min-h-[110px] resize-none ${hookError ? "border-red-500/50" : ""}`} />
               {hookError && <p className="mt-1 text-xs text-red-400">{t("promo-clip.form.hookRequired")}</p>}
             </label>
@@ -626,7 +626,7 @@ export function PromoClipBench({ isLight }: { isLight: boolean }) {
       {outOfCredits && <OutOfCredits />}
       {error && (
         <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4">
-          <p className="text-sm font-medium text-red-400">{error}</p>
+          <p role="alert" className="text-sm font-medium text-red-400">{error}</p>
         </div>
       )}
       {result && (

@@ -913,7 +913,7 @@ export function BackgroundReplaceSection({
             {message && (
               <div className="flex items-start gap-2.5 rounded-xl border px-4 py-3 border-red-500/25 bg-red-500/5">
                 <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-                <p className="text-sm text-red-200/80">{message}</p>
+                <p role="alert" className="text-sm text-red-200/80">{message}</p>
               </div>
             )}
 

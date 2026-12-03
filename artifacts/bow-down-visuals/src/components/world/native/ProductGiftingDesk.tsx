@@ -280,7 +280,7 @@ export function ProductGiftSendDesk({ isLight, isGuest }: { isLight: boolean; is
                           price: (selected.priceCents / 100).toFixed(2),
                         })}
                       </p>
-                      {error ? <p className="text-sm font-semibold text-red-400">{error}</p> : null}
+                      {error ? <p role="alert" className="text-sm font-semibold text-red-400">{error}</p> : null}
                       <button
                         type="button"
                         data-testid="world-product-gift-send-button"

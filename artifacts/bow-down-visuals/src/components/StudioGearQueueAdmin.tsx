@@ -444,7 +444,7 @@ export function StudioGearQueueAdmin({ authHeaders }: { authHeaders: () => Promi
           )}
         </>
       )}
-      {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
       <p className="mt-3 text-[11px] text-white/50">{t("admin.gearQueue.footerNote")}</p>
     </div>
   );

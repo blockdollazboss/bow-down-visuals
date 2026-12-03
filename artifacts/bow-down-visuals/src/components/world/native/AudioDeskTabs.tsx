@@ -730,7 +730,7 @@ export function LibraryTab({
       {/* W9-B16 — the A/B compare overlay, as on /songs: the pair
           picked above, original vs cover, played together. */}
       {comparePair && (
-        <div
+        <div role="dialog" aria-modal="true"
           className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-4"
           onClick={() => setComparePair(null)}
         >

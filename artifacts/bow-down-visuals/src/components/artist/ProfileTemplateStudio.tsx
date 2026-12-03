@@ -227,7 +227,7 @@ export default function ProfileTemplateStudio() {
             </button>
           </div>
 
-          {actionError && <p className="mt-3 text-xs font-semibold text-red-300">{actionError}</p>}
+          {actionError && <p role="alert" className="mt-3 text-xs font-semibold text-red-300">{actionError}</p>}
           {notice && (
             <p className="mt-3 flex items-start gap-1.5 text-xs font-semibold text-emerald-300">
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {notice}

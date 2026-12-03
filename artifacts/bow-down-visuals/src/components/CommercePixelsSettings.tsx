@@ -111,7 +111,7 @@ export default function CommercePixelsSettings({
           {t("commercePixels.invalidId", { field: t(invalidKind.labelKey) })}
         </p>
       )}
-      {error && <p className="mt-2 text-xs text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-300">{error}</p>}
       <div className="mt-4 flex items-center gap-3">
         <button
           type="button"

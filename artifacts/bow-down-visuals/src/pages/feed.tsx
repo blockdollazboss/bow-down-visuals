@@ -189,7 +189,7 @@ export default function FeedPage() {
 
             {error && !loading && (
               <div className="rounded-2xl border border-red-900 bg-red-950/30 p-6 text-center">
-                <p className="text-sm text-red-300">{error}</p>
+                <p role="alert" className="text-sm text-red-300">{error}</p>
                 <button onClick={() => load(true, mode)} className="mt-3 rounded-full bg-[#d4af37] px-5 py-2 text-sm font-bold text-black">
                   {t("shop.retryLoad")}
                 </button>

@@ -612,7 +612,7 @@ export function PageDesignerBench({ isLight }: { isLight: boolean }) {
               }}
             />
             {uploadBusy ? <NativeLoadingState isLight={isLight} message={t("bgStudio.uploading")} /> : null}
-            {uploadError ? <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{uploadError}</p> : null}
+            {uploadError ? <p role="alert" className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{uploadError}</p> : null}
             {uploadedUrl ? (
               <div className="space-y-2">
                 <img src={uploadedUrl} alt={t("worldPageDesigner.uploadTitle", { defaultValue: "Profile photos" })} className="max-h-[180px] w-full rounded-xl object-contain" />

@@ -1162,7 +1162,7 @@ function OfficeHoursBlock({
               </button>
             </div>
             {formError && (
-              <p className={`text-xs font-semibold ${isLight ? "text-[#9A3412]" : "text-red-300"}`} data-testid="world-office-hours-error">
+              <p role="alert" className={`text-xs font-semibold ${isLight ? "text-[#9A3412]" : "text-red-300"}`} data-testid="world-office-hours-error">
                 {formError}
               </p>
             )}

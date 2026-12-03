@@ -211,7 +211,7 @@ export function MediaImportBench({ isLight }: { isLight: boolean }) {
       {error && (
         <div className="flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/5 px-4 py-3">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-          <p className="text-sm text-red-200/80">{error}</p>
+          <p role="alert" className="text-sm text-red-200/80">{error}</p>
         </div>
       )}
 

@@ -303,7 +303,7 @@ function GoLiveMain() {
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder={t("goLive.streamTitlePlaceholder")}
+                placeholder={t("goLive.streamTitlePlaceholder")} aria-label={t("goLive.streamTitlePlaceholder")}
                 className="mt-1.5 w-full rounded-xl bg-black/60 border border-white/10 px-4 py-2.5 text-sm placeholder:text-white/50 focus:outline-none focus:border-amber-400/60 focus-visible:ring-2 focus-visible:ring-amber-400/60"
                 data-testid="input-stream-title"
               />
@@ -315,7 +315,7 @@ function GoLiveMain() {
                 <input
                   value={game}
                   onChange={(e) => setGame(e.target.value)}
-                  placeholder={t("goLive.gamePlaceholder")}
+                  placeholder={t("goLive.gamePlaceholder")} aria-label={t("goLive.gamePlaceholder")}
                   className="w-full rounded-xl bg-black/60 border border-white/10 pl-10 pr-4 py-2.5 text-sm placeholder:text-white/50 focus:outline-none focus:border-amber-400/60 focus-visible:ring-2 focus-visible:ring-amber-400/60"
                   data-testid="input-stream-game"
                 />

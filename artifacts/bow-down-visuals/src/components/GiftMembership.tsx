@@ -188,7 +188,7 @@ export default function GiftMembership({ isLight }: { isLight: boolean }) {
               <input
                 value={lookup}
                 onChange={(e) => { setLookup(e.target.value); setPreview(null); setClientSecret(null); }}
-                placeholder="@their-handle or them@email.com"
+                placeholder="@their-handle or them@email.com" aria-label="@their-handle or them@email.com"
                 className={`w-full rounded-xl border px-4 py-2.5 text-sm outline-none ${inputCls}`}
               />
             </label>
@@ -234,7 +234,7 @@ export default function GiftMembership({ isLight }: { isLight: boolean }) {
             </div>
           )}
           {error && (
-            <div className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>
+            <div role="alert" className="mt-4 rounded-xl border border-red-400/40 bg-red-400/10 p-4 text-sm text-red-200">{error}</div>
           )}
           {clientSecret && (
             <div className="mt-5">

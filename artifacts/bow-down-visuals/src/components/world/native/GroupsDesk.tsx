@@ -193,7 +193,7 @@ export function GroupsDesk({ isLight, isGuest, onOpenStation }: {
                 data-testid="world-groups-search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("worldSocialDesk.groupsSearchPlaceholder")}
+                placeholder={t("worldSocialDesk.groupsSearchPlaceholder")} aria-label={t("worldSocialDesk.groupsSearchPlaceholder")}
                 className={`w-full bg-transparent text-sm outline-none ${strong} placeholder:text-current placeholder:opacity-40`}
               />
             </label>

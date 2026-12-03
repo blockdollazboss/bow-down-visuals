@@ -278,7 +278,7 @@ function CopilotSection({ isLight }: { isLight: boolean }) {
           </div>
         )}
 
-        {error && <p className={`text-sm ${isLight ? "text-red-700" : "text-red-400"}`} data-testid="world-live-copilot-error">{error}</p>}
+        {error && <p role="alert" className={`text-sm ${isLight ? "text-red-700" : "text-red-400"}`} data-testid="world-live-copilot-error">{error}</p>}
         {outOfCredits && (
           <p className={`text-sm font-semibold ${strong}`} data-testid="world-live-copilot-ooc">
             {t("worldDeskRemainder.copOutOfCredits")}

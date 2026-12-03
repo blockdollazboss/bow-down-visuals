@@ -285,7 +285,7 @@ function JackpotAdmin({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
           {t("admin.jackpot.createEvent")}
         </Button>
         {message && <p className="mt-3 text-sm text-green-400">{message}</p>}
-        {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
       </div>
 
       {/* Existing events */}
@@ -503,7 +503,7 @@ function SpotlightInbox({ authHeaders }: { authHeaders: () => Promise<HeadersIni
           ))}
         </div>
       )}
-      {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
     </div>
   );
 }
@@ -629,7 +629,7 @@ function ContactInbox({ authHeaders }: { authHeaders: () => Promise<HeadersInit>
           ))}
         </div>
       )}
-      {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
     </div>
   );
 }
@@ -803,7 +803,7 @@ function DmcaReportsInbox({ authHeaders }: { authHeaders: () => Promise<HeadersI
           ))}
         </div>
       )}
-      {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
     </div>
   );
 }
@@ -969,7 +969,7 @@ function PitchFixInbox({ authHeaders }: { authHeaders: () => Promise<HeadersInit
         </button>
         {processMsg && <p className="text-xs font-semibold text-emerald-300">{processMsg}</p>}
       </div>
-      {error && <p className="mt-3 text-sm font-bold text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm font-bold text-red-400">{error}</p>}
       {loading ? (
         <p className="mt-4 flex items-center gap-2 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin" />{t("admin.pitchFix.loading")}</p>
       ) : loadError ? (
@@ -1226,7 +1226,7 @@ function ContentReportsInbox({ authHeaders }: { authHeaders: () => Promise<Heade
           ))}
         </div>
       )}
-      {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
     </div>
   );
 }
@@ -1449,7 +1449,7 @@ function ContentRemovalPanel({ authHeaders }: { authHeaders: () => Promise<Heade
                 <input
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder={t("admin.removal.notePlaceholder")}
+                  placeholder={t("admin.removal.notePlaceholder")} aria-label={t("admin.removal.notePlaceholder")}
                   maxLength={500}
                   className="mt-1 w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white outline-none focus:border-white/25"
                 />
@@ -1459,7 +1459,7 @@ function ContentRemovalPanel({ authHeaders }: { authHeaders: () => Promise<Heade
               </Button>
             </div>
           )}
-          {actionError && <p className="mt-3 text-sm text-red-400">{actionError}</p>}
+          {actionError && <p role="alert" className="mt-3 text-sm text-red-400">{actionError}</p>}
         </div>
       )}
 
@@ -1597,7 +1597,7 @@ function UserManagement({ authHeaders, adminEmail }: { authHeaders: () => Promis
           {t("admin.users.lookupButton")}
         </Button>
       </div>
-      {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
       {searched && !found && !error && (
         <p className="mt-3 text-sm text-white/50">{t("admin.users.notFound")}</p>
       )}
@@ -1909,7 +1909,7 @@ export default function AdminPage() {
               </Button>
             </div>
             {message && <p className="mt-3 text-sm text-green-400">{message}</p>}
-            {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+            {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
             <p className="mt-4 text-[11px] text-white/50">
               {t("admin.grantLogNote")}
             </p>
@@ -2069,7 +2069,7 @@ export default function AdminPage() {
                 {t("admin.targetOverrideLabel")}
                 <input
                   type="number" min={1000} max={5000}
-                  placeholder={t("admin.randomPlaceholder")}
+                  placeholder={t("admin.randomPlaceholder")} aria-label={t("admin.randomPlaceholder")}
                   value={bowOverride}
                   onChange={(e) => setBowOverride(e.target.value)}
                   disabled={bowSaving}

@@ -397,7 +397,7 @@ function RestockAlert({ productId, title, creatorName, waitingCount }: {
           {user ? t("storefrontProduct.tellMeWhenItS") : t("storefrontProduct.signInToBeTold")}
         </button>
       )}
-      {error && <p className="mt-3 text-center text-sm font-bold text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-center text-sm font-bold text-red-300">{error}</p>}
     </div>
   );
 }

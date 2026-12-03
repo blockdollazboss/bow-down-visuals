@@ -282,7 +282,7 @@ export function CaptionStylerBench({ isLight }: { isLight: boolean }) {
         </p>
       )}
       {error && (
-        <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
+        <p role="alert" className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
       )}
 
       {status === "done" && outputUrl && (

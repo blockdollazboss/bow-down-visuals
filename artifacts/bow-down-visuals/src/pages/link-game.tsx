@@ -125,7 +125,7 @@ export default function LinkGame() {
                 }`}
               />
               {error ? (
-                <p data-testid="link-game-error" className="mt-3 text-sm font-semibold text-red-400">
+                <p role="alert" data-testid="link-game-error" className="mt-3 text-sm font-semibold text-red-400">
                   {error}
                 </p>
               ) : null}

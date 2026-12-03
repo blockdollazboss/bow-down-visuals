@@ -361,7 +361,7 @@ export function BenchOutcome({
 }) {
   if (error) {
     return (
-      <p className={`mt-2 text-xs font-semibold ${isLight ? "text-red-700" : "text-red-300"}`}>
+      <p role="alert" className={`mt-2 text-xs font-semibold ${isLight ? "text-red-700" : "text-red-300"}`}>
         {error}
       </p>
     );

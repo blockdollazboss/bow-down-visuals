@@ -95,7 +95,7 @@ export function JewelryOrdersAdmin({ authHeaders }: { authHeaders: () => Promise
         <Loader2 className="h-6 w-6 animate-spin text-amber-400" />
       ) : error ? (
         <div>
-          <p className="text-sm text-red-400">{error}</p>
+          <p role="alert" className="text-sm text-red-400">{error}</p>
           <button
             type="button"
             onClick={() => void load()}

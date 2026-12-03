@@ -305,7 +305,7 @@ export function CinematicFxCard({
         {busy ? t("cinematicFxCard.burningFx") : t("cinematicFxCard.burnBtn", { price: CINEMATIC_FX_PRICE })}
       </button>
       {error && (
-        <p className="text-[11px] text-red-400 mt-2" data-testid="cinematic-fx-error">{error}</p>
+        <p role="alert" className="text-[11px] text-red-400 mt-2" data-testid="cinematic-fx-error">{error}</p>
       )}
 
       {/* Result + handoff chain */}

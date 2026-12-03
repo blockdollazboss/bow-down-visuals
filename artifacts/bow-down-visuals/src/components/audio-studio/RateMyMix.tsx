@@ -130,7 +130,7 @@ export function RateMyMix() {
           <input aria-label={t("rateMyMix.genreLabel", { defaultValue: "Genre (optional)" })} value={genre} onChange={(e) => setGenre(e.target.value)} className={`${inputClass} mt-1.5`} maxLength={60} />
         </div>
 
-        {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
         {outOfCredits && <div className="mt-4"><OutOfCredits /></div>}
 
         <button type="button" onClick={rate} disabled={loading || !file}

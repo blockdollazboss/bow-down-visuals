@@ -495,7 +495,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                 : t("cartoonStudio.generateVideo", { cost: VIDEO_COST })}
             </button>
 
-            {error && <p className="mt-4 text-sm text-red-300">{error}</p>}
+            {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
 
             {videoUrl && (
               <div className="mt-6">
@@ -560,7 +560,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
                 : t("cartoonStudio.generateCharacter", { cost: IMAGE_COST })}
             </button>
 
-            {error && <p className="mt-4 text-sm text-red-300">{error}</p>}
+            {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
 
             {imageUrl && (
               <div className="mt-6">
@@ -659,7 +659,7 @@ export default function CartoonStudio({ initialTab, embedded }: { initialTab?: S
             {busy && progress !== null && (
               <p className="mt-3 text-xs text-white/50">{Math.round(progress * 100)}%</p>
             )}
-            {error && <p className="mt-4 text-sm text-red-300">{error}</p>}
+            {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
 
             {imageUrl && (
               <div className="mt-6">

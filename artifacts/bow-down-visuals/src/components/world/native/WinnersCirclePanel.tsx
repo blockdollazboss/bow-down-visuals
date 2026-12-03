@@ -545,11 +545,11 @@ export function WinnersCirclePanel({ isLight, isGuest }: { isLight: boolean; isG
               </p>
               <label className={`flex flex-col gap-1 text-xs font-bold ${sub}`}>
                 {t("worldSocialDesk.winnersFieldTitle")}
-                <input data-testid="world-contest-host-title" value={hostTitle} onChange={(e) => setHostTitle(e.target.value)} maxLength={120} className={inputCls(isLight)} placeholder={t("worldSocialDesk.winnersHostTitlePlaceholder")} />
+                <input data-testid="world-contest-host-title" value={hostTitle} onChange={(e) => setHostTitle(e.target.value)} maxLength={120} className={inputCls(isLight)} placeholder={t("worldSocialDesk.winnersHostTitlePlaceholder")} aria-label={t("worldSocialDesk.winnersHostTitlePlaceholder")} />
               </label>
               <label className={`flex flex-col gap-1 text-xs font-bold ${sub}`}>
                 {t("worldSocialDesk.winnersFieldTheme")}
-                <input data-testid="world-contest-host-theme" value={hostTheme} onChange={(e) => setHostTheme(e.target.value)} maxLength={140} className={inputCls(isLight)} placeholder={t("worldSocialDesk.winnersHostThemePlaceholder")} />
+                <input data-testid="world-contest-host-theme" value={hostTheme} onChange={(e) => setHostTheme(e.target.value)} maxLength={140} className={inputCls(isLight)} placeholder={t("worldSocialDesk.winnersHostThemePlaceholder")} aria-label={t("worldSocialDesk.winnersHostThemePlaceholder")} />
               </label>
               <label className={`flex flex-col gap-1 text-xs font-bold ${sub}`}>
                 {t("worldSocialDesk.winnersFieldStage")}

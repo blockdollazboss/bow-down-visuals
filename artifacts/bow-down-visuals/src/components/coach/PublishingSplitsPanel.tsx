@@ -281,7 +281,7 @@ export default function PublishingSplitsPanel() {
       )}
 
       {actionError && (
-        <p className="mt-3 rounded-2xl border border-red-500/30 bg-red-500/[0.06] px-4 py-3 text-xs text-red-200">
+        <p role="alert" className="mt-3 rounded-2xl border border-red-500/30 bg-red-500/[0.06] px-4 py-3 text-xs text-red-200">
           {actionError}
         </p>
       )}
@@ -375,7 +375,7 @@ export default function PublishingSplitsPanel() {
               dispute their share — name-only writers are recorded as not on Bow Down Visuals.
             </span>
           </div>
-          {formError && <p className="mt-3 text-xs font-semibold text-red-300">{formError}</p>}
+          {formError && <p role="alert" className="mt-3 text-xs font-semibold text-red-300">{formError}</p>}
           <div className="mt-4 flex gap-2">
             <button
               onClick={submitForm}

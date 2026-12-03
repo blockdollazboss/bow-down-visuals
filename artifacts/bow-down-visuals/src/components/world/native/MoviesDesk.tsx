@@ -247,7 +247,7 @@ export function MoviesDesk(props: CreateDeskProps) {
               onChange={(e) => setIdea(e.target.value)}
               disabled={busy}
               rows={5}
-              placeholder={t("worldCatalogLibrary.moviesIdeaPlaceholder")}
+              placeholder={t("worldCatalogLibrary.moviesIdeaPlaceholder")} aria-label={t("worldCatalogLibrary.moviesIdeaPlaceholder")}
               className={deskInputCls(isLight)}
             />
           </label>
@@ -293,7 +293,7 @@ export function MoviesDesk(props: CreateDeskProps) {
               onChange={(e) => setDescription(e.target.value)}
               disabled={busy}
               rows={5}
-              placeholder={t("worldCatalogLibrary.moviesStreamPlaceholder")}
+              placeholder={t("worldCatalogLibrary.moviesStreamPlaceholder")} aria-label={t("worldCatalogLibrary.moviesStreamPlaceholder")}
               className={deskInputCls(isLight)}
             />
           </label>

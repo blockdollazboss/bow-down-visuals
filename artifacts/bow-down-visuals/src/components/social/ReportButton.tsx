@@ -214,7 +214,7 @@ export function ReportButton({
                 <p className="mt-0.5 text-right text-[11px] text-white/50">{note.length}/500</p>
 
                 {phase === "error" && errorMsg && (
-                  <p className="mt-1 text-sm text-red-400" data-testid="report-error">{errorMsg}</p>
+                  <p role="alert" className="mt-1 text-sm text-red-400" data-testid="report-error">{errorMsg}</p>
                 )}
 
                 <div className="mt-3 flex gap-2">

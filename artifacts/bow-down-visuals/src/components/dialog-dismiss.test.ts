@@ -196,6 +196,10 @@ describe("census — sweep survivors keep their dismiss path", () => {
 const CLASSIFIED = new Set<string>([
   // fixed by this lane
   "components/SecretChallengePopup.tsx",
+  // S1000-R4-A13: draft-recovery prompts gained role="dialog"/aria-modal;
+  // their dismiss paths are the ones pinned in the draft family above
+  "pages/make-video.tsx",
+  "pages/song-and-video.tsx",
   // hook-wired, pinned in a11y-round-2 (wired list)
   "pages/shop.tsx",
   "components/AwayDigestModal.tsx",

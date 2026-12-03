@@ -361,7 +361,7 @@ export function PhotoIntake({
         </button>
       </div>
       {error ? (
-        <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
+        <p role="alert" className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
       ) : null}
     </div>
   );
@@ -1906,7 +1906,7 @@ export function WatermarkBench({ isLight }: { isLight: boolean }) {
       {outOfCredits ? <OutOfBucsLine isLight={isLight} feature={t("wave9.photoBenches.removeWatermarkFeature")} /> : null}
       {status === "failed" && error ? <NativeErrorState isLight={isLight} message={error} onRetry={() => void run()} /> : null}
       {error && status !== "failed" ? (
-        <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
+        <p role="alert" className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
       ) : null}
       {status === "done" && outputUrl ? (
         <div className="space-y-2">

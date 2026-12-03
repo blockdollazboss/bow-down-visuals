@@ -206,7 +206,7 @@ export function PortraitTip({ slug, isLight, isGuest }: { slug: string; isLight:
             <input aria-label={t("worldIdentityMisc.tipMessageLabel")} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t("worldIdentityMisc.tipMessagePlaceholder")} maxLength={280}
               className={`min-w-32 flex-1 rounded-xl border px-3 py-1.5 text-xs outline-none bdv-touch-target ${isLight ? "border-[#7A5A12]/30 bg-white/60 text-[#2a1e07]" : "border-white/15 bg-white/5 text-white"}`} />
           </div>
-          {error && <p className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
+          {error && <p role="alert" className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
           <button type="button" data-testid="world-portrait-tip-send" onClick={() => void send()} disabled={sending}
             className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105 disabled:opacity-50 bdv-touch-target">
             {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Heart className="h-3.5 w-3.5" />}

@@ -1114,7 +1114,7 @@ export default function PromoClip({ embedded }: { embedded?: boolean } = {}) {
         {outOfCredits && <div className="mt-6"><OutOfCredits /></div>}
         {error && (
           <div className="mt-6 p-4 rounded-xl border border-red-500/20 bg-red-500/5">
-            <p className="text-red-400 text-sm font-medium">{error}</p>
+            <p role="alert" className="text-red-400 text-sm font-medium">{error}</p>
           </div>
         )}
 

@@ -151,7 +151,7 @@ export default function SupporterBoardControls() {
                 <Check className="h-3.5 w-3.5" /> {savedMessage}
               </span>
             )}
-            {saveError && <span className="text-xs font-semibold text-red-300">{saveError}</span>}
+            {saveError && <span role="alert" className="text-xs font-semibold text-red-300">{saveError}</span>}
           </div>
         </>
       )}

@@ -246,7 +246,7 @@ function DomainCard({
         </div>
       </div>
 
-      {error && <p className="mb-3 text-sm text-red-300">{error}</p>}
+      {error && <p role="alert" className="mb-3 text-sm text-red-300">{error}</p>}
 
       {domain.status === "active" ? (
         <GetPaidFinale hostname={domain.hostname} />
@@ -416,7 +416,7 @@ export default function CreatorDomainsPage() {
           <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
             <h2 className="mb-1 font-bold text-white">{t("creatorDomains.connectTitle")}</h2>
             <p className="mb-4 text-sm text-white/60">{t("creatorDomains.connectSubtitle")}</p>
-            {error && <p className="mb-3 text-sm text-red-300">{error}</p>}
+            {error && <p role="alert" className="mb-3 text-sm text-red-300">{error}</p>}
             <div className="flex flex-col gap-2 sm:flex-row">
               <input aria-label="yourname.com"
                 value={hostname}

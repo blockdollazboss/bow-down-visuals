@@ -352,13 +352,13 @@ export function PaymentReversalsAdmin({ authHeaders }: { authHeaders: () => Prom
                         <textarea
                           value={note}
                           onChange={(e) => setNote(e.target.value)}
-                          placeholder={t("admin.reversals.notePlaceholder")}
+                          placeholder={t("admin.reversals.notePlaceholder")} aria-label={t("admin.reversals.notePlaceholder")}
                           rows={2}
                           maxLength={1000}
                           className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/50"
                         />
                       </label>
-                      {actionError && <p className="mt-2 text-xs font-semibold text-red-300">{actionError}</p>}
+                      {actionError && <p role="alert" className="mt-2 text-xs font-semibold text-red-300">{actionError}</p>}
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button
                           type="button"

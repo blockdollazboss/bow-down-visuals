@@ -133,10 +133,10 @@ function CreditPackCard({ pack }: { pack: CreditPack }) {
         <LocalCurrencyPrice usd={pack.priceUsd} className="text-[11px] mt-1 leading-snug" />
       </div>
       {errorMsg && (
-        <p className="text-[11px] text-red-400 leading-snug text-center px-1">{errorMsg}</p>
+        <p role="alert" className="text-[11px] text-red-400 leading-snug text-center px-1">{errorMsg}</p>
       )}
       {successMsg && (
-        <p className="text-[11px] text-green-400 leading-snug text-center px-1">{successMsg}</p>
+        <p role="status" className="text-[11px] text-green-400 leading-snug text-center px-1">{successMsg}</p>
       )}
       {clientSecret ? (
         <div className="w-full max-w-md">

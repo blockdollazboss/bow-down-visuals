@@ -477,14 +477,14 @@ export default function StudioGearShop() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div role="alert" className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
           {error}
         </div>
       )}
       {success && (
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-          <p className="flex-1 text-sm text-emerald-200">{success}</p>
+          <p role="status" className="flex-1 text-sm text-emerald-200">{success}</p>
           <button onClick={() => setSuccess(null)} className="p-0.5 text-white/50 hover:text-white" aria-label={t("studioGearShop.dismiss")}>
             <X className="h-4 w-4" />
           </button>

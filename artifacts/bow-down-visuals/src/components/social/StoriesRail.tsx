@@ -135,7 +135,7 @@ export function StoriesRail() {
             <button type="button" onClick={() => setStoryAudience("public")} className={`px-3 py-1.5 ${storyAudience === "public" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`}>{t("worldStories.audienceEveryone")}</button>
             <button type="button" onClick={() => setStoryAudience("close_friends")} className={`px-3 py-1.5 ${storyAudience === "close_friends" ? "bg-[#d4af37] font-bold text-black" : "text-neutral-400"}`}>{t("worldStories.audienceCloseFriends")}</button>
           </div>
-          {error && <p className="mb-2 text-xs text-red-400">{error}</p>}
+          {error && <p role="alert" className="mb-2 text-xs text-red-400">{error}</p>}
           <button
             onClick={postStory}
             disabled={!mediaUrl.trim() || posting}

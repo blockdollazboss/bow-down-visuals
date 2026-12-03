@@ -273,11 +273,11 @@ export default function SmsFanDesk() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="block text-sm">
                 <span className="mb-1 block text-white/60">{t("smsDesk.phoneLabel")}</span>
-                <input className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("smsDesk.phonePlaceholder")} inputMode="tel" />
+                <input className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("smsDesk.phonePlaceholder")} aria-label={t("smsDesk.phonePlaceholder")} inputMode="tel" />
               </label>
               <label className="block text-sm">
                 <span className="mb-1 block text-white/60">{t("smsDesk.nameLabel")}</span>
-                <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("smsDesk.namePlaceholder")} />
+                <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("smsDesk.namePlaceholder")} aria-label={t("smsDesk.namePlaceholder")} />
               </label>
             </div>
             <label className="mt-3 flex items-start gap-2 text-sm text-white/70">
@@ -325,7 +325,7 @@ export default function SmsFanDesk() {
             <h3 className="font-bold">{t("smsDesk.composeTitle")}</h3>
             <label className="mt-3 block text-sm">
               <span className="mb-1 block text-white/60">{t("smsDesk.bodyLabel")}</span>
-              <textarea className={inputClass} rows={4} maxLength={1600} value={draftBody} onChange={(e) => setDraftBody(e.target.value)} placeholder={t("smsDesk.bodyPlaceholder")} />
+              <textarea className={inputClass} rows={4} maxLength={1600} value={draftBody} onChange={(e) => setDraftBody(e.target.value)} placeholder={t("smsDesk.bodyPlaceholder")} aria-label={t("smsDesk.bodyPlaceholder")} />
             </label>
             <p className="mt-1 text-right text-xs text-white/50">{t("smsDesk.charCount", { count: draftBody.length })}</p>
             {sendNote && <p className="mt-2 text-sm text-amber-200">{sendNote}</p>}

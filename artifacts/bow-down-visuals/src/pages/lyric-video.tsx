@@ -432,7 +432,7 @@ export default function LyricVideo({ embedded }: { embedded?: boolean } = {}) {
                             {t("lyricVideo.checkTiming")}
                           </span>
                         )}
-                        {err && <span className="text-[10px] text-red-300">{err}</span>}
+                        {err && <span role="alert" className="text-[10px] text-red-300">{err}</span>}
                       </div>
                       <p className="mt-0.5 truncate text-sm">{line.text}</p>
                     </div>

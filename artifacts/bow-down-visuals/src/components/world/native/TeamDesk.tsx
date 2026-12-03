@@ -698,7 +698,7 @@ export function TeamDesk({ isLight }: { isLight: boolean }) {
             </p>
           ) : null}
           {error ? (
-            <p className="rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-300">{error}</p>
+            <p role="alert" className="rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-300">{error}</p>
           ) : null}
           {outOfCredits ? (
             <p

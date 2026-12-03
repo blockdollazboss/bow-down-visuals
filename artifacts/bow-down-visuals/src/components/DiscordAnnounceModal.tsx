@@ -155,7 +155,7 @@ export function DiscordAnnounceModal({ open, onClose, videoUrl, videoTitle }: Pr
               Ping <span className="font-mono font-bold text-amber-200">@everyone</span>
             </label>
 
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
             {sent && (
               <p className="flex items-center gap-2 text-sm text-emerald-300">
                 <CheckCircle2 className="h-4 w-4" /> Posted to your Discord!

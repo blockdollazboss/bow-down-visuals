@@ -242,8 +242,8 @@ export function TipJarDesk({ isLight }: { isLight: boolean }) {
                 onChange={(e) => setF({ goalLabel: e.target.value })} placeholder={t("worldIdentityMisc.jarGoalLabelPlaceholder")} className={inputCls} />
             </label>
           </div>
-          {saveError && <p className="text-xs font-semibold text-red-400">{saveError}</p>}
-          {savedNote && <p className={`text-xs font-semibold ${isLight ? "text-emerald-700" : "text-emerald-300"}`}>{savedNote}</p>}
+          {saveError && <p role="alert" className="text-xs font-semibold text-red-400">{saveError}</p>}
+          {savedNote && <p role="status" className={`text-xs font-semibold ${isLight ? "text-emerald-700" : "text-emerald-300"}`}>{savedNote}</p>}
           <button type="button" data-testid="world-tipjar-save" onClick={() => void save()}
             disabled={saving || !(form?.handle ?? "").trim() || !(form?.displayName ?? "").trim()}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-4 py-1.5 text-xs font-bold text-black transition hover:scale-105 disabled:opacity-50 bdv-touch-target">

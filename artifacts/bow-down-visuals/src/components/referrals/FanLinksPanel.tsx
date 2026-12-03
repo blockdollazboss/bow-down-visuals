@@ -144,7 +144,7 @@ export function FanLinksPanel() {
 
       {loadError && (
         <div className="rounded-2xl border border-red-400/30 bg-red-400/5 p-6 text-center">
-          <p className="text-sm text-red-200">{loadError}</p>
+          <p role="alert" className="text-sm text-red-200">{loadError}</p>
           <button onClick={load} className={`${ghostBtn} mt-4`}>{t("shop.retryLoad")}</button>
         </div>
       )}

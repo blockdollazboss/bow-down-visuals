@@ -212,7 +212,7 @@ function TakedownReportSection({ isLight }: { isLight: boolean }) {
           </label>
 
           {status === "error" && error && (
-            <p className={`mx-auto mt-5 max-w-xl rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-sm ${isLight ? "text-red-700" : "text-red-300"}`}>{error}</p>
+            <p role="alert" className={`mx-auto mt-5 max-w-xl rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-sm ${isLight ? "text-red-700" : "text-red-300"}`}>{error}</p>
           )}
 
           <div className="mt-6 text-center">

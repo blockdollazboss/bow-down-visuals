@@ -1063,7 +1063,7 @@ export default function Beats() {
 
       {/* License modal */}
       {licenseBeat && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => setLicenseBeat(null)}>
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => setLicenseBeat(null)}>
           <div className={`w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl border p-6 ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "border-[#C9A84C]/40 bg-[#171208]"}`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-4">
               <h3 className="font-bold text-lg">{t("beats.licenseModalTitle", { title: licenseBeat.title })}</h3>
@@ -1591,7 +1591,7 @@ function LicenseTemplatesSection() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="block">
               <span className="text-xs text-white/50">{t("beats.templateName", { defaultValue: "License name" })}</span>
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} placeholder={t("beats.unlimitedLease")} />
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} placeholder={t("beats.unlimitedLease")} aria-label={t("beats.unlimitedLease")} />
             </label>
             <label className="block">
               <span className="text-xs text-white/50">{t("beats.templatePrice", { defaultValue: "Price (USD)" })}</span>
@@ -1616,7 +1616,7 @@ function LicenseTemplatesSection() {
             {numField(t("beats.templateTermYears", { defaultValue: "Term (years)" }), "termYears", t("beats.templatePerpetualHint", { defaultValue: "Blank = perpetual" }))}
             <label className="block">
               <span className="text-xs text-white/50">{t("beats.templateCreditLine", { defaultValue: "Credit line" })}</span>
-              <input value={form.creditLine} onChange={(e) => setForm({ ...form, creditLine: e.target.value })} className={inputCls} placeholder={t("beats.prodBy")} />
+              <input value={form.creditLine} onChange={(e) => setForm({ ...form, creditLine: e.target.value })} className={inputCls} placeholder={t("beats.prodBy")} aria-label={t("beats.prodBy")} />
             </label>
           </div>
           <label className="flex items-center gap-2 text-sm">
@@ -1631,7 +1631,7 @@ function LicenseTemplatesSection() {
             <span className="text-xs text-white/50">{t("beats.templateTermsNote", { defaultValue: "Extra terms (shown to the buyer)" })}</span>
             <textarea value={form.termsNote} onChange={(e) => setForm({ ...form, termsNote: e.target.value })} rows={2} className={inputCls} />
           </label>
-          {formError && <p className="text-sm text-red-300">{formError}</p>}
+          {formError && <p role="alert" className="text-sm text-red-300">{formError}</p>}
           <div className="flex gap-2">
             <button onClick={() => void saveTemplate()} disabled={saving}
               className="px-4 py-2 rounded-xl bg-[#C9A84C] text-black font-bold hover:bg-[#DDBB62] disabled:opacity-50 inline-flex items-center gap-2">

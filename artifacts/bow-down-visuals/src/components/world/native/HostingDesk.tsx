@@ -276,7 +276,7 @@ export default function HostingDesk({ isLight }: { isLight: boolean }) {
                 )}
               </button>
             )}
-            {error && <p className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
+            {error && <p role="alert" className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
             {clientSecret && (
               <div className="mt-3">
                 {hasStripePublishableKey() ? (

@@ -273,7 +273,7 @@ export function SocialProofSettings() {
         </>
       )}
 
-      {actionError && <p className="mt-4 text-sm text-red-400">{actionError}</p>}
+      {actionError && <p role="alert" className="mt-4 text-sm text-red-400">{actionError}</p>}
     </section>
   );
 }

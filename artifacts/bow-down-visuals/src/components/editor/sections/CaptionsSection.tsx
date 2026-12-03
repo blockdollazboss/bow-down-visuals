@@ -2321,6 +2321,10 @@ export function CaptionsSection({ settings, setSettings, lyrics, songDuration, a
                     key={line.id}
                     data-testid={`caption-row-${i}`}
                     onClick={() => onSelectCaption?.(isSelected ? null : line.id)}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={isSelected}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelectCaption?.(isSelected ? null : line.id); } }}
                     title={invalid ? t("captionsSection.rowInvalidTitle", { start: line.startSec, end: line.endSec }) : undefined}
                     className={`grid grid-cols-[70px_70px_1fr_auto] gap-2 items-center group rounded-lg px-1 py-0.5 cursor-pointer transition-colors border-l-2 ${confBorder} ${
                       invalid

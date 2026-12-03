@@ -287,7 +287,7 @@ export default function MoveHome() {
       )}
 
       {error && (
-        <div className="mt-5 rounded-2xl border border-red-500/30 bg-red-500/[0.08] px-4 py-3 text-sm font-semibold text-red-300">
+        <div role="alert" className="mt-5 rounded-2xl border border-red-500/30 bg-red-500/[0.08] px-4 py-3 text-sm font-semibold text-red-300">
           {error}
         </div>
       )}
@@ -309,12 +309,12 @@ export default function MoveHome() {
           <label className="block">
             <span className={`mb-1 block text-xs font-bold ${sub}`}>{t("moveHome.displayNameLabel")}</span>
             <input data-testid="mh-display-name" className={input} value={form.displayName}
-              onChange={(e) => setForm({ ...form, displayName: e.target.value })} placeholder={t("moveHome.displayNamePh")} />
+              onChange={(e) => setForm({ ...form, displayName: e.target.value })} placeholder={t("moveHome.displayNamePh")} aria-label={t("moveHome.displayNamePh")} />
           </label>
           <label className="block">
             <span className={`mb-1 block text-xs font-bold ${sub}`}>{t("moveHome.handleLabel")}</span>
             <input data-testid="mh-handle" className={input} value={form.handle}
-              onChange={(e) => setForm({ ...form, handle: e.target.value })} placeholder={t("moveHome.handlePh")} />
+              onChange={(e) => setForm({ ...form, handle: e.target.value })} placeholder={t("moveHome.handlePh")} aria-label={t("moveHome.handlePh")} />
           </label>
           <label className="block">
             <span className={`mb-1 block text-xs font-bold ${sub}`}>{t("moveHome.verticalLabel")}</span>
@@ -326,29 +326,29 @@ export default function MoveHome() {
           <label className="block">
             <span className={`mb-1 block text-xs font-bold ${sub}`}>{t("moveHome.genreLabel")}</span>
             <input className={input} value={form.genre}
-              onChange={(e) => setForm({ ...form, genre: e.target.value })} placeholder={t("moveHome.genrePh")} />
+              onChange={(e) => setForm({ ...form, genre: e.target.value })} placeholder={t("moveHome.genrePh")} aria-label={t("moveHome.genrePh")} />
           </label>
           <label className="block">
             <span className={`mb-1 block text-xs font-bold ${sub}`}>{t("moveHome.locationLabel")}</span>
             <input className={input} value={form.location}
-              onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder={t("moveHome.locationPh")} />
+              onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder={t("moveHome.locationPh")} aria-label={t("moveHome.locationPh")} />
           </label>
           <label className="block">
             <span className={`mb-1 block text-xs font-bold ${sub}`}>{t("moveHome.taglineLabel")}</span>
             <input className={input} value={form.tagline}
-              onChange={(e) => setForm({ ...form, tagline: e.target.value })} placeholder={t("moveHome.taglinePh")} />
+              onChange={(e) => setForm({ ...form, tagline: e.target.value })} placeholder={t("moveHome.taglinePh")} aria-label={t("moveHome.taglinePh")} />
           </label>
         </div>
         <label className="mt-3 block">
           <span className={`mb-1 block text-xs font-bold ${sub}`}>{t("moveHome.bioSeedLabel")}</span>
           <textarea data-testid="mh-bio-seed" className={input} rows={2} value={form.bioSeed}
             onChange={(e) => setForm({ ...form, bioSeed: e.target.value })}
-            placeholder={t("moveHome.bioSeedPh")} />
+            placeholder={t("moveHome.bioSeedPh")} aria-label={t("moveHome.bioSeedPh")} />
         </label>
         <label className="mt-3 block">
           <span className={`mb-1 block text-xs font-bold ${sub}`}>{t("moveHome.starterProductLabel")}</span>
           <input className={input} value={form.starterProductTitle}
-            onChange={(e) => setForm({ ...form, starterProductTitle: e.target.value })} placeholder={t("moveHome.starterProductPh")} />
+            onChange={(e) => setForm({ ...form, starterProductTitle: e.target.value })} placeholder={t("moveHome.starterProductPh")} aria-label={t("moveHome.starterProductPh")} />
         </label>
         <div className="mt-4 flex flex-wrap gap-3">
           <button

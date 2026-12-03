@@ -119,7 +119,7 @@ export default function LoyaltySettingsPanel() {
       <section className="mx-auto w-full max-w-5xl px-4 pb-10">
         <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] p-5 text-white" data-testid="loyalty-load-error">
           <h2 className="flex items-center gap-2 text-lg font-black"><Trophy className="h-5 w-5 text-[#e8c86a]" /> {t("worldLivePromo.loyaltyTitle")}</h2>
-          <p className="mt-2 text-sm text-red-300">{loadError}</p>
+          <p role="alert" className="mt-2 text-sm text-red-300">{loadError}</p>
           <button type="button" onClick={() => setRetryNonce((n) => n + 1)} className="mt-3 rounded-full bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition hover:scale-[1.02]">{t("shop.retryLoad")}</button>
         </div>
       </section>
@@ -150,7 +150,7 @@ export default function LoyaltySettingsPanel() {
           <p className="mt-4 text-sm text-white/50" data-testid="loyalty-rules-loading">{t("loyaltySettingsPanel.loading_your_saved_rules")}</p>
         ) : loadError ? (
           <div className="mt-4" data-testid="loyalty-rules-error">
-            <p className="text-sm text-red-300">{loadError}</p>
+            <p role="alert" className="text-sm text-red-300">{loadError}</p>
             <button type="button" onClick={() => { if (profileId) void load(profileId); }} className="mt-3 rounded-full bg-[#e8c86a] px-4 py-2 text-sm font-bold text-black transition hover:scale-[1.02]">{t("shop.retryLoad")}</button>
           </div>
         ) : (
@@ -199,7 +199,7 @@ export default function LoyaltySettingsPanel() {
           </label>
           <label className="flex items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2 md:col-span-2">
             Custom reward (you fulfill it)
-            <input value={form.customLabel} onChange={(e) => setForm({ ...form, customLabel: e.target.value })} placeholder={t("worldLivePromo.loyaltyCustomPlaceholder")} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black px-2 py-1.5 text-sm focus:border-[#e8c86a] focus:outline-none" />
+            <input value={form.customLabel} onChange={(e) => setForm({ ...form, customLabel: e.target.value })} placeholder={t("worldLivePromo.loyaltyCustomPlaceholder")} aria-label={t("worldLivePromo.loyaltyCustomPlaceholder")} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black px-2 py-1.5 text-sm focus:border-[#e8c86a] focus:outline-none" />
             <select value={form.customCost} onChange={(e) => setForm({ ...form, customCost: Number(e.target.value) })} className={selectCls}>
               {CUSTOM_COST_MENU.map((v) => <option key={v} value={v}>{v} {t("loyaltySettingsPanel.pts")}</option>)}
             </select>

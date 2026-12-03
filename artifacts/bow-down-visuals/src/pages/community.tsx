@@ -318,7 +318,7 @@ function RepliesTab({ commentsText, onRestoreComments }: { commentsText: string;
         />
 
         {error && (
-          <p className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <p role="alert" className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
             {error}
           </p>
         )}
@@ -629,7 +629,7 @@ export default function CommunityManager() {
         </div>
 
         {error && (
-          <div className={`mb-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm ${isLight ? "text-red-700" : "text-red-300"}`}>{error}</div>
+          <div role="alert" className={`mb-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm ${isLight ? "text-red-700" : "text-red-300"}`}>{error}</div>
         )}
         {outOfCredits && (
           <div className="mx-auto mb-4 max-w-md"><OutOfCredits /></div>

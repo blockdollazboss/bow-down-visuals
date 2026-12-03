@@ -362,7 +362,7 @@ export default function GuestPanel() {
           <div className="mt-5 grid gap-3 md:grid-cols-[1fr_auto_auto_auto] md:items-end">
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wider opacity-60">{tr("liveGuests.labelOptional")}</span>
-              <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={tr("liveGuests.labelPlaceholder")} className={`${inputCls} mt-1.5 w-full`} data-testid="input-invite-label" />
+              <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={tr("liveGuests.labelPlaceholder")} aria-label={tr("liveGuests.labelPlaceholder")} className={`${inputCls} mt-1.5 w-full`} data-testid="input-invite-label" />
             </label>
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wider opacity-60">{tr("liveGuests.expiresLabel")}</span>

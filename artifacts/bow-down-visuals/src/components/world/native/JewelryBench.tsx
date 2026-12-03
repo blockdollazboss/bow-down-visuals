@@ -440,7 +440,7 @@ function JewelryOrderFlow({
                 <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-[#b8912f]" />
                 {t("jewelryShop.reserveNote")}
               </p>
-              {formError ? <p className="text-xs font-semibold text-red-400">{formError}</p> : null}
+              {formError ? <p role="alert" className="text-xs font-semibold text-red-400">{formError}</p> : null}
             </div>
           ) : null}
 
@@ -831,7 +831,7 @@ export function JewelryBench({ isLight, isGuest }: { isLight: boolean; isGuest: 
       ) : (
         <>
           {error ? (
-            <p className="px-1 text-xs font-semibold text-red-400" data-testid="world-jewelry-error">{error}</p>
+            <p role="alert" className="px-1 text-xs font-semibold text-red-400" data-testid="world-jewelry-error">{error}</p>
           ) : null}
 
           <NativeCard isLight={isLight} title={t("worldCommerceStands.jewelryStep1Title")}>

@@ -237,7 +237,7 @@ function ExpressPayInner({
         </p>
       )}
       {error && (
-        <p className="text-red-400 text-xs mt-2 text-center">{error}</p>
+        <p role="alert" className="text-red-400 text-xs mt-2 text-center">{error}</p>
       )}
     </div>
   );

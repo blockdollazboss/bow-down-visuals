@@ -209,7 +209,7 @@ export function CatalogExportDesk({ isLight }: { isLight: boolean }) {
                 (result.truncated ? t("worldCatalogLibrary.exportFallbackCapSuffix") : "")}
           </p>
         )}
-        {error && <p className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-xs font-semibold text-red-400">{error}</p>}
       </div>
     </NativeCard>
   );

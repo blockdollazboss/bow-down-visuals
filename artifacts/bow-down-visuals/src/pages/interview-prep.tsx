@@ -332,7 +332,7 @@ export default function InterviewPrep() {
             {loading ? t("interviewPrep.buildingSession") : t("interviewPrep.generateSession", { cost: SESSION_COST })}
           </button>
           {!user && <p className="mt-3 text-xs text-white/50">{t("interviewPrep.signInPrompt")}</p>}
-          {error && <p className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
+          {error && <p role="alert" className="mx-auto mt-4 max-w-md text-sm text-red-400">{error}</p>}
           {outOfCredits && (
             <div className="mx-auto mt-4 max-w-md">
               <OutOfCredits />

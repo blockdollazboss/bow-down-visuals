@@ -783,7 +783,7 @@ function DropControls({ product, getToken, onChanged }: {
                 aria-label={t("storeDashboard.dropDateAndTimeYour")}
               />
               <p className="mt-1 text-[10px] text-white/50">{t("storeDashboard.yourLocalTimeFansSee")}</p>
-              {err && <p className="mt-2 text-[11px] font-bold text-red-400">{err}</p>}
+              {err && <p role="alert" className="mt-2 text-[11px] font-bold text-red-400">{err}</p>}
               <div className="mt-3 flex gap-2">
                 <button
                   onClick={schedule}
@@ -3947,8 +3947,8 @@ function BundlesPanel() {
                 </p>
               </>
             )}
-            {formError && <p className="mt-2 text-sm font-semibold text-red-300">{formError}</p>}
-            {savedNote && <p className="mt-2 text-sm font-semibold text-green-300">{savedNote}</p>}
+            {formError && <p role="alert" className="mt-2 text-sm font-semibold text-red-300">{formError}</p>}
+            {savedNote && <p role="status" className="mt-2 text-sm font-semibold text-green-300">{savedNote}</p>}
           </div>
         </>
       )}

@@ -240,7 +240,7 @@ export function LocationsBench({ isLight, onOpenStation }: LocationsBenchProps) 
       </div>
 
       {error ? (
-        <p className="text-sm text-red-500" data-testid="world-locations-bench-error">
+        <p role="alert" className="text-sm text-red-500" data-testid="world-locations-bench-error">
           {error}
         </p>
       ) : null}

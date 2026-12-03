@@ -263,7 +263,7 @@ export function DealMatchBench({ isLight }: { isLight: boolean }) {
         </div>
 
         {error && status !== "failed" && (
-          <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
+          <p role="alert" className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
         )}
         {outOfCredits && <OutOfBucsLine isLight={isLight} feature={t("wave9.sponsorBenches.sponsorMatchFeature")} />}
 
@@ -493,7 +493,7 @@ export function SponsorReadBench({ isLight }: { isLight: boolean }) {
         </div>
 
         {error && status !== "failed" && (
-          <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
+          <p role="alert" className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
         )}
         {outOfCredits && <OutOfBucsLine isLight={isLight} feature={t("wave9.sponsorBenches.sponsorReadFeature")} />}
 
@@ -778,7 +778,7 @@ export function InvoiceBench({ isLight }: { isLight: boolean }) {
         </div>
 
         {error && status !== "failed" && (
-          <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
+          <p role="alert" className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
         )}
         {notice && (
           <p className={`text-xs font-semibold ${isLight ? "text-green-800" : "text-green-300"}`}>{notice}</p>
@@ -994,7 +994,7 @@ export function OneSheetBench({ isLight }: { isLight: boolean }) {
         </div>
 
         {error && status !== "failed" && (
-          <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
+          <p role="alert" className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
         )}
         {outOfCredits && <OutOfBucsLine isLight={isLight} feature="Sync One-Sheet" />}
 
@@ -1250,7 +1250,7 @@ export function ContentCalendarBench({ isLight }: { isLight: boolean }) {
         </div>
 
         {error && status !== "failed" && (
-          <p className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
+          <p role="alert" className={`text-xs font-semibold ${isLight ? "text-red-800" : "text-red-300"}`}>{error}</p>
         )}
         {outOfCredits && <OutOfBucsLine isLight={isLight} feature="Content Calendar" />}
 

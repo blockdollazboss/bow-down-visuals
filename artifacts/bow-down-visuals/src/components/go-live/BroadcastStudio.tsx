@@ -1986,7 +1986,7 @@ export default function BroadcastStudio() {
             <input
               value={title}
               onChange={(e) => { setupTouchedRef.current = true; setTitle(e.target.value); }}
-              placeholder={t("broadcastStudio.streamTitlePlaceholder")}
+              placeholder={t("broadcastStudio.streamTitlePlaceholder")} aria-label={t("broadcastStudio.streamTitlePlaceholder")}
               disabled={isLivePhase}
               className={`${inputCls} mt-1.5`}
               data-testid="input-broadcast-title"
@@ -2068,7 +2068,7 @@ export default function BroadcastStudio() {
                 <input
                   value={ticketCapacity}
                   onChange={(e) => setTicketCapacity(e.target.value.replace(/[^0-9]/g, ""))}
-                  placeholder={t("broadcastStudio.noLimitPlaceholder")}
+                  placeholder={t("broadcastStudio.noLimitPlaceholder")} aria-label={t("broadcastStudio.noLimitPlaceholder")}
                   inputMode="numeric"
                   disabled={isLivePhase}
                   className={`${inputCls} mt-1.5`}

@@ -435,7 +435,7 @@ export function LinkInBioBuilder() {
   if (loadError) {
     return (
       <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-center">
-        <p className="text-sm text-red-200">{loadError}</p>
+        <p role="alert" className="text-sm text-red-200">{loadError}</p>
         <button onClick={load} className="mt-3 text-sm font-semibold text-white/70 hover:text-white">
           {t("common.retry", "Retry")}
         </button>

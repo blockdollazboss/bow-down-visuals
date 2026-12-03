@@ -210,7 +210,7 @@ function VideoUpscaleTool() {
       {error && (
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/5 px-4 py-3">
           <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-          <p className="text-sm text-red-200/80">{error}</p>
+          <p role="alert" className="text-sm text-red-200/80">{error}</p>
         </div>
       )}
 
@@ -651,7 +651,7 @@ function ImageUpscaleTool() {
       {error && (
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/5 px-4 py-3">
           <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-          <p className="text-sm text-red-200/80">{error}</p>
+          <p role="alert" className="text-sm text-red-200/80">{error}</p>
         </div>
       )}
 
@@ -1008,7 +1008,7 @@ function WatermarkRemovalTool({ showBackLink = true }: { showBackLink?: boolean 
       {error && (
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/5 px-4 py-3">
           <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-          <p className="text-sm text-red-200/80">{error}</p>
+          <p role="alert" className="text-sm text-red-200/80">{error}</p>
         </div>
       )}
 

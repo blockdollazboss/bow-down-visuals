@@ -562,7 +562,7 @@ export default function StreamPlaylistPage() {
                     value={priceDollars}
                     onChange={(e) => setPriceDollars(e.target.value)}
                     inputMode="decimal"
-                    placeholder={t("paidSeries.pricePlaceholder")}
+                    placeholder={t("paidSeries.pricePlaceholder")} aria-label={t("paidSeries.pricePlaceholder")}
                     className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-[#e8c86a]/60 focus:outline-none"
                   />
                 </div>

@@ -516,7 +516,7 @@ function PublishingRegistryBlock({ isLight }: { isLight: boolean }) {
       ) : null}
 
       {actionError ? (
-        <p className={`mt-2.5 rounded-xl border px-3 py-2.5 text-xs ${isLight ? "border-red-600/30 bg-red-500/[0.06] text-red-800" : "border-red-500/30 bg-red-500/[0.06] text-red-200"}`}>
+        <p role="alert" className={`mt-2.5 rounded-xl border px-3 py-2.5 text-xs ${isLight ? "border-red-600/30 bg-red-500/[0.06] text-red-800" : "border-red-500/30 bg-red-500/[0.06] text-red-200"}`}>
           {actionError}
         </p>
       ) : null}
@@ -611,7 +611,7 @@ function PublishingRegistryBlock({ isLight }: { isLight: boolean }) {
               </button>
               <span className={`text-xs ${muted}`}>{t("worldCoachMoney.subSharesNote")}</span>
             </div>
-            {formError ? <p className={`text-sm font-semibold ${isLight ? "text-red-700" : "text-red-300"}`}>{formError}</p> : null}
+            {formError ? <p role="alert" className={`text-sm font-semibold ${isLight ? "text-red-700" : "text-red-300"}`}>{formError}</p> : null}
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" data-testid="world-coach-publishing-save" className={goldBtn} disabled={saving} onClick={() => void submitForm()}>
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
@@ -1052,7 +1052,7 @@ export function CoachSplitSheetsSection({
               className={inputCls(isLight)}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={t("worldCoachMoney.subSongTitlePlaceholder")}
+              placeholder={t("worldCoachMoney.subSongTitlePlaceholder")} aria-label={t("worldCoachMoney.subSongTitlePlaceholder")}
             />
           </label>
           <div className="space-y-2">
@@ -1100,7 +1100,7 @@ export function CoachSplitSheetsSection({
             </span>
             <span className={`text-xs ${muted}`}>{t("worldCoachMoney.subPercentNote")}</span>
           </div>
-          {formError ? <p className={`text-sm font-semibold ${isLight ? "text-red-700" : "text-red-300"}`}>{formError}</p> : null}
+          {formError ? <p role="alert" className={`text-sm font-semibold ${isLight ? "text-red-700" : "text-red-300"}`}>{formError}</p> : null}
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" data-testid="world-coach-sheets-save" className={goldBtn} disabled={saving} onClick={() => void save()}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
@@ -1696,7 +1696,7 @@ export function CoachRoyaltiesSection({ isLight }: { isLight: boolean }) {
               className={inputCls(isLight)}
               value={payoutDraft.distributor}
               onChange={(e) => setPayoutDraft({ ...payoutDraft, distributor: e.target.value })}
-              placeholder={t("worldCoachMoney.subDistributorPlaceholder")}
+              placeholder={t("worldCoachMoney.subDistributorPlaceholder")} aria-label={t("worldCoachMoney.subDistributorPlaceholder")}
             />
           </label>
           <label className="block">

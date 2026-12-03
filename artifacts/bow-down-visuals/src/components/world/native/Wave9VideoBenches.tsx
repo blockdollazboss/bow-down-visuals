@@ -610,7 +610,7 @@ export function Wave9DirectBench({ isLight }: { isLight: boolean }) {
         <textarea
           value={command}
           onChange={(e) => setCommand(e.target.value)}
-          placeholder={t(`${ns}.placeholder`)}
+          placeholder={t(`${ns}.placeholder`)} aria-label={t(`${ns}.placeholder`)}
           rows={2}
           className={deskInputCls(isLight)}
         />
@@ -916,7 +916,7 @@ export function Wave9CameraBench({ isLight }: { isLight: boolean }) {
         <textarea
           value={basePrompt}
           onChange={(e) => setBasePrompt(e.target.value)}
-          placeholder={t("worldWave9Bench.basePromptPlaceholder")}
+          placeholder={t("worldWave9Bench.basePromptPlaceholder")} aria-label={t("worldWave9Bench.basePromptPlaceholder")}
           rows={2}
           className={deskInputCls(isLight)}
         />

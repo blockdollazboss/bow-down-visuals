@@ -556,7 +556,7 @@ export function CreatorPacksSection() {
           <label className="flex flex-col gap-1 text-[11px] font-semibold">
             Pack name
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80}
-              className="rounded-lg border border-border bg-background px-2 py-1.5 text-[11px]" placeholder="Midnight Royalty" />
+              className="rounded-lg border border-border bg-background px-2 py-1.5 text-[11px]" placeholder="Midnight Royalty" aria-label="Midnight Royalty" />
           </label>
           <label className="flex flex-col gap-1 text-[11px] font-semibold">
             Base pack

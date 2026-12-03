@@ -131,7 +131,7 @@ export default function FanDecoderSection() {
           <input aria-label={t("fanDecoder.nicheLabel", { defaultValue: "Your niche (optional)" })} value={niche} onChange={(e) => setNiche(e.target.value)} className={`${inputClass} mt-1.5`} maxLength={120} />
         </div>
 
-        {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
         {outOfCredits && <div className="mt-4"><OutOfCredits /></div>}
 
         <button type="button" onClick={decode} disabled={loading || comments.length === 0}

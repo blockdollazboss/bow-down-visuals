@@ -146,7 +146,7 @@ export function DomainsDesk({ isLight }: { isLight: boolean }) {
               {claiming ? t("worldIdentityMisc.domClaiming") : t("worldIdentityMisc.domClaim")}
             </button>
           </div>
-          {error && <p className="text-xs font-semibold text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-xs font-semibold text-red-400">{error}</p>}
           {domains.length === 0 && (
             <p className={`text-[11px] ${muted}`}>{t("worldIdentityMisc.domNone")}</p>
           )}

@@ -107,7 +107,7 @@ export function AltTextField({
           For fans using screen readers. Describe the scene — never name a person. You can edit or clear it.
         </span>
       </div>
-      {error && <p className="mt-1 text-[11px] text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-[11px] text-red-400">{error}</p>}
     </div>
   );
 }

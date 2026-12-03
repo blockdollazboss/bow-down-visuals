@@ -492,7 +492,7 @@ export default function SongsPage() {
       </div>
       </SectionBoundary>
 
-      {error && <p className="text-sm text-red-400 mb-4">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-400 mb-4">{error}</p>}
 
       {/* Library */}
       {loading ? (
@@ -824,7 +824,7 @@ export default function SongsPage() {
 
       {/* "Add to album" picker modal */}
       {addToAlbumSong && (
-        <div
+        <div role="dialog" aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           onClick={() => setAddToAlbumSong(null)}
         >
@@ -884,7 +884,7 @@ export default function SongsPage() {
 
       {/* A/B compare overlay */}
       {comparePair && (
-        <div
+        <div role="dialog" aria-modal="true"
           className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-4"
           onClick={() => setComparePair(null)}
         >

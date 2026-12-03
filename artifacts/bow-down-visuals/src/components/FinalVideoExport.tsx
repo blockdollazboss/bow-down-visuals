@@ -1391,7 +1391,7 @@ export function FinalVideoExport({
                 {t("videoExport.exportFailedTitle")}{errorExitCode !== null ? t("videoExport.failedExitSuffix", { code: errorExitCode }) : ""}
               </p>
               {errorMsg && (
-                <p className="text-xs text-red-400/80 mt-1 leading-relaxed break-words">{errorMsg}</p>
+                <p role="alert" className="text-xs text-red-400/80 mt-1 leading-relaxed break-words">{errorMsg}</p>
               )}
               {errorKind === "failed" ? (
                 <>

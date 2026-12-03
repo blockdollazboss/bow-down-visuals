@@ -458,7 +458,7 @@ export default function PressKitBuilder() {
         <>
         {outOfCredits && <OutOfCredits />}
         {error && (
-          <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</div>
+          <div role="alert" className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</div>
         )}
 
         <div className="grid lg:grid-cols-[280px_1fr] gap-8">

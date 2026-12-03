@@ -244,6 +244,10 @@ export function TeleprompterPlayer({ script, onClose }: TeleprompterPlayerProps)
           ref={scrollRef}
           onScroll={updateProgress}
           onClick={togglePlay}
+          role="button"
+          tabIndex={0}
+          aria-label={playing ? "Pause teleprompter" : "Play teleprompter"}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePlay(); } }}
           className="h-full overflow-y-auto cursor-pointer select-none"
           style={{ scrollbarWidth: "none" }}
         >
