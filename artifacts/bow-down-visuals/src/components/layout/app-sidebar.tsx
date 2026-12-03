@@ -796,7 +796,7 @@ export function AppSidebar() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7 shrink-0 text-muted-foreground hover:text-white hover:bg-sidebar-accent"
+                className="h-7 w-7 shrink-0 text-muted-foreground hover:text-white hover:bg-sidebar-accent bdv-touch-box"
                 onClick={signOut}
                 data-testid="btn-logout"
                 title={t("appSidebar.signOut")}
