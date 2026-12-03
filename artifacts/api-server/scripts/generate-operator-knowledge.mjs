@@ -912,10 +912,28 @@ function extractSiteFeatureTaglines() {
 }
 
 /** A page file's own const DESCRIPTION / META_DESCRIPTION literal — the
-    SEO index pages (src/pages/seo/*) designate their meta text this way. */
-function descriptionFromMetaConst(text) {
+    SEO index pages (src/pages/seo/*) designate their meta text this way.
+    The const may hold the prose itself OR a key-shaped i18n literal the
+    page renders through t(DESCRIPTION) (for-index.tsx / tools-index.tsx
+    hold "seoForIndex.…" / "seoToolsIndex.…" keys since the locale
+    pass): a key-shaped literal is resolved through en.json — the exact
+    text the page serves — and an unresolvable key THROWS rather than
+    letting the raw key ship as the feature's description (S1000-R5
+    C01). Key-shaped = the whole literal is dot-joined identifier
+    segments with no spaces; real prose never matches that shape. */
+function descriptionFromMetaConst(text, en) {
   const m = text.match(/(?:^|\n)\s*const\s+(?:DESCRIPTION|META_DESCRIPTION)\s*=\s*\n?\s*"([^"]{25,300})"/);
-  return m ? deepeningTextOk(m[1]) : null;
+  if (!m) return null;
+  const raw = m[1];
+  if (/^[A-Za-z][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)+$/.test(raw)) {
+    let v = en;
+    for (const p of raw.split(".")) v = v?.[p];
+    if (typeof v !== "string") {
+      throw new Error(`description deepening: DESCRIPTION constant holds i18n key "${raw}", which does not resolve to a string in en.json — fix the key or the catalog; the raw key must never ship as a description`);
+    }
+    return deepeningTextOk(v);
+  }
+  return deepeningTextOk(raw);
 }
 
 /** One description-less feature → its deepened description, or null when
@@ -960,7 +978,7 @@ function deepenDescription(entry, en, siteFeatureTaglines) {
     return { description: tagline, descriptionSource: "artifacts/bow-down-visuals/src/data/features.ts SITE_FEATURES tagline", kind: "siteFeatures" };
   }
   if (pageText) {
-    const fromConst = descriptionFromMetaConst(pageText);
+    const fromConst = descriptionFromMetaConst(pageText, en);
     if (fromConst) {
       return { description: fromConst, descriptionSource: `${entry.pageFile} DESCRIPTION constant`, kind: "metaConst" };
     }
@@ -977,7 +995,82 @@ function stripComments(src) {
     .replace(/^\s*\/\/.*$/gm, " ");
 }
 
-/** "/api/..." literals in a source file, normalized (${x} -> :param). */
+/** Scan one template literal whose opening backtick sits at `start`.
+    Returns the literal's text with each top-level ${…} span replaced
+    by ":param", or null when the literal never closes. The scan is
+    string-aware and balanced — the same mode-stack discipline as
+    splitCallArgs / stripTemplateSpans: quotes and nested templates
+    inside a span are tracked as modes, and braces nest, so a span
+    like ${encodeURIComponent(id)} (parentheses, a nested call) or
+    ${getCreditCost("/api/social/facebook/publish")} (a nested string
+    literal) is skipped whole instead of ending the literal early.
+    Text inside spans is dropped (it is per-instance), never quoted. */
+function scanTemplateLiteral(src, start) {
+  let text = "";
+  /* Frames: { t: "`" } template text · { t: "code", depth } inside a
+     ${…} span (depth = {} nesting within the span) · { t: quote } a
+     nested '…' / "…" string inside a span. */
+  const stack = [{ t: "`" }];
+  for (let i = start + 1; i < src.length; i++) {
+    const ch = src[i];
+    const frame = stack[stack.length - 1];
+    if (frame.t === "'" || frame.t === '"') {
+      if (ch === "\\") i++;
+      else if (ch === frame.t) stack.pop();
+      continue;
+    }
+    if (frame.t === "`") {
+      const topLevel = stack.length === 1;
+      if (ch === "\\") {
+        if (topLevel) text += ch + (src[i + 1] ?? "");
+        i++;
+        continue;
+      }
+      if (ch === "`") {
+        stack.pop();
+        if (stack.length === 0) return text;
+        continue;
+      }
+      if (ch === "$" && src[i + 1] === "{") {
+        if (topLevel) text += ":param";
+        stack.push({ t: "code", depth: 0 });
+        i++;
+        continue;
+      }
+      if (topLevel) text += ch;
+      continue;
+    }
+    /* code frame — inside a ${…} span */
+    if (ch === "'" || ch === '"' || ch === "`") { stack.push({ t: ch }); continue; }
+    if (ch === "{") { frame.depth++; continue; }
+    if (ch === "}") {
+      if (frame.depth === 0) { stack.pop(); continue; } // closes the span — back to template text
+      frame.depth--;
+      continue;
+    }
+  }
+  return null;
+}
+
+/** "/api/..." literals in a source file, normalized (${x} -> :param).
+    Two passes over the comment-stripped source:
+      1. The long-standing regex pass — quoted literals and template
+         literals whose spans stay inside its character class. It
+         also sees string literals NESTED inside template spans
+         (getCreditCost("/api/social/facebook/publish") inside a
+         blurb's ${…}), which must keep attributing — a span-eating
+         pre-normalization of the source loses exactly those, so the
+         regex always runs on the source as written.
+      2. A balanced template pass for the literals pass 1 cannot see:
+         a `/api/…` template whose ${…} span contains parentheses —
+         above all ${encodeURIComponent(x)}, which is everywhere in
+         this codebase — fails the regex's closing-quote requirement
+         and was silently never captured (S1000-R5 C01: the
+         product-offers for-item rail, the provenance path builder).
+         scanTemplateLiteral walks each candidate template with the
+         span kept balanced and string-aware; the normalized text
+         must still fit the pass-1 character class or the literal is
+         refused, exactly as the regex would refuse it. */
 function apiLiterals(rawSrc) {
   const src = stripComments(rawSrc);
   const out = new Set();
@@ -985,6 +1078,14 @@ function apiLiterals(rawSrc) {
   let m;
   while ((m = re.exec(src))) {
     let ep = m[1].replace(/\$\{[^}]+\}/g, ":param").split("?")[0].replace(/\/+$/, "");
+    if (ep.length > 4) out.add(ep);
+  }
+  const tplRe = /`\/api\//g;
+  while ((m = tplRe.exec(src))) {
+    const text = scanTemplateLiteral(src, m.index);
+    if (text === null) continue;
+    if (!/^\/api\/[A-Za-z0-9_\-/?=&.:]+$/.test(text)) continue;
+    const ep = text.split("?")[0].replace(/\/+$/, "");
     if (ep.length > 4) out.add(ep);
   }
   return out;
@@ -1716,10 +1817,13 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
      rail), so the classification went stale by the census's own rule
      and was removed — the family now publishes with its remaining
      public embed/oEmbed endpoints named as its unseen remainder. */
-  "artifacts/api-server/src/routes/provenance.ts": {
-    surface: "plumbing",
-    reason: "Content provenance certificate/licence verification rails read off generation records; no page of its own.",
-  },
+  /* routes/provenance.ts carried a plumbing classification until
+     S1000-R5 C01: the balanced template-span scan made the family
+     partly feature-visible (lib/asset-library.ts builds
+     /api/provenance/${kind}/${encodeURIComponent(id)}${suffix}), so
+     the classification went stale by the census's own rule and was
+     removed — the family now publishes with its unseen remainder
+     named, same as embed.ts above. */
   /* Creator-tool rails: studio tools whose calling surfaces sit in the
      Visual Vibes editor, the Audio Studio, or docked desks — reached
      through shared client helpers past the page scan's one hop, so no
@@ -1947,10 +2051,10 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
     surface: "creator-tools",
     reason: "Storyboard planner CRUD (boards + panels) — the member's video-plan store behind the editor's planning surface; no page of its own.",
   },
-  "artifacts/api-server/src/routes/content-plans.ts": {
-    surface: "creator-tools",
-    reason: "Content-plan share rail (publish + token read) — Content Intelligence's public share link is the surface; no page feature of its own.",
-  },
+  /* routes/content-plans.ts carried a creator-tools classification
+     until S1000-R5 C01: the balanced template-span scan made the
+     family partly feature-visible, so the classification went stale
+     by the census's own rule and was removed. */
   /* Live rails: the Go Live machinery — streams are run from the World
      and the /go-live surface through shared helpers past the scan's
      one hop, so no feature entry carries these families. */
@@ -1990,10 +2094,10 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
     surface: "live",
     reason: "Live-widget rails (widgets + tip-goal) — the on-stream widget machinery; no page of its own.",
   },
-  "artifacts/api-server/src/routes/now-playing.ts": {
-    surface: "live",
-    reason: "Now-playing rails (report / clear / token read) — the Go Live studio reports the track on its program and the /overlay/now-playing browser source reads it by overlay token (the C2 overlay family's feed); the calls ride the studio and overlay surfaces past the scan's one hop, so no feature entry carries these endpoints.",
-  },
+  /* routes/now-playing.ts carried a live classification until
+     S1000-R5 C01: the balanced template-span scan made the family
+     partly feature-visible, so the classification went stale by the
+     census's own rule and was removed. */
   /* World rails. */
   "artifacts/api-server/src/routes/world-contests.ts": {
     surface: "world",
@@ -2007,10 +2111,10 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
     surface: "world",
     reason: "World show-invite rails (invite / mine / accept / decline, Ring 3.8) — sent and answered inside the World's Kingdom Board show-invite panels; no page of its own.",
   },
-  "artifacts/api-server/src/routes/the-crowns.ts": {
-    surface: "world",
-    reason: "The Crowns rails (list + worn) — crown state read across profiles and the World; no page of its own.",
-  },
+  /* routes/the-crowns.ts carried a world classification until
+     S1000-R5 C01: the balanced template-span scan made the family
+     partly feature-visible, so the classification went stale by the
+     census's own rule and was removed. */
   /* Social / community rails behind hub surfaces. */
   "artifacts/api-server/src/routes/co-posts.ts": {
     surface: "social",
@@ -2062,10 +2166,10 @@ const SERVER_FAMILY_CLASSIFICATIONS = {
      entry was removed at JOIN12 — a classification on a visible
      family is stale and generation throws on it. */
   /* Store rails. */
-  "artifacts/api-server/src/routes/feature-verse.ts": {
-    surface: "store",
-    reason: "Feature Verse marketplace rails (listings / orders / confirm / deliver) — buying and selling a featured verse, behind the marketplace surfaces; no page of its own.",
-  },
+  /* routes/feature-verse.ts carried a store classification until
+     S1000-R5 C01: the balanced template-span scan made the family
+     partly feature-visible, so the classification went stale by the
+     census's own rule and was removed. */
   "artifacts/api-server/src/routes/shopify-bridge.ts": {
     surface: "store",
     reason: "Shopify CSV bridge rails (import preview/commit, export customers/orders/products) — the Sell Everything storefront's migration door; no page of its own.",
