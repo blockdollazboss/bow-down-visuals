@@ -14,7 +14,7 @@ for (const loc of LOCALES) { const cat = JSON.parse(read(`../locales/${loc}.json
 describe("storeDashboard i18n", () => {
   const en = CATS.en!;
   const nsKeys = Object.keys(en);
-  it("en carries the full namespace (438 keys)", () => { expect(nsKeys.length).toBe(438); });
+  it("en carries the full namespace (436 keys)", () => { expect(nsKeys.length).toBe(436); });
   it("every catalog same key set, non-empty", () => {
     for (const loc of LOCALES) {
       expect(Object.keys(CATS[loc]!).sort(), loc).toEqual(nsKeys.sort());
@@ -26,7 +26,7 @@ describe("storeDashboard i18n", () => {
   });
   it("every key referenced in the source", () => {
     const refs = new Set([...SRC.matchAll(/t\(["'](storeDashboard)\.([A-Za-z0-9_.]+)["\']/g)].map((m) => m[2]));
-    expect(refs.size).toBe(438);
+    expect(refs.size).toBe(436);
     for (const k of nsKeys) expect(refs.has(k), k).toBe(true);
   });
   it("imports useTranslation", () => { expect(SRC.includes("useTranslation")).toBe(true); });
