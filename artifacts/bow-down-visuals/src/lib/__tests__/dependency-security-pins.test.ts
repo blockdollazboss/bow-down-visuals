@@ -45,9 +45,9 @@ const apiPackageJson = readFileSync(
 );
 
 describe("dependency security pins (census C-18…C-23)", () => {
-  it("C-18: dompurify stays pinned to the advisory-clearing 3.4.17", () => {
-    expect(workspaceYaml).toContain("dompurify: 3.4.17");
-    expect(lockfile).toContain("dompurify@3.4.17:");
+  it("C-18: dompurify stays pinned to the advisory-clearing 3.5.0", () => {
+    expect(workspaceYaml).toContain("dompurify: 3.5.0");
+    expect(lockfile).toContain("dompurify@3.5.0:");
     // The vulnerable line the stale-basis audit kept reporting.
     expect(lockfile).not.toContain("dompurify@3.4.13");
   });
