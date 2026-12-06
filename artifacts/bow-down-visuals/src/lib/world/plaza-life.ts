@@ -27,7 +27,7 @@
  *      sprites. The scene adds zero PointLights for this batch.
  *
  * The look (Living Night Palace + its golden-day twin) is worn
- * through hall-looks' textures — the pool wears water-dark.jpg at
+ * through hall-looks' textures — the pool wears water-dark.webp at
  * night and the same file tinted bright by day. Geometry here is
  * look-independent.
  */
@@ -296,7 +296,7 @@ export const FOUNTAIN_FALL = {
 } as const;
 
 /** The water's tint per look: the art lane's one water file
- *  (water-dark.jpg) is the dark look's still dusk water; by day
+ *  (water-dark.webp) is the dark look's still dusk water; by day
  *  the same surface is tinted up into a bright reflecting sky
  *  mirror (hall-looks records the same one-file fact for the
  *  backdrop moat). */

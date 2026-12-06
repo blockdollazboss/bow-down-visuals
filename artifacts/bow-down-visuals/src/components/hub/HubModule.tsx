@@ -114,7 +114,7 @@ function AssetCard({ asset }: { asset: HubAsset }) {
         <video src={asset.url} controls className="w-full rounded-lg max-h-40" />
       )}
       {(asset.kind === "image" || asset.kind === "thumbnail") && (
-        <img src={asset.url} alt={asset.label} className="w-full rounded-lg max-h-40 object-cover" />
+        <img loading="lazy" src={asset.url} alt={asset.label} className="w-full rounded-lg max-h-40 object-cover" />
       )}
       {asset.kind === "script" && asset.meta?.text && (
         <p className="text-white/50 text-xs leading-relaxed line-clamp-3 border-l-2 border-primary/40 pl-3">

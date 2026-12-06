@@ -800,6 +800,7 @@ export function CreatorRoomsDirectory({
     >
       {r.avatarUrl ? (
         <img
+          loading="lazy"
           src={r.avatarUrl}
           alt={r.displayName}
           className="h-11 w-11 shrink-0 rounded-full border-2 object-cover"

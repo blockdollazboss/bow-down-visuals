@@ -177,7 +177,7 @@ function QueueRow({ item, active, position }: { item: QueueItem; active: boolean
       }}
     >
       {item.artwork ? (
-        <img src={item.artwork} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-10 w-10 rounded object-cover shrink-0" />
+        <img loading="lazy" src={item.artwork} onError={(e) => { e.currentTarget.style.display = "none"; }} alt="" className="h-10 w-10 rounded object-cover shrink-0" />
       ) : (
         <div className="h-10 w-10 rounded bg-[#e8c86a]/10 flex items-center justify-center shrink-0">
           <Music2 className="h-5 w-5 text-[#e8c86a]/50" />

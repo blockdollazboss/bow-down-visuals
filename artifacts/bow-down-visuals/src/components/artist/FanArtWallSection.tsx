@@ -58,7 +58,7 @@ function PieceCard({ piece }: { piece: FanArtPieceDto }) {
               style={{ color: "var(--ap-text)" }}
             >
               {piece.artistAvatarUrl && (
-                <img src={piece.artistAvatarUrl} alt="" className="h-4 w-4 rounded-full object-cover" />
+                <img loading="lazy" src={piece.artistAvatarUrl} alt="" className="h-4 w-4 rounded-full object-cover" />
               )}
               {piece.artistName}
             </Link>
