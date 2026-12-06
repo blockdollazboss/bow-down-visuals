@@ -541,6 +541,7 @@ function ChatRow({
     >
       {message.author.avatarUrl ? (
         <img
+          loading="lazy"
           src={message.author.avatarUrl}
           alt=""
           className="h-8 w-8 shrink-0 rounded-full object-cover"

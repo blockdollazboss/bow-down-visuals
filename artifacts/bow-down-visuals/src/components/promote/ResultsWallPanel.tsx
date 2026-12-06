@@ -65,6 +65,7 @@ function EventCard({ event, example = false }: { event: WallEventWire; example?:
       <div className="flex items-start gap-3.5">
         {event.creator.avatarUrl ? (
           <img
+            loading="lazy"
             src={event.creator.avatarUrl}
             alt=""
             className="h-11 w-11 shrink-0 rounded-full object-cover"

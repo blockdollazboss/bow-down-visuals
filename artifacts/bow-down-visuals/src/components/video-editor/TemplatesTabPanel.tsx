@@ -728,7 +728,7 @@ export default function TemplatesTabPanel({
               <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
                 <Music2 className="h-4 w-4 text-[#e8c86a] shrink-0" />
                 <p className="flex-1 min-w-0 text-xs text-white/60 truncate">{musicBedName || musicBedUrl}</p>
-                <Button size="sm" variant="ghost" onClick={() => { setMusicBedUrl(""); setMusicBedName(""); }} className="text-white/50 hover:text-white h-7 w-7 p-0">
+                <Button size="sm" variant="ghost" onClick={() => { setMusicBedUrl(""); setMusicBedName(""); }} className="text-white/50 hover:text-white h-7 w-7 p-0 bdv-touch-box">
                   <X className="h-3.5 w-3.5" />
                 </Button>
               </div>
