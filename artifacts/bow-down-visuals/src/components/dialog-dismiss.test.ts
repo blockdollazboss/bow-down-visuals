@@ -173,7 +173,7 @@ const SURVIVORS: [string, string][] = [
   ["pages/collabs.tsx", "onClick={() => setProposalTo(null)}"],
   ["pages/nfc-cards.tsx", "onClick={() => setEditing(null)}"],
   ["pages/books.tsx", "onClick={onClose}"],
-  ["pages/artist-vault.tsx", 'aria-label={t("artistVault.closeDialog")}'],
+  ["pages/artist-vault.tsx", "onClick={onClose}"],
   ["pages/my-clips.tsx", "onClick={onClose}"],
   ["pages/my-projects.tsx", "onClick={onClose}"],
   ["pages/songs.tsx", "onClick={() => setAddToAlbumSong(null)}"],

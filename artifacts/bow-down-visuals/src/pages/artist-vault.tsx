@@ -1,5 +1,6 @@
 import { apiErrorMessage, plainErrorText } from "../lib/api-error";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useModalA11y } from "@/hooks/use-modal-a11y";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { useForm } from "react-hook-form";
@@ -214,6 +215,7 @@ function ConsistencyModal({
 }) {
   const { t } = useTranslation();
   const isLight = useIsLightTheme();
+  const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   const [mode, setMode] = useState<DetailLevel>("video_safe");
   const prompt = generateConsistencyPrompt(vault, mode);
   const [copied, setCopied] = useState(false);
@@ -250,8 +252,8 @@ function ConsistencyModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center px-4 py-8 overflow-y-auto">
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} role="button" aria-label={t("artistVault.closeDialog")} tabIndex={-1} />
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center px-4 py-8 overflow-y-auto">
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
       <div className={`relative w-full max-w-xl rounded-2xl border p-6 md:p-8 shadow-2xl my-auto ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "border-primary/30 bg-[#0a0a0a]"}`}>
         {/* Header */}
         <div className="flex items-start justify-between mb-5">
@@ -1844,9 +1846,10 @@ function VaultModal({ vault, allVaults, onClose, onEdit, onLock, onSetActive, is
 }) {
   const { t } = useTranslation();
   const isLight = useIsLightTheme();
+  const dialogRef = useModalA11y<HTMLDivElement>(true, onClose);
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center px-4 py-8 overflow-y-auto">
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} role="button" aria-label={t("artistVault.closeDialog")} tabIndex={-1} />
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center px-4 py-8 overflow-y-auto">
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
       <div className={`relative w-full max-w-2xl rounded-2xl border p-6 md:p-8 shadow-2xl my-auto ${isLight ? "border-[#C9A84C]/40 bg-gradient-to-b from-[#F7ECD2] to-[#FCF7EA]" : "border-white/[0.08] bg-[#0a0a0a]"}`}>
         <div className="flex items-start justify-between mb-6">
           <div className="flex items-center gap-3 min-w-0">
