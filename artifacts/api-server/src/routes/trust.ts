@@ -10,6 +10,7 @@ import {
   liveChannelModeratorsTable, type ContentIdMatch,
 } from "@workspace/db";
 import { requireAuth } from "../middlewares/require-auth";
+import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
 import { computeFingerprint, decodePcm16Base64, matchFingerprints } from "../lib/fingerprint";
 import { evaluateAutomod } from "../lib/automod";
@@ -70,7 +71,7 @@ const fingerprintBody = z.object({
   sampleRate: z.number().int().min(4000).max(48000).optional(),
 });
 
-router.post("/content-id/fingerprints", requireAuth, async (req, res) => {
+router.post("/content-id/fingerprints", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = fingerprintBody.safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "Invalid fingerprint request", details: parsed.error.issues }); return; }
   try {
@@ -114,7 +115,7 @@ function claimDto(m: ContentIdMatch, viewerId: string) {
   };
 }
 
-router.post("/content-id/scan", requireAuth, async (req, res) => {
+router.post("/content-id/scan", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = scanBody.safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "Invalid scan request", details: parsed.error.issues }); return; }
   try {
@@ -154,7 +155,7 @@ router.get("/content-id/claims", requireAuth, async (req, res) => {
 
 const claimAction = z.object({ action: z.enum(["accept", "dispute", "resolve"]), note: z.string().trim().max(1000).optional() });
 
-router.patch("/content-id/claims/:id", requireAuth, async (req, res) => {
+router.patch("/content-id/claims/:id", requireAuth, publicApiLimiter, async (req, res) => {
   const id = param(req, "id");
   if (!isUuid(id)) { res.status(400).json({ error: "Invalid claim id." }); return; }
   const parsed = claimAction.safeParse(req.body ?? {});
@@ -200,7 +201,7 @@ router.get("/legacy/designation", requireAuth, async (req, res) => {
 
 const legacyBody = z.object({ heirUserId: z.string().uuid(), instructions: z.string().trim().max(2000).optional() });
 
-router.post("/legacy/designation", requireAuth, async (req, res) => {
+router.post("/legacy/designation", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = legacyBody.safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "Invalid designation", details: parsed.error.issues }); return; }
   if (parsed.data.heirUserId === req.userId) { res.status(400).json({ error: "You can't name yourself as your own heir." }); return; }
@@ -218,7 +219,7 @@ router.post("/legacy/designation", requireAuth, async (req, res) => {
   } catch (err) { logger.error({ err }, "[trust] legacy create failed"); res.status(500).json({ error: "Could not save your designation." }); }
 });
 
-router.delete("/legacy/designation", requireAuth, async (req, res) => {
+router.delete("/legacy/designation", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const [row] = await db.update(legacyDesignationsTable).set({ status: "revoked", updated_at: new Date() })
       .where(eq(legacyDesignationsTable.user_id, req.userId!)).returning();
@@ -234,7 +235,7 @@ router.get("/legacy/inbox", requireAuth, async (req, res) => {
   } catch (err) { logger.error({ err }, "[trust] legacy inbox failed"); res.status(500).json({ error: "Could not load designations naming you." }); }
 });
 
-router.post("/legacy/inbox/:id/respond", requireAuth, async (req, res) => {
+router.post("/legacy/inbox/:id/respond", requireAuth, publicApiLimiter, async (req, res) => {
   const id = param(req, "id");
   const parsed = z.object({ response: z.enum(["accept", "decline"]) }).safeParse(req.body ?? {});
   if (!isUuid(id) || !parsed.success) { res.status(400).json({ error: "Invalid response." }); return; }
@@ -305,7 +306,7 @@ export async function saveLegacyContact(
   return { kind: "saved", contact: contactDto(row!), created: true };
 }
 
-router.put("/legacy/contact", requireAuth, async (req, res) => {
+router.put("/legacy/contact", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const outcome = await saveLegacyContact(req.userId!, req.body);
     if (outcome.kind === "invalid") { res.status(400).json({ error: "Invalid legacy contact", details: outcome.issues }); return; }
@@ -313,7 +314,7 @@ router.put("/legacy/contact", requireAuth, async (req, res) => {
   } catch (err) { logger.error({ err }, "[trust] legacy contact save failed"); res.status(500).json({ error: "Could not save your legacy contact." }); }
 });
 
-router.delete("/legacy/contact", requireAuth, async (req, res) => {
+router.delete("/legacy/contact", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const existing = await db.select().from(legacyContactsTable).where(eq(legacyContactsTable.user_id, req.userId!)).limit(1);
     if (!existing[0]) { res.status(404).json({ error: "You have no legacy contact to remove." }); return; }
@@ -386,7 +387,7 @@ export async function buildCatalogManifest(userId: string) {
   };
 }
 
-router.post("/catalog-export", requireAuth, async (req, res) => {
+router.post("/catalog-export", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const [job] = await db.insert(catalogExportJobsTable).values({ user_id: req.userId!, status: "running", progress: 10 }).returning();
     const manifest = await buildCatalogManifest(req.userId!);
@@ -492,7 +493,7 @@ const catalogBuildSchema = z.object({
   format: z.enum(["csv", "json"]).default("csv"),
 });
 
-router.post("/catalog-export/build", requireAuth, async (req, res) => {
+router.post("/catalog-export/build", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = catalogBuildSchema.safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "Choose a catalog kind (tracks, releases, videos, projects or store), at least one field, and a format (csv or json)." }); return; }
   const { kind, format } = parsed.data;
@@ -562,7 +563,7 @@ const automodBody = z.object({
   capsMinLength: z.number().int().min(4).max(100).optional(),
 });
 
-router.put("/mod-console/automod", requireAuth, async (req, res) => {
+router.put("/mod-console/automod", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = automodBody.safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "Invalid automod rules", details: parsed.error.issues }); return; }
   const profileId = typeof (req.body as any)?.profileId === "string" ? (req.body as any).profileId : "";
@@ -593,7 +594,7 @@ const modActionBody = z.object({
   messageBody: z.string().max(500).optional().nullable(),
 });
 
-router.post("/mod-console/actions", requireAuth, async (req, res) => {
+router.post("/mod-console/actions", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = modActionBody.safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "Every moderation action needs a recorded reason.", details: parsed.error.issues }); return; }
   try {
@@ -747,7 +748,7 @@ const stageDto = (r: typeof stageRoomsTable.$inferSelect) => ({
   createdAt: iso(r.created_at), closedAt: r.closed_at ? iso(r.closed_at) : null,
 });
 
-router.post("/stage-rooms", requireAuth, async (req, res) => {
+router.post("/stage-rooms", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = z.object({ title: z.string().trim().min(1).max(120) }).safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "Your room needs a title." }); return; }
   try {
@@ -765,7 +766,7 @@ router.get("/stage-rooms", async (_req, res) => {
   } catch (err) { logger.error({ err }, "[trust] stage list failed"); res.status(500).json({ error: "Could not load rooms." }); }
 });
 
-router.post("/stage-rooms/:id/close", requireAuth, async (req, res) => {
+router.post("/stage-rooms/:id/close", requireAuth, publicApiLimiter, async (req, res) => {
   const id = param(req, "id");
   if (!isUuid(id)) { res.status(400).json({ error: "Invalid room id." }); return; }
   try {
@@ -806,7 +807,7 @@ router.get("/groups/:slug/my-role", requireAuth, async (req, res) => {
   res.json({ role, can: role ? { post: canGroupAction(role, "post"), deletePost: canGroupAction(role, "deletePost"), reviewJoinRequests: canGroupAction(role, "reviewJoinRequests"), setJoinQuestions: canGroupAction(role, "setJoinQuestions"), removeMember: canGroupAction(role, "removeMember"), banMember: canGroupAction(role, "banMember"), unbanMember: canGroupAction(role, "unbanMember"), setMemberRole: canGroupAction(role, "setMemberRole") } : null });
 });
 
-router.patch("/groups/:slug/members/:userId/role", requireAuth, async (req, res) => {
+router.patch("/groups/:slug/members/:userId/role", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = z.object({ role: z.enum(["admin", "moderator", "member"]) }).safeParse(req.body ?? {});
   if (!parsed.success || !isUuid(param(req, "userId"))) { res.status(400).json({ error: "Invalid role change." }); return; }
   const { group, role } = await groupAndRole(param(req, "slug"), req.userId!);
@@ -826,7 +827,7 @@ router.get("/groups/:slug/join-questions", async (req, res) => {
   res.json({ questions: qs.map((q) => ({ id: q.id, question: q.question, position: q.position })) });
 });
 
-router.put("/groups/:slug/join-questions", requireAuth, async (req, res) => {
+router.put("/groups/:slug/join-questions", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = z.object({ questions: z.array(z.string().trim().min(1).max(300)).max(5) }).safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "Up to five short questions." }); return; }
   const { group, role } = await groupAndRole(param(req, "slug"), req.userId!);
@@ -838,7 +839,7 @@ router.put("/groups/:slug/join-questions", requireAuth, async (req, res) => {
   res.json({ questions: qs.map((q) => ({ id: q.id, question: q.question, position: q.position })) });
 });
 
-router.post("/groups/:slug/join-requests", requireAuth, async (req, res) => {
+router.post("/groups/:slug/join-requests", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = z.object({ answers: z.array(z.object({ questionId: z.string().uuid(), answer: z.string().trim().min(1).max(1000) })).max(5).optional() }).safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "Invalid answers." }); return; }
   const g = (await db.select().from(groupsTable).where(eq(groupsTable.slug, param(req, "slug"))).limit(1))[0];
@@ -869,7 +870,7 @@ router.get("/groups/:slug/join-requests", requireAuth, async (req, res) => {
   res.json({ requests: rows.map((r) => ({ id: r.id, userId: r.user_id, answers: r.answers ?? [], status: r.status, createdAt: iso(r.created_at) })) });
 });
 
-router.post("/groups/:slug/join-requests/:requestId/review", requireAuth, async (req, res) => {
+router.post("/groups/:slug/join-requests/:requestId/review", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = z.object({ decision: z.enum(["approve", "deny"]) }).safeParse(req.body ?? {});
   if (!parsed.success || !isUuid(param(req, "requestId"))) { res.status(400).json({ error: "Invalid review." }); return; }
   const { group, role } = await groupAndRole(param(req, "slug"), req.userId!);
@@ -908,7 +909,7 @@ const heartbeatBody = z.object({
   durationSeconds: z.number().min(1).max(86400),
 });
 
-router.post("/analytics/retention/heartbeat", requireAuth, async (req, res) => {
+router.post("/analytics/retention/heartbeat", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = heartbeatBody.safeParse(req.body ?? {});
   if (!parsed.success) { res.status(400).json({ error: "Invalid heartbeat." }); return; }
   if (parsed.data.positionSeconds > parsed.data.durationSeconds + 5) { res.status(400).json({ error: "Position can't run past the end of the video." }); return; }

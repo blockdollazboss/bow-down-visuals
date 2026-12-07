@@ -2,6 +2,7 @@ import { Router } from "express";
 import { createHash } from "crypto";
 import { z } from "zod";
 import { requireAuth } from "../middlewares/require-auth";
+import { publicApiLimiter } from "../lib/rate-limit";
 import {
   chargeCredits,
   refundCredits,
@@ -104,7 +105,7 @@ export function __resetAutoChaptersReplayCache(): void {
   inFlightAutoChapters.clear();
 }
 
-router.post("/showcase-items/:itemId/auto-chapters/generate", requireAuth, async (req, res) => {
+router.post("/showcase-items/:itemId/auto-chapters/generate", requireAuth, publicApiLimiter, async (req, res) => {
   const { itemId } = req.params as { itemId: string };
   const item = await ownedShowcaseItem(itemId, req.userId!);
   if (!item) { res.status(404).json({ error: "Showcase item not found." }); return; }
@@ -243,7 +244,7 @@ const chaptersEditSchema = z.object({
   summary: z.string().trim().max(600).optional(),
 });
 
-router.patch("/showcase-items/:itemId/auto-chapters", requireAuth, async (req, res) => {
+router.patch("/showcase-items/:itemId/auto-chapters", requireAuth, publicApiLimiter, async (req, res) => {
   const { itemId } = req.params as { itemId: string };
   const item = await ownedShowcaseItem(itemId, req.userId!);
   if (!item) { res.status(404).json({ error: "Showcase item not found." }); return; }
@@ -287,9 +288,9 @@ async function setChaptersStatus(req: any, res: any, status: "approved" | "off" 
   res.json({ autoChapters: row });
 }
 
-router.post("/showcase-items/:itemId/auto-chapters/approve", requireAuth, (req, res) => setChaptersStatus(req, res, "approved"));
-router.post("/showcase-items/:itemId/auto-chapters/off", requireAuth, (req, res) => setChaptersStatus(req, res, "off"));
-router.post("/showcase-items/:itemId/auto-chapters/on", requireAuth, (req, res) => setChaptersStatus(req, res, "draft"));
+router.post("/showcase-items/:itemId/auto-chapters/approve", requireAuth, publicApiLimiter, (req, res) => setChaptersStatus(req, res, "approved"));
+router.post("/showcase-items/:itemId/auto-chapters/off", requireAuth, publicApiLimiter, (req, res) => setChaptersStatus(req, res, "off"));
+router.post("/showcase-items/:itemId/auto-chapters/on", requireAuth, publicApiLimiter, (req, res) => setChaptersStatus(req, res, "draft"));
 
 /* ═══ #174 — Thumbnail Duels ══════════════════════════════════════════════
    Audience-served rotation over the real video's covers, real counts,
@@ -301,7 +302,7 @@ const duelCreateSchema = z.object({
   targetViews: z.number().optional(),
 });
 
-router.post("/showcase-items/:itemId/duel", requireAuth, async (req, res) => {
+router.post("/showcase-items/:itemId/duel", requireAuth, publicApiLimiter, async (req, res) => {
   const { itemId } = req.params as { itemId: string };
   const item = await ownedShowcaseItem(itemId, req.userId!);
   if (!item) { res.status(404).json({ error: "Showcase item not found." }); return; }
@@ -387,7 +388,7 @@ router.get("/showcase/:slug/duel-cover", async (req, res) => {
 /* A click-through on a served cover. Deduped per audience member per cover;
    the click that crosses the line resolves the duel and the winner takes
    over as the video's thumbnail automatically. */
-router.post("/showcase/:slug/duel-click", async (req, res) => {
+router.post("/showcase/:slug/duel-click", publicApiLimiter, async (req, res) => {
   const { slug } = req.params as { slug: string };
   const cover = (req.body?.cover === "b" ? "b" : "a") as DuelCover;
   const item = await showcaseItemBySlug(slug);
@@ -465,7 +466,7 @@ router.get("/showcase-items/:itemId/duel", requireAuth, async (req, res) => {
   });
 });
 
-router.post("/showcase-items/:itemId/duel/cancel", requireAuth, async (req, res) => {
+router.post("/showcase-items/:itemId/duel/cancel", requireAuth, publicApiLimiter, async (req, res) => {
   const { itemId } = req.params as { itemId: string };
   const item = await ownedShowcaseItem(itemId, req.userId!);
   if (!item) { res.status(404).json({ error: "Showcase item not found." }); return; }
@@ -515,7 +516,7 @@ const karaokeSettingsSchema = z.object({
   timedLyrics: z.string().max(20000).optional(),
 });
 
-router.patch("/songs/:songId/karaoke-settings", requireAuth, async (req, res) => {
+router.patch("/songs/:songId/karaoke-settings", requireAuth, publicApiLimiter, async (req, res) => {
   const { songId } = req.params as { songId: string };
   const song = await ownedSong(songId, req.userId!);
   if (!song) { res.status(404).json({ error: "Song not found." }); return; }
@@ -558,7 +559,7 @@ const recordingSchema = z.object({
   creatorName: z.string().trim().max(60).optional(),
 });
 
-router.post("/songs/:songId/karaoke/recordings", requireAuth, async (req, res) => {
+router.post("/songs/:songId/karaoke/recordings", requireAuth, publicApiLimiter, async (req, res) => {
   const { songId } = req.params as { songId: string };
   const [song] = await db.select().from(songsTable).where(eq(songsTable.id, songId)).limit(1);
   if (!song) { res.status(404).json({ error: "Song not found." }); return; }

@@ -52,6 +52,7 @@ import {
   type FetchImpl,
 } from "./social-catalog";
 import { r2Upload, r2PublicUrl } from "./r2-client";
+import { fetchPublicUrl } from "./safe-fetch";
 import { transcribeAudioTimed, type TimedTranscription } from "./transcription";
 import { getOpenAI, getTextModel, LOW_REASONING_PARAMS } from "./ai-clients";
 import { logger } from "./logger";
@@ -173,7 +174,12 @@ interface CatalogImportDeps {
 }
 
 const catalogImportDeps: CatalogImportDeps = {
-  fetchImpl: (url, init) => fetch(url, init),
+  // Default download seam goes through the shared SSRF guard
+  // (lib/safe-fetch): the URLs are Graph-listed remote media URLs, so
+  // every hop is public-address-checked before it is fetched. Tests
+  // inject their own fetchImpl via setCatalogImportDeps and never
+  // touch this default.
+  fetchImpl: (url, init) => fetchPublicUrl(url, init ?? {}),
   downloadBuffer: (url) => defaultDownloadBuffer(catalogImportDeps.fetchImpl, url),
   uploadObject: (key, body, contentType) => r2Upload(key, body, contentType),
   publicUrl: (key) => r2PublicUrl(key),
