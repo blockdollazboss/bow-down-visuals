@@ -65,12 +65,12 @@ ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
     BASE_PATH=$BASE_PATH
 
 # typecheck + build every workspace package (frontend + api-server)
-# Note: --no-frozen-lockfile allows pnpm to update the lockfile for new deps
-# (used when network issues prevent local lockfile regeneration)
+# Note: --frozen-lockfile installs exactly the committed pnpm-lock.yaml —
+# the shipped image must match the audited lockfile, never drift from it.
 # The VITE_BUILD_ID prefix applies the timestamp fallback when the
 # build arg arrived empty (:- treats empty as unset); an explicitly
 # provided build arg passes through untouched.
-RUN pnpm install --no-frozen-lockfile && VITE_BUILD_ID="${VITE_BUILD_ID:-docker-$(date -u +%Y%m%dT%H%M%SZ)}" pnpm run build
+RUN pnpm install --frozen-lockfile && VITE_BUILD_ID="${VITE_BUILD_ID:-docker-$(date -u +%Y%m%dT%H%M%SZ)}" pnpm run build
 
 ENV NODE_ENV=production
 
