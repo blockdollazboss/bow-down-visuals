@@ -316,7 +316,7 @@ describe("materials round 2 (Stack-100 #2 items 9–12)", () => {
 
 describe("three-facing texture registry", () => {
   it("derived placeholders are honest neutrals before the source lands", () => {
-    const pbr = derivedPbrTextures("/world/textures/marble-cream.jpg", "marble", 3, 3);
+    const pbr = derivedPbrTextures("/world/textures/marble-cream.webp", "marble", 3, 3);
     // Neutral normal (128,128,255), white AO on channel 0, repeat set.
     const n = pbr.normalMap.image.data as Uint8Array;
     expect([n[0], n[1], n[2]]).toEqual([128, 128, 255]);

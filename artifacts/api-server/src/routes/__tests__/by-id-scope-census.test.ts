@@ -145,13 +145,16 @@ const RELAY_GATED: Record<string, string> = {
 
 /**
  * (e) FINDINGS — genuinely unscoped by-id routes, named with the gap.
- * The route is NOT fixed here (out of this lane's scope); the entry
- * exists so the gap is on paper and any NEW gap fails the suite.
+ * An entry exists so the gap is on paper and any NEW gap fails the
+ * suite. Currently EMPTY: the one finding this census opened with —
+ * GET /generate-runway-clip/:taskId returning the finished clip's
+ * preview URL with no ownership check — was fixed by the launch-prep
+ * stack (Dec 7, 2026): the poll handler now resolves the task's
+ * owner (pending map / durable reserve row) and answers a non-owner
+ * exactly like an unknown task, in both the Runway and Veo branches;
+ * pinned by routes/generate/__tests__/runway-clip-ownership.test.ts.
  */
-const FINDINGS: Record<string, string> = {
-  "GET /generate-runway-clip/:taskId [generate/runway-clip.ts]":
-    "FINDING (low-medium): pollRunwayClipHandler owner-gates the charge confirm (resolved.userId === req.userId; a mismatch skips the confirm) but returns the finished clip's storage ref/preview URL with no ownership check — any authenticated user who learns another user's taskId can poll it and receive the clip URL. No charge impact; provider task ids are unguessable. Fix owed by a route lane.",
-};
+const FINDINGS: Record<string, string> = {};
 
 describe("by-id scope census — every by-id route is scoped, guarded, or named", () => {
   const { total, byId } = census();

@@ -20,7 +20,10 @@
  *    refund), with the durable charge→refund obligation recorded
  *    once at confirm;
  *  - repeat polls after success never re-charge or refund;
- *  - a different member's poll can neither confirm nor refund.
+ *  - a different member's poll can neither confirm nor refund —
+ *    and (launch-prep, Dec 7, closing the Dec 6 audit finding) it
+ *    no longer receives the clip either: the poll answers a
+ *    non-owner exactly like an unknown task.
  */
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import { randomUUID } from "crypto";
@@ -243,13 +246,14 @@ describe("Gen 4.5 rail — reserve at submit, confirm on success, refund on fail
     expect(h.recordCalls).toHaveLength(1);
   });
 
-  it("another member's poll can neither confirm nor refund — the owner's later poll confirms; the charge stays exactly one (from submit)", async () => {
+  it("another member's poll is refused as an unknown task — no clip, no confirm, no refund; the owner's later poll confirms; the charge stays exactly one (from submit)", async () => {
     const { json } = await submit(OWNER);
     expect(h.chargeCalls).toHaveLength(1);
     h.taskStates.set(json.taskId, { status: "SUCCEEDED", output: ["https://runway.test/clip.mp4"] });
 
     const stranger = await poll(OTHER, json.taskId);
-    expect(stranger.json.status).toBe("succeeded");
+    expect(stranger.json).toEqual({ status: "failed", error: "Unknown or expired clip task." });
+    expect(stranger.json.url).toBeUndefined();
     expect(h.chargeCalls).toHaveLength(1);
     expect(h.refundCalls).toHaveLength(0);
     expect(h.recordCalls).toHaveLength(0);

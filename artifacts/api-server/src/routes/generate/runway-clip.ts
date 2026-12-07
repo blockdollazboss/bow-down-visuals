@@ -1016,7 +1016,10 @@ export async function runSubmitRunwayClip(
 
 /* ─────────────────────────────────────────────────────────────────────────────
    GET /generate-runway-clip/:taskId
-   Poll Runway task status.
+   Poll Runway task status. Owner-only: a task recorded under another
+   member (pending map or durable reserve row) is answered exactly
+   like an unknown task — the finished clip's URL never leaves with
+   the wrong member (launch-prep, Dec 7).
    - SUCCEEDED → confirm the submit reserve → record usage → return signed URL
    - FAILED/CANCELLED → refund the reserve in full → return error
    - Still running → return { status: "processing", progress }
@@ -1102,6 +1105,17 @@ const pollRunwayClipHandler = async (req: Request, res: Response) => {
         ? (resolved.extra["veoOperation"] as string)
         : undefined) ?? memPending?.veoOperation;
     if (!resolved || !veoOperation) {
+      res.json({ status: "failed", error: "Unknown or expired clip task." });
+      return;
+    }
+    /* Ownership gate (launch-prep, Dec 7): the resolved record names
+       the member who submitted this task — anyone else gets the exact
+       unknown-task answer. No provider poll, no confirm, no refund,
+       and the finished clip's URL never leaves with the wrong member.
+       Mirrors the house job-poll pattern (`!job || job.userId !==
+       req.userId` → not found) used by the sibling generation routes. */
+    if (resolved.userId !== req.userId) {
+      req.log.warn({ taskId, submitter: resolved.userId, poller: req.userId }, "[runway-clip] Veo poll by non-owner — refused as unknown task");
       res.json({ status: "failed", error: "Unknown or expired clip task." });
       return;
     }
@@ -1200,6 +1214,38 @@ const pollRunwayClipHandler = async (req: Request, res: Response) => {
   const apiKey = process.env["RUNWAYML_API_SECRET"];
   if (!apiKey) {
     res.status(500).json({ error: "This feature isn't available right now — nothing was charged." });
+    return;
+  }
+
+  /* Ownership gate (launch-prep, Dec 7): resolve the task's owner
+     from the in-memory pending entry OR the durable reserve row
+     (0317) BEFORE the provider is called. A task recorded under
+     another member is answered exactly like an unknown task — no
+     progress, no finished clip URL, and no confirm/refund of the
+     owner's reserve. When NEITHER record exists the poll falls
+     through to the documented legacy handling below (pre-0298 tasks
+     carry no owner record to check against). Mirrors the house
+     job-poll pattern (`!job || job.userId !== req.userId` → not
+     found) used by the sibling generation routes. */
+  const gatePending = pendingTasks.get(taskId);
+  const gateResolved = await resolvePendingCharge(
+    generationChargeIntentStore,
+    taskId,
+    gatePending
+      ? {
+          userId: gatePending.userId,
+          credits: gatePending.credits,
+          projectId: gatePending.projectId,
+          action: "Runway Video Clip",
+          extra: { formatDelivery: gatePending.formatDelivery ?? null },
+          reserved: true,
+          chargeKey: gatePending.chargeKey,
+        }
+      : null,
+  );
+  if (gateResolved && gateResolved.userId !== req.userId) {
+    req.log.warn({ taskId, submitter: gateResolved.userId, poller: req.userId }, "[runway-clip] poll by non-owner — refused as unknown task");
+    res.json({ status: "failed", error: "Unknown or expired clip task." });
     return;
   }
 

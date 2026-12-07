@@ -367,17 +367,17 @@ html, body {
   z-index: 2;
 }
 .marble-strip-top {
-  background-image: url("/world/textures/marble-black.jpg");
+  background-image: url("/world/textures/marble-black.webp");
   border-bottom: 1px solid hsl(var(--primary));
 }
 .light .marble-strip-top {
-  background-image: url("/world/textures/marble-cream.jpg");
+  background-image: url("/world/textures/marble-cream.webp");
 }
 .marble-strip-foot {
-  background-image: url("/world/textures/marble-black.jpg");
+  background-image: url("/world/textures/marble-black.webp");
 }
 .light .marble-strip-foot {
-  background-image: url("/world/textures/marble-cream.jpg");
+  background-image: url("/world/textures/marble-cream.webp");
 }
 
 /* ── 0. Dark-locked surfaces whose panels DO follow the site theme ──

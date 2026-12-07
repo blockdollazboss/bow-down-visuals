@@ -104,19 +104,19 @@ describe("marble strips — the stone rules in index.css", () => {
 
   it("dark theme wears the black marble on both strips", () => {
     expect(cssBlock(".marble-strip-top {")).toContain(
-      'background-image: url("/world/textures/marble-black.jpg");',
+      'background-image: url("/world/textures/marble-black.webp");',
     );
     expect(cssBlock(".marble-strip-foot {")).toContain(
-      'background-image: url("/world/textures/marble-black.jpg");',
+      'background-image: url("/world/textures/marble-black.webp");',
     );
   });
 
   it("light theme swaps BOTH strips to the cream marble", () => {
     expect(cssBlock(".light .marble-strip-top {")).toContain(
-      'background-image: url("/world/textures/marble-cream.jpg");',
+      'background-image: url("/world/textures/marble-cream.webp");',
     );
     expect(cssBlock(".light .marble-strip-foot {")).toContain(
-      'background-image: url("/world/textures/marble-cream.jpg");',
+      'background-image: url("/world/textures/marble-cream.webp");',
     );
   });
 
@@ -129,8 +129,8 @@ describe("marble strips — the stone rules in index.css", () => {
   });
 
   it("the stone assets are the repo's own public textures", () => {
-    expect(css).toContain("/world/textures/marble-black.jpg");
-    expect(css).toContain("/world/textures/marble-cream.jpg");
+    expect(css).toContain("/world/textures/marble-black.webp");
+    expect(css).toContain("/world/textures/marble-cream.webp");
     expect(css).not.toContain("marble-black-goldvein");
     expect(css).not.toContain("marble-cream-goldvein");
   });
