@@ -26,6 +26,18 @@ import { describe, expect, it } from "vitest";
  * purpose: 12.0.0 → ^13.3.2 (resolves 13.3.3), clearing
  * GHSA-6hxq-p678-4hr2. The pin below holds the floor so the passkey
  * library can never silently slide back to the vulnerable 12.x line.
+ *
+ * Pre-launch fix stack (2026-12-06, audit Item 12): cross-spawn is
+ * pinned to 7.1.2 — the one version clearing BOTH GHSA-ghv9-86vm-4v8m
+ * (fixed 7.1.2) and GHSA-w3gc-668g-rf8f (fixed 7.1.1); the certified
+ * pricing branch's 7.1.0 override must never win a join — and minimatch
+ * is raised to 11.0.10 (GHSA-3924-r96c-gp9w). i18next is the C-25
+ * acceptance: GHSA-6jcc-5g8w-32mx is fixed only in the 26.x major, and
+ * the only inputs reaching i18next are the app's own static locale
+ * catalogs (src/lib/i18n.ts → src/locales/*.json), so the 25.x line is
+ * held deliberately — the pin asserts it stays at 25.10.10 and that no
+ * 26.x resolution sneaks in ahead of the planned major-upgrade lane.
+ * Full record: docs/dependency-decisions.md §C-25.
  */
 const workspaceYaml = readFileSync(
   new URL("../../../../../pnpm-workspace.yaml", import.meta.url),
@@ -44,7 +56,7 @@ const apiPackageJson = readFileSync(
   "utf8",
 );
 
-describe("dependency security pins (census C-18…C-23)", () => {
+describe("dependency security pins (census C-18…C-25)", () => {
   it("C-18: dompurify stays pinned to the advisory-clearing 3.5.0", () => {
     expect(workspaceYaml).toContain("dompurify: 3.5.0");
     expect(lockfile).toContain("dompurify@3.5.0:");
@@ -92,5 +104,29 @@ describe("dependency security pins (census C-18…C-23)", () => {
     expect(lockfile).not.toContain("@simplewebauthn/server@12.0.0");
     expect(lockfile).not.toContain("@simplewebauthn/types");
     expect(apiPackageJson).not.toContain('"@simplewebauthn/server": "^12');
+  });
+
+  it("Item 12: cross-spawn override pins 7.1.2 and resolves there (clears GHSA-ghv9-86vm-4v8m + GHSA-w3gc-668g-rf8f)", () => {
+    expect(workspaceYaml).toContain("cross-spawn: 7.1.2");
+    expect(lockfile).toContain("cross-spawn@7.1.2:");
+    expect(lockfile).not.toContain("cross-spawn@7.0.6");
+    // JOIN NOTE: the certified pricing branch carries a cross-spawn
+    // 7.1.0 override — at train join, this stack's 7.1.2 must win.
+    expect(workspaceYaml).not.toContain("cross-spawn: 7.1.0");
+    expect(lockfile).not.toContain("cross-spawn@7.1.0");
+  });
+
+  it("Item 12: minimatch override pins 11.0.10 and resolves there (GHSA-3924-r96c-gp9w)", () => {
+    expect(workspaceYaml).toContain("minimatch: 11.0.10");
+    expect(lockfile).toContain("minimatch@11.0.10:");
+    expect(lockfile).not.toContain("minimatch@11.0.8");
+  });
+
+  it("C-25: i18next stays on the accepted 25.x line at 25.10.10 (GHSA-6jcc-5g8w-32mx accepted; docs/dependency-decisions.md §C-25)", () => {
+    expect(fePackageJson).toContain('"i18next": "^25.4.0"');
+    expect(lockfile).toContain("i18next@25.10.10:");
+    // No unplanned major jump: the 26.x fix line is taken only by a
+    // planned major-upgrade lane, never silently.
+    expect(lockfile).not.toContain("i18next@26.");
   });
 });
