@@ -27,6 +27,57 @@ they are NOT oversights and must not be re-laned as patch items.
 | `minimatch` | 10.2.6 | GHSA-g3hv-75wg-m249 (moderate) | 11.0.1 (major) | build/test chain only | accepted until a planned major |
 | `@simplewebauthn/server` | 12.0.0 | GHSA-6hxq-p678-4hr2 (low) | 13.3.2 (major) | passkey server library (production) | **TAKEN 2026-11-17 (final stack lane 08, owner-approved):** upgraded to `^13.3.2`, resolving 13.3.3. v13 retires @simplewebauthn/types (types now exported from the server package — the route's hand-rolled WebAuthnCredential interface now imports the real type) and drops the `cross-fetch` dep, adding `@peculiar/x509`. The credential shape ({ id, publicKey, counter }) and stored format are unchanged from v12, so existing passkeys verify with no data migration. Pins: `webauthn-v13-migration.test.ts` (API suite) + C-24 pin in `dependency-security-pins.test.ts` (FE suite). Post-push staging auth retest with a real authenticator still owed — a passkey ceremony cannot be proven headless. |
 
+## C-25 — i18next: risk accepted on the 25.x line (pre-launch fix stack, 2026-12-06)
+
+GHSA-6jcc-5g8w-32mx (moderate) against `i18next@25.10.10` is fixed only
+in 26.3.4 — a major. Per the C-24 rule (patch waves take patches and
+same-major minors only), the major is **not** taken here. The Dec 6,
+2026 security audit (Item 12 / Lane 4) named this an unnamed residual:
+unlike the C-24 items, it had no written acceptance in this file. This
+section is that acceptance, recorded at the time the residual was named
+— it is a known, accepted residual, not an oversight, and must not be
+re-laned as a patch item.
+
+Exposure evidence — the only inputs reaching i18next are our own:
+
+- `artifacts/bow-down-visuals/src/lib/i18n.ts` initializes i18next with
+  resources drawn exclusively from the app's own static locale catalogs:
+  `en` is imported inline from `src/locales/en.json`, and every other
+  language is a lazy `import()` of a sibling `src/locales/*.json` file,
+  registered via `addResourceBundle` / the `resources` init option. No
+  user-supplied, remote, or otherwise dynamic string ever reaches
+  i18next as a resource or key.
+- This matches the Dec 1, 2026 Aikido verification and the Dec 6, 2026
+  audit Lane 4 finding: i18next is a direct FE dependency that ships in
+  the browser bundle, but its inputs are committed, in-repo files only.
+
+Decision: accept GHSA-6jcc-5g8w-32mx on the 25.x line (declared
+`^25.4.0` in the FE package, resolved 25.10.10 in the committed
+lockfile) until a planned major-upgrade lane takes i18next 26.x
+deliberately, with its own migration checks.
+
+Revisit trigger: any future change that feeds dynamic or user-supplied
+input to i18next — remote resource loading, user-provided translation
+keys or values, a backend/plugin fetch path — reopens this item
+immediately. The acceptance covers static, in-repo catalogs only.
+
+The acceptance is held by the C-25 pins in
+`dependency-security-pins.test.ts` (FE suite): the lockfile must keep
+resolving i18next at 25.10.10 on the 25.x line and must not contain a
+26.x resolution, so neither a silent downgrade nor an unplanned major
+jump ships unnoticed.
+
+## Applied in the pre-launch fix stack (2026-12-06) — for the record
+
+| Item | Package | Before | After | Mechanism | Advisory |
+|---|---|---|---|---|---|
+| Item 12 | `cross-spawn` | 7.0.6 | 7.1.2 | override pin added | GHSA-ghv9-86vm-4v8m (fixed 7.1.2) + GHSA-w3gc-668g-rf8f (fixed 7.1.1) — 7.1.2 clears both |
+| Item 12 | `minimatch` | 11.0.8 | 11.0.10 | override pin raised | GHSA-3924-r96c-gp9w (fixed 11.0.10) |
+
+JOIN NOTE: the certified pricing branch carries a `cross-spawn: 7.1.0`
+override in `pnpm-workspace.yaml` — at train join, this stack's 7.1.2
+must win.
+
 ## C-18 — dompurify: verified, not bumped
 
 The audit's one critical (GHSA-cg2g-xh64-v4q7) was a wrong-lockfile ghost.
