@@ -54,6 +54,7 @@ import {
 import { r2Upload, r2PublicUrl } from "./r2-client";
 import { fetchPublicUrl } from "./safe-fetch";
 import { transcribeAudioTimed, type TimedTranscription } from "./transcription";
+import { probeAudioDurationSeconds } from "./transcription-pricing";
 import { getOpenAI, getTextModel, LOW_REASONING_PARAMS } from "./ai-clients";
 import { logger } from "./logger";
 import type { ServerLocale } from "./server-i18n";
@@ -106,6 +107,7 @@ export interface CatalogState {
 
 const MAX_FETCH_BYTES = 800 * 1024 * 1024; // server-side copy limit
 const MAX_TRANSCRIBE_BYTES = 200 * 1024 * 1024; // one-pass Scribe limit
+const MAX_TRANSCRIBE_DURATION_SEC = 600; // 10 min — flat-priced rebuild's duration ceiling (owner, Dec 7, 2026)
 
 async function defaultDownloadBuffer(fetchImpl: FetchImpl, url: string): Promise<Buffer> {
   const res = await fetchImpl(url);
@@ -170,6 +172,7 @@ interface CatalogImportDeps {
   uploadObject: (key: string, body: Buffer, contentType: string) => Promise<string>;
   publicUrl: (key: string) => string;
   transcribe: typeof transcribeAudioTimed;
+  probeDuration: (buffer: Buffer, filename: string) => Promise<number | null>;
   aiText: typeof defaultAiText;
 }
 
@@ -184,6 +187,7 @@ const catalogImportDeps: CatalogImportDeps = {
   uploadObject: (key, body, contentType) => r2Upload(key, body, contentType),
   publicUrl: (key) => r2PublicUrl(key),
   transcribe: transcribeAudioTimed,
+  probeDuration: (buffer, filename) => probeAudioDurationSeconds(buffer, filename),
   aiText: defaultAiText,
 };
 
@@ -649,16 +653,43 @@ export async function rebuildItem(
       transcriptSkipReason = copy.transcriptTooLarge;
     } else {
       const ext = extFor(item.kind, null, item.storageKey);
-      transcript = await catalogImportDeps.transcribe({
-        buffer: bytes,
-        filename: `catalog-import${ext}`,
-        mimeType: contentTypeFor(item.kind, ext),
-      });
-      if (typeof transcript.duration === "number" && transcript.duration > 0 && !item.durationSec) {
-        await db
-          .update(catalogImportItemsTable)
-          .set({ durationSec: Math.round(transcript.duration), updatedAt: new Date() })
-          .where(eq(catalogImportItemsTable.id, item.id));
+      const filename = `catalog-import${ext}`;
+      /* Duration ceiling (owner, Dec 7, 2026): the rebuild is
+         flat-priced while transcription cost scales with length, so
+         work over 10 minutes skips captions/chapters exactly like
+         the byte cap above — the rest of the rebuild still runs.
+         Duration comes from the row when the pipeline already knows
+         it, else the house ffprobe seam measures the downloaded
+         bytes; when it cannot be measured, transcription proceeds
+         as before. The boundary matches the byte cap: only OVER
+         the limit skips. A probed duration is stored on the row,
+         the same way a transcript's duration already is. */
+      let durationSec =
+        typeof item.durationSec === "number" && item.durationSec > 0 ? item.durationSec : null;
+      if (durationSec === null) {
+        const probed = await catalogImportDeps.probeDuration(bytes, filename);
+        if (typeof probed === "number" && probed > 0) {
+          durationSec = probed;
+          await db
+            .update(catalogImportItemsTable)
+            .set({ durationSec: Math.round(probed), updatedAt: new Date() })
+            .where(eq(catalogImportItemsTable.id, item.id));
+        }
+      }
+      if (durationSec !== null && durationSec > MAX_TRANSCRIBE_DURATION_SEC) {
+        transcriptSkipReason = copy.transcriptTooLong;
+      } else {
+        transcript = await catalogImportDeps.transcribe({
+          buffer: bytes,
+          filename,
+          mimeType: contentTypeFor(item.kind, ext),
+        });
+        if (typeof transcript.duration === "number" && transcript.duration > 0 && !item.durationSec) {
+          await db
+            .update(catalogImportItemsTable)
+            .set({ durationSec: Math.round(transcript.duration), updatedAt: new Date() })
+            .where(eq(catalogImportItemsTable.id, item.id));
+        }
       }
     }
   } catch {

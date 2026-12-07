@@ -322,6 +322,7 @@ beforeEach(async () => {
     downloadBuffer,
     uploadObject: async (key: string) => `https://cdn.bowdown.test/${key}`,
     publicUrl: (key: string) => `https://cdn.bowdown.test/${key}`,
+    probeDuration: async () => null,
     transcribe: async () => ({
       text: "welcome to the dock. the water is calm tonight. we sail at dawn.",
       duration: 62,
@@ -495,6 +496,103 @@ describe("rebuild draft", () => {
     const capNote = ready.draft?.notes.find((n) => n.part === "captions");
     expect(capNote?.state).toBe("skipped");
     expect(capNote?.reason).toBeTruthy();
+  });
+});
+
+describe("rebuild duration cap — 10 minutes (owner, Dec 7, 2026)", () => {
+  async function setRowDuration(itemId: string, durationSec: number) {
+    const { catalogImportItemsTable } = await import("@workspace/db");
+    const { eq } = await import("drizzle-orm");
+    await testState.db
+      .update(catalogImportItemsTable)
+      .set({ durationSec })
+      .where(eq(catalogImportItemsTable.id, itemId));
+  }
+
+  it("work the row already knows is over 10 minutes skips transcription — the byte cap's skip shape", async () => {
+    let transcribeCalls = 0;
+    setCatalogImportDeps({
+      transcribe: async () => { transcribeCalls++; throw new Error("must not be called"); },
+      probeDuration: async () => null,
+    });
+    const [up] = await registerUploads(USER, [
+      { key: `${USER}/catalog-import/long-set.mp3`, filename: "long-set.mp3", kind: "audio" },
+    ]);
+    await setRowDuration(up!.id, 900);
+    const ready = await rebuildItem(USER, up!.id);
+    expect(transcribeCalls).toBe(0);
+    /* The rebuild still ran — only captions/chapters were skipped, and
+       the draft says why, exactly as the byte-cap skip leaves it. */
+    expect(ready.status).toBe("ready");
+    expect(ready.draft?.captions).toBeNull();
+    const capNote = ready.draft?.notes.find((n) => n.part === "captions");
+    expect(capNote?.state).toBe("skipped");
+    expect(capNote?.reason).toBe(catalogImportCopyFor("en").transcriptTooLong);
+    expect(ready.draft?.notes.find((n) => n.part === "chapters")?.reason).toBe(
+      catalogImportCopyFor("en").draftNotes.chaptersNeedTranscript,
+    );
+  });
+
+  it("an unknown duration is probed from the bytes; over 10 minutes skips and the measured length is stored", async () => {
+    let transcribeCalls = 0;
+    setCatalogImportDeps({
+      transcribe: async () => { transcribeCalls++; throw new Error("must not be called"); },
+      probeDuration: async () => 901,
+    });
+    const [up] = await registerUploads(USER, [
+      { key: `${USER}/catalog-import/long-mix.mp3`, filename: "long-mix.mp3", kind: "audio" },
+    ]);
+    const ready = await rebuildItem(USER, up!.id);
+    expect(transcribeCalls).toBe(0);
+    expect(ready.draft?.notes.find((n) => n.part === "captions")?.reason).toBe(
+      catalogImportCopyFor("en").transcriptTooLong,
+    );
+    expect(ready.durationSec).toBe(901);
+  });
+
+  it("work under the cap rebuilds with its transcript as before", async () => {
+    setCatalogImportDeps({ probeDuration: async () => 300 });
+    const [up] = await registerUploads(USER, [
+      { key: `${USER}/catalog-import/short-take.mp3`, filename: "short-take.mp3", kind: "audio" },
+    ]);
+    const ready = await rebuildItem(USER, up!.id);
+    expect(ready.status).toBe("ready");
+    expect(ready.draft?.captions).toContain("sail at dawn");
+  });
+
+  it("exactly 600 seconds is NOT skipped — the boundary matches the byte cap (only over the limit skips)", async () => {
+    let transcribeCalls = 0;
+    setCatalogImportDeps({
+      transcribe: async () => {
+        transcribeCalls++;
+        return {
+          text: "right at the line.",
+          duration: 600,
+          language: "en",
+          words: [],
+          segments: [{ id: 0, start: 0, end: 600, text: "right at the line", words: [] }],
+        };
+      },
+      probeDuration: async () => null,
+    });
+    const [up] = await registerUploads(USER, [
+      { key: `${USER}/catalog-import/ten-flat.mp3`, filename: "ten-flat.mp3", kind: "audio" },
+    ]);
+    await setRowDuration(up!.id, 600);
+    const ready = await rebuildItem(USER, up!.id);
+    expect(transcribeCalls).toBe(1);
+    expect(ready.draft?.captions).toContain("right at the line");
+  });
+
+  it("the skip reason is stored in the rebuild call's locale", async () => {
+    setCatalogImportDeps({ probeDuration: async () => 1200 });
+    const [up] = await registerUploads(USER, [
+      { key: `${USER}/catalog-import/larga.mp3`, filename: "larga.mp3", kind: "audio" },
+    ]);
+    const ready = await rebuildItem(USER, up!.id, "es");
+    expect(ready.draft?.notes.find((n) => n.part === "captions")?.reason).toBe(
+      catalogImportCopyFor("es").transcriptTooLong,
+    );
   });
 });
 

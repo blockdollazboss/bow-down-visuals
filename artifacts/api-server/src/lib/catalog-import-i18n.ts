@@ -47,6 +47,7 @@ export interface CatalogImportCopy {
   };
   /** Transcript skip reasons recorded on the rebuild draft. */
   transcriptTooLarge: string;
+  transcriptTooLong: string;
   transcriptUnavailable: string;
   /** Fallback chapter label when a transcript segment has no text. */
   chapterFallback: string;
@@ -83,6 +84,8 @@ export const CATALOG_IMPORT_COPY: Record<ServerLocale, CatalogImportCopy> = {
     },
     transcriptTooLarge:
       "This file is too large to transcribe in one pass (200 MB), so captions and chapters were skipped — the rest of the rebuild still ran.",
+    transcriptTooLong:
+      "This file is too long to transcribe in one pass (over 10 minutes), so captions and chapters were skipped — the rest of the rebuild still ran.",
     transcriptUnavailable:
       "Transcription wasn't available for this file, so captions and chapters were skipped — the rest of the rebuild still ran.",
     chapterFallback: "Chapter",
@@ -118,6 +121,8 @@ export const CATALOG_IMPORT_COPY: Record<ServerLocale, CatalogImportCopy> = {
     },
     transcriptTooLarge:
       "Este archivo es demasiado grande para transcribirlo de una pasada (200 MB), así que los subtítulos y los capítulos se saltaron — el resto de la reconstrucción sí se ejecutó.",
+    transcriptTooLong:
+      "Este archivo es demasiado largo para transcribirlo de una pasada (más de 10 minutos), así que los subtítulos y los capítulos se saltaron — el resto de la reconstrucción sí se ejecutó.",
     transcriptUnavailable:
       "La transcripción no estuvo disponible para este archivo, así que los subtítulos y los capítulos se saltaron — el resto de la reconstrucción sí se ejecutó.",
     chapterFallback: "Capítulo",
@@ -153,6 +158,8 @@ export const CATALOG_IMPORT_COPY: Record<ServerLocale, CatalogImportCopy> = {
     },
     transcriptTooLarge:
       "Ce fichier est trop volumineux pour être transcrit en une seule passe (200 Mo), donc les sous-titres et les chapitres ont été ignorés — le reste de la reconstruction a bien eu lieu.",
+    transcriptTooLong:
+      "Ce fichier est trop long pour être transcrit en une seule passe (plus de 10 minutes), donc les sous-titres et les chapitres ont été ignorés — le reste de la reconstruction a bien eu lieu.",
     transcriptUnavailable:
       "La transcription n'était pas disponible pour ce fichier, donc les sous-titres et les chapitres ont été ignorés — le reste de la reconstruction a bien eu lieu.",
     chapterFallback: "Chapitre",
@@ -188,6 +195,8 @@ export const CATALOG_IMPORT_COPY: Record<ServerLocale, CatalogImportCopy> = {
     },
     transcriptTooLarge:
       "Este arquivo é grande demais para transcrever de uma vez (200 MB), então as legendas e os capítulos foram pulados — o resto da reconstrução rodou normalmente.",
+    transcriptTooLong:
+      "Este arquivo é longo demais para transcrever de uma vez (mais de 10 minutos), então as legendas e os capítulos foram pulados — o resto da reconstrução rodou normalmente.",
     transcriptUnavailable:
       "A transcrição não estava disponível para este arquivo, então as legendas e os capítulos foram pulados — o resto da reconstrução rodou normalmente.",
     chapterFallback: "Capítulo",
@@ -222,6 +231,8 @@ export const CATALOG_IMPORT_COPY: Record<ServerLocale, CatalogImportCopy> = {
     },
     transcriptTooLarge:
       "Diese Datei ist zu groß, um sie in einem Durchgang zu transkribieren (200 MB), also wurden Untertitel und Kapitel übersprungen — der Rest des Neuaufbaus lief normal.",
+    transcriptTooLong:
+      "Diese Datei ist zu lang, um sie in einem Durchgang zu transkribieren (über 10 Minuten), also wurden Untertitel und Kapitel übersprungen — der Rest des Neuaufbaus lief normal.",
     transcriptUnavailable:
       "Für diese Datei war keine Transkription verfügbar, also wurden Untertitel und Kapitel übersprungen — der Rest des Neuaufbaus lief normal.",
     chapterFallback: "Kapitel",
@@ -257,6 +268,8 @@ export const CATALOG_IMPORT_COPY: Record<ServerLocale, CatalogImportCopy> = {
     },
     transcriptTooLarge:
       "Questo file è troppo grande per essere trascritto in un solo passaggio (200 MB), quindi sottotitoli e capitoli sono stati saltati — il resto della ricostruzione è stato eseguito.",
+    transcriptTooLong:
+      "Questo file è troppo lungo per essere trascritto in un solo passaggio (oltre 10 minuti), quindi sottotitoli e capitoli sono stati saltati — il resto della ricostruzione è stato eseguito.",
     transcriptUnavailable:
       "La trascrizione non era disponibile per questo file, quindi sottotitoli e capitoli sono stati saltati — il resto della ricostruzione è stato eseguito.",
     chapterFallback: "Capitolo",
@@ -290,6 +303,8 @@ export const CATALOG_IMPORT_COPY: Record<ServerLocale, CatalogImportCopy> = {
     },
     transcriptTooLarge:
       "यह फ़ाइल एक बार में ट्रांसक्राइब करने के लिए बहुत बड़ी है (200 MB), इसलिए कैप्शन और अध्याय छोड़ दिए गए — बाकी पुनर्निर्माण चल गया।",
+    transcriptTooLong:
+      "यह फ़ाइल एक बार में ट्रांसक्राइब करने के लिए बहुत लंबी है (10 मिनट से अधिक), इसलिए कैप्शन और अध्याय छोड़ दिए गए — बाकी पुनर्निर्माण चल गया।",
     transcriptUnavailable:
       "इस फ़ाइल के लिए ट्रांसक्रिप्शन उपलब्ध नहीं था, इसलिए कैप्शन और अध्याय छोड़ दिए गए — बाकी पुनर्निर्माण चल गया।",
     chapterFallback: "अध्याय",
@@ -322,6 +337,8 @@ export const CATALOG_IMPORT_COPY: Record<ServerLocale, CatalogImportCopy> = {
     },
     transcriptTooLarge:
       "هذا الملف كبير جدًا على التفريغ في مرة واحدة (200 MB)، لذا تُركت التسميات التوضيحية والفصول — وبقية إعادة البناء تمت.",
+    transcriptTooLong:
+      "هذا الملف طويل جدًا على التفريغ في مرة واحدة (أكثر من 10 دقائق)، لذا تُركت التسميات التوضيحية والفصول — وبقية إعادة البناء تمت.",
     transcriptUnavailable:
       "لم يكن التفريغ متاحًا لهذا الملف، لذا تُركت التسميات التوضيحية والفصول — وبقية إعادة البناء تمت.",
     chapterFallback: "فصل",
@@ -356,6 +373,8 @@ export const CATALOG_IMPORT_COPY: Record<ServerLocale, CatalogImportCopy> = {
     },
     transcriptTooLarge:
       "このファイルは一回の文字起こしには大きすぎるため（200 MB）、キャプションとチャプターはスキップされました — 再構築の残りは実行されました。",
+    transcriptTooLong:
+      "このファイルは一回の文字起こしには長すぎるため（10分を超えています）、キャプションとチャプターはスキップされました — 再構築の残りは実行されました。",
     transcriptUnavailable:
       "このファイルでは文字起こしが利用できなかったため、キャプションとチャプターはスキップされました — 再構築の残りは実行されました。",
     chapterFallback: "チャプター",
@@ -388,6 +407,8 @@ export const CATALOG_IMPORT_COPY: Record<ServerLocale, CatalogImportCopy> = {
     },
     transcriptTooLarge:
       "이 파일은 한 번에 전사하기에는 너무 커서(200MB) 캡션과 챕터가 건너뛰어졌습니다 — 재구성의 나머지는 실행되었습니다.",
+    transcriptTooLong:
+      "이 파일은 한 번에 전사하기에는 너무 길어서(10분 초과) 캡션과 챕터가 건너뛰어졌습니다 — 재구성의 나머지는 실행되었습니다.",
     transcriptUnavailable:
       "이 파일은 전사가 불가능해서 캡션과 챕터가 건너뛰어졌습니다 — 재구성의 나머지는 실행되었습니다.",
     chapterFallback: "챕터",

@@ -44,6 +44,8 @@ const EN: CatalogImportCopy = {
   },
   transcriptTooLarge:
     "This file is too large to transcribe in one pass (200 MB), so captions and chapters were skipped — the rest of the rebuild still ran.",
+  transcriptTooLong:
+    "This file is too long to transcribe in one pass (over 10 minutes), so captions and chapters were skipped — the rest of the rebuild still ran.",
   transcriptUnavailable:
     "Transcription wasn't available for this file, so captions and chapters were skipped — the rest of the rebuild still ran.",
   chapterFallback: "Chapter",
