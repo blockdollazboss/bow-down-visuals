@@ -2,6 +2,7 @@ import { Router } from "express";
 import { eq, and, sql, inArray } from "drizzle-orm";
 import { db, teamsTable, teamMembersTable, creditUsageTable } from "@workspace/db";
 import { requireAuth } from "../middlewares/require-auth";
+import { publicApiLimiter } from "../lib/rate-limit";
 import { chargeCredits, OutOfCreditsError, buildChargeIdempotencyKey } from "../lib/credits";
 import { addCreditsToProfile } from "../lib/supabase-admin";
 import { getSupabaseAdmin } from "../lib/supabase-admin";
@@ -36,7 +37,7 @@ async function requireMembership(userId: string, teamId: string, minRole: "membe
 }
 
 /* ── Create a team ─────────────────────────────────────────── */
-router.post("/teams", requireAuth, async (req, res) => {
+router.post("/teams", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const userId = req.userId!;
     const name = String(req.body?.name ?? "").trim();
@@ -163,7 +164,7 @@ router.get("/teams/:id", requireAuth, async (req, res) => {
 });
 
 /* ── Update team settings (owner/admin) ─────────────────────────── */
-router.patch("/teams/:id", requireAuth, async (req, res) => {
+router.patch("/teams/:id", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const userId = req.userId!;
     const teamId = paramId(req.params.id);
@@ -201,7 +202,7 @@ router.patch("/teams/:id", requireAuth, async (req, res) => {
 });
 
 /* ── Invite a member ─────────────────────────────────────────── */
-router.post("/teams/:id/invite", requireAuth, async (req, res) => {
+router.post("/teams/:id/invite", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const userId = req.userId!;
     const teamId = paramId(req.params.id);
@@ -277,7 +278,7 @@ ${emailButton(`${baseUrlForEmail()}/team`, "View my invite")}`,
 });
 
 /* ── Accept an invite ────────────────────────────────────────── */
-router.post("/teams/:id/accept", requireAuth, async (req, res) => {
+router.post("/teams/:id/accept", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const userId = req.userId!;
     const teamId = paramId(req.params.id);
@@ -318,7 +319,7 @@ router.post("/teams/:id/accept", requireAuth, async (req, res) => {
 });
 
 /* ── Decline an invite ───────────────────────────────────────── */
-router.post("/teams/:id/decline", requireAuth, async (req, res) => {
+router.post("/teams/:id/decline", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const userId = req.userId!;
     const teamId = paramId(req.params.id);
@@ -344,7 +345,7 @@ router.post("/teams/:id/decline", requireAuth, async (req, res) => {
 });
 
 /* ── Change a member's role ──────────────────────────────────── */
-router.patch("/teams/:id/members/:memberId", requireAuth, async (req, res) => {
+router.patch("/teams/:id/members/:memberId", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const userId = req.userId!;
     const teamId = paramId(req.params.id);
@@ -376,7 +377,7 @@ router.patch("/teams/:id/members/:memberId", requireAuth, async (req, res) => {
 });
 
 /* ── Remove a member ─────────────────────────────────────────── */
-router.delete("/teams/:id/members/:memberId", requireAuth, async (req, res) => {
+router.delete("/teams/:id/members/:memberId", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const userId = req.userId!;
     const teamId = paramId(req.params.id);
@@ -407,7 +408,7 @@ router.delete("/teams/:id/members/:memberId", requireAuth, async (req, res) => {
 });
 
 /* ── Leave a team ────────────────────────────────────────────── */
-router.post("/teams/:id/leave", requireAuth, async (req, res) => {
+router.post("/teams/:id/leave", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const userId = req.userId!;
     const teamId = paramId(req.params.id);
@@ -429,7 +430,7 @@ router.post("/teams/:id/leave", requireAuth, async (req, res) => {
 });
 
 /* ── Fund the team pool from personal credits ─────────────────── */
-router.post("/teams/:id/fund", requireAuth, async (req, res) => {
+router.post("/teams/:id/fund", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const userId = req.userId!;
     const teamId = paramId(req.params.id);
@@ -564,7 +565,7 @@ router.get("/teams/:id/spending", requireAuth, async (req, res) => {
 });
 
 /* ── Delete a team (owner only) ───────────────────────────────── */
-router.delete("/teams/:id", requireAuth, async (req, res) => {
+router.delete("/teams/:id", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const userId = req.userId!;
     const teamId = paramId(req.params.id);

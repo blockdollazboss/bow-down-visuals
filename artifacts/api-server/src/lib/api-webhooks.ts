@@ -4,6 +4,7 @@ import { isIP } from "net";
 import { db, apiWebhooksTable, apiWebhookDeliveriesTable, type ApiWebhook } from "@workspace/db";
 import { and, desc, eq } from "drizzle-orm";
 import { logger } from "./logger";
+import { assertPublicHttpUrl } from "./safe-fetch";
 
 /* ─── Public Creator API webhooks (Stack-100 #3, wave 3, lane 20) ────────
    Webhooks on top of the Public Creator API (stack29/public-api): a creator
@@ -403,6 +404,10 @@ type FetchFn = (
 ) => Promise<{ status: number }>;
 
 const defaultFetch: FetchFn = async (url, init) => {
+  // Creator-registered endpoints are user-influenced: run the target
+  // through the shared SSRF guard (lib/safe-fetch) immediately before
+  // the raw fetch, on top of validateWebhookUrl at delivery time.
+  await assertPublicHttpUrl(url);
   const res = await fetch(url, init);
   return { status: res.status };
 };

@@ -1,6 +1,7 @@
 import { fetchPublicUrl } from "../lib/safe-fetch";
 import { Router, json } from "express";
 import { requireAuth } from "../middlewares/require-auth";
+import { publicApiLimiter } from "../lib/rate-limit";
 import { db, booksTable, bookChaptersTable, bookPrintOrdersTable } from "@workspace/db";
 import { eq, asc, desc, and } from "drizzle-orm";
 import { z } from "zod";
@@ -129,7 +130,7 @@ router.get("/books", requireAuth, async (req, res) => {
 });
 
 /* Create a book project. */
-router.post("/books", requireAuth, async (req, res) => {
+router.post("/books", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = CreateBookSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid book data" });
@@ -211,7 +212,7 @@ router.get("/books/:id", requireAuth, async (req, res) => {
 });
 
 /* Update a book. */
-router.put("/books/:id", requireAuth, async (req, res) => {
+router.put("/books/:id", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = UpdateBookSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid book data" });
@@ -239,7 +240,7 @@ router.put("/books/:id", requireAuth, async (req, res) => {
 });
 
 /* Delete a book (chapters cascade). */
-router.delete("/books/:id", requireAuth, async (req, res) => {
+router.delete("/books/:id", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const book = await getOwnedBook(param(req, "id"), req.userId!);
     if (!book) {
@@ -257,7 +258,7 @@ router.delete("/books/:id", requireAuth, async (req, res) => {
 /* ── Chapter CRUD ── */
 
 /* Add a chapter. */
-router.post("/books/:id/chapters", requireAuth, async (req, res) => {
+router.post("/books/:id/chapters", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = CreateChapterSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid chapter data" });
@@ -296,7 +297,7 @@ router.post("/books/:id/chapters", requireAuth, async (req, res) => {
 });
 
 /* Update a chapter. */
-router.put("/books/:id/chapters/:chapterId", requireAuth, async (req, res) => {
+router.put("/books/:id/chapters/:chapterId", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = UpdateChapterSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid chapter data" });
@@ -340,7 +341,7 @@ router.put("/books/:id/chapters/:chapterId", requireAuth, async (req, res) => {
 });
 
 /* Delete a chapter. */
-router.delete("/books/:id/chapters/:chapterId", requireAuth, async (req, res) => {
+router.delete("/books/:id/chapters/:chapterId", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const book = await getOwnedBook(param(req, "id"), req.userId!);
     if (!book) {
@@ -395,7 +396,7 @@ function buildAssistPrompt(
   }
 }
 
-router.post("/books/ai/assist", requireAuth, async (req, res) => {
+router.post("/books/ai/assist", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = AiAssistSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request" });
@@ -547,7 +548,7 @@ const CoverGenerateSchema = z.object({
   idempotencyKey: z.string().max(100).optional(),
 });
 
-router.post("/books/:id/cover/generate", requireAuth, async (req, res) => {
+router.post("/books/:id/cover/generate", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = CoverGenerateSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request" });
@@ -719,7 +720,7 @@ async function buildPrintFiles(
 }
 
 /* POST /api/books/:id/print/quote — print cost + shipping estimate. */
-router.post("/books/:id/print/quote", requireAuth, async (req, res) => {
+router.post("/books/:id/print/quote", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = QuoteSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request" });
@@ -782,7 +783,7 @@ router.post("/books/:id/print/quote", requireAuth, async (req, res) => {
 });
 
 /* POST /api/books/:id/print/order — charge VB, submit the print job to Lulu. */
-router.post("/books/:id/print/order", requireAuth, async (req, res) => {
+router.post("/books/:id/print/order", requireAuth, publicApiLimiter, async (req, res) => {
   const parsed = OrderSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request — check the shipping address." });
@@ -1034,7 +1035,7 @@ router.get("/books/print/orders/:orderId/status", requireAuth, async (req, res) 
 });
 
 /* POST /api/books/print/orders/:orderId/cancel — cancel before production. */
-router.post("/books/print/orders/:orderId/cancel", requireAuth, async (req, res) => {
+router.post("/books/print/orders/:orderId/cancel", requireAuth, publicApiLimiter, async (req, res) => {
   try {
     const orderId = param(req, "orderId");
     const rows = await db

@@ -4,6 +4,7 @@ import { getOpenAI, getTextModel } from "../../lib/ai-clients";
 import { randomUUID } from "crypto";
 import { toFile } from "openai";
 import { requireAuth } from "../../middlewares/require-auth";
+import { generationLimiter } from "../../lib/rate-limit";
 import { buildCoStarContext } from "../../lib/co-stars";
 import { LOOK_RAIL_KEYS, normalizeLookPicks } from "../../lib/scene-look";
 import {
@@ -189,7 +190,7 @@ function invalidBody(res: any, error: z.ZodError): void {
 }
 
 /* ── Generate a production bible ─────────────────────────────────────────── */
-router.post("/pre-production/bible", requireAuth, async (req, res) => {
+router.post("/pre-production/bible", requireAuth, generationLimiter, async (req, res) => {
   const bodyParse = bibleRouteSchema.safeParse(req.body ?? {});
   if (!bodyParse.success) { invalidBody(res, bodyParse.error); return; }
   const { songTitle, genre, mood, artistName, artistVault } = bodyParse.data;
@@ -284,7 +285,7 @@ Return ONLY valid JSON (no markdown, no commentary) with exactly these keys:
 });
 
 /* ── Generate a storyboard shot list from the bible ──────────────────────── */
-router.post("/pre-production/storyboard", requireAuth, async (req, res) => {
+router.post("/pre-production/storyboard", requireAuth, generationLimiter, async (req, res) => {
   const bodyParse = storyboardRouteSchema.safeParse(req.body ?? {});
   if (!bodyParse.success) { invalidBody(res, bodyParse.error); return; }
   const { songTitle, bible, shotCount, artistVault } = bodyParse.data;
@@ -379,7 +380,7 @@ async function fetchReferenceImageBuffer(url: string): Promise<Buffer | null> {
   } catch { return null; }
 }
 
-router.post("/pre-production/image", requireAuth, async (req, res) => {
+router.post("/pre-production/image", requireAuth, generationLimiter, async (req, res) => {
   const bodyParse = preProductionImageSchema.safeParse(req.body ?? {});
   if (!bodyParse.success) { invalidBody(res, bodyParse.error); return; }
   const { kind, category, prompt, shotDescription, cameraAngle, bible, artistVault } = bodyParse.data;
@@ -531,7 +532,7 @@ async function generateStoryboardJson(prompt: string): Promise<PackShot[]> {
   return Array.isArray(parsed) ? parsed : parsed.shots ?? [];
 }
 
-router.post("/pre-production/pack", requireAuth, async (req, res) => {
+router.post("/pre-production/pack", requireAuth, generationLimiter, async (req, res) => {
   const bodyParse = preProductionPackSchema.safeParse(req.body ?? {});
   if (!bodyParse.success) { invalidBody(res, bodyParse.error); return; }
   const {
@@ -729,7 +730,7 @@ Return: { "props": [...], "ingredients": [...] }` }],
 });
 
 /* ── Finalize: attach prop/asset images and lock everything in ───────────── */
-router.post("/pre-production/pack/:id/finalize", requireAuth, async (req, res) => {
+router.post("/pre-production/pack/:id/finalize", requireAuth, generationLimiter, async (req, res) => {
   const id = String(req.params["id"]);
   const bodyParse = packFinalizeSchema.safeParse(req.body ?? {});
   if (!bodyParse.success) { invalidBody(res, bodyParse.error); return; }
