@@ -34,6 +34,19 @@ vi.mock("../../lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
+/* Member identity for the Stack 3 tests: one known-good token maps to
+   one member; anything else is a guest (invalid token). */
+vi.mock("../../lib/supabase-admin", () => ({
+  getSupabaseAdmin: vi.fn(() => ({
+    auth: {
+      getUser: async (jwt: string) =>
+        jwt === "member-token-1"
+          ? { data: { user: { id: "member-user-1" } }, error: null }
+          : { data: { user: null }, error: new Error("invalid token") },
+    },
+  })),
+}));
+
 import leadMagnetRouter from "../lead-magnet";
 import {
   FREE_LEAD_MAGNET_DAILY_CAP,
@@ -59,6 +72,23 @@ async function call(path: string, ip: string, body?: unknown): Promise<{ status:
   const res = await fetch(`${base}${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: { "content-type": "application/json", "x-forwarded-for": ip },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return { status: res.status, json: await res.json().catch(() => null) };
+}
+
+async function callAsMember(
+  path: string,
+  ip: string,
+  body?: unknown,
+): Promise<{ status: number; json: any }> {
+  const res = await fetch(`${base}${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": ip,
+      authorization: "Bearer member-token-1",
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return { status: res.status, json: await res.json().catch(() => null) };
@@ -211,5 +241,67 @@ describe("the instant analyzers themselves", () => {
     expect(key).not.toContain("203.0.113.99");
     expect(leadMagnetVisitorKey("203.0.113.99")).toBe(key);
     expect(leadMagnetVisitorKey("203.0.113.100")).not.toBe(key);
+  });
+});
+
+describe("signed-in members are not capped guests (Stack 3, Dec 6 list item 2)", () => {
+  beforeEach(() => {
+    resetLeadMagnetForTests();
+  });
+
+  it("a member at the cap is routed to the member path — no sign-up door", async () => {
+    const ip = "198.51.100.60";
+    for (let i = 0; i < FREE_LEAD_MAGNET_DAILY_CAP; i++) {
+      const ok = await callAsMember("/api/free-tools/hook-check", ip, HOOK_BODY);
+      expect(ok.status).toBe(200);
+    }
+    const capped = await callAsMember("/api/free-tools/hook-check", ip, HOOK_BODY);
+    expect(capped.status).toBe(429);
+    expect(capped.json.error).toBe("free_cap_reached");
+    expect(capped.json.member).toBe(true);
+    expect(capped.json.memberPath).toBe("/analytics-hub");
+    /* The guest doors must NOT be pitched to a signed-in member. */
+    expect(capped.json.signupPath).toBeUndefined();
+    expect(capped.json.loginPath).toBeUndefined();
+  });
+
+  it("member and guest pools are separate: a capped guest IP does not cap the member on it", async () => {
+    const ip = "198.51.100.61";
+    for (let i = 0; i < FREE_LEAD_MAGNET_DAILY_CAP; i++) {
+      const ok = await call("/api/free-tools/title-check", ip, TITLE_BODY);
+      expect(ok.status).toBe(200);
+    }
+    const guestCapped = await call("/api/free-tools/title-check", ip, TITLE_BODY);
+    expect(guestCapped.status).toBe(429);
+    expect(guestCapped.json.signupPath).toBeDefined();
+
+    /* Same IP, signed in: the member still has their own full pool. */
+    const member = await callAsMember("/api/free-tools/title-check", ip, TITLE_BODY);
+    expect(member.status).toBe(200);
+    expect(member.json.free.used).toBe(1);
+  });
+
+  it("usage reports the member routing for a signed-in caller", async () => {
+    const usage = await callAsMember("/api/free-tools/usage", "198.51.100.62");
+    expect(usage.status).toBe(200);
+    expect(usage.json.member).toBe(true);
+    expect(usage.json.memberPath).toBe("/analytics-hub");
+    expect(usage.json.free.remaining).toBe(FREE_LEAD_MAGNET_DAILY_CAP);
+
+    const guestUsage = await call("/api/free-tools/usage", "198.51.100.62");
+    expect(guestUsage.json.member).toBeUndefined();
+  });
+
+  it("an invalid bearer token is simply a guest (no 401 on a public door)", async () => {
+    const res = await fetch(`${base}/api/free-tools/hook-check`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "198.51.100.63",
+        authorization: "Bearer not-a-real-token",
+      },
+      body: JSON.stringify(HOOK_BODY),
+    });
+    expect(res.status).toBe(200);
   });
 });

@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Gauge, Lock, Sparkles } from "lucide-react";
 import { useIsLightTheme } from "@/hooks/use-is-light-theme";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   SeoPageShell,
   SeoHero,
@@ -46,12 +47,17 @@ const TITLE_PLATFORMS = ["youtube", "tiktok", "instagram"] as const;
 export default function FreeTools() {
   const { t } = useTranslation();
   const isLight = useIsLightTheme();
+  const { user, getAccessToken } = useAuth();
   const [mode, setMode] = useState<"hook" | "title">("hook");
   const [text, setText] = useState("");
   const [platform, setPlatform] = useState<string>("tiktok");
   const [free, setFree] = useState<FreeState | null>(null);
   const [result, setResult] = useState<CheckResult | null>(null);
   const [capped, setCapped] = useState(false);
+  /* Stack 3 (Dec 6 list item 2): a signed-in member at the cap gets
+     the member door (the full analyzers), never the guest sign-up
+     door. Set from the API's member-shaped 429 or from local auth. */
+  const [memberCapped, setMemberCapped] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -89,9 +95,15 @@ export default function FreeTools() {
     setBusy(true);
     setError(null);
     try {
+      /* Signed-in members identify themselves so the API counts
+         their own pool and answers the member cap shape. */
+      const jwt = user ? await getAccessToken().catch(() => null) : null;
       const res = await fetch(`/api/free-tools/${mode}-check`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}),
+        },
         body: JSON.stringify(
           mode === "hook" ? { transcript: text, platform } : { title: text, platform },
         ),
@@ -99,6 +111,7 @@ export default function FreeTools() {
       const data = await res.json().catch(() => null);
       if (res.status === 429 && data?.error === "free_cap_reached") {
         if (data.free) setFree(data.free as FreeState);
+        if (data.member || user) setMemberCapped(true);
         setCapped(true);
         setResult(null);
         return;
@@ -206,7 +219,23 @@ export default function FreeTools() {
           ) : null}
         </div>
 
-        {capped ? (
+        {capped && (memberCapped || user) ? (
+          <div data-testid="free-tools-member-door" className="text-center">
+            <Sparkles className="mx-auto mb-3 h-8 w-8 text-[#e8c86a]" />
+            <h2 className="mb-2 text-xl font-bold">{tt("memberCapTitle", "You're signed in — the full tools are yours")}</h2>
+            <p className={`mx-auto mb-6 max-w-md text-sm ${isLight ? "text-zinc-600" : "text-white/55"}`}>
+              {tt("memberCapBody", "Today's free checks are used up, but members don't need them: the full AI hook and title analysis — rewrites included — is in your member tools.")}
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href="/analytics-hub"
+                className="inline-flex items-center gap-2 rounded-full bg-[#e8c86a] px-6 py-3 font-semibold text-black transition hover:bg-[#f5d67f]"
+              >
+                {tt("memberToolsButton", "Open the member tools")} <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        ) : capped ? (
           <div data-testid="free-tools-cap-door" className="text-center">
             <Lock className="mx-auto mb-3 h-8 w-8 text-[#e8c86a]" />
             <h2 className="mb-2 text-xl font-bold">{tt("capTitle", "That's today's free checks")}</h2>
