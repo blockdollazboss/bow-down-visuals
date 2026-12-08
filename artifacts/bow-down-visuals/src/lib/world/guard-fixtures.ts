@@ -283,7 +283,8 @@ interface FixtureNormalization {
 }
 
 /**
- * The proof loader's normalization (guard3d/from-glb.ts), kept pure:
+ * The proof loader's normalization (ported from the retired
+ * guard3d/from-glb.ts — Stack 4 deletion, Dec 8 2026), kept pure:
  * TRELLIS bodies arrive at arbitrary scale with feet off the floor.
  * Scale so the raw height becomes targetHeight; then centre and
  * ground. Degenerate bounds (empty/zero-height body) return null —
