@@ -1,7 +1,8 @@
 /**
  * freeTools i18n keying (Stack-50 Wave 9, W9-C07).
  *
- * Keyed into `freeTools.*` (37 keys) across all 10 catalogs (en
+ * Keyed into `freeTools.*` (37 keys at W9-C11; 40 since SOLVE-EVERYTHING
+ * Stack 3 added the member-cap door keys) across all 10 catalogs (en
  * source; the 9 non-en catalogs carry the English text verbatim,
  * UNREVIEWED, per the house pattern — no agent translation;
  * no agent translation).
@@ -42,8 +43,8 @@ describe("freeTools is wired to the freeTools namespace", () => {
 });
 
 describe("freeTools catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (37 keys, flattened)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(37);
+  it("en carries the full namespace (40 keys, flattened)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(40);
   });
 
   it("every catalog carries the same key set", () => {
