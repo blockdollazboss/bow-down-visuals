@@ -113,6 +113,30 @@ describe("cacheControlForFile (engines cache fix)", () => {
     expect(cacheControlForFile("/srv/dist/public/llms.txt")).toBeNull();
     expect(cacheControlForFile("/srv/dist/public/opengraph.jpg")).toBeNull();
   });
+  it("Rolldown's real base64url hashes are immutable; stable public names that merely look hash-shaped are not", () => {
+    /* Perf audit Dec 8, 2026: the hex-only pattern matched 0 of the 844
+       files a real build puts in /assets/ — Rolldown stamps an 8-char
+       base64url hash (uppercase, '-' and '_' included). These fixtures
+       are the shapes a production build actually emits. */
+    for (const p of [
+      "/srv/dist/public/assets/index-BQ20rPpk.js",
+      "/srv/dist/public/assets/hall-scene-CtXApAA_.js",
+      "/srv/dist/public/assets/vendor-radix-CtNZ4P_Z.js",
+      "/srv/dist/public/assets/index-1M-9FNic.css",
+    ]) {
+      expect(cacheControlForFile(p)).toBe("public, max-age=31536000, immutable");
+    }
+    /* The same 8-char shape in a STABLE public name must stay
+       revalidating — these files' content changes under the name. */
+    for (const p of [
+      "/srv/dist/public/videos/signin-drone-bg.mp4",
+      "/srv/dist/public/sounds/signature-ringtone.wav",
+      "/srv/dist/public/og-fallback.png",
+      "/srv/dist/public/images/shark-king-final-banner-light-v1.webp",
+    ]) {
+      expect(cacheControlForFile(p)).toBeNull();
+    }
+  });
 });
 
 describe("spaFallbackStatus (Lane V5 F-2: SPA pages 200, missing assets 404)", () => {

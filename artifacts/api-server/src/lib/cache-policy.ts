@@ -25,6 +25,22 @@
  *  - hashed build assets (name contains a ≥8-char content hash) →
  *    immutable for a year, the original rule.
  * Everything else → null (serve-static's default: revalidate).
+ *
+ * PERF AUDIT Dec 8, 2026 — the hashed-asset rule was matching ZERO real
+ * files. Rolldown (the Vite bundler) stamps build outputs with an 8-char
+ * BASE64URL hash (index-BQ20rPpk.js, hall-scene-CtXApAA_.js), but the
+ * rule's pattern only accepted lowercase hex, so every chunk in
+ * /assets/ fell through to serve-static's default max-age=0 and
+ * browsers revalidated the whole chunk set on every visit. The unit
+ * test never caught it: its fixture used a hex-shaped hash
+ * (index-a1b2c3d4.js) that real builds never produce. Fix: files under
+ * /assets/ — the build-output directory, where every file is
+ * content-hashed by construction — match the hash in the alphabet the
+ * bundler actually emits. The rule stays scoped to /assets/ on
+ * purpose: the same 8-char shape appears in stable public names
+ * (videos/signin-drone-bg.mp4, sounds/signature-ringtone.wav,
+ * og-fallback.png), and those files' content DOES change under the
+ * name, so they keep the old hex-only rule below.
  */
 const ENGINE_IMMUTABLE_EXTENSIONS = new Set(["wasm", "onnx", "tflite", "task", "bin", "data", "binarypb"]);
 
@@ -35,6 +51,12 @@ export function cacheControlForFile(filePath: string): string | null {
     const ext = normalized.slice(normalized.lastIndexOf(".") + 1).toLowerCase();
     if (ENGINE_IMMUTABLE_EXTENSIONS.has(ext)) return "public, max-age=31536000, immutable";
     return null;
+  }
+  if (
+    normalized.includes("/assets/") &&
+    /-[0-9A-Za-z_-]{8}\.[^.]+$/.test(normalized)
+  ) {
+    return "public, max-age=31536000, immutable";
   }
   if (/[.-][0-9a-f]{8,}\.[^.]+$/.test(normalized)) return "public, max-age=31536000, immutable";
   return null;
