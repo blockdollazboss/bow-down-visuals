@@ -147,7 +147,7 @@ describe("memory watchdog heap snapshot", () => {
     expect(getHeapSnapshot).not.toHaveBeenCalled();
   });
 
-  it("captures exactly once on a sustained climb at >= 0.92, uploads it, and never re-captures", async () => {
+  it("captures exactly once on a sustained climb at >= 0.92, keeps it on LOCAL disk (never uploaded — hole-hunt M1), and never re-captures", async () => {
     heapUsedBytes = HEAP_LIMIT * 0.93;
     const wd = await loadWatchdog();
 
@@ -158,18 +158,18 @@ describe("memory watchdog heap snapshot", () => {
     await inflight;
 
     expect(getHeapSnapshot).toHaveBeenCalledTimes(1);
-    expect(uploadFileStreamToSupabaseStorage).toHaveBeenCalledTimes(1);
-    const uploadArgs = vi.mocked(uploadFileStreamToSupabaseStorage).mock
-      .calls[0]!;
-    expect(uploadArgs[0]).toBe("generated-clips");
-    expect(uploadArgs[1]).toMatch(/^diagnostics\/heap-\d+-.*\.heapsnapshot$/);
-    // Temp file was cleaned up after a successful upload.
-    expect(await readdir(snapshotDir)).toHaveLength(0);
-    // The capture is announced at error level with its storage ref.
+    /* Stack 2 (hole-hunt M1): a heap snapshot serialises the whole heap
+       — secrets included — so it must NEVER be uploaded off-box. */
+    expect(uploadFileStreamToSupabaseStorage).not.toHaveBeenCalled();
+    // The snapshot file stays on local disk for on-box retrieval.
+    const files = await readdir(snapshotDir);
+    expect(files).toHaveLength(1);
+    expect(files[0]).toMatch(/^heap-\d+-.*\.heapsnapshot$/);
+    // The capture is announced at error level naming the local path.
     const errorMsgs = vi
       .mocked(logger.error)
       .mock.calls.map((c) => String(c[1]));
-    expect(errorMsgs.some((m) => m.includes("captured to storage"))).toBe(
+    expect(errorMsgs.some((m) => m.includes("LOCAL disk only"))).toBe(
       true,
     );
 
@@ -177,7 +177,7 @@ describe("memory watchdog heap snapshot", () => {
     wd.runMemoryWatchdogTick();
     await wd.getInflightSnapshotCapture();
     expect(getHeapSnapshot).toHaveBeenCalledTimes(1);
-    expect(uploadFileStreamToSupabaseStorage).toHaveBeenCalledTimes(1);
+    expect(uploadFileStreamToSupabaseStorage).not.toHaveBeenCalled();
   });
 
   it("abandons the capture if the heap fell back below 0.88 before the stream opens, and stays armed", async () => {

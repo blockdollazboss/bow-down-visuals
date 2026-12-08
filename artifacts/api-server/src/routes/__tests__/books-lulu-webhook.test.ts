@@ -218,8 +218,14 @@ describe("POST /books/print/webhook — D-02 status mapping", () => {
     expect(JSON.stringify(row.tracking)).not.toContain("1Z999");
   });
 
-  it("accepts the secret via ?secret= and maps IN_PRODUCTION", async () => {
+  it("REJECTS the secret via ?secret= (401, Stack 2 — secrets never travel in URLs) and writes nothing", async () => {
     const r = await postWebhook({ print_job_id: JOB_ID, status: "IN_PRODUCTION" }, WEBHOOK_SECRET, true);
+    expect(r.status).toBe(401);
+    expect((await orderRow()).status).toBe("submitted");
+  });
+
+  it("accepts the secret via the x-lulu-webhook-secret header and maps IN_PRODUCTION", async () => {
+    const r = await postWebhook({ print_job_id: JOB_ID, status: "IN_PRODUCTION" });
     expect(r.status).toBe(200);
     expect((await orderRow()).status).toBe("in_production");
   });

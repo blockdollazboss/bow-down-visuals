@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../middlewares/require-auth";
 import { publicApiLimiter } from "../lib/rate-limit";
-import { r2GetPresignedPutUrl, r2PublicUrl, r2Delete, r2List, isR2Configured, r2CreateMultipartUpload, r2GetPresignedPartUrl, r2ListParts, r2CompleteMultipartUpload, r2AbortMultipartUpload } from "../lib/r2-client";
+import { r2GetPresignedPutUrl, r2PublicUrl, r2Delete, r2List, isR2Configured, r2CreateMultipartUpload, r2GetPresignedPartUrl, r2ListParts, r2CompleteMultipartUpload, r2AbortMultipartUpload, R2UploadNotAllowedError } from "../lib/r2-client";
 import { sweepOrphanedMultipartUploads } from "../lib/r2-bucket-sweep";
 import { logger } from "../lib/logger";
 
@@ -156,6 +156,10 @@ router.post("/r2/presign-upload", requireAuth, publicApiLimiter, async (req, res
     const uploadUrl = await r2GetPresignedPutUrl(key, contentType);
     res.json({ uploadUrl, publicUrl: r2PublicUrl(key), key });
   } catch (err) {
+    if (err instanceof R2UploadNotAllowedError) {
+      res.status(400).json({ error: err.message });
+      return;
+    }
     logger.error("r2 presign-upload failed");
     res.status(500).json({ error: "Could not create upload URL." });
   }
@@ -187,6 +191,10 @@ router.post("/r2/upload", requireAuth, publicApiLimiter, async (req, res) => {
     const uploadUrl = await r2GetPresignedPutUrl(key, contentType ?? "application/octet-stream");
     res.json({ uploadUrl, publicUrl: r2PublicUrl(key), key });
   } catch (err) {
+    if (err instanceof R2UploadNotAllowedError) {
+      res.status(400).json({ error: err.message });
+      return;
+    }
     logger.error("r2 upload failed");
     res.status(500).json({ error: "Could not create upload URL." });
   }
@@ -305,6 +313,10 @@ router.post("/r2/multipart/init", requireAuth, publicApiLimiter, async (req, res
     trackSession(userId, uploadId, key);
     res.json({ uploadId, key, publicUrl: r2PublicUrl(key) });
   } catch (err) {
+    if (err instanceof R2UploadNotAllowedError) {
+      res.status(400).json({ error: err.message });
+      return;
+    }
     logger.error("r2 multipart init failed");
     res.status(500).json({ error: "Could not start multipart upload." });
   }

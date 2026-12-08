@@ -37,6 +37,70 @@ export function r2PublicUrl(key: string): string {
   return `https://${R2_BUCKET}.${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${key}`;
 }
 
+/* ── Active-content allowlist (SOLVE-EVERYTHING Stack 2, hole-hunt B1) ──
+   The media bucket is served from the site's public media domain. A
+   presigned PUT used to accept ANY content type and ANY key, so an
+   authenticated user could store an HTML/SVG/script payload and have
+   it served as active content from a domain visitors trust. Uploads
+   are now allowlisted on BOTH the content type and the key extension:
+   media, documents and archives only — never HTML, SVG, XHTML or
+   script types, and never a key whose extension says active content
+   (the served Content-Type alone is not the whole story; some clients
+   sniff). Enforced inside the presign functions below so every route
+   that mints an upload URL inherits it. */
+export class R2UploadNotAllowedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "R2UploadNotAllowedError";
+  }
+}
+
+const R2_ALLOWED_CONTENT_TYPES: ReadonlySet<string> = new Set([
+  // images (SVG deliberately absent — it is scriptable markup)
+  "image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp",
+  "image/avif", "image/bmp", "image/tiff", "image/x-icon", "image/vnd.microsoft.icon",
+  // video / audio
+  "video/mp4", "video/webm", "video/quicktime", "video/x-msvideo", "video/x-matroska",
+  "audio/mpeg", "audio/mp4", "audio/wav", "audio/x-wav", "audio/ogg", "audio/flac",
+  "audio/aac", "audio/webm", "audio/x-aiff",
+  // documents / data / archives
+  "application/pdf", "application/json", "application/zip", "application/x-zip-compressed",
+  "application/octet-stream", "text/plain", "text/csv",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.ms-excel", "application/vnd.ms-powerpoint",
+  // fonts
+  "font/woff", "font/woff2", "font/ttf", "font/otf",
+  "application/font-woff", "application/font-woff2",
+]);
+
+const R2_BLOCKED_KEY_EXTENSIONS: ReadonlySet<string> = new Set([
+  "html", "htm", "shtml", "xhtml", "xml", "svg", "js", "mjs", "cjs",
+  "jsx", "ts", "tsx", "php", "asp", "aspx", "jsp", "cgi", "pl", "py",
+  "rb", "sh", "bash", "exe", "dll", "so", "dylib", "jar", "swf", "wasm",
+]);
+
+export function assertR2UploadAllowed(key: string, contentType: string): void {
+  const ct = contentType.split(";")[0]!.trim().toLowerCase();
+  if (!R2_ALLOWED_CONTENT_TYPES.has(ct)) {
+    throw new R2UploadNotAllowedError(
+      `Content type not allowed for media uploads: ${contentType}`,
+    );
+  }
+  const lastSegment = key.split("/").pop() ?? "";
+  const dot = lastSegment.lastIndexOf(".");
+  if (dot > 0) {
+    const ext = lastSegment.slice(dot + 1).toLowerCase();
+    if (R2_BLOCKED_KEY_EXTENSIONS.has(ext)) {
+      throw new R2UploadNotAllowedError(
+        `File extension not allowed for media uploads: .${ext}`,
+      );
+    }
+  }
+}
+
 export async function r2Upload(key: string, body: Buffer | Uint8Array | Readable | string, contentType?: string): Promise<string> {
   const s3 = getR2Client();
   const command = new PutObjectCommand({
@@ -70,6 +134,7 @@ export async function r2Download(key: string): Promise<Buffer> {
 }
 
 export async function r2GetPresignedPutUrl(key: string, contentType: string, expiresIn = 900): Promise<string> {
+  assertR2UploadAllowed(key, contentType);
   const s3 = getR2Client();
   const command = new PutObjectCommand({
     Bucket: R2_BUCKET,
@@ -88,6 +153,7 @@ export async function r2GetPresignedPutUrl(key: string, contentType: string, exp
    upload reconciles against. */
 
 export async function r2CreateMultipartUpload(key: string, contentType: string): Promise<string> {
+  assertR2UploadAllowed(key, contentType);
   const s3 = getR2Client();
   const res = await s3.send(new CreateMultipartUploadCommand({
     Bucket: R2_BUCKET,

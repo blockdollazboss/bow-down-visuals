@@ -70,7 +70,21 @@ const router = Router();
    before this change verify as store-dashboard returns. */
 const stateNonces = new Map<string, number>();
 function stateSecret(): string {
-  return getCalendarSyncConfig().clientSecret ?? "unconfigured";
+  /* SOLVE-EVERYTHING Stack 2 (hole-hunt): the HMAC key must never fall
+     back to a public literal. The old `?? "unconfigured"` meant that
+     on a deployment missing the client secret, OAuth state tokens
+     were signed with a key anyone can read in the source — forgeable
+     by anyone. Both callers (connect, callback) already refuse when
+     the OAuth client is unconfigured, so this throw is unreachable in
+     the guarded flow; it exists so no future caller can silently sign
+     or verify with a known key. Fail closed, always. */
+  const secret = getCalendarSyncConfig().clientSecret;
+  if (!secret) {
+    throw new Error(
+      "calendar-sync OAuth state signing requires the configured client secret",
+    );
+  }
+  return secret;
 }
 function signState(userId: string, returnTarget?: OAuthReturnTarget | null): string {
   const nonce = randomBytes(16).toString("hex");

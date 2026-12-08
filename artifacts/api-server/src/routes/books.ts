@@ -14,6 +14,7 @@ import {
 import { generateEpub, generatePdf, generateCoverPdf, bookFilename, type BookExportData } from "../lib/book-export";
 import { logger } from "../lib/logger";
 import { r2Upload, r2PublicUrl } from "../lib/r2-client";
+import { secretsEqual } from "../lib/secret-compare";
 import {
   isLuluConfigured,
   getCoverDimensions,
@@ -1080,8 +1081,9 @@ export const LULU_WEBHOOK_STATUS_MAP: Record<string, string> = {
 
 /* POST /api/books/print/webhook — Lulu status webhooks.
    Auth (D-02): Lulu is configured with the shared secret in the env
-   var LULU_WEBHOOK_SECRET, presented as ?secret= or the
-   x-lulu-webhook-secret header (the Printful webhook shape).
+   var LULU_WEBHOOK_SECRET, presented ONLY as the
+   x-lulu-webhook-secret header (Stack 2 removed the ?secret= query
+   shape — secrets in URLs leak into logs and history).
    Fail-closed like the sibling webhooks: when LULU_WEBHOOK_SECRET
    is unset the endpoint answers 503 webhook_not_configured and
    processes nothing; a missing/mismatched secret is 401. The
@@ -1094,10 +1096,12 @@ router.post("/books/print/webhook", async (req, res) => {
     res.status(503).json({ error: "webhook_not_configured" });
     return;
   }
-  const got =
-    (req.query["secret"] as string | undefined) ??
-    (req.headers["x-lulu-webhook-secret"] as string | undefined);
-  if (got !== expected) {
+  /* SOLVE-EVERYTHING Stack 2 (hole-hunt): the secret travels ONLY in
+     the documented x-lulu-webhook-secret header, compared in constant
+     time. The old ?secret= query acceptance is gone — secrets in URLs
+     land in access logs, proxies and browser history. */
+  const got = req.headers["x-lulu-webhook-secret"] as string | undefined;
+  if (!got || !secretsEqual(got, expected)) {
     res.status(401).json({ error: "Invalid webhook secret." });
     return;
   }

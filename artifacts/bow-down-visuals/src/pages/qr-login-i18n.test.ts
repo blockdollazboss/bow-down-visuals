@@ -1,8 +1,9 @@
 /**
  * qrLogin i18n keying (Stack-50 Wave 9, W9-C11).
  *
- * Keyed into `qrLogin.*` (24 keys) across all 10 catalogs (en
- * source; the 9 non-en catalogs carry the English text verbatim,
+ * Keyed into `qrLogin.*` (24 keys at W9-C11; 27 since SOLVE-EVERYTHING
+ * Stack 2 added the requesting-device lines) across all 10 catalogs
+ * (en source; the 9 non-en catalogs carry the English text verbatim,
  * UNREVIEWED, per the house pattern — no agent translation;
  * no agent translation).
  *
@@ -42,8 +43,8 @@ describe("qrLogin is wired to the qrLogin namespace", () => {
 });
 
 describe("qrLogin catalog parity across all 10 catalogs", () => {
-  it("en carries the full namespace (24 keys, flattened)", () => {
-    expect(Object.keys(CATS.en!).length).toBe(24);
+  it("en carries the full namespace (27 keys, flattened)", () => {
+    expect(Object.keys(CATS.en!).length).toBe(27);
   });
 
   it("every catalog carries the same key set", () => {

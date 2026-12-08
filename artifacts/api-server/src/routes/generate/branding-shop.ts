@@ -38,6 +38,7 @@ import { buildCheckoutSessionIdempotencyKey, createGuardedStripeClient, fingerpr
 import { checkoutBaseUrl } from "../../lib/stripe-checkout";
 import { isEmbeddedCheckoutEnabled } from "../../lib/embedded-checkout";
 import { r2Upload } from "../../lib/r2-client";
+import { secretsEqual } from "../../lib/secret-compare";
 import {
   fulfillmentMode,
   toOrderStatus,
@@ -792,8 +793,9 @@ router.post("/branding-shop/orders/:id/refresh", requireAuth, async (req, res) =
 
 /* ── POST /api/branding-shop/webhooks/printful — provider webhook ──────────
    Printful posts order events here (type + data). The shared secret
-   PRINTFUL_WEBHOOK_SECRET must match (?secret= or
-   x-printful-webhook-secret header). Fail-closed like the Resend /
+   PRINTFUL_WEBHOOK_SECRET must match the x-printful-webhook-secret
+   header (Stack 2 removed the ?secret= query shape — secrets in URLs
+   leak into logs and history). Fail-closed like the Resend /
    Too Lost webhooks: when the secret is unset the endpoint answers
    503 webhook_not_configured and processes nothing — an unset secret
    must never mean an open door onto order states. */
@@ -803,10 +805,12 @@ router.post("/branding-shop/webhooks/printful", async (req, res) => {
     res.status(503).json({ error: "webhook_not_configured" });
     return;
   }
-  const got =
-    (req.query["secret"] as string | undefined) ??
-    (req.headers["x-printful-webhook-secret"] as string | undefined);
-  if (got !== expected) {
+  /* SOLVE-EVERYTHING Stack 2 (hole-hunt): header-only secret
+     (x-printful-webhook-secret), constant-time compare. The old
+     ?secret= query acceptance is gone — secrets in URLs land in
+     access logs, proxies and browser history. */
+  const got = req.headers["x-printful-webhook-secret"] as string | undefined;
+  if (!got || !secretsEqual(got, expected)) {
     res.status(401).json({ error: "Invalid webhook secret." });
     return;
   }

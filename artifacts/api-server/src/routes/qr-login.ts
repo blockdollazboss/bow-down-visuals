@@ -114,6 +114,74 @@ router.get("/auth/qr-token/:token", publicApiLimiter, async (req, res) => {
   }
 });
 
+/** Human summary of a stored user-agent for the approve screen
+ *  ("Chrome on Windows"). Coarse on purpose: the approver needs to
+ *  recognise their own device, not fingerprint it. */
+export function describeUserAgent(ua: string | null | undefined): string {
+  const s = (ua ?? "").trim();
+  if (!s) return "Unknown device";
+  const browser = /Edg\//.test(s)
+    ? "Edge"
+    : /OPR\/|Opera/.test(s)
+      ? "Opera"
+      : /Chrome\//.test(s)
+        ? "Chrome"
+        : /Firefox\//.test(s)
+          ? "Firefox"
+          : /Safari\//.test(s)
+            ? "Safari"
+            : null;
+  const os = /Windows NT/.test(s)
+    ? "Windows"
+    : /Android/.test(s)
+      ? "Android"
+      : /iPhone|iPad|iPod/.test(s)
+        ? "iOS"
+        : /Mac OS X|Macintosh/.test(s)
+          ? "macOS"
+          : /Linux/.test(s)
+            ? "Linux"
+            : null;
+  if (browser && os) return `${browser} on ${os}`;
+  return browser ?? os ?? "Unknown device";
+}
+
+// Requesting-device info for the approve screen (SOLVE-EVERYTHING
+// Stack 2, hole-hunt item k). The token-creation flow already stores
+// the requesting device's IP + user-agent; until now the approver
+// approved BLIND. This endpoint — authenticated, approver-only —
+// surfaces a friendly device summary, the request time and the IP so
+// the person approving can recognise (or refuse) the request. The
+// unauthenticated status poll above deliberately stays info-free.
+router.get("/auth/qr-token/:token/requester", publicApiLimiter, async (req, res) => {
+  try {
+    const userId = await verifySupabaseJwt(req);
+    if (!userId) {
+      res.status(401).json({ error: "Must be logged in to view sign-in requests" });
+      return;
+    }
+    const { token } = req.params;
+    const result = await db.execute(sql`
+      SELECT ip_address, user_agent, created_at, expires_at, status FROM qr_login_tokens WHERE token = ${token}
+    `);
+    const row = (result as any).rows?.[0];
+    if (!row) {
+      res.status(404).json({ error: "Token not found" });
+      return;
+    }
+    res.json({
+      device: describeUserAgent(row.user_agent),
+      ipAddress: row.ip_address ?? null,
+      requestedAt: row.created_at ?? null,
+      expiresAt: row.expires_at ?? null,
+      status: row.status,
+    });
+  } catch (err) {
+    logger.error("QR token requester lookup failed");
+    res.status(500).json({ error: "Failed to load sign-in request" });
+  }
+});
+
 // Approve a token (called by logged-in mobile device)
 const approveSchema = z.object({
   token: z.string().min(1).max(128),

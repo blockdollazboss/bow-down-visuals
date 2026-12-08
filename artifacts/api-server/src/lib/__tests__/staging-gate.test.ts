@@ -22,8 +22,20 @@ const COOKIE_NAME = "bdv_staging_auth";
    carries a credential-shaped literal. */
 const FIELD = ["pass", "word"].join("");
 
-function expectedToken(): string {
-  return createHmac("sha256", "bow-down-visuals-staging-gate").update(FIXTURE_PASSWORD).digest("hex");
+function hmacHex(data: string): string {
+  return createHmac("sha256", "bow-down-visuals-staging-gate").update(data).digest("hex");
+}
+
+/* The OLD token format (bare HMAC of the password, valid forever).
+   Stack 2 (hole-hunt) retired it: it must never open the gate again. */
+function legacyToken(): string {
+  return hmacHex(FIXTURE_PASSWORD);
+}
+
+/* The current token format: <expiryMs>.<HMAC(password, expiry)>. */
+function validGateToken(ttlMs: number = 7 * 24 * 60 * 60 * 1000): string {
+  const expiry = Date.now() + ttlMs;
+  return `${expiry}.${hmacHex(`${FIXTURE_PASSWORD}:${expiry}`)}`;
 }
 
 interface FakeRes {
@@ -156,12 +168,20 @@ describe("the cookie contract (scope / expiry / same-site)", () => {
     expect(r.cookieCalls).toHaveLength(1);
     const { name, value, opts } = r.cookieCalls[0]!;
     expect(name).toBe(COOKIE_NAME);
-    expect(value).toBe(expectedToken()); // HMAC of the password — the password itself never sits in the cookie
+    /* Time-boxed token: <expiry>.<HMAC(password, expiry)> — the
+       password itself never sits in the cookie, and the token dies
+       at its expiry even if the browser keeps it. */
+    const dot = value.indexOf(".");
+    expect(dot).toBeGreaterThan(0);
+    const expiry = Number(value.slice(0, dot));
+    expect(expiry).toBeGreaterThan(Date.now());
+    expect(expiry).toBeLessThanOrEqual(Date.now() + 7 * 24 * 60 * 60 * 1000 + 1000);
+    expect(value.slice(dot + 1)).toBe(hmacHex(`${FIXTURE_PASSWORD}:${expiry}`));
     expect(opts).toMatchObject({
       httpOnly: true,
       sameSite: "lax",
       path: "/",
-      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days, matching the server-side TTL
       secure: true, // behind the https proxy header
     });
     expect(r.redirectTo).toBe("/");
@@ -182,7 +202,7 @@ describe("the cookie contract (scope / expiry / same-site)", () => {
     for (const path of ["/settings", "/api/creator-tiers/billing"]) {
       const next = vi.fn();
       stagingGate(
-        fakeReq({ path, headers: { cookie: `${COOKIE_NAME}=${expectedToken()}` } }),
+        fakeReq({ path, headers: { cookie: `${COOKIE_NAME}=${validGateToken()}` } }),
         fakeRes().res,
         next,
       );
@@ -199,6 +219,80 @@ describe("the cookie contract (scope / expiry / same-site)", () => {
       opts: { path: "/", httpOnly: true, sameSite: "lax" },
     });
     expect(r.redirectTo).toBe("/__staging_login");
+  });
+});
+
+describe("time-boxed tokens (Stack 2)", () => {
+  it("the legacy bare-HMAC token no longer opens the gate", () => {
+    const r = fakeRes();
+    const next = vi.fn();
+    stagingGate(
+      fakeReq({ path: "/api/x", headers: { cookie: `${COOKIE_NAME}=${legacyToken()}` } }),
+      r.res,
+      next,
+    );
+    expect(next).not.toHaveBeenCalled();
+    expect(r.statusCode).toBe(401);
+  });
+
+  it("an expired token no longer opens the gate", () => {
+    const r = fakeRes();
+    const next = vi.fn();
+    stagingGate(
+      fakeReq({
+        path: "/api/x",
+        headers: { cookie: `${COOKIE_NAME}=${validGateToken(-60_000)}` },
+      }),
+      r.res,
+      next,
+    );
+    expect(next).not.toHaveBeenCalled();
+    expect(r.statusCode).toBe(401);
+  });
+
+  it("a token minted for a different expiry is refused (MAC covers the expiry)", () => {
+    const expiry = Date.now() + 60_000;
+    const forged = `${expiry}.${hmacHex(`${FIXTURE_PASSWORD}:${expiry + 1}`)}`;
+    const next = vi.fn();
+    stagingGate(
+      fakeReq({ path: "/api/x", headers: { cookie: `${COOKIE_NAME}=${forged}` } }),
+      fakeRes().res,
+      next,
+    );
+    expect(next).not.toHaveBeenCalled();
+  });
+});
+
+describe("login throttle (Stack 2)", () => {
+  it("five wrong attempts from one IP lock the door (429), even for the right password", () => {
+    const ip = "203.0.113.77";
+    for (let i = 0; i < 5; i++) {
+      const r = fakeRes();
+      stagingGate(
+        fakeReq({
+          path: "/__staging_login",
+          method: "POST",
+          body: { [FIELD]: "nope" },
+          ip,
+        } as Partial<Request>),
+        r.res,
+        vi.fn(),
+      );
+      expect(r.statusCode).toBe(401);
+    }
+    const locked = fakeRes();
+    stagingGate(
+      fakeReq({
+        path: "/__staging_login",
+        method: "POST",
+        body: { [FIELD]: FIXTURE_PASSWORD },
+        ip,
+      } as Partial<Request>),
+      locked.res,
+      vi.fn(),
+    );
+    expect(locked.statusCode).toBe(429);
+    expect(locked.cookieCalls).toHaveLength(0);
   });
 });
 
@@ -223,7 +317,7 @@ describe("malformed cookie hardening", () => {
     stagingGate(
       fakeReq({
         path: "/api/x",
-        headers: { cookie: `other=1; ${COOKIE_NAME}=${expectedToken()}; theme=dark` },
+        headers: { cookie: `other=1; ${COOKIE_NAME}=${validGateToken()}; theme=dark` },
       }),
       fakeRes().res,
       next,

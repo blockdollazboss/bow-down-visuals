@@ -17,6 +17,14 @@ export default function QRLoginApprove() {
   const [token, setToken] = useState<string | null>(null);
   const [status, setStatus] = useState<"loading" | "confirm" | "approving" | "done" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
+  /* Stack 2 (hole-hunt k): the requesting device's info, fetched from
+     the authenticated requester endpoint — approving blind was the
+     hole. Display-only: any failure just leaves the plain prompt. */
+  const [requester, setRequester] = useState<{
+    device: string;
+    ipAddress: string | null;
+    requestedAt: string | null;
+  } | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -29,6 +37,34 @@ export default function QRLoginApprove() {
     setToken(tokenParam);
     setStatus("confirm");
   }, []);
+
+  useEffect(() => {
+    if (!token || !user || status !== "confirm") return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const jwt = await getAccessToken();
+        if (!jwt) return;
+        const res = await fetch(`/api/auth/qr-token/${encodeURIComponent(token)}/requester`, {
+          headers: { Authorization: `Bearer ${jwt}` },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && data && typeof data.device === "string") {
+          setRequester({
+            device: data.device,
+            ipAddress: typeof data.ipAddress === "string" ? data.ipAddress : null,
+            requestedAt: typeof data.requestedAt === "string" ? data.requestedAt : null,
+          });
+        }
+      } catch {
+        /* The device info is an aid to the decision, never a blocker. */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, user, status, getAccessToken]);
 
   const approve = async () => {
     if (!token || !user) return;
@@ -86,6 +122,29 @@ export default function QRLoginApprove() {
             <p className="text-muted-foreground mb-6 text-sm">
               {t("qrLogin.a_device_is_requesting_to_sign_in_to_your")}
             </p>
+            {requester ? (
+              <div
+                className="mb-6 rounded-xl border bg-muted/40 p-4 text-left text-sm space-y-1"
+                data-testid="qr-login-requester-info"
+              >
+                <p>
+                  <span className="text-muted-foreground">{t("qrLogin.requesting_device")}: </span>
+                  {requester.device}
+                </p>
+                {requester.ipAddress ? (
+                  <p>
+                    <span className="text-muted-foreground">{t("qrLogin.ip_address")}: </span>
+                    {requester.ipAddress}
+                  </p>
+                ) : null}
+                {requester.requestedAt ? (
+                  <p>
+                    <span className="text-muted-foreground">{t("qrLogin.requested_at")}: </span>
+                    {new Date(requester.requestedAt).toLocaleString()}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => setLocation("/")} className="flex-1">
                 {t("qrLogin.deny")}

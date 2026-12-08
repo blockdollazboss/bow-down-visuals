@@ -50,7 +50,6 @@
  */
 import { getHeapSnapshot, getHeapStatistics } from "node:v8";
 import { createWriteStream, readdirSync, readFileSync } from "node:fs";
-import { unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
@@ -290,34 +289,17 @@ async function captureHeapSnapshot(): Promise<void> {
   // Stream the snapshot to disk — never materialise it in memory.
   await pipeline(getHeapSnapshot(), createWriteStream(filePath));
 
-  try {
-    // Dynamic import: the watchdog starts before the rest of the
-    // server graph; object storage is only needed on this rare path.
-    const { uploadFileStreamToSupabaseStorage, SUPABASE_CLIPS_BUCKET } =
-      await import("./objectStorage");
-    const objectName = `diagnostics/${fileName}`;
-    const ref = await uploadFileStreamToSupabaseStorage(
-      SUPABASE_CLIPS_BUCKET,
-      objectName,
-      filePath,
-      "application/octet-stream",
-    );
-    logger.error(
-      { ...now, snapshotRef: ref },
-      "memory watchdog: heap snapshot captured to storage — retrieve it to name the retainer",
-    );
-    await unlink(filePath).catch(() => {});
-  } catch (uploadErr) {
-    logger.error(
-      {
-        ...now,
-        snapshotPath: filePath,
-        err:
-          uploadErr instanceof Error ? uploadErr.message : String(uploadErr),
-      },
-      "memory watchdog: heap snapshot saved LOCALLY ONLY (ephemeral — dies with the container); storage upload failed",
-    );
-  }
+  /* SOLVE-EVERYTHING Stack 2 (hole-hunt M1): heap snapshots NEVER leave
+     the box. A .heapsnapshot serialises the entire heap — env vars, JWT
+     secrets, session tokens, user data — and this path used to upload
+     it to the SHARED generated-clips bucket. The diagnostic value is
+     the local file: it stays on local disk (HEAP_SNAPSHOT_DIR or the
+     OS temp dir) for an operator with shell access to retrieve, and
+     the log names the path. Nothing is uploaded anywhere. */
+  logger.error(
+    { ...now, snapshotPath: filePath },
+    "memory watchdog: heap snapshot captured to LOCAL disk only (never uploaded) — retrieve it on the box to name the retainer",
+  );
 }
 
 /**

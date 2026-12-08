@@ -7,14 +7,24 @@
  * get a 401 JSON response.
  *
  * Login: POST /__staging_login with form field `password`.
- * On success sets an HttpOnly signed cookie (HMAC of the password, so the
- * password itself never sits in the cookie) and redirects back to the
- * page the visitor originally asked for — the login form carries the
- * originally requested path+query in a hidden `next` field, sanitized to
- * a same-site path (see sanitizeReturnTo). Without that carry, a shared
- * deep link (/?ref=CODE, /?invite=…) lost its query at the gate and the
- * app's capture code never saw it. Falls back to / when there is no
- * valid return target.
+ * On success sets an HttpOnly cookie carrying a TIME-BOXED token
+ * (Stack 2, hole-hunt: the old cookie was the bare HMAC of the
+ * password — valid forever, so one leaked cookie was a permanent
+ * staging pass). The token is `<expiry>.<HMAC(password, expiry)>`
+ * with a 7-day server-side lifetime; an expired or old-format token
+ * is simply not a token, and the visitor logs in again. The password
+ * itself never sits in the cookie. A successful login redirects back
+ * to the page the visitor originally asked for — the login form
+ * carries the originally requested path+query in a hidden `next`
+ * field, sanitized to a same-site path (see sanitizeReturnTo).
+ * Without that carry, a shared deep link (/?ref=CODE, /?invite=…)
+ * lost its query at the gate and the app's capture code never saw
+ * it. Falls back to / when there is no valid return target.
+ *
+ * The login POST has its own throttle (in-memory, per IP): 5 failed
+ * attempts lock the door for 15 minutes (429). The gate's password is
+ * a single shared secret — without a throttle it is an open
+ * brute-force target.
  *
  * Render health checks hit the root path with no special headers; they will
  * get the login page (200). That keeps the service "healthy" while still
@@ -29,11 +39,79 @@ const LOGIN_PATH = "/__staging_login";
 const LOGOUT_PATH = "/__staging_logout";
 /** Hidden form field that carries the post-login return target. */
 const RETURN_FIELD = "next";
+/** Server-side cookie-token lifetime: 7 days, enforced at validation,
+ *  not just by the browser's maxAge. */
+const GATE_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** Login throttle: this many consecutive failures from one IP locks
+ *  the login door for LOGIN_LOCKOUT_MS. */
+const LOGIN_MAX_FAILURES = 5;
+const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
+const GATE_HMAC_KEY = "bow-down-visuals-staging-gate";
 
-function expectedToken(): string | null {
-  const pw = process.env["STAGING_PASSWORD"];
-  if (!pw) return null;
-  return createHmac("sha256", "bow-down-visuals-staging-gate").update(pw).digest("hex");
+function gatePassword(): string | null {
+  return process.env["STAGING_PASSWORD"] ?? null;
+}
+
+function hmacHex(data: string): string {
+  return createHmac("sha256", GATE_HMAC_KEY).update(data).digest("hex");
+}
+
+/** The password proof used at login: HMAC of the presented password. */
+function passwordProof(pw: string): string {
+  return hmacHex(pw);
+}
+
+/** Mint a time-boxed cookie token: `<expiryMs>.<HMAC(password, expiry)>`. */
+function mintGateToken(pw: string, now: number = Date.now()): string {
+  const expiry = now + GATE_TOKEN_TTL_MS;
+  return `${expiry}.${hmacHex(`${pw}:${expiry}`)}`;
+}
+
+/** Validate a cookie token against the password and the clock. The
+ *  old bare-HMAC format has no dot and never validates — one forced
+ *  re-login at deploy, by design. */
+function isValidGateToken(token: string, pw: string, now: number = Date.now()): boolean {
+  const dot = token.indexOf(".");
+  if (dot <= 0) return false;
+  const expiryRaw = token.slice(0, dot);
+  const mac = token.slice(dot + 1);
+  const expiry = Number(expiryRaw);
+  if (!Number.isFinite(expiry) || expiry <= now) return false;
+  return tokensEqual(mac, hmacHex(`${pw}:${expiry}`));
+}
+
+/* ── Login throttle (in-memory, per IP) ─────────────────────────────
+   The gate is a single shared password in front of the whole staging
+   site; this is its brute-force brake. State is per-process memory,
+   which is the right scope for a single-instance staging service. */
+interface LoginAttemptState {
+  failures: number;
+  lockedUntil: number;
+}
+const loginAttempts = new Map<string, LoginAttemptState>();
+
+function loginLockRemainingMs(ip: string, now: number = Date.now()): number {
+  const st = loginAttempts.get(ip);
+  if (!st) return 0;
+  return Math.max(0, st.lockedUntil - now);
+}
+
+function recordLoginFailure(ip: string, now: number = Date.now()): void {
+  const st = loginAttempts.get(ip) ?? { failures: 0, lockedUntil: 0 };
+  st.failures += 1;
+  if (st.failures >= LOGIN_MAX_FAILURES) {
+    st.lockedUntil = now + LOGIN_LOCKOUT_MS;
+    st.failures = 0;
+  }
+  loginAttempts.set(ip, st);
+}
+
+function clearLoginFailures(ip: string): void {
+  loginAttempts.delete(ip);
+}
+
+function clientIp(req: Request): string {
+  return req.ip ?? req.socket?.remoteAddress ?? "unknown";
 }
 
 function getCookie(req: Request, name: string): string | undefined {
@@ -119,12 +197,13 @@ ${error ? `<div class="err">${error}</div>` : ""}
 }
 
 export function stagingGate(req: Request, res: Response, next: NextFunction): void {
-  const expected = expectedToken();
+  const pw = gatePassword();
   // Gate disabled when no password is configured (production).
-  if (!expected) {
+  if (!pw) {
     next();
     return;
   }
+  const expectedProof = passwordProof(pw);
 
   // Public subscribe door (lib/public-subscribe-door.ts): the pre-launch
   // signup page at join.bowdownvisuals.com posts new subscribers to
@@ -139,20 +218,34 @@ export function stagingGate(req: Request, res: Response, next: NextFunction): vo
   // Login / logout endpoints are always reachable.
   if (req.path === LOGIN_PATH) {
     if (req.method === "POST") {
+      const ip = clientIp(req);
+      const lockMs = loginLockRemainingMs(ip);
+      if (lockMs > 0) {
+        res
+          .status(429)
+          .send(
+            loginPage(
+              `Too many wrong attempts — try again in ${Math.ceil(lockMs / 60_000)} minute(s).`,
+            ),
+          );
+        return;
+      }
       const body = req.body as Record<string, unknown> | undefined;
-      const pw = body?.["password"];
+      const presented = body?.["password"];
       const returnTo = sanitizeReturnTo(body?.[RETURN_FIELD]);
-      if (typeof pw === "string" && tokensEqual(createHmac("sha256", "bow-down-visuals-staging-gate").update(pw).digest("hex"), expected)) {
-        res.cookie(COOKIE_NAME, expected, {
+      if (typeof presented === "string" && tokensEqual(passwordProof(presented), expectedProof)) {
+        clearLoginFailures(ip);
+        res.cookie(COOKIE_NAME, mintGateToken(pw), {
           httpOnly: true,
           sameSite: "lax",
           secure: req.secure || req.headers["x-forwarded-proto"] === "https",
-          maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+          maxAge: GATE_TOKEN_TTL_MS,
           path: "/",
         });
         res.redirect(returnTo);
         return;
       }
+      recordLoginFailure(ip);
       // Keep the return target in the re-rendered form so a retry still
       // lands on the page the visitor originally asked for.
       res.status(401).send(loginPage("Wrong password — try again.", returnTo));
@@ -170,7 +263,7 @@ export function stagingGate(req: Request, res: Response, next: NextFunction): vo
   }
 
   const token = getCookie(req, COOKIE_NAME);
-  if (token && tokensEqual(token, expected)) {
+  if (token && isValidGateToken(token, pw)) {
     next();
     return;
   }

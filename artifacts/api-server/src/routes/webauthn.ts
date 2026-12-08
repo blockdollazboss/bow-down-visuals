@@ -21,6 +21,7 @@ import { sql } from "drizzle-orm";
 import { publicApiLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
 import { getSupabaseAdmin } from "../lib/supabase-admin";
+import { resolveSiteOrigin } from "../lib/site-origin";
 
 const router = Router();
 
@@ -36,19 +37,34 @@ const router = Router();
 
 const RP_NAME = "Bow Down Visuals";
 
-// RP ID derived from request host when available, fallback to env
-function getRpId(req: any): string {
-  const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "";
-  if (host.includes("bowdownvisuals.com")) return "bowdownvisuals.com";
-  if (host.includes("onrender.com")) return host.split(":")[0];
-  return process.env.WEBAUTHN_RP_ID ?? "bowdownvisuals.com";
+// RP ID + origin (SOLVE-EVERYTHING Stack 2, hole-hunt): NEVER built
+// from an unvalidated Host header again. The old helpers substring-
+// matched the raw Host (anything containing "bowdownvisuals.com"
+// passed) and echoed arbitrary onrender.com hosts as the RP ID. Both
+// now resolve through the shared site-origin module: the configured
+// origin env wins, else the request origin ONLY when its host is on
+// the site allowlist (production / www / staging / localhost). Null
+// means not configured — every handler fails closed on null.
+// WEBAUTHN_RP_ID remains an explicit operator override for the RP ID.
+export function getOrigin(req: Request): string | null {
+  return resolveSiteOrigin(req);
 }
 
-function getOrigin(req: any): string {
-  const proto = req.headers["x-forwarded-proto"] ?? "https";
-  const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "bowdownvisuals.com";
-  return `${proto}://${host}`;
+export function getRpId(req: Request): string | null {  const envRp = (process.env.WEBAUTHN_RP_ID ?? "").trim();
+  if (envRp) return envRp;
+  const origin = resolveSiteOrigin(req);
+  if (!origin) return null;
+  try {
+    return new URL(origin).hostname;
+  } catch {
+    return null;
+  }
 }
+
+const WEBAUTHN_NOT_CONFIGURED = {
+  error:
+    "Passkeys are not configured on this deployment (no site origin is configured or allowlisted for this host).",
+} as const;
 
 function bufferToBase64url(buf: Buffer): string {
   return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
@@ -118,6 +134,12 @@ router.post("/auth/webauthn/register-options", publicApiLimiter, async (req, res
     }
     const { email } = parsed.data;
 
+    const rpId = getRpId(req);
+    if (!rpId) {
+      res.status(503).json(WEBAUTHN_NOT_CONFIGURED);
+      return;
+    }
+
     const challenge = bufferToBase64url(randomBytes(32));
 
     await db.execute(sql`
@@ -137,7 +159,7 @@ router.post("/auth/webauthn/register-options", publicApiLimiter, async (req, res
 
     res.json({
       challenge,
-      rp: { name: RP_NAME, id: getRpId(req) },
+      rp: { name: RP_NAME, id: rpId },
       user: {
         id: bufferToBase64url(Buffer.from(userId)),
         name: email,
@@ -201,13 +223,20 @@ router.post("/auth/webauthn/register-verify", publicApiLimiter, async (req, res)
     }
     const expectedChallenge = challengeRows[0].challenge;
 
+    const expectedOrigin = getOrigin(req);
+    const expectedRPID = getRpId(req);
+    if (!expectedOrigin || !expectedRPID) {
+      res.status(503).json(WEBAUTHN_NOT_CONFIGURED);
+      return;
+    }
+
     let verification;
     try {
       verification = await verifyRegistrationResponse({
         response: regResponse,
         expectedChallenge,
-        expectedOrigin: getOrigin(req),
-        expectedRPID: getRpId(req),
+        expectedOrigin,
+        expectedRPID,
       });
     } catch (err) {
       logger.warn("WebAuthn registration verification threw");
@@ -299,9 +328,15 @@ router.post("/auth/webauthn/login-options", publicApiLimiter, async (req, res) =
       }
     }
 
+    const rpId = getRpId(req);
+    if (!rpId) {
+      res.status(503).json(WEBAUTHN_NOT_CONFIGURED);
+      return;
+    }
+
     res.json({
       challenge,
-      rpId: getRpId(req),
+      rpId,
       timeout: 60000,
       userVerification: "required" as const,
       allowCredentials: allowCredentials.length ? allowCredentials : undefined,
@@ -355,6 +390,12 @@ router.post("/auth/webauthn/login-verify", publicApiLimiter, async (req, res) =>
     const expectedChallenge = challengeRows[0].challenge;
 
     // Real signature verification.
+    const expectedOrigin = getOrigin(req);
+    const expectedRPID = getRpId(req);
+    if (!expectedOrigin || !expectedRPID) {
+      res.status(503).json(WEBAUTHN_NOT_CONFIGURED);
+      return;
+    }
     let verification;
     try {
       const credential = storedCredentialToWebAuthnCredential(
@@ -365,8 +406,8 @@ router.post("/auth/webauthn/login-verify", publicApiLimiter, async (req, res) =>
       verification = await verifyAuthenticationResponse({
         response: authResponse,
         expectedChallenge,
-        expectedOrigin: getOrigin(req),
-        expectedRPID: getRpId(req),
+        expectedOrigin,
+        expectedRPID,
         credential,
       });
     } catch (err) {
