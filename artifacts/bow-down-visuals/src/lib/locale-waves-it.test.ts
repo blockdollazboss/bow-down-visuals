@@ -992,6 +992,8 @@ describe("it W5 namespaces (Stack-28 appendix)", () => {
 
 const W6_NAMESPACES: string[] = ["linkInBio", "weekly_contest", "community", "collabs", "team", "discord-bot", "tour", "extension", "shoutouts", "goLive", "shows", "contests", "gamers", "commentReplies", "nfcCards", "privacy", "promote", "coach", "nfcCardProfile", "qrLogin", "notFound", "copyright", "websiteBuilder", "contact", "locations", "milestones"];
 const W6_LEGIT: string[] = [
+  // Security-accuracy (Dec 8, 2026): privacy §5 en corrected — the sign-in session is kept in local storage, not cookies; the old translation repeated the retired cookie claim. Reset to current en verbatim (UNREVIEWED); Tier-2 reviewed translation owed.
+  "privacy.section5Body",
   "coach.tabActionTracker",
   "coach.tabContracts",
   "coach.tabManageDeals",

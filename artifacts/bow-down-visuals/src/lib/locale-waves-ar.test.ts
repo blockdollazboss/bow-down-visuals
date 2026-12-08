@@ -581,6 +581,8 @@ describe("ar-W4 (Stack-28 #97) audio + scheduler/projects namespaces fully trans
    URLs/example identifiers, pure formats, house feature names. */
 const W5_NS = ["myClips", "hooks", "mediaDetector", "randomizer", "scriptWriter", "library", "artistVault", "catalogVault", "streamPack", "viralityCheck", "importPage", "audit", "titles", "email-list", "interviewPrep", "trends", "chooseArtist", "retention", "generations", "analytics", "setlist", "linkInBio", "weekly_contest", "discord-bot", "shoutouts", "community", "collabs", "goLive", "contests", "team", "extension", "shows", "tour", "nfcCards", "privacy"];
 const W5_ALLOW = new Set([
+  // Security-accuracy (Dec 8, 2026): privacy §5 en corrected — the sign-in session is kept in local storage, not cookies; the old translation repeated the retired cookie claim. Reset to current en verbatim (UNREVIEWED); Tier-2 reviewed translation owed.
+  "privacy.section5Body",
   // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
   "randomizer.generateAi",
   // Stack 20 pre-orders: English-verbatim UNREVIEWED until real translations land.

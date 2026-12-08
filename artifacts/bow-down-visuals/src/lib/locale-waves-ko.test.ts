@@ -541,6 +541,8 @@ export const KO_WAVE_ALLOW: Record<string, string[]> = {
     "voiceover.voicesRetry",
   ],
   W5: [
+    // Security-accuracy (Dec 8, 2026): privacy §5 en corrected — the sign-in session is kept in local storage, not cookies; the old translation repeated the retired cookie claim. Reset to current en verbatim (UNREVIEWED); Tier-2 reviewed translation owed.
+    "privacy.section5Body",
     // C5-02: reset to current en verbatim (UNREVIEWED) — was a stale retired-en variant; pinned in locale-newest-surfaces.test.ts
     "randomizer.generateAi",
     "analytics.creditsPerRun",

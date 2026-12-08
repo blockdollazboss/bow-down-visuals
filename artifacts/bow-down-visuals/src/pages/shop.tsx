@@ -33,6 +33,7 @@ import {
   type CommercePixels,
 } from "@/lib/commerce-pixels";
 import { EmbeddedSessionCheckout, hasStripePublishableKey } from "@/components/checkout/EmbeddedCheckout";
+import { shopCheckoutNoteKey } from "@/lib/shop-checkout-note";
 import { SectionBoundary } from "@/components/SectionBoundary";
 import { useAuth } from "@/contexts/AuthContext";
 import i18n from "@/lib/i18n";
@@ -134,6 +135,11 @@ export default function ShopStorefront() {
      a stale rate while the shop payload loads; the payload's own
      platformFeePct replaces it on arrival. */
   const [feePct, setFeePct] = useState(STOREFRONT_PLATFORM_FEE_PCT);
+  /* The server's embedded-rail state, from the storefront payload —
+     the server half of the condition that selects the checkout rail.
+     Defaults to false (hosted wording) until the payload says
+     otherwise, so the note never promises "on this page" unproven. */
+  const [embeddedCheckoutEnabled, setEmbeddedCheckoutEnabled] = useState(false);
   /* checkout */
   const { getAccessToken } = useAuth();
   const [buyerEmail, setBuyerEmail] = useState("");
@@ -187,12 +193,13 @@ export default function ShopStorefront() {
           return;
         }
         if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as { shop?: PublicShop; products?: PublicProduct[]; platformFeePct?: number; pixels?: CommercePixels };
+        const data = (await res.json()) as { shop?: PublicShop; products?: PublicProduct[]; platformFeePct?: number; pixels?: CommercePixels; embeddedCheckoutEnabled?: boolean };
         if (!data.shop) throw new Error(i18n.t("shop.noShopInPayload"));
         if (!cancelled) {
           setShop(data.shop);
           setProducts(data.products ?? []);
           setFeePct(data.platformFeePct ?? STOREFRONT_PLATFORM_FEE_PCT);
+          setEmbeddedCheckoutEnabled(data.embeddedCheckoutEnabled === true);
           /* Commerce pixels (wave-4 #41): the shop owner's own IDs —
              the view event fires from the payload's sanitized pixels;
              none configured → nothing loads, nothing fires. */
@@ -914,11 +921,16 @@ export default function ShopStorefront() {
                   {placing ? <Loader2 className="w-5 h-5 mx-auto animate-spin" /> : t("shop.placeOrder", { total: centsToDisplay(displayTotalCents, i18n.language) })}
                 </button>
                 <p className="mt-2 text-[11px] leading-relaxed text-white/50">
-                  {/* Mode-aware note: when this build can mount the
-                      embedded form (publishable key present) the buyer
-                      pays right here — say so. The hosted wording is
-                      only true on the fallback rail (no key). */}
-                  {t(hasStripePublishableKey() ? "shop.checkoutNoteOnSite" : "shop.checkoutNote", { feePct })}
+                  {/* Mode-aware note, keyed on the SAME condition that
+                      selects the rail at checkout (security-accuracy,
+                      Dec 8, 2026): the on-site wording shows only when
+                      the embedded form can mount here (publishable key
+                      present) AND the server's embedded rail is enabled
+                      (the storefront payload's flag — the checkout
+                      route's own gate). Every other state serves the
+                      hosted rail, so every other state gets the hosted
+                      wording. */}
+                  {t(shopCheckoutNoteKey({ hasPublishableKey: hasStripePublishableKey(), embeddedCheckoutEnabled }), { feePct })}
                 </p>
               </div>
               </SectionBoundary>

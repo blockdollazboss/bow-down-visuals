@@ -769,6 +769,8 @@ describe("pt W4 (Stack-28 appendix) — namespaces closed whole", () => {
 
 const W6_NAMESPACES: string[] = ["privacy", "promote", "coach", "nfcCardProfile", "qrLogin", "notFound", "copyright", "locations", "websiteBuilder", "milestones", "lufs", "presave", "release", "stabilize", "create", "videoEditor", "press-public", "press-kit", "wave8", "nav", "outreach", "moveHome", "videoExport", "captionSuite", "podcast", "admin", "contentIntelligence", "hubSpine", "wave9", "cover-art", "playlist", "dashboard", "djSets", "proFinishing", "review", "share", "analyticsHub", "brandingKit", "paidSeries", "smartClips", "tutorials", "wallpapers"];
 const W6_LEGIT = new Set([
+  // Security-accuracy (Dec 8, 2026): privacy §5 en corrected — the sign-in session is kept in local storage, not cookies; the old translation repeated the retired cookie claim. Reset to current en verbatim (UNREVIEWED); Tier-2 reviewed translation owed.
+  "privacy.section5Body",
   // Stack-50 money-copy: en source rewritten (provider names out); English-verbatim UNREVIEWED until real translations land.
   "videoExport.skipProvider",
   "admin.challenges.amountLabel",

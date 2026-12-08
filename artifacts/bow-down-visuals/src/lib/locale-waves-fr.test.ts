@@ -1125,6 +1125,8 @@ describe("fr W5 (Stack-28 appendix) — namespaces closed whole", () => {
 
 const W6_NAMESPACES: string[] = ["privacy", "promote", "coach", "nfcCardProfile", "qrLogin", "notFound", "terms", "copyright", "contact", "locations", "websiteBuilder", "download", "milestones", "lufs", "presave", "release", "videoEditor", "stabilize", "create", "press-kit", "press-public", "wave8", "podcast", "videoExport", "moveHome", "nav", "captionSuite", "contentIntelligence", "outreach", "hubSpine", "wave9", "cover-art", "analyticsHub", "admin", "proFinishing", "djSets", "share", "brandingKit", "catalogImport", "dashboard", "paidSeries", "playlist", "review", "settings", "showcasePublish", "smartClips", "tutorials"];
 const W6_LEGIT = new Set([
+  // Security-accuracy (Dec 8, 2026): privacy §5 en corrected — the sign-in session is kept in local storage, not cookies; the old translation repeated the retired cookie claim. Reset to current en verbatim (UNREVIEWED); Tier-2 reviewed translation owed.
+  "privacy.section5Body",
   "admin.challenges.amountLabel",
   "videoExport.skipProvider",
   "admin.challenges.pickPlaceLabel",

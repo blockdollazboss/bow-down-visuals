@@ -2559,6 +2559,14 @@ router.get("/storefronts/slug/:slug", async (req, res) => {
     pixels: sanitizeCommercePixels(shop as Parameters<typeof sanitizeCommercePixels>[0]),
     products: buyerProducts,
     platformFeePct: PLATFORM_FEE_PCT,
+    /* The server half of the exact condition the checkout route uses
+       to select the rail (uiMode "embedded" requested AND this flag
+       on). The shop page keys its hosted-vs-on-page checkout note on
+       this flag together with its publishable-key gate, so the copy
+       can never promise "on this page" while the EMBEDDED_CHECKOUT
+       kill switch is forcing the hosted rail (security-accuracy,
+       Dec 8, 2026). */
+    embeddedCheckoutEnabled: isEmbeddedCheckoutEnabled(),
   }));
 });
 

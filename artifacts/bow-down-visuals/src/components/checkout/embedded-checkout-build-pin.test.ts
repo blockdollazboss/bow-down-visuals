@@ -17,9 +17,11 @@
  *    through ENV ahead of the build step;
  *  - the gate in EmbeddedCheckout.tsx must still read that exact
  *    env var, and both mount components must stay gated on it;
- *  - the shop drawer's checkout note must stay mode-aware (on-site
- *    copy only when the gate can open) and every locale must carry
- *    the on-site string.
+ *  - the shop drawer's checkout note must stay keyed on the same
+ *    condition that selects the rail (on-site copy only when the
+ *    publishable-key gate can open AND the server's embedded rail is
+ *    enabled — security-accuracy re-pin, Dec 8, 2026) and every
+ *    locale must carry the on-site string.
  *
  * If any of these fail, embedded checkout is broken in production
  * no matter how green the flow tests look.
@@ -79,10 +81,20 @@ describe("runtime gate — EmbeddedCheckout key check", () => {
   });
 });
 
-describe("shop drawer — checkout note follows the gate", () => {
-  it("renders the on-site note only when the embedded form can mount", () => {
+describe("shop drawer — checkout note follows the rail actually served", () => {
+  it("keys the note on the publishable-key gate AND the server's embedded-rail flag", () => {
+    /* Security-accuracy re-pin (Dec 8, 2026): the note was previously
+       keyed on the key alone, which claimed "on this page" even when
+       the server's EMBEDDED_CHECKOUT kill switch forced the hosted
+       rail. The note now goes through shopCheckoutNoteKey with both
+       halves of the checkout route's own rail condition. */
     expect(shopSrc).toContain(
-      'hasStripePublishableKey() ? "shop.checkoutNoteOnSite" : "shop.checkoutNote"',
+      "shopCheckoutNoteKey({ hasPublishableKey: hasStripePublishableKey(), embeddedCheckoutEnabled })",
+    );
+    /* The server half arrives from the storefront payload — fail-closed
+       (=== true), never assumed. */
+    expect(shopSrc).toContain(
+      "setEmbeddedCheckoutEnabled(data.embeddedCheckoutEnabled === true)",
     );
   });
 

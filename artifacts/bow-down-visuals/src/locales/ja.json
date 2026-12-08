@@ -19092,7 +19092,7 @@
     "section4Item4Label": "AIプロバイダー",
     "section4Item5": "適用法で要求される場合の法執行機関",
     "section4Title": "4. データの共有",
-    "section5Body": "認証に必要なセッションCookieを使用します。サードパーティの広告トラッカーは使用しません。分析を使用する場合、集計された利用データに限定されます。",
+    "section5Body": "Your sign-in session is stored in your browser's local storage; we use one preference cookie for the sidebar layout. We do not run third-party ad trackers. Analytics, if used, are limited to aggregate usage data.",
     "section5Title": "5. Cookieとトラッキング",
     "section6Body": "アカウントがアクティブな間、アカウントデータを保持します。いつでもお問い合わせにより削除をリクエストできます。請求記録は法律で要求される期間保持されます。",
     "section6Title": "6. データの保持",

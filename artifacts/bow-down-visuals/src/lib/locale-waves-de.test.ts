@@ -1222,6 +1222,8 @@ describe("de locale wave W5 (Stack-28 appendix)", () => {
 
 const W6_NAMESPACES: string[] = ["chooseArtist", "analytics", "setlist", "content-calendar", "hub", "linkInBio", "weekly_contest", "tour", "community", "shows", "discord-bot", "collabs", "team", "gamers", "contests", "extension", "commentReplies", "shoutouts", "goLive", "nfcCards", "privacy", "promote", "coach", "nfcCardProfile", "qrLogin", "notFound", "websiteBuilder", "copyright", "contact", "locations", "milestones"];
 const W6_LEGIT_IDENTICAL = new Set([
+  // Security-accuracy (Dec 8, 2026): privacy §5 en corrected — the sign-in session is kept in local storage, not cookies; the old translation repeated the retired cookie claim. Reset to current en verbatim (UNREVIEWED); Tier-2 reviewed translation owed.
+  "privacy.section5Body",
   "coach.tabActionTracker",
   "coach.tabContracts",
   "coach.tabManageDeals",
