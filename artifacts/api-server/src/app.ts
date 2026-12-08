@@ -16,6 +16,7 @@ import { ogPreviewMiddleware, siteOrigin } from "./lib/og-preview";
 import { sitemapMiddleware } from "./lib/sitemap";
 import { cacheControlForFile, spaFallbackStatus } from "./lib/cache-policy";
 import { securityHeaders } from "./lib/security-headers";
+import { httpCompression } from "./lib/http-compression";
 import { getWaitlistInvitePublic } from "./routes/waitlist";
 import { skipWorldStaticAssets } from "./lib/rate-limit";
 
@@ -32,6 +33,16 @@ app.set("trust proxy", 1);
    static serving, the SPA fallback, and the 404/error handlers — so
    every settled response carries them. */
 app.use(securityHeaders);
+
+/* HTTP response compression (lib/http-compression.ts — perf audit
+   Dec 8, 2026, Finding 1): gzip/deflate for compressible responses
+   above 1 KB, so the origin no longer depends on Render's edge to
+   compress. Mounted immediately after the security headers, ahead
+   of the rate limiter, the API router, static serving, and the SPA
+   fallback. The lib's filter carries the audited exclusions —
+   Range requests, Content-Disposition downloads, and the HLS file
+   serve always ship byte-exact. */
+app.use(httpCompression);
 
 /**
  * Global rate limiter: backstop for all routes.
