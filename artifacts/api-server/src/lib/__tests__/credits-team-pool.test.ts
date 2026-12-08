@@ -110,6 +110,7 @@ vi.mock("@workspace/db", () => ({
 vi.mock("../supabase-admin", () => ({
   getSupabaseAdmin: vi.fn(),
   addCreditsToProfile: vi.fn(),
+  addCreditsAtomic: vi.fn(),
 }));
 
 vi.mock("../payment-record", () => ({
@@ -132,18 +133,37 @@ import {
 
 /* ── Fake Supabase admin client with an in-memory profiles table ──
    Same shape as the personal suite's fake: serves both deductCredits()
-   (select credits/bonus, then update) and readPersonalBalance(). */
+   (select credits/bonus, then update) and readPersonalBalance().
+   Stack 1 (hole-hunt A1): the update is the CAS shape — the write
+   applies at .select() only when the guard filters still match. */
 function makeSupabase(initialCredits: number) {
   let credits = initialCredits;
   const calls: { op: string; credits?: number }[] = [];
-  const table = {
+  const table: any = {
     select: () => table,
     eq: () => table,
     single: async () => ({ data: { credits }, error: null }),
     update: (vals: { credits: number }) => {
-      calls.push({ op: "update", credits: vals.credits });
-      credits = vals.credits;
-      return { eq: (_col: string, _val: string) => Promise.resolve({ error: null }) };
+      const filters: Record<string, unknown> = {};
+      const builder: any = {
+        eq: (col: string, v: unknown) => {
+          filters[col] = v;
+          return builder;
+        },
+        is: (col: string, v: unknown) => {
+          filters[col] = v;
+          return builder;
+        },
+        select: async () => {
+          const guardOk =
+            filters["credits"] === credits && (filters["bonus_credits"] ?? 0) === 0;
+          if (!guardOk) return { data: [], error: null };
+          calls.push({ op: "update", credits: vals.credits });
+          credits = vals.credits;
+          return { data: [{ credits: vals.credits }], error: null };
+        },
+      };
+      return builder;
     },
   };
   return {

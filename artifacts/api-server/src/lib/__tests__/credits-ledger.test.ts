@@ -11,6 +11,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("../supabase-admin", () => ({
   getSupabaseAdmin: vi.fn(),
   addCreditsToProfile: vi.fn(),
+  /* Stack 1 (hole-hunt A2): rollbacks and refunds now restore through
+     the atomic increment_credits RPC — addCreditsAtomic is the call
+     these suites pin (addCreditsToProfile remains only as the shared
+     helper's historical name; credits.ts no longer calls it). */
+  addCreditsAtomic: vi.fn(),
 }));
 
 vi.mock("../payment-record", () => ({
@@ -51,7 +56,7 @@ vi.mock("../teams", () => ({
   }),
 }));
 
-import { getSupabaseAdmin, addCreditsToProfile } from "../supabase-admin";
+import { getSupabaseAdmin, addCreditsToProfile, addCreditsAtomic } from "../supabase-admin";
 import { recordCreditUsageStrict } from "../payment-record";
 import {
   chargeCredits,
@@ -60,23 +65,47 @@ import {
   LedgerWriteError,
 } from "../credits";
 
-/* ── Fake Supabase admin client with an in-memory profiles table ── */
+/* ── Fake Supabase admin client with an in-memory profiles table ──
+   Stack 1 (hole-hunt A1): the debit is a compare-and-swap — the fake's
+   update builder records the guard values and applies the write at
+   .select() ONLY when the guards still match the stored balance, so
+   these suites exercise the real guard semantics, not a stub of them. */
 function makeSupabase(initialCredits: number) {
   let credits = initialCredits;
   const calls: { op: string; credits?: number }[] = [];
-  const table = {
+  const table: any = {
     select: () => table,
     eq: () => table,
     single: async () => ({ data: { credits }, error: null }),
     update: (vals: { credits: number }) => {
-      calls.push({ op: "update", credits: vals.credits });
-      credits = vals.credits;
-      return { eq: (_col: string, _val: string) => Promise.resolve({ error: null }) };
+      const filters: Record<string, unknown> = {};
+      const builder: any = {
+        eq: (col: string, v: unknown) => {
+          filters[col] = v;
+          return builder;
+        },
+        is: (col: string, v: unknown) => {
+          filters[col] = v;
+          return builder;
+        },
+        select: async () => {
+          const guardOk =
+            filters["credits"] === credits && (filters["bonus_credits"] ?? 0) === 0;
+          if (!guardOk) return { data: [], error: null };
+          calls.push({ op: "update", credits: vals.credits });
+          credits = vals.credits;
+          return { data: [{ credits: vals.credits }], error: null };
+        },
+      };
+      return builder;
     },
   };
   return {
     client: { from: (_t: string) => table },
     getCredits: () => credits,
+    setCredits: (n: number) => {
+      credits = n;
+    },
     calls,
   };
 }
@@ -106,6 +135,7 @@ describe("chargeCredits — ledger atomicity", () => {
       teamId: null,
       idempotencyKey: null,
     });
+    expect(addCreditsAtomic).not.toHaveBeenCalled();
     expect(addCreditsToProfile).not.toHaveBeenCalled();
   });
 
@@ -123,7 +153,7 @@ describe("chargeCredits — ledger atomicity", () => {
     );
 
     // The rollback must have been attempted with the full cost…
-    expect(addCreditsToProfile).toHaveBeenCalledWith("user-1", 5);
+    expect(addCreditsAtomic).toHaveBeenCalledWith("user-1", 5);
     // …and the deduction itself did happen first (95), proving the rollback
     // path — not silent swallowing — is what restores the balance.
     expect(fake.getCredits()).toBe(95);
@@ -139,6 +169,7 @@ describe("chargeCredits — ledger atomicity", () => {
     );
 
     expect(recordCreditUsageStrict).not.toHaveBeenCalled();
+    expect(addCreditsAtomic).not.toHaveBeenCalled();
     expect(addCreditsToProfile).not.toHaveBeenCalled();
     expect(fake.getCredits()).toBe(2); // untouched
   });
@@ -147,13 +178,13 @@ describe("chargeCredits — ledger atomicity", () => {
     const fake = makeSupabase(100);
     vi.mocked(getSupabaseAdmin).mockReturnValue(fake.client as any);
     vi.mocked(recordCreditUsageStrict).mockRejectedValue(new Error("db down"));
-    vi.mocked(addCreditsToProfile).mockRejectedValue(new Error("supabase down"));
+    vi.mocked(addCreditsAtomic).mockRejectedValue(new Error("supabase down"));
 
     await expect(chargeCredits("user-1", 5, { action: "Test Charge" })).rejects.toBeInstanceOf(
       LedgerWriteError,
     );
     // Rollback was attempted even though it failed (critical log path).
-    expect(addCreditsToProfile).toHaveBeenCalledWith("user-1", 5);
+    expect(addCreditsAtomic).toHaveBeenCalledWith("user-1", 5);
   });
 
   it("keeps the deduction and still throws loudly when rollback is disabled (background-job path)", async () => {
@@ -166,6 +197,7 @@ describe("chargeCredits — ledger atomicity", () => {
     ).rejects.toBeInstanceOf(LedgerWriteError);
 
     // No rollback — the deduction stands (value was delivered).
+    expect(addCreditsAtomic).not.toHaveBeenCalled();
     expect(addCreditsToProfile).not.toHaveBeenCalled();
     expect(fake.getCredits()).toBe(95);
   });
@@ -182,11 +214,12 @@ describe("chargeCredits — concurrent replay (Stack400 C-01)", () => {
     /* The race outcome: a concurrent twin's row landed under this key
        first, so the strict write answers success-as-replay. */
     vi.mocked(recordCreditUsageStrict).mockResolvedValue("already-recorded");
-    /* The undo restores through addCreditsToProfile — route it back
-       into the fake profiles table so balances stay observable. */
-    vi.mocked(addCreditsToProfile).mockImplementation(async (_uid: string, amt: number) => {
+    /* The undo restores through addCreditsAtomic (the increment_credits
+       RPC) — route it back into the fake profiles table so balances
+       stay observable. */
+    vi.mocked(addCreditsAtomic).mockImplementation(async (_uid: string, amt: number) => {
       const before = fake.getCredits();
-      await fake.client.from("profiles").update({ credits: before + amt }).eq("id", _uid);
+      fake.setCredits(before + amt);
       return { oldCredits: before, newCredits: before + amt, created: false };
     });
 
@@ -206,8 +239,8 @@ describe("chargeCredits — concurrent replay (Stack400 C-01)", () => {
     expect(recordCreditUsageStrict).toHaveBeenCalledWith(
       expect.objectContaining({ idempotencyKey: "test:concurrent-key", creditsUsed: 5 }),
     );
-    expect(addCreditsToProfile).toHaveBeenCalledTimes(1);
-    expect(addCreditsToProfile).toHaveBeenCalledWith("user-1", 5);
+    expect(addCreditsAtomic).toHaveBeenCalledTimes(1);
+    expect(addCreditsAtomic).toHaveBeenCalledWith("user-1", 5);
   });
 });
 
@@ -217,12 +250,12 @@ describe("refundCredits — refund ledger trace", () => {
   });
 
   it("restores the balance and writes a negative ledger entry", async () => {
-    vi.mocked(addCreditsToProfile).mockResolvedValue({ oldCredits: 95, newCredits: 100, created: false });
+    vi.mocked(addCreditsAtomic).mockResolvedValue({ oldCredits: 95, newCredits: 100, created: false });
     vi.mocked(recordCreditUsageStrict).mockResolvedValue("recorded");
 
     await refundCredits("user-1", 5, { action: "Test — Refund" });
 
-    expect(addCreditsToProfile).toHaveBeenCalledWith("user-1", 5);
+    expect(addCreditsAtomic).toHaveBeenCalledWith("user-1", 5);
     expect(recordCreditUsageStrict).toHaveBeenCalledWith({
       userId: "user-1",
       action: "Test — Refund",
@@ -232,12 +265,12 @@ describe("refundCredits — refund ledger trace", () => {
   });
 
   it("does not throw when the refund ledger write fails (money is already restored)", async () => {
-    vi.mocked(addCreditsToProfile).mockResolvedValue({ oldCredits: 95, newCredits: 100, created: false });
+    vi.mocked(addCreditsAtomic).mockResolvedValue({ oldCredits: 95, newCredits: 100, created: false });
     vi.mocked(recordCreditUsageStrict).mockRejectedValue(new Error("db down"));
 
     await expect(
       refundCredits("user-1", 5, { action: "Test — Refund" }),
     ).resolves.toBeUndefined();
-    expect(addCreditsToProfile).toHaveBeenCalledWith("user-1", 5);
+    expect(addCreditsAtomic).toHaveBeenCalledWith("user-1", 5);
   });
 });

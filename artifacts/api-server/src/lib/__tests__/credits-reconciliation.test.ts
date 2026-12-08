@@ -61,16 +61,37 @@ interface FakeProfile {
   bonus_credits_expires_at: string | null;
 }
 
-/* In-memory profiles row with the full balance shape (credits + bonus). */
+/* In-memory profiles row with the full balance shape (credits + bonus).
+   Stack 1 (hole-hunt A1): update is the CAS shape — the write applies
+   at .select() only when the guard filters still match the stored row. */
 function makeSupabase(initial: FakeProfile) {
   const profile: FakeProfile = { ...initial };
-  const table = {
+  const table: any = {
     select: () => table,
     eq: () => table,
     single: async () => ({ data: { ...profile }, error: null }),
     update: (vals: Partial<FakeProfile>) => {
-      Object.assign(profile, vals);
-      return { eq: (_c: string, _v: string) => Promise.resolve({ error: null }) };
+      const filters: Record<string, unknown> = {};
+      const builder: any = {
+        eq: (col: string, v: unknown) => {
+          filters[col] = v;
+          return builder;
+        },
+        is: (col: string, v: unknown) => {
+          filters[col] = v;
+          return builder;
+        },
+        select: async () => {
+          const guardOk =
+            filters["credits"] === profile.credits &&
+            filters["bonus_credits"] === profile.bonus_credits &&
+            (filters["bonus_credits_expires_at"] ?? null) === profile.bonus_credits_expires_at;
+          if (!guardOk) return { data: [], error: null };
+          Object.assign(profile, vals);
+          return { data: [{ ...profile }], error: null };
+        },
+      };
+      return builder;
     },
   };
   return {

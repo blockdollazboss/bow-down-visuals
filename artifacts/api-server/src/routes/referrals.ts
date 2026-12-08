@@ -277,16 +277,43 @@ export async function awardMilestoneBonuses(referrerUserId: string): Promise<Pro
   const supabase = getSupabaseAdmin();
   let total = 0;
   try {
-    const { count, error: countError } = await supabase
+    /* QUALIFIED count only (hole-hunt Dec 8, 2026, finding A4): the
+       milestone ladder used to count EVERY referral row, so 50
+       sockpuppet signups paid out 100,500 VB for zero real users.
+       A referral now counts toward milestones only when its referee
+       has a creator_profiles row — the same qualification gate the
+       hardened contest settler uses (standings' qualifiedSignups,
+       Charts OD3) and the same test lib/referral-welcome applies for
+       the welcome release (ANY profile row counts, public or not).
+       Milestones already claimed before this gate are not revisited;
+       the gate applies to every award decision from here on. */
+    const { data: referralRows, error: rowsError } = await supabase
       .from("referrals")
-      .select("id", { count: "exact", head: true })
+      .select("referee_user_id")
       .eq("referrer_user_id", referrerUserId);
-    if (countError) throw countError;
-    total = count ?? 0;
+    if (rowsError) throw rowsError;
+    const refereeIds = [
+      ...new Set(
+        ((referralRows ?? []) as Array<{ referee_user_id?: string }>)
+          .map((r) => r.referee_user_id)
+          .filter((id): id is string => typeof id === "string" && id.length > 0),
+      ),
+    ];
+    if (refereeIds.length > 0) {
+      const { data: profileRows, error: profilesError } = await supabase
+        .from("creator_profiles")
+        .select("user_id")
+        .in("user_id", refereeIds);
+      if (profilesError) throw profilesError;
+      const qualified = new Set(
+        ((profileRows ?? []) as Array<{ user_id?: string }>).map((p) => String(p.user_id)),
+      );
+      total = refereeIds.filter((id) => qualified.has(id)).length;
+    }
   } catch (err) {
     logger.error(
       { err, referrerUserId },
-      "referral milestones: could not count referrals — no bonuses evaluated this pass"
+      "referral milestones: could not count qualified referrals — no bonuses evaluated this pass"
     );
     return [];
   }

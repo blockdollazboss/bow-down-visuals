@@ -30,6 +30,18 @@ vi.mock("@workspace/db", async (importOriginal) => {
 });
 vi.mock("../supabase-admin", () => ({
   getSupabaseAdmin: vi.fn(),
+  /* Stack 1 (hole-hunt A2): the refund restore routes through the
+     atomic increment_credits RPC (addCreditsAtomic) — it is the
+     controllable failure point this suite drives. addCreditsToProfile
+     keeps the same body as an alias; credits.ts no longer calls it. */
+  addCreditsAtomic: vi.fn(async (_userId: string, amount: number) => {
+    testState.restoreAttempts++;
+    if (testState.restoreFailuresRemaining > 0) {
+      testState.restoreFailuresRemaining--;
+      throw new Error("simulated profile restore failure");
+    }
+    testState.restored.push(amount);
+  }),
   addCreditsToProfile: vi.fn(async (_userId: string, amount: number) => {
     testState.restoreAttempts++;
     if (testState.restoreFailuresRemaining > 0) {

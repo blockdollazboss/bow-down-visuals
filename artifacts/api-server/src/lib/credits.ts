@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import { logger } from "./logger";
-import { getSupabaseAdmin, addCreditsToProfile } from "./supabase-admin";
+import { getSupabaseAdmin, addCreditsAtomic } from "./supabase-admin";
 import { isAdminUserId } from "./admin";
 import { recordCreditUsageStrict } from "./payment-record";
 import { getUserActiveTeam, deductTeamCredits } from "./teams";
@@ -266,10 +266,11 @@ export class LedgerWriteError extends Error {
  * behind DATABASE_URL has no profiles table, so a direct UPDATE there
  * throws `relation "profiles" does not exist`.
  *
- * Read-modify-write via the service-role client (fresh read first, so we
- * never deduct from a stale middleware balance). Single-user contention
- * is negligible; callers needing strict exactly-once semantics should
- * gate on their own idempotency flag first (see chargeCreditsForJob).
+ * Atomic compare-and-swap via the service-role client (fresh read
+ * first, so we never deduct from a stale middleware balance; the write
+ * itself is guarded on the values read — see casUpdateProfilePools).
+ * Callers needing strict exactly-once semantics for a specific intent
+ * should ALSO gate on their own idempotency flag (see chargeCredits).
  *
  * deductCredits returns the new balance; deductCreditsDetailed also
  * reports the pool split. Both throw OutOfCreditsError on missing
@@ -296,12 +297,67 @@ interface DeductCreditsResult {
   split: CreditPoolSplit;
 }
 
+/* ── Atomic pool writes (hole-hunt Dec 8, 2026, finding A1) ─────────────
+   The personal balance used to be read-modify-write: SELECT the pools,
+   check in JS, then an unconditional absolute UPDATE. Two parallel
+   debits both passed on one stale read and the second write overwrote
+   the first — debited once, goods twice. The team pool never had this
+   hole because its deduction is a single conditional UPDATE
+   (lib/teams.ts deductTeamCredits). `profiles` lives in Supabase
+   (PostgREST), not Neon, so the equivalent primitive here is a
+   compare-and-swap: the UPDATE is guarded on the exact pool values the
+   check just read (.eq on every pool column) and returns the updated
+   row via .select(). Zero rows back = another write landed first —
+   the whole read-check-write cycle retries on fresh values. Bounded
+   attempts; on exhaustion the debit throws loudly rather than ever
+   writing unguarded. */
+
+interface ProfilePools {
+  credits: number;
+  bonus: number;
+  bonusExpiresAt: string | null;
+}
+
+type SupabaseAdminClient = ReturnType<typeof getSupabaseAdmin>;
+
+async function casUpdateProfilePools(
+  admin: SupabaseAdminClient,
+  userId: string,
+  guard: ProfilePools,
+  next: ProfilePools,
+): Promise<boolean> {
+  let query = admin
+    .from("profiles")
+    .update({
+      credits: next.credits,
+      bonus_credits: next.bonus,
+      bonus_credits_expires_at: next.bonusExpiresAt,
+    })
+    .eq("id", userId)
+    .eq("credits", guard.credits)
+    .eq("bonus_credits", guard.bonus);
+  query =
+    guard.bonusExpiresAt === null
+      ? query.is("bonus_credits_expires_at", null)
+      : query.eq("bonus_credits_expires_at", guard.bonusExpiresAt);
+  const { data, error } = await query.select("credits, bonus_credits");
+  if (error) throw error;
+  return Array.isArray(data) && data.length > 0;
+}
+
+const POOL_CAS_MAX_ATTEMPTS = 5;
+
 /**
  * deductCredits with the pool split surfaced. The deduction itself is
  * exactly deductCredits' (fresh read, bonus pool first, expired bonus
  * treated as zero and cleared); this variant also reports which pools
  * the money physically left, for ledger recording and split-exact
  * refunds/rollbacks.
+ *
+ * ATOMIC (hole-hunt A1): the write is the CAS guarded update above —
+ * two parallel debits can never both pass on one balance. The loser
+ * re-reads and either debits the true remaining balance or throws
+ * OutOfCreditsError against it.
  */
 export async function deductCreditsDetailed(userId: string, cost: number): Promise<DeductCreditsResult> {
   if (!Number.isFinite(cost) || cost <= 0) {
@@ -313,53 +369,70 @@ export async function deductCreditsDetailed(userId: string, cost: number): Promi
     throw new CreditsDisabledError();
   }
   const admin = getSupabaseAdmin();
-  const { data: profile, error: readErr } = await admin
-    .from("profiles")
-    .select("credits, bonus_credits, bonus_credits_expires_at")
-    .eq("id", userId)
-    .single();
-  if (readErr) {
-    logger.warn({ userId, cost, err: readErr.message }, "[credits] failed to read profile for deduction");
-    throw new OutOfCreditsError();
+  for (let attempt = 1; attempt <= POOL_CAS_MAX_ATTEMPTS; attempt++) {
+    const { data: profile, error: readErr } = await admin
+      .from("profiles")
+      .select("credits, bonus_credits, bonus_credits_expires_at")
+      .eq("id", userId)
+      .single();
+    if (readErr) {
+      logger.warn({ userId, cost, err: readErr.message }, "[credits] failed to read profile for deduction");
+      throw new OutOfCreditsError();
+    }
+    const typed = profile as { credits?: number; bonus_credits?: number; bonus_credits_expires_at?: string | null } | null;
+    const current = typed?.credits ?? 0;
+    // Bonus pool: spend first, but only if not expired. Expired bonus is
+    // treated as zero (and cleared below so it never resurrects).
+    let bonus = typed?.bonus_credits ?? 0;
+    const bonusExpired = !!typed?.bonus_credits_expires_at && new Date(typed.bonus_credits_expires_at).getTime() < Date.now();
+    if (bonusExpired) bonus = 0;
+    const total = current + bonus;
+    if (total < cost) {
+      logger.warn({ userId, cost, current, bonus }, "[credits] insufficient balance");
+      throw new OutOfCreditsError();
+    }
+    const fromBonus = Math.min(bonus, cost);
+    const fromRegular = cost - fromBonus;
+    const bonusAfter = bonus - fromBonus;
+    const creditsAfter = current - fromRegular;
+    const guard: ProfilePools = {
+      credits: current,
+      bonus: typed?.bonus_credits ?? 0,
+      bonusExpiresAt: typed?.bonus_credits_expires_at ?? null,
+    };
+    const next: ProfilePools = {
+      credits: creditsAfter,
+      bonus: bonusAfter,
+      bonusExpiresAt: bonusAfter <= 0 || bonusExpired ? null : guard.bonusExpiresAt,
+    };
+    let won: boolean;
+    try {
+      won = await casUpdateProfilePools(admin, userId, guard, next);
+    } catch (updateErr) {
+      logger.error({ userId, cost, err: (updateErr as Error).message }, "[credits] deduction write failed");
+      throw updateErr;
+    }
+    if (!won) {
+      // Another write landed between our read and our guarded update.
+      // Retry the whole cycle on fresh values — never write unguarded.
+      logger.warn({ userId, cost, attempt }, "[credits] debit lost a balance race — retrying on fresh values");
+      continue;
+    }
+    /* Return the SPENDABLE total after (credits + remaining bonus) — the
+       same number every display shows. Returning only the credits column
+       made rails report a "creditsRemaining" that ignored the bonus pool
+       the charge had just spent from. */
+    return {
+      balance: creditsAfter + bonusAfter,
+      split: {
+        fromBonus,
+        fromRegular,
+        bonusExpiresAt: bonusExpired ? null : (typed?.bonus_credits_expires_at ?? null),
+      },
+    };
   }
-  const typed = profile as { credits?: number; bonus_credits?: number; bonus_credits_expires_at?: string | null } | null;
-  const current = typed?.credits ?? 0;
-  // Bonus pool: spend first, but only if not expired. Expired bonus is
-  // treated as zero (and cleared below so it never resurrects).
-  let bonus = typed?.bonus_credits ?? 0;
-  const bonusExpired = !!typed?.bonus_credits_expires_at && new Date(typed.bonus_credits_expires_at).getTime() < Date.now();
-  if (bonusExpired) bonus = 0;
-  const total = current + bonus;
-  if (total < cost) {
-    logger.warn({ userId, cost, current, bonus }, "[credits] insufficient balance");
-    throw new OutOfCreditsError();
-  }
-  const fromBonus = Math.min(bonus, cost);
-  const fromRegular = cost - fromBonus;
-  const bonusAfter = bonus - fromBonus;
-  const creditsAfter = current - fromRegular;
-  const update: Record<string, unknown> = { credits: creditsAfter, bonus_credits: bonusAfter };
-  if (bonusAfter <= 0 || bonusExpired) update.bonus_credits_expires_at = null;
-  const { error: updateErr } = await admin
-    .from("profiles")
-    .update(update)
-    .eq("id", userId);
-  if (updateErr) {
-    logger.error({ userId, cost, err: updateErr.message }, "[credits] deduction write failed");
-    throw updateErr;
-  }
-  /* Return the SPENDABLE total after (credits + remaining bonus) — the
-     same number every display shows. Returning only the credits column
-     made rails report a "creditsRemaining" that ignored the bonus pool
-     the charge had just spent from. */
-  return {
-    balance: creditsAfter + bonusAfter,
-    split: {
-      fromBonus,
-      fromRegular,
-      bonusExpiresAt: bonusExpired ? null : (typed?.bonus_credits_expires_at ?? null),
-    },
-  };
+  logger.error({ userId, cost }, "[credits] CRITICAL: debit could not settle after repeated balance races");
+  throw new Error(`deductCredits: contention — debit for user ${userId} did not settle after ${POOL_CAS_MAX_ATTEMPTS} attempts`);
 }
 
 export async function deductCredits(userId: string, cost: number): Promise<number> {
@@ -392,7 +465,7 @@ export async function restoreCreditsSplit(
   const fromBonus = Math.max(0, Math.floor(split.fromBonus || 0));
   const fromRegular = Math.max(0, Math.floor(split.fromRegular || 0));
   if (fromBonus <= 0) {
-    if (fromRegular > 0) await addCreditsToProfile(userId, fromRegular);
+    if (fromRegular > 0) await addCreditsAtomic(userId, fromRegular);
     return { restoredToBonus: 0 };
   }
   const now = Date.now();
@@ -400,50 +473,66 @@ export async function restoreCreditsSplit(
   if (recordedExpiryMs !== null && Number.isFinite(recordedExpiryMs) && recordedExpiryMs <= now) {
     // The pool this money came from has expired — the refund becomes
     // permanent rather than vanishing into a dead pool.
-    await addCreditsToProfile(userId, fromBonus + fromRegular);
+    await addCreditsAtomic(userId, fromBonus + fromRegular);
     return { restoredToBonus: 0 };
   }
+  /* The three-column write goes through the same CAS guarded update as
+     the debit (hole-hunt A2): a restore racing a spend used to be able
+     to overwrite the spend's debit with its stale absolute totals. The
+     loser of the race retries on fresh values; the split semantics
+     (later-expiry rule, stale-pool normalization) are recomputed from
+     the fresh read on every attempt. */
   const admin = getSupabaseAdmin();
-  const { data: profile, error: readErr } = await admin
-    .from("profiles")
-    .select("credits, bonus_credits, bonus_credits_expires_at")
-    .eq("id", userId)
-    .single();
-  if (readErr) {
-    logger.error({ userId, err: readErr.message }, "[credits] failed to read profile for split restore");
-    throw readErr;
-  }
-  const typed = profile as { credits?: number; bonus_credits?: number; bonus_credits_expires_at?: string | null } | null;
-  const currentCredits = typed?.credits ?? 0;
-  let currentBonus = typed?.bonus_credits ?? 0;
-  const currentExpiry = typed?.bonus_credits_expires_at ?? null;
-  const currentExpiryMs = currentExpiry ? new Date(currentExpiry).getTime() : null;
-  const currentPoolLive =
-    currentBonus > 0 && (currentExpiryMs === null || (Number.isFinite(currentExpiryMs) && (currentExpiryMs as number) > now));
-  if (!currentPoolLive) currentBonus = 0;
-  // Later expiry wins; a null expiry (never expires) outranks any date.
-  let restoredExpiry: string | null;
-  if (currentBonus <= 0) {
-    restoredExpiry = split.bonusExpiresAt ?? null;
-  } else if (currentExpiry === null || split.bonusExpiresAt == null) {
-    restoredExpiry = null;
-  } else {
-    restoredExpiry =
-      (currentExpiryMs as number) >= (recordedExpiryMs as number) ? currentExpiry : split.bonusExpiresAt;
-  }
-  const { error: updateErr } = await admin
-    .from("profiles")
-    .update({
+  for (let attempt = 1; attempt <= POOL_CAS_MAX_ATTEMPTS; attempt++) {
+    const { data: profile, error: readErr } = await admin
+      .from("profiles")
+      .select("credits, bonus_credits, bonus_credits_expires_at")
+      .eq("id", userId)
+      .single();
+    if (readErr) {
+      logger.error({ userId, err: readErr.message }, "[credits] failed to read profile for split restore");
+      throw readErr;
+    }
+    const typed = profile as { credits?: number; bonus_credits?: number; bonus_credits_expires_at?: string | null } | null;
+    const currentCredits = typed?.credits ?? 0;
+    let currentBonus = typed?.bonus_credits ?? 0;
+    const currentExpiry = typed?.bonus_credits_expires_at ?? null;
+    const currentExpiryMs = currentExpiry ? new Date(currentExpiry).getTime() : null;
+    const currentPoolLive =
+      currentBonus > 0 && (currentExpiryMs === null || (Number.isFinite(currentExpiryMs) && (currentExpiryMs as number) > now));
+    if (!currentPoolLive) currentBonus = 0;
+    // Later expiry wins; a null expiry (never expires) outranks any date.
+    let restoredExpiry: string | null;
+    if (currentBonus <= 0) {
+      restoredExpiry = split.bonusExpiresAt ?? null;
+    } else if (currentExpiry === null || split.bonusExpiresAt == null) {
+      restoredExpiry = null;
+    } else {
+      restoredExpiry =
+        (currentExpiryMs as number) >= (recordedExpiryMs as number) ? currentExpiry : split.bonusExpiresAt;
+    }
+    const guard: ProfilePools = {
+      credits: currentCredits,
+      bonus: typed?.bonus_credits ?? 0,
+      bonusExpiresAt: currentExpiry,
+    };
+    const next: ProfilePools = {
       credits: currentCredits + fromRegular,
-      bonus_credits: currentBonus + fromBonus,
-      bonus_credits_expires_at: restoredExpiry,
-    })
-    .eq("id", userId);
-  if (updateErr) {
-    logger.error({ userId, err: updateErr.message }, "[credits] split restore write failed");
-    throw updateErr;
+      bonus: currentBonus + fromBonus,
+      bonusExpiresAt: restoredExpiry,
+    };
+    let won: boolean;
+    try {
+      won = await casUpdateProfilePools(admin, userId, guard, next);
+    } catch (updateErr) {
+      logger.error({ userId, err: (updateErr as Error).message }, "[credits] split restore write failed");
+      throw updateErr;
+    }
+    if (won) return { restoredToBonus: fromBonus };
+    logger.warn({ userId, attempt }, "[credits] split restore lost a balance race — retrying on fresh values");
   }
-  return { restoredToBonus: fromBonus };
+  logger.error({ userId }, "[credits] CRITICAL: split restore could not settle after repeated balance races");
+  throw new Error(`restoreCreditsSplit: contention — restore for user ${userId} did not settle after ${POOL_CAS_MAX_ATTEMPTS} attempts`);
 }
 
 interface ChargeLedgerRecord {
@@ -718,7 +807,7 @@ export async function chargeCredits(
       // Restore the exact pools the deduction drew from.
       await restoreCreditsSplit(userId, chargeSplit);
     } else {
-      await addCreditsToProfile(userId, cost);
+      await addCreditsAtomic(userId, cost);
     }
   };
   let ledgerOutcome: "recorded" | "already-recorded" = "recorded";
@@ -998,6 +1087,69 @@ interface RefundCreditsOpts {
    * the ledger pairing lookup. Null/omitted = look the split up.
    */
   split?: CreditPoolSplit | null;
+  /**
+   * The REFUND's OWN idempotency key (hole-hunt Dec 8, 2026, finding
+   * A3) — never the charge's key. When present, the refund is deduped
+   * exactly like a charge: a landed refund row under this key means
+   * the refund already happened and a replay restores NOTHING twice.
+   * The key is claimed (ledger row written) BEFORE the balance is
+   * restored, so two concurrent same-key refunds cannot both restore;
+   * if the restore then fails, the claim is released so a retry can
+   * land. refundCreditsGuaranteed derives this as `refund:<chargeKey>`
+   * from the charge key it already carries. Keyless callers keep the
+   * historical caller-discipline behaviour.
+   */
+  idempotencyKey?: string | null;
+}
+
+/**
+ * Look up a landed refund by its idempotency key. Only a NEGATIVE
+ * (refund-shaped) row counts: if the key names a charge row instead,
+ * the caller passed a charge key as a refund key — a programming
+ * error, surfaced loudly rather than silently suppressing a refund.
+ * Fail-open like findExistingCharge: a failed read reports
+ * lookupFailed and the caller proceeds (the claim insert's UNIQUE
+ * key still dedupes a concurrent twin).
+ */
+async function findExistingRefund(
+  idempotencyKey: string,
+): Promise<{ found: boolean; lookupFailed: boolean }> {
+  try {
+    const result = await db.execute(
+      sql`SELECT credits_used FROM credit_usage WHERE idempotency_key = ${idempotencyKey} LIMIT 1`,
+    );
+    const row = result.rows[0] as { credits_used?: number } | undefined;
+    if (!row) return { found: false, lookupFailed: false };
+    if (typeof row.credits_used === "number" && row.credits_used >= 0) {
+      throw new Error(
+        `refundCredits: idempotency key "${idempotencyKey}" names a non-refund ledger row — a charge key was passed as a refund key`,
+      );
+    }
+    return { found: true, lookupFailed: false };
+  } catch (err) {
+    if (err instanceof Error && err.message.includes("names a non-refund ledger row")) throw err;
+    logger.warn(
+      { idempotencyKey, err },
+      "[credits] refund idempotency lookup failed — proceeding; the claim insert still dedupes (fail-open)",
+    );
+    return { found: false, lookupFailed: true };
+  }
+}
+
+/** Release a keyed refund's claim row after a failed restore, so the
+ *  caller's retry can claim and land. Best-effort: a failed release is
+ *  logged at CRITICAL (the claim would otherwise strand the refund). */
+async function releaseRefundClaim(idempotencyKey: string): Promise<void> {
+  try {
+    await db
+      .delete(creditUsageTable)
+      .where(eq(creditUsageTable.idempotencyKey, idempotencyKey));
+  } catch (err) {
+    logger.error(
+      { idempotencyKey, err },
+      "[credits] CRITICAL: failed to release a failed refund's claim row — the refund is stranded behind its claim; manual reconciliation required",
+    );
+  }
 }
 
 /**
@@ -1042,55 +1194,131 @@ export async function refundCredits(
   if (!Number.isFinite(amount) || amount <= 0) {
     throw new Error(`refundCredits: invalid amount ${amount}`);
   }
+  /* Idempotency (hole-hunt A3): a keyed refund first checks for its
+     own landed row — a replay restores NOTHING a second time. */
+  const refundKey = opts?.idempotencyKey?.trim() || null;
+  if (refundKey) {
+    const existing = await findExistingRefund(refundKey);
+    if (existing.found) {
+      logger.info(
+        { userId, amount, action: record.action, idempotencyKey: refundKey },
+        "[credits] duplicate refund suppressed by idempotency key — balance already restored once",
+      );
+      return;
+    }
+    if (existing.lookupFailed) {
+      logger.error(
+        { userId, amount, action: record.action, idempotencyKey: refundKey },
+        "[credits] refund idempotency lookup failed — proceeding; the claim insert still dedupes (fail-open)",
+      );
+    }
+  }
   /* Team-pool restore (stack1200): only on the pairing path — an
      explicit caller split is a personal-pool record by construction
      and wins outright. A null result (personal charge, mixed bucket,
      exhausted bucket, any lookup failure) falls through to the exact
-     historical behaviour below. */
+     historical behaviour below. Resolution here is READ-ONLY; every
+     restore happens after the claim below. */
+  const teamIdCandidate =
+    opts?.split === undefined
+      ? await findRefundChargeTeam(userId, record.action, amount)
+      : null;
+  const split =
+    teamIdCandidate !== null
+      ? null
+      : opts?.split !== undefined
+        ? opts.split
+        : await findRefundChargeSplit(userId, record.action, amount);
+  /* Claim-first (keyed path): the refund's ledger row is written
+     BEFORE any balance moves, carrying the refund's own key. A
+     concurrent twin's claim comes back "already-recorded" and it
+     restores nothing. If the restore then fails, the claim is
+     released so the caller's retry can land. Residual (documented,
+     same class as the milestone claim): a hard process crash between
+     claim and restore strands the claim — the guaranteed path's
+     logging names it for manual reconciliation. The row's team/bonus
+     fields are fixed up after the restore, when they are known. */
+  let claimed = false;
+  if (refundKey) {
+    const outcome = await recordCreditUsageStrict({
+      userId,
+      action: record.action,
+      creditsUsed: -amount,
+      projectId: record.projectId ?? null,
+      idempotencyKey: refundKey,
+    });
+    if (outcome === "already-recorded") {
+      logger.info(
+        { userId, amount, action: record.action, idempotencyKey: refundKey },
+        "[credits] duplicate refund suppressed at claim — a twin refund already landed",
+      );
+      return;
+    }
+    claimed = true;
+  }
   let restoredTeamId: string | null = null;
   /* Set when the team-gone fallback below already restored the member
      personally — the split/personal restore that follows must not run
      a second time for the same refund. */
   let alreadyRestored = false;
-  if (opts?.split === undefined) {
-    const teamId = await findRefundChargeTeam(userId, record.action, amount);
-    if (teamId) {
-      if (await restoreTeamCredits(teamId, amount)) {
-        restoredTeamId = teamId;
+  let restoredToBonus = 0;
+  try {
+    if (teamIdCandidate !== null) {
+      if (await restoreTeamCredits(teamIdCandidate, amount)) {
+        restoredTeamId = teamIdCandidate;
       } else {
         /* The team is gone — its pool cannot receive the refund. The
            value lands on the member's personal profile instead, so the
            total stays exact (fail-open), and the ledger row below keeps
            its historical (personal) shape. */
         logger.warn(
-          { userId, amount, action: record.action, teamId },
+          { userId, amount, action: record.action, teamId: teamIdCandidate },
           "[credits] refund's team pool no longer exists — restoring to the member's personal credits",
         );
-        await addCreditsToProfile(userId, amount);
+        await addCreditsAtomic(userId, amount);
         alreadyRestored = true;
       }
     }
+    if (restoredTeamId !== null || alreadyRestored) {
+      /* Restored above (team pool, or personal fallback for a deleted
+         team) — no further restore follows for this refund. */
+    } else if (split && split.fromBonus > 0) {
+      const fromBonus = Math.min(split.fromBonus, amount);
+      const applied = await restoreCreditsSplit(userId, {
+        fromBonus,
+        fromRegular: amount - fromBonus,
+        bonusExpiresAt: split.bonusExpiresAt,
+      });
+      restoredToBonus = applied.restoredToBonus;
+    } else {
+      await addCreditsAtomic(userId, amount);
+    }
+  } catch (err) {
+    if (claimed && refundKey) await releaseRefundClaim(refundKey);
+    throw err;
   }
-  const split =
-    restoredTeamId !== null || alreadyRestored
-      ? null
-      : opts?.split !== undefined
-        ? opts.split
-        : await findRefundChargeSplit(userId, record.action, amount);
-  let restoredToBonus = 0;
-  if (restoredTeamId !== null || alreadyRestored) {
-    /* Restored above (team pool, or personal fallback for a deleted
-       team) — no further restore follows for this refund. */
-  } else if (split && split.fromBonus > 0) {
-    const fromBonus = Math.min(split.fromBonus, amount);
-    const applied = await restoreCreditsSplit(userId, {
-      fromBonus,
-      fromRegular: amount - fromBonus,
-      bonusExpiresAt: split.bonusExpiresAt,
-    });
-    restoredToBonus = applied.restoredToBonus;
-  } else {
-    await addCreditsToProfile(userId, amount);
+  if (refundKey) {
+    /* Fix up the claim row with what the restore actually did — the
+       same fields the historical trailing write recorded. Best-effort
+       with a loud log: the money is back; a missed fix-up is a
+       reporting gap, not a loss. */
+    if (restoredToBonus > 0 || restoredTeamId !== null) {
+      try {
+        await db
+          .update(creditUsageTable)
+          .set({
+            ...(restoredToBonus > 0 ? { bonusCreditsUsed: -restoredToBonus } : {}),
+            ...(restoredTeamId !== null ? { teamId: restoredTeamId } : {}),
+          })
+          .where(eq(creditUsageTable.idempotencyKey, refundKey));
+      } catch (err) {
+        logger.error(
+          { userId, amount, action: record.action, idempotencyKey: refundKey, err },
+          "[credits] refund landed but its claim row's pool fields could not be fixed up — ledger row stands without them",
+        );
+      }
+    }
+    return;
   }
   try {
     await recordCreditUsageStrict({
@@ -1176,8 +1404,15 @@ export async function refundCreditsGuaranteed(
   opts?: RefundCreditsOpts & { idempotencyKey?: string | null },
 ): Promise<boolean> {
   const idempotencyKey = opts?.idempotencyKey ?? null;
-  const refundOpts: RefundCreditsOpts | undefined =
-    opts?.split !== undefined ? { split: opts.split } : undefined;
+  const refundOpts: RefundCreditsOpts | undefined = {
+    ...(opts?.split !== undefined ? { split: opts.split } : {}),
+    /* The refund's own dedup key, derived from the charge key
+       (hole-hunt A3): the guaranteed path's refunds are keyed by
+       construction, so a double-firing caller restores exactly once.
+       The charge key itself is still voided below, only after the
+       refund lands. */
+    ...(idempotencyKey ? { idempotencyKey: `refund:${idempotencyKey}` } : {}),
+  };
   let lastErr: unknown = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {

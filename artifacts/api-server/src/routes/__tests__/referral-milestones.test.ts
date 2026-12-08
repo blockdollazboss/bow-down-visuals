@@ -14,7 +14,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const h = vi.hoisted(() => ({
   state: {
-    referralCount: 0,
+    /* Referee user-ids on the referrer's referral rows, and the subset
+       that hold a creator_profiles row (the QUALIFIED set — hole-hunt
+       A4: milestones count qualified signups only). */
+    referees: [] as string[],
+    qualifiedReferees: new Set<string>(),
     countError: null as null | { code: string; message: string },
     milestones: [] as Array<Record<string, unknown>>,
     balances: new Map<string, number>(),
@@ -32,7 +36,26 @@ function makeFakeSupabase() {
         const builder: any = {
           eq: () => builder,
           then: (res: any) =>
-            Promise.resolve({ data: null, error: s.countError, count: s.referralCount }).then(res),
+            Promise.resolve({
+              data: s.referees.map((id) => ({ referee_user_id: id })),
+              error: s.countError,
+            }).then(res),
+        };
+        return { select: () => builder };
+      }
+      if (table === "creator_profiles") {
+        const builder: any = {
+          in: (_col: string, ids: string[]) => {
+            builder._ids = ids;
+            return builder;
+          },
+          then: (res: any) =>
+            Promise.resolve({
+              data: (builder._ids as string[])
+                .filter((id) => s.qualifiedReferees.has(id))
+                .map((id) => ({ user_id: id })),
+              error: null,
+            }).then(res),
         };
         return { select: () => builder };
       }
@@ -110,9 +133,16 @@ import { logger } from "../../lib/logger";
 
 const USER = "22222222-2222-4222-8222-222222222222";
 
+/** Seed n referral rows; the first `qualified` of them hold creator profiles. */
+function seedReferrals(n: number, qualified: number) {
+  h.state.referees = Array.from({ length: n }, (_, i) => `referee-${i + 1}`);
+  h.state.qualifiedReferees = new Set(h.state.referees.slice(0, qualified));
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
-  h.state.referralCount = 0;
+  h.state.referees = [];
+  h.state.qualifiedReferees = new Set();
   h.state.countError = null;
   h.state.milestones = [];
   h.state.balances.clear();
@@ -123,7 +153,7 @@ beforeEach(() => {
 
 describe("awardMilestoneBonuses", () => {
   it("awards the crossed tier once: claim row, credits, and a ledger row with a claim-scoped key", async () => {
-    h.state.referralCount = 3; // tier 2 "Connector", bonus 1500
+    seedReferrals(3, 3); // 3 QUALIFIED referrals — tier 2 "Connector", bonus 1500
     const awarded = await awardMilestoneBonuses(USER);
     expect(awarded.map((t) => t.stars)).toEqual([2]);
     expect(h.state.balances.get(USER)).toBe(1500);
@@ -144,7 +174,7 @@ describe("awardMilestoneBonuses", () => {
   });
 
   it("a ledger failure after the grant claws back, releases the claim, logs — and a retry pays", async () => {
-    h.state.referralCount = 3;
+    seedReferrals(3, 3);
     h.state.ledgerFails = true;
     const awarded = await awardMilestoneBonuses(USER);
     expect(awarded).toEqual([]);
@@ -165,5 +195,21 @@ describe("awardMilestoneBonuses", () => {
     expect(awarded).toEqual([]);
     expect(h.state.milestones).toHaveLength(0);
     expect(vi.mocked(logger.error).mock.calls.length).toBeGreaterThan(0);
+  });
+
+  it("hole-hunt A4: 50 UNQUALIFIED sockpuppet signups earn nothing at any tier", async () => {
+    seedReferrals(50, 0); // 50 referral rows, zero creator profiles
+    const awarded = await awardMilestoneBonuses(USER);
+    expect(awarded).toEqual([]);
+    expect(h.state.balances.get(USER) ?? 0).toBe(0);
+    expect(h.state.milestones).toHaveLength(0);
+    expect(h.state.ledger).toHaveLength(0);
+  });
+
+  it("hole-hunt A4: a mixed set counts only the qualified subset", async () => {
+    seedReferrals(50, 3); // 50 rows, only 3 qualified → tier 2 only
+    const awarded = await awardMilestoneBonuses(USER);
+    expect(awarded.map((t) => t.stars)).toEqual([2]);
+    expect(h.state.balances.get(USER)).toBe(1500);
   });
 });
