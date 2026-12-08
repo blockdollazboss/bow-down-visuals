@@ -95,9 +95,25 @@ vi.mock("../../lib/supabase-admin", () => ({
     from: (_table: string) => {
       let mode: "select" | "update" | "insert" = "select";
       let pending: Record<string, unknown> = {};
+      const filters: Record<string, unknown> = {};
       const chain: any = {
-        select: () => chain,
-        eq: () => chain,
+        select: () => {
+          if (mode !== "update") return chain;
+          /* Stack 1 (hole-hunt A1): the credits module's CAS update
+             resolves through .select() — apply the write ONLY when
+             the guard filters still match the stored profile, and
+             return the updated row, like real PostgREST. */
+          const cur = h.profile ?? { id: USER, credits: 0, bonus_credits: 0, bonus_credits_expires_at: null };
+          const guardOk =
+            filters["credits"] === (cur.credits ?? 0) &&
+            filters["bonus_credits"] === (cur.bonus_credits ?? 0) &&
+            (filters["bonus_credits_expires_at"] ?? null) === (cur.bonus_credits_expires_at ?? null);
+          if (!guardOk) return Promise.resolve({ data: [], error: null });
+          h.profile = { ...cur, ...pending };
+          return Promise.resolve({ data: [{ ...h.profile }], error: null });
+        },
+        eq: (col: string, v: unknown) => { filters[col] = v; return chain; },
+        is: (col: string, v: unknown) => { filters[col] = v; return chain; },
         update: (vals: Record<string, unknown>) => { mode = "update"; pending = vals; return chain; },
         insert: (vals: Record<string, unknown>) => { mode = "insert"; pending = vals; return chain; },
         single: async () => {
@@ -123,6 +139,14 @@ vi.mock("../../lib/supabase-admin", () => ({
     },
   }),
   addCreditsToProfile: async (_userId: string, creditsToAdd: number) => {
+    const cur = h.profile ?? { id: USER, credits: 0, bonus_credits: 0, bonus_credits_expires_at: null };
+    const newCredits = (cur.credits ?? 0) + creditsToAdd;
+    h.profile = { ...cur, credits: newCredits };
+    return { oldCredits: cur.credits ?? 0, newCredits, created: false };
+  },
+  /* Stack 1 (hole-hunt A2): restores route through the atomic RPC —
+     same faithful body against the fake profile. */
+  addCreditsAtomic: async (_userId: string, creditsToAdd: number) => {
     const cur = h.profile ?? { id: USER, credits: 0, bonus_credits: 0, bonus_credits_expires_at: null };
     const newCredits = (cur.credits ?? 0) + creditsToAdd;
     h.profile = { ...cur, credits: newCredits };

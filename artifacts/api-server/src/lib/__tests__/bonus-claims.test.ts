@@ -20,11 +20,13 @@
  * would double, failing the tests.
  *
  * The addBonusCredits block pins the increment_bonus_credits RPC
- * contract (supabase/migrations/0063): the RPC is used when it exists,
+ * contract (supabase/migrations/0063): the RPC is used when it exists;
  * a missing function (PGRST202 or the raw 42883 "does not exist")
- * falls back to the old read-modify-write, and any other RPC failure
- * propagates instead of being masked by the fallback. The fake tracks
- * .update() invocations so a test can prove which path a grant took.
+ * REFUSES LOUDLY and writes nothing — Stack 1 (hole-hunt A2) deleted
+ * the silent read-modify-write fallback, because a fallback that
+ * engages silently WAS the race — and any other RPC failure
+ * propagates. The fake tracks .update() invocations so a test can
+ * prove no table write ever happens off the RPC path.
  *
  * The claim assertions also pin the per-claim record (migration
  * 0165): a paid daily claim writes exactly one retention_claim_records
@@ -431,7 +433,7 @@ describe("crateCooldownSeconds — status cooldown follows the hourly crate clai
   });
 });
 
-describe("addBonusCredits — atomic RPC with read-modify-write fallback", () => {
+describe("addBonusCredits — atomic RPC, no racy fallback (Stack 1)", () => {
   it("uses the RPC when available: one call, no table update, expiry refreshed ~48h", async () => {
     const row = seedProfile({ bonus_credits: 150 });
     await addBonusCredits(USER, 200);
@@ -463,21 +465,20 @@ describe("addBonusCredits — atomic RPC with read-modify-write fallback", () =>
     expect(typeof row.bonus_credits_expires_at).toBe("string");
   });
 
-  it("falls back to read-modify-write when the RPC is missing (PGRST202)", async () => {
+  it("REFUSES LOUDLY when the RPC is missing (PGRST202) — no racy fallback, nothing written", async () => {
     h.state.rpcMode = "missing-code";
     const row = seedProfile({ bonus_credits: 150 });
-    await addBonusCredits(USER, 200);
-    expect(row.bonus_credits).toBe(350);
-    expect(h.state.updateCalls).toBeGreaterThan(0);
-    expect(typeof row.bonus_credits_expires_at).toBe("string");
+    await expect(addBonusCredits(USER, 200)).rejects.toThrow(/0063/);
+    expect(row.bonus_credits).toBe(150);
+    expect(h.state.updateCalls).toBe(0);
   });
 
-  it("falls back on the raw Postgres 'does not exist' error (42883)", async () => {
+  it("REFUSES LOUDLY on the raw Postgres 'does not exist' error (42883)", async () => {
     h.state.rpcMode = "missing-message";
     const row = seedProfile({ bonus_credits: 50 });
-    await addBonusCredits(USER, 100);
-    expect(row.bonus_credits).toBe(150);
-    expect(h.state.updateCalls).toBeGreaterThan(0);
+    await expect(addBonusCredits(USER, 100)).rejects.toThrow(/0063/);
+    expect(row.bonus_credits).toBe(50);
+    expect(h.state.updateCalls).toBe(0);
   });
 
   it("unrelated RPC errors propagate — no fallback, no grant", async () => {

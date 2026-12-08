@@ -78,15 +78,47 @@ vi.mock("../supabase-admin", async (importOriginal) => {
           eq: () => table,
           single: async () => ({ data: { ...h.profile }, error: null }),
           update: (vals: Partial<FakeProfile>) => {
-            if (h.failRestores) throw new Error("profile write failed (test)");
-            Object.assign(h.profile, vals);
-            return { eq: async () => ({ error: null }) };
+            /* Stack 1 (hole-hunt A1): CAS shape — the write applies at
+               .select() only when the guard filters still match the
+               stored profile; the failRestores hook fires at the write
+               attempt, as before. */
+            const filters: Record<string, unknown> = {};
+            const builder: any = {
+              eq: (col: string, v: unknown) => {
+                filters[col] = v;
+                return builder;
+              },
+              is: (col: string, v: unknown) => {
+                filters[col] = v;
+                return builder;
+              },
+              select: async () => {
+                if (h.failRestores) throw new Error("profile write failed (test)");
+                const guardOk =
+                  filters["credits"] === h.profile.credits &&
+                  filters["bonus_credits"] === h.profile.bonus_credits &&
+                  (filters["bonus_credits_expires_at"] ?? null) ===
+                    h.profile.bonus_credits_expires_at;
+                if (!guardOk) return { data: [], error: null };
+                Object.assign(h.profile, vals);
+                return { data: [{ ...h.profile }], error: null };
+              },
+            };
+            return builder;
           },
         };
         return table;
       },
     }),
     addCreditsToProfile: async (_userId: string, amt: number) => {
+      if (h.failRestores) throw new Error("profile write failed (test)");
+      const oldCredits = h.profile.credits;
+      h.profile.credits += amt;
+      return { oldCredits, newCredits: h.profile.credits, created: false };
+    },
+    /* Stack 1 (hole-hunt A2): restores route through the atomic RPC —
+       same faithful body (and the same failRestores hook). */
+    addCreditsAtomic: async (_userId: string, amt: number) => {
       if (h.failRestores) throw new Error("profile write failed (test)");
       const oldCredits = h.profile.credits;
       h.profile.credits += amt;

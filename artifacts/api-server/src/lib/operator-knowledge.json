@@ -1,13 +1,13 @@
 {
   "generatedBy": "artifacts/api-server/scripts/generate-operator-knowledge.mjs",
-  "baseCommit": "da395627ae0fa3f7de41f1e8f2ef1461268f9872",
+  "baseCommit": "abe11964b3b244d4fcae96620efab212143e7cd2",
   "site": {
     "name": "Bow Down Visuals",
     "title": "Bow Down Visuals — The Content Creator's Cheat Code",
     "description": "The AI studio for every creator — songs, videos, promo clips, branding, and business tools. Create, brand, promote, and get paid: pay only for what you create.",
     "source": "artifacts/bow-down-visuals/index.html (og:title / meta description)"
   },
-  "generatedAt": "2026-12-03",
+  "generatedAt": "2026-12-08",
   "counts": {
     "routesInApp": 249,
     "pageFiles": 179,
@@ -22,8 +22,8 @@
     "withDescriptions": 258,
     "withoutDescriptions": 0,
     "serverRouteFiles": 438,
-    "serverEndpoints": 1809,
-    "serverEndpointsVisible": 1257,
+    "serverEndpoints": 1810,
+    "serverEndpointsVisible": 1258,
     "serverFilesClassified": 85
   },
   "packs": [
@@ -9154,10 +9154,13 @@
       "pageFile": "artifacts/bow-down-visuals/src/pages/free-tools.tsx",
       "component": "FreeTools",
       "endpoints": [
+        "/api/admin/status",
+        "/api/credits/claim-trial",
         "/api/free-tools/:param-check",
         "/api/free-tools/hook-check",
         "/api/free-tools/title-check",
-        "/api/free-tools/usage"
+        "/api/free-tools/usage",
+        "/api/referrals/apply"
       ],
       "prices": [],
       "nextSteps": [
@@ -12394,6 +12397,7 @@
       "endpoints": [
         "/api/admin/status",
         "/api/auth/qr-approve",
+        "/api/auth/qr-token/:param/requester",
         "/api/credits/claim-trial",
         "/api/referrals/apply"
       ],
@@ -22686,8 +22690,8 @@
       },
       {
         "file": "artifacts/api-server/src/routes/qr-login.ts",
-        "endpoints": 4,
-        "visible": 4,
+        "endpoints": 5,
+        "visible": 5,
         "unseen": []
       },
       {

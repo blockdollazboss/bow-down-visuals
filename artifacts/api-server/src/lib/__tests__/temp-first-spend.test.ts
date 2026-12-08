@@ -64,8 +64,31 @@ vi.mock("../supabase-admin", () => ({
         eq: () => table,
         single: async () => ({ data: { ...h.profile }, error: null }),
         update: (vals: Partial<FakeProfile>) => {
-          Object.assign(h.profile, vals);
-          return { eq: async () => ({ error: null }) };
+          /* Stack 1 (hole-hunt A1): CAS shape — the write applies at
+             .select() only when the guard filters still match the
+             stored profile, like the real PostgREST update. */
+          const filters: Record<string, unknown> = {};
+          const builder: any = {
+            eq: (col: string, v: unknown) => {
+              filters[col] = v;
+              return builder;
+            },
+            is: (col: string, v: unknown) => {
+              filters[col] = v;
+              return builder;
+            },
+            select: async () => {
+              const guardOk =
+                filters["credits"] === h.profile.credits &&
+                filters["bonus_credits"] === h.profile.bonus_credits &&
+                (filters["bonus_credits_expires_at"] ?? null) ===
+                  h.profile.bonus_credits_expires_at;
+              if (!guardOk) return { data: [], error: null };
+              Object.assign(h.profile, vals);
+              return { data: [{ ...h.profile }], error: null };
+            },
+          };
+          return builder;
         },
       };
       return table;
@@ -73,6 +96,13 @@ vi.mock("../supabase-admin", () => ({
   }),
   /* The permanent-credit primitive, faithful against the fake profile. */
   addCreditsToProfile: async (_userId: string, amt: number) => {
+    const oldCredits = h.profile.credits;
+    h.profile.credits += amt;
+    return { oldCredits, newCredits: h.profile.credits, created: false };
+  },
+  /* Stack 1 (hole-hunt A2): restores route through the atomic RPC —
+     same faithful body against the fake profile. */
+  addCreditsAtomic: async (_userId: string, amt: number) => {
     const oldCredits = h.profile.credits;
     h.profile.credits += amt;
     return { oldCredits, newCredits: h.profile.credits, created: false };
