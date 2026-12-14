@@ -40,6 +40,7 @@ import {
   transcribeAudioTimed,
   type TimedTranscription,
   type TimedWord,
+  type TranscriptionProvenance,
 } from "./transcription";
 import { probeAudioDurationSeconds } from "./transcription-pricing";
 
@@ -384,6 +385,13 @@ export async function transcribeAudioTimedChunked(
      * budget silently shrinking as the chunk count grows.
      */
     chunkTimeoutMs?: number;
+    /**
+     * Engine-routing provenance, passed through to every chunk's seam
+     * call (each chunk is its own provider request, so the free-tier
+     * cap counts chunks individually). Defaults to the seam's own
+     * default — customer audio — when omitted.
+     */
+    provenance?: TranscriptionProvenance;
   },
   deps: ChunkedTimedDeps = defaultChunkedTimedDeps,
 ): Promise<TimedTranscription> {
@@ -397,6 +405,7 @@ export async function transcribeAudioTimedChunked(
       filename: input.filename,
       mimeType: input.mimeType,
       language: input.language,
+      provenance: input.provenance,
       /* The single-chunk path keeps the caller's exact bound: their
          signal when they passed one, otherwise the per-chunk budget
          as a fresh timeout — identical to the pre-chunking call. */
@@ -420,6 +429,7 @@ export async function transcribeAudioTimedChunked(
       mimeType: "audio/mpeg",
       language: input.language,
       signal,
+      provenance: input.provenance,
     });
     parts.push({ offsetSec: chunk.offsetSec, transcription });
   }

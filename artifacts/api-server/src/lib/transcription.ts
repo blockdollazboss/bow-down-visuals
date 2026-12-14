@@ -23,7 +23,43 @@
  *
  * Plain-text-only transcription does NOT belong here — it stays on
  * getPlainTranscribeModel() (gpt-transcribe) in lib/ai-clients.ts.
+ *
+ * SECOND ENGINE — GEMINI TRANSCRIBE 1 (lib/transcription-gemini.ts):
+ * Google's gemini-transcribe-1 also returns word-level timestamps and
+ * is free of charge on the Gemini API free tier — BUT the free tier
+ * lets Google learn from submitted content, so it is for PUBLIC-SAFE
+ * audio only, never customer audio (the house free-tier privacy
+ * split). Routing is decided HERE, the one seam: a call goes to
+ * Gemini only when the caller marked the audio
+ * `provenance: "public-safe"` AND the GEMINI_TRANSCRIBE_ENABLED flag
+ * is on AND the free-tier cap (300/day, 30/min) has a slot — every
+ * other call, and any Gemini failure or cap refusal, runs on Scribe
+ * exactly as before. Provenance defaults to "customer": an unmarked
+ * call site can never reach the free tier. A survey of every current
+ * caller (2026-12-14) found all of them carry customer audio, so no
+ * call site passes the public-safe mark today; the Gemini path is
+ * live the day a surface whose audio is public by construction is
+ * wired with the marker.
  */
+
+import { logger } from "./logger";
+import {
+  GeminiTranscribeCapError,
+  geminiTranscribeEligibility,
+  transcribeAudioTimedViaGemini,
+} from "./transcription-gemini";
+
+/**
+ * Where the audio comes from, for engine routing. "public-safe" is a
+ * claim the CALLER makes about its own surface: the audio is public
+ * by construction (already published / public-domain / the site's own
+ * public material), so a free-tier provider may learn from it.
+ * "customer" is a user's own audio — uploads, their storage files,
+ * their voice messages — and is the default when a caller says
+ * nothing, so forgetting the marker fails closed onto the paid
+ * private-safe engine, never onto the free tier.
+ */
+export type TranscriptionProvenance = "public-safe" | "customer";
 
 const ELEVENLABS_STT_URL = "https://api.elevenlabs.io/v1/speech-to-text";
 
@@ -178,7 +214,42 @@ export async function transcribeAudioTimed(input: {
   /** ISO language code; omit for auto-detect (the old default). */
   language?: string;
   signal?: AbortSignal;
+  /**
+   * Engine-routing provenance (see TranscriptionProvenance). Only
+   * "public-safe" audio may route to the free-tier Gemini engine, and
+   * only with the feature flag on; everything else — including every
+   * call that omits this — runs on Scribe.
+   */
+  provenance?: TranscriptionProvenance;
 }): Promise<TimedTranscription> {
+  /* Gemini free-tier path — public-safe audio only, flag-gated,
+     cap-guarded (see the header). ANY refusal or failure here falls
+     through to Scribe below: the free engine being off, busy, or
+     broken must never fail a transcription the standard engine can
+     serve. */
+  const eligibility = geminiTranscribeEligibility({
+    provenance: input.provenance,
+  });
+  if (eligibility.eligible) {
+    try {
+      const raw = await transcribeAudioTimedViaGemini({
+        buffer: input.buffer,
+        filename: input.filename,
+        mimeType: input.mimeType,
+        language: input.language,
+        signal: input.signal,
+      });
+      return adaptScribeTranscription(raw);
+    } catch (err) {
+      logger.warn(
+        { err },
+        err instanceof GeminiTranscribeCapError
+          ? "gemini transcription cap reached — standard timed engine takes this call"
+          : "gemini transcription failed — standard timed engine takes this call",
+      );
+    }
+  }
+
   const apiKey = process.env["ELEVENLABS_API_KEY"];
   if (!apiKey) {
     throw new Error(
