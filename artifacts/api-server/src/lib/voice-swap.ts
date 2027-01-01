@@ -14,7 +14,12 @@ import { promises as fs } from "node:fs";
 import { join } from "node:path";
 import { separateVocalStems, cleanupWorkdir } from "./stem-separation.js";
 
-const STS_MODEL = process.env["ELEVENLABS_STS_MODEL"] ?? "eleven_english_sts_v2";
+/* Voice Changer v2 — ElevenLabs' current speech-to-speech model. The v1
+   models (eleven_english_sts_v2 / eleven_multilingual_sts_v2) are deprecated
+   in ElevenLabs' docs, with eleven_voice_changer_v2 named as the replacement.
+   v2 also converts singing (this pipeline converts song vocals) and renders
+   at 48kHz. Env var name kept (ELEVENLABS_STS_MODEL) for compatibility. */
+const STS_MODEL = process.env["ELEVENLABS_STS_MODEL"] ?? "eleven_voice_changer_v2";
 const STS_TIMEOUT_MS = Number(process.env["ELEVENLABS_STS_TIMEOUT_MS"] ?? 300_000);
 const MIX_TIMEOUT_MS = 120_000;
 
@@ -39,7 +44,10 @@ async function elevenLabsVoiceChange(
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), STS_TIMEOUT_MS);
   try {
-    const res = await fetch(`https://api.elevenlabs.io/v1/speech-to-speech/${voiceId}`, {
+    /* Current endpoint: /v1/voice-changer replaced /v1/speech-to-speech in
+       October 2026 (the old path still works but is deprecated). Same
+       multipart shape: audio + model_id + voice_settings. */
+    const res = await fetch(`https://api.elevenlabs.io/v1/voice-changer/${voiceId}`, {
       method: "POST",
       headers: { "xi-api-key": apiKey },
       body: form,
