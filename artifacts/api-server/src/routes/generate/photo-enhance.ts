@@ -19,11 +19,11 @@ const ENHANCE_CREDITS = Number(process.env["PHOTO_ENHANCE_CREDITS"]) || PHOTO_EN
 
 /* ── No local `sharp` build exists in this service (checked package.json +
    node_modules on 2026-10-11), so ALL four operations route through the gated
-   Nano Banana 2.1 AI provider below. If `sharp` is ever added, upscale/denoise
+   Nano Banana 3 AI provider below. If `sharp` is ever added, upscale/denoise
    can move to a free local path and stop charging. ── */
 
-/** Google Gemini image model (Nano Banana 2.1) — env-overridable. Requires GEMINI_API_KEY. */
-const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-2.1";
+/** Google Gemini image model (Nano Banana 3) — env-overridable. Requires GEMINI_API_KEY. */
+const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-3";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${NANO_MODEL}:generateContent`;
 
 export const PHOTO_ENHANCE_OPS = ["upscale", "denoise", "restore", "colorize"] as const;
@@ -55,7 +55,7 @@ interface GeminiResponse {
 }
 
 /**
- * Runs Nano Banana 2.1 as an image EDITOR: the source photo is passed in as
+ * Runs Nano Banana 3 as an image EDITOR: the source photo is passed in as
  * image input and the prompt describes the enhancement to apply.
  */
 async function enhanceWithNanoBanana(opts: {
@@ -158,7 +158,7 @@ const photoEnhanceSchema = z.object({
    POST /photo-enhance
    1. Credit pre-check — always enforced (no dev bypass).
    2. 503 "not connected" gate when GEMINI_API_KEY is missing.
-   3. Fetch the source photo, edit it with Nano Banana 2.1, charge on success.
+   3. Fetch the source photo, edit it with Nano Banana 3, charge on success.
    4. Upload to R2, save to generation history, return the public URL.
 ───────────────────────────────────────────────────────────────────────────── */
 router.post("/photo-enhance", requireAuth, generationLimiter, async (req, res) => {
@@ -188,7 +188,7 @@ router.post("/photo-enhance", requireAuth, generationLimiter, async (req, res) =
     return;
   }
 
-  /* ── Provider gate: all four ops run on Nano Banana 2.1 (no local sharp) ── */
+  /* ── Provider gate: all four ops run on Nano Banana 3 (no local sharp) ── */
   if (!process.env["GEMINI_API_KEY"]) {
     res.status(503).json({
       error: "photo_enhance_not_connected",

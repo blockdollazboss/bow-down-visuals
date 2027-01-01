@@ -42,8 +42,8 @@ const IDEOGRAM_CREDITS = Number(process.env["ARTIST_IMAGE_IDEOGRAM_CREDITS"]) ||
 /** Newest OpenAI image model — env-overridable so upgrades are one-line changes. */
 const SUNBURST_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.5-sunburst";
 
-/** Google Gemini image model (Nano Banana 2.1) — env-overridable. Requires GEMINI_API_KEY. */
-const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-2.1";
+/** Google Gemini image model (Nano Banana 3) — env-overridable. Requires GEMINI_API_KEY. */
+const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-3";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${NANO_MODEL}:generateContent`;
 
 /** Maps the site's ratio picker to OpenAI image sizes. */
@@ -162,7 +162,7 @@ interface GeminiResponse {
   promptFeedback?: { blockReason?: string };
 }
 
-/** Calls Nano Banana 2.1 via the Gemini API. Returns the generated PNG buffer. */
+/** Calls Nano Banana 3 via the Gemini API. Returns the generated PNG buffer. */
 async function generateWithNanoBanana(opts: {
   prompt: string;
   aspectRatio: "9:16" | "1:1" | "16:9";
@@ -356,7 +356,7 @@ router.post("/generate-artist-image", requireAuth, generationLimiter, async (req
     return;
   }
 
-  /* ── Nano Banana 2.1 path: synchronous, fast, character-locked ── */
+  /* ── Nano Banana 3 path: synchronous, fast, character-locked ── */
   if (plan.model === "nano-banana-2.1") {
     try {
       const refUrl = referenceImageUrl?.trim();
@@ -366,7 +366,7 @@ router.post("/generate-artist-image", requireAuth, generationLimiter, async (req
         : promptText.trim().slice(0, 4000);
       req.log.info(
         { userId: req.userId, ratio: plan.ratio, identityRef: useRefImage, vaultId: vaultId ?? null },
-        "[artist-image] Nano Banana 2.1 generation started",
+        "[artist-image] Nano Banana 3 generation started",
       );
       const buffer = await generateWithNanoBanana({
         prompt,
@@ -374,7 +374,7 @@ router.post("/generate-artist-image", requireAuth, generationLimiter, async (req
         referenceImageUrl: useRefImage ? refUrl : null,
         log: req.log,
       });
-      await chargeForImage(req, creditCost, "Artist Image (Nano Banana 2.1)");
+      await chargeForImage(req, creditCost, "Artist Image (Nano Banana 3)");
       const { url, path: storagePath } = await uploadGeneratedImage(req.userId!, buffer);
       res.json({
         taskId: `nano-${randomUUID()}`,
@@ -386,7 +386,7 @@ router.post("/generate-artist-image", requireAuth, generationLimiter, async (req
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Nano Banana image generation failed";
-      req.log.error({ err: msg }, "[artist-image] Nano Banana 2.1 generation failed — no credits charged");
+      req.log.error({ err: msg }, "[artist-image] Nano Banana 3 generation failed — no credits charged");
       res.status(500).json({ error: msg });
     }
     return;

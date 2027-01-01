@@ -13,7 +13,7 @@ const router = Router();
    POST /api/remove-background). Provider pattern mirrors artist-image.ts
    exactly:
 
-   - Nano Banana 2.1 (default) via GEMINI_API_KEY → Gemini generateContent
+   - Nano Banana 3 (default) via GEMINI_API_KEY → Gemini generateContent
      with responseModalities: ["IMAGE"], imageSize 2K
    - Ideogram 4.0 (alternative) via IDEOGRAM_API_KEY → ideogram-v4/generate
 
@@ -29,8 +29,8 @@ const router = Router();
 
 const BACKDROP_COST = Number(process.env["PHOTO_BACKDROP_CREDITS"]) || 100;
 
-/** Google Gemini image model (Nano Banana 2.1) — env-overridable. Requires GEMINI_API_KEY. */
-const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-2.1";
+/** Google Gemini image model (Nano Banana 3) — env-overridable. Requires GEMINI_API_KEY. */
+const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-3";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${NANO_MODEL}:generateContent`;
 
 /** Maps the UI's ratio picker to Gemini aspect ratios. */
@@ -71,7 +71,7 @@ interface GeminiResponse {
   promptFeedback?: { blockReason?: string };
 }
 
-/** Calls Nano Banana 2.1 via the Gemini API. Returns the generated PNG buffer. */
+/** Calls Nano Banana 3 via the Gemini API. Returns the generated PNG buffer. */
 async function generateWithNanoBanana(prompt: string, aspectRatio: "9:16" | "1:1" | "16:9"): Promise<Buffer> {
   const apiKey = process.env["GEMINI_API_KEY"];
   if (!apiKey) throw new Error("GEMINI_API_KEY is not configured on the server");

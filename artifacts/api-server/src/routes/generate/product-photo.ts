@@ -13,7 +13,7 @@ import { r2Upload } from "../../lib/r2-client";
    from the seller's own product photo.
 
    Provider pattern mirrors generate/artist-image.ts exactly:
-   Nano Banana 2.1 (GEMINI_API_KEY) is the default product-accurate model;
+   Nano Banana 3 (GEMINI_API_KEY) is the default product-accurate model;
    Ideogram 4.0 (IDEOGRAM_API_KEY) is the shaped alternative for products
    with text/logos. Both are synchronous — no polling.
    ───────────────────────────────────────────────────────────────────────── */
@@ -25,8 +25,8 @@ const router = Router();
 const PACKSHOT_CREDITS = Number(process.env["PRODUCT_PHOTO_PACKSHOT_CREDITS"]) || 100;
 const LIFESTYLE_CREDITS = Number(process.env["PRODUCT_PHOTO_LIFESTYLE_CREDITS"]) || 150;
 
-/** Google Gemini image model (Nano Banana 2.1) — env-overridable. Requires GEMINI_API_KEY. */
-const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-2.1";
+/** Google Gemini image model (Nano Banana 3) — env-overridable. Requires GEMINI_API_KEY. */
+const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-3";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${NANO_MODEL}:generateContent`;
 
 /** Maps the site's ratio picker to Gemini aspect ratios. */
@@ -99,7 +99,7 @@ async function fetchReferenceAsBase64(url: string): Promise<{ data: string; mime
   }
 }
 
-/** Calls Nano Banana 2.1 via the Gemini API. Returns the generated PNG buffer. */
+/** Calls Nano Banana 3 via the Gemini API. Returns the generated PNG buffer. */
 async function generateWithNanoBanana(opts: {
   prompt: string;
   aspectRatio: "9:16" | "1:1" | "16:9";

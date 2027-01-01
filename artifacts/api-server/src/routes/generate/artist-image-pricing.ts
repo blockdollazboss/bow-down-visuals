@@ -17,7 +17,10 @@ export const GEN4_IMAGE_TURBO_CREDIT_COST = 100;
  */
 export const GPT_IMAGE_25_SUNBURST_CREDIT_COST = 100;
 /**
- * Credit price for Nano Banana 2.1 (Google Gemini image, default fast tier).
+ * Credit price for the Nano Banana plan tier (Google Gemini image, default
+ * fast tier). The plan key "nano-banana-2.1" is a frontend contract string
+ * and stays; the provider model behind it is NANO_MODEL in the generate
+ * routes (gemini-nano-banana-3 since the 2027-01 model audit).
  * Real-world cost is ~$0.034 per 1K image (~$0.05 at 2K), so 100 credits
  * (~$0.50) holds a very healthy margin. Tune via ARTIST_IMAGE_NANO_CREDITS.
  */

@@ -18,8 +18,8 @@ const router = Router();
 export const HEADSHOT_STUDIO_CREDIT_COST = 100;
 export const HEADSHOT_CREDITS = Number(process.env["HEADSHOT_CREDITS"]) || HEADSHOT_STUDIO_CREDIT_COST;
 
-/** Google Gemini image model (Nano Banana 2.1) — env-overridable. Requires GEMINI_API_KEY. */
-const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-2.1";
+/** Google Gemini image model (Nano Banana 3) — env-overridable. Requires GEMINI_API_KEY. */
+const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-3";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${NANO_MODEL}:generateContent`;
 
 /** Headshots are profile pictures: always square. */
@@ -77,7 +77,7 @@ interface GeminiResponse {
   promptFeedback?: { blockReason?: string };
 }
 
-/** Calls Nano Banana 2.1 via the Gemini API. Returns the generated PNG buffer. */
+/** Calls Nano Banana 3 via the Gemini API. Returns the generated PNG buffer. */
 async function generateWithNanoBanana(opts: {
   prompt: string;
   referenceImageUrl?: string | null;
@@ -213,7 +213,7 @@ function composePrompt(mode: "autopilot" | "preset" | "manual", preset?: Headsho
    1. Key gate (503) — provider missing → clear "not connected" error.
    2. Credit pre-check (402) — always enforced, no dev bypass.
    3. Compose prompt: autopilot (AI picks) / preset style / manual free text.
-   4. Synchronous generation via Nano Banana 2.1 or Ideogram 4.0.
+   4. Synchronous generation via Nano Banana 3 or Ideogram 4.0.
    5. Charge credits only on success → upload to storage → return URL.
 ───────────────────────────────────────────────────────────────────────────── */
 const generateHeadshotHandler = async (req: Request, res: Response) => {
