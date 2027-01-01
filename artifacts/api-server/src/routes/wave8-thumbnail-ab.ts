@@ -17,7 +17,7 @@ const router = Router();
 /** 75 Visual Bucs total — matches the credit registry entry for this path. */
 const VARIANTS_COST = 75;
 /** Image model — env-overridable like the other image routes. */
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.5";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.6-sunburst";
 
 const bodySchema = z.object({
   sourceImageUrl: z.string().url().max(2000),

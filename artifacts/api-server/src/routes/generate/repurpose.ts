@@ -55,7 +55,7 @@ const VIDEO_MAX_BYTES = 80 * 1024 * 1024;
 const WHISPER_MAX_BYTES = 24 * 1024 * 1024;
 const TRANSCRIBE_TIMEOUT_MS = 240_000;
 
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.5-sunburst";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.6-sunburst";
 const REPURPOSE_BUCKET = "artist-references";
 const CLIP_LENGTH_SEC = 30;
 

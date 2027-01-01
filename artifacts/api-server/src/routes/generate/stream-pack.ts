@@ -29,7 +29,7 @@ export const STREAM_PACK_CREDIT_COST =
   Number(process.env["STREAM_PACK_CREDITS_PER_IMAGE"]) || 100;
 
 /** Newest OpenAI image model — env-overridable so upgrades are one-line changes. */
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.5";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.6-sunburst";
 
 export interface StreamPackTheme {
   id: string;

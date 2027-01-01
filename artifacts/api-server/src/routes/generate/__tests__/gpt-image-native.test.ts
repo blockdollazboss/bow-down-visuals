@@ -98,7 +98,7 @@ describe.each(fixedSizeCases)("$name image helper", ({ fn, size, failMessage }) 
       { signal?: unknown } | undefined,
     ];
     expect(params).toMatchObject({
-      model: "gpt-image-2.5-sunburst",
+      model: "gpt-image-2.6-sunburst",
       prompt: "a golden shark on a throne",
       size,
       quality: "high",
@@ -143,7 +143,7 @@ describe.each([
 
     const [params] = mockGenerate.mock.calls[0] as [Record<string, unknown>];
     expect(params).toMatchObject({
-      model: "gpt-image-2.5-sunburst",
+      model: "gpt-image-2.6-sunburst",
       prompt: "a promo background",
       size: "1024x1536",
       quality: "high",
@@ -163,12 +163,12 @@ describe.each([
 
 describe("model selection", () => {
   it("honors the OPENAI_IMAGE_MODEL env override", async () => {
-    process.env.OPENAI_IMAGE_MODEL = "gpt-image-2.5-flare";
+    process.env.OPENAI_IMAGE_MODEL = "gpt-image-2.6-flare";
     mockGenerate.mockResolvedValue({ data: [{ b64_json: PNG_B64 }] });
 
     await thumbnailAbImage("prompt", outPath);
 
     const [params] = mockGenerate.mock.calls[0] as [Record<string, unknown>];
-    expect(params.model).toBe("gpt-image-2.5-flare");
+    expect(params.model).toBe("gpt-image-2.6-flare");
   });
 });

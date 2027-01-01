@@ -2,7 +2,7 @@
  * bg-image-client.ts — AI background-plate image generation (WIRED,
  * Stack 7 #4). Uses the house image-generation path — the same OpenAI
  * image model the thumbnail/artist-image routes use
- * (OPENAI_IMAGE_MODEL_25, default gpt-image-2.5-sunburst) — uploads
+ * (OPENAI_IMAGE_MODEL_25, default gpt-image-2.6-sunburst) — uploads
  * the plate to R2 and returns its public URL.
  *
  * Key resolution: BG_IMAGE_API_KEY when set (dedicated key), else the
@@ -65,7 +65,7 @@ const STYLE_SUFFIX: Record<string, string> = {
 };
 
 export function bgImageModel(): string {
-  return process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.5-sunburst";
+  return process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.6-sunburst";
 }
 
 export function buildBgPrompt(prompt: string, style: string): string {

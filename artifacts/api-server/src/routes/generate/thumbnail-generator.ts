@@ -25,7 +25,7 @@ const BATCH_CREDIT_COST =
   Number(process.env["THUMBNAIL_GENERATOR_CREDITS"]) || 200;
 
 /** Newest OpenAI image model — env-overridable so upgrades are one-line changes. */
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.5-sunburst";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.6-sunburst";
 
 /** Maps the site's aspect-ratio picker to OpenAI image sizes. */
 const ASPECT_SIZES: Record<string, "1536x1024" | "1024x1536"> = {

@@ -28,7 +28,7 @@ const IMAGE_CREDIT_COST = 200;
 
 /** Image model (env-overridable, same constant as the sunburst fleet).
  *  gpt-image-1 was retired by OpenAI on 2026-10-23 — never re-hardcode it. */
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.5-sunburst";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.6-sunburst";
 
 interface VaultInput {
   artistType?: string | null;

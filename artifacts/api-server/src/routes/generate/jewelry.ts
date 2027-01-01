@@ -67,7 +67,7 @@ const CONSULT_CREDITS =
   Number(process.env["JEWELRY_CONSULT_CREDIT_COST"]) || JEWELRY_CONSULT_CREDIT_COST;
 
 /** Newest OpenAI image model — env-overridable so upgrades are one-line changes. */
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.5-sunburst";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.6-sunburst";
 
 const JEWELRY_BUCKET = "generated-clips";
 

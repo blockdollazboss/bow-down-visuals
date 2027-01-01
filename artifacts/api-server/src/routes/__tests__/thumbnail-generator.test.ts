@@ -2,7 +2,7 @@
  * Tests for POST /api/thumbnail-generator.
  *
  * The AI Thumbnail Generator creates 4 thumbnail variations in one batch
- * for 2 credits (GPT Image 2.5). Pricing rules enforced:
+ * for 2 credits (GPT Image 2.6). Pricing rules enforced:
  * - charge-before-generate (402 when short on credits)
  * - auto-refund via addCreditsToProfile when the batch fails
  * - max_completion_tokens is never used here (image-only route — asserts
@@ -224,14 +224,14 @@ describe("POST /api/thumbnail-generator", () => {
     expect(mockState.userCredits).toBe(1000);
   });
 
-  it("uses GPT Image 2.5 (never gpt-image-1) for generation", async () => {
-    // The route source must reference the 2.5 model, not the old gpt-image-1.
+  it("uses GPT Image 2.6 (never gpt-image-1) for generation", async () => {
+    // The route source must reference the 2.6 model, not the old gpt-image-1.
     const fs = await import("node:fs");
     const src = fs.readFileSync(
       new URL("../generate/thumbnail-generator.ts", import.meta.url),
       "utf8",
     );
-    expect(src).toMatch(/gpt-image-2\.5/);
+    expect(src).toMatch(/gpt-image-2\.6/);
     expect(src).not.toMatch(/model:\s*["']gpt-image-1["']/);
   });
 

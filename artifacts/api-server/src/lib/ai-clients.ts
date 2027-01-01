@@ -20,11 +20,12 @@ export function getOpenAI(): OpenAI {
 }
 
 /* Default OpenAI text model for every prompt-generation route — env-overridable.
-   gpt-6-sol is the current price/performance pick ($2 input / $10 output per 1M
-   tokens). Override with OPENAI_TEXT_MODEL (e.g. gpt-6-astra for flagship,
-   gpt-6-luna for the cheapest tier). */
+   gpt-6.2-sol is the current price/performance pick ($2 input / $10 output per 1M
+   tokens — same price as gpt-6-sol; OpenAI's docs recommend it as the starting
+   model for new projects). Override with OPENAI_TEXT_MODEL (e.g. gpt-6.3-astra
+   for flagship, gpt-6-luna for the cheapest tier). */
 export function getTextModel(): string {
-  return process.env["OPENAI_TEXT_MODEL"] || "gpt-6-sol";
+  return process.env["OPENAI_TEXT_MODEL"] || "gpt-6.2-sol";
 }
 
 /* Plain-transcription model — for call sites that consume ONLY the

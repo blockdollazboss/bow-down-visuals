@@ -10,7 +10,10 @@ export type ArtistImageRatio = "1080:1920" | "1080:1080" | "1920:1080";
 export const GEN4_IMAGE_CREDIT_COST = 200;
 export const GEN4_IMAGE_TURBO_CREDIT_COST = 100;
 /**
- * Draft credit price for GPT Image 2.5 Sunburst (best quality).
+ * Draft credit price for GPT Image Sunburst (best quality). The plan key
+ * "gpt-image-2.5-sunburst" is a frontend contract string and stays; the
+ * provider model behind it is SUNBURST_MODEL in artist-image.ts
+ * (gpt-image-2.6-sunburst since the 2027-01 model audit).
  * Real-world cost for a high-quality portrait is roughly $0.07–$0.15, so
  * 2 credits (~$1.00) holds a healthy margin. Verify against actual
  * OpenAI invoices and tune via ARTIST_IMAGE_SUNBURST_CREDITS.

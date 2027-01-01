@@ -23,7 +23,7 @@ export const COVER_ART_PREMIUM_CREDITS =
   Number(process.env["COVER_ART_PREMIUM_CREDITS"]) || 300;
 
 /** Newest OpenAI image model — env-overridable so upgrades are one-line changes. */
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.5-sunburst";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.6-sunburst";
 
 /** Supabase Storage bucket for generated cover art. */
 const COVER_ART_BUCKET = "artist-references";

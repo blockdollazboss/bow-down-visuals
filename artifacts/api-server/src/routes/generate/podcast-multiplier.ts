@@ -66,7 +66,7 @@ export const PODCAST_MULTIPLIER_CREDITS =
 export const MULTIPLIER_MAX_SHORTS = 3;
 export const MULTIPLIER_SHORT_SECONDS = 45;
 const MAX_EPISODE_BYTES = 120 * 1024 * 1024;
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.5-sunburst";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.6-sunburst";
 
 /* ── Types ───────────────────────────────────────────────────────────── */
 

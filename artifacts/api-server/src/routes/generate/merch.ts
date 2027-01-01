@@ -32,7 +32,7 @@ const DESIGN_CREDITS = Number(process.env["MERCH_DESIGN_CREDIT_COST"]) || MERCH_
 const COMMISSION_PCT = Number(process.env["MERCH_COMMISSION_PCT"]) || MERCH_COMMISSION_PCT;
 
 /** Newest OpenAI image model — env-overridable so upgrades are one-line changes. */
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.5-sunburst";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.6-sunburst";
 
 /** Supabase Storage bucket for merch mockups. */
 const MERCH_BUCKET = "generated-clips";

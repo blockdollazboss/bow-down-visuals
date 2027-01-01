@@ -404,7 +404,7 @@ function clampText(t: string, max: number): string {
 }
 
 export async function generateImage(prompt: string, size: string, outputPath: string): Promise<void> {
-  const model = process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-sunburst";
+  const model = process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.6-sunburst";
   /* GPT Image models return base64 (b64_json), never a hosted URL — same
      SDK call shape as the cover-art / thumbnail-generator fleet. */
   let b64: string | undefined;

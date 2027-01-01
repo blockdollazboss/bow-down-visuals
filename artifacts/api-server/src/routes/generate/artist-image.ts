@@ -40,7 +40,7 @@ const NANO_CREDITS = Number(process.env["ARTIST_IMAGE_NANO_CREDITS"]) || NANO_BA
 const IDEOGRAM_CREDITS = Number(process.env["ARTIST_IMAGE_IDEOGRAM_CREDITS"]) || IDEOGRAM_40_CREDIT_COST;
 
 /** Newest OpenAI image model — env-overridable so upgrades are one-line changes. */
-const SUNBURST_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.5-sunburst";
+const SUNBURST_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.6-sunburst";
 
 /** Google Gemini image model (Nano Banana 2.1) — env-overridable. Requires GEMINI_API_KEY. */
 const NANO_MODEL = process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-2.1";

@@ -465,7 +465,7 @@ const generateUgcPersonaHandler = async (req: Request, res: Response) => {
       `shot on a phone front camera, vertical composition with head and shoulders centered and space ` +
       `below for holding a product. No text, no logos, no watermark.`;
     const resp = await getOpenAI().images.generate({
-      model: process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.5-sunburst",
+      model: process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.6-sunburst",
       prompt,
       size: "1024x1536",
       n: 1,

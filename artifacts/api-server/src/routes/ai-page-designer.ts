@@ -43,7 +43,7 @@ const router = Router();
 const THEME_CREDITS = Number(process.env["AI_PAGE_DESIGNER_THEME_CREDITS"]) || 400;
 const BIO_CREDITS = Number(process.env["AI_PAGE_DESIGNER_BIO_CREDITS"]) || 100;
 const BANNER_CREDITS = Number(process.env["AI_PAGE_DESIGNER_BANNER_CREDITS"]) || 200;
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.5-sunburst";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.6-sunburst";
 const BANNER_BUCKET = "artist-references";
 
 export const VERTICALS = [

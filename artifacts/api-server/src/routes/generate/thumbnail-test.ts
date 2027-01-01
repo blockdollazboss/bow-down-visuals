@@ -22,7 +22,7 @@ const MIN_THUMBNAILS = 2;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB per thumbnail
 
 /** Image model for "Apply suggestions" — env-overridable, same default as stream-pack. */
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.5";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.6-sunburst";
 
 const upload = multer({
   storage: multer.memoryStorage(),

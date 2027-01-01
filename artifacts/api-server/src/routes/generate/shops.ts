@@ -322,7 +322,7 @@ export const SHOP_IMAGE_PREMIUM_CREDITS =
   Number(process.env["SHOP_IMAGE_PREMIUM_CREDITS"]) || 200;
 
 /** Newest OpenAI image model — env-overridable so upgrades are one-line changes. */
-const SHOP_IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.5-sunburst";
+const SHOP_IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL_25"] || "gpt-image-2.6-sunburst";
 
 /* (SHOP_PRODUCTS_BUCKET imported from lib/objectStorage) */
 

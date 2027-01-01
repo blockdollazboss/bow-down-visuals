@@ -22,7 +22,7 @@ import {
   type ShippingAddressInput,
 } from "../lib/lulu-print";
 
-const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.5-sunburst";
+const IMAGE_MODEL = process.env["OPENAI_IMAGE_MODEL"] || "gpt-image-2.6-sunburst";
 
 /* $1 USD = 200 Visual Bucs. Markup on Lulu cost — configurable. */
 const USD_CENTS_TO_VB = 2;
